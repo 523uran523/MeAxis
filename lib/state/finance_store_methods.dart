@@ -1,8 +1,8 @@
-import '../../../data/models/account.dart';
-import '../../../data/models/plan_item.dart';
-import '../../../data/models/transaction.dart';
-import '../../../data/models/category.dart';
-import '../../../core/calculators/free_balance_calculator.dart';
+import 'package:meaxis/data/models/account.dart';
+import 'package:meaxis/data/models/plan_item.dart';
+import 'package:meaxis/data/models/transaction.dart';
+import 'package:meaxis/data/models/category.dart';
+import 'package:meaxis/core/calculators/free_balance_calculator.dart';
 
 /// Extension methods for FinanceStore to support free balance calculation
 /// This will be integrated into the main FinanceStore.dart after migration from Finance app

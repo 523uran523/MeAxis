@@ -99,7 +99,7 @@ class _InboxScreenState extends State<InboxScreen> {
               // Выбор даты
               ListTile(
                 title: Text(_selectedDate != null
-                    ? formatTaskDate(_selectedDate!)
+                    ? _formatTaskDate(_selectedDate!)
                     : 'Выбери дату'),
                 trailing: const Icon(Icons.calendar_today),
                 onTap: () async {
@@ -125,7 +125,7 @@ class _InboxScreenState extends State<InboxScreen> {
               onPressed: () {
                 final updatedTask = task.copyWith(
                   projectId: _selectedProjectId,
-                  deadline: _selectedDate,
+                  deadlineAt: _selectedDate,
                 );
                 store.updateTask(updatedTask);
                 Navigator.pop(context);
@@ -205,7 +205,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
         // СПИСОК ВХОДЯЩИХ ЗАДАЧ
         Expanded(
-          child: store.inboxTasks.isEmpty
+          child: store.tasks.where((t) => t.projectId == null && t.deadlineAt == null).toList().isEmpty
               ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -229,9 +229,9 @@ class _InboxScreenState extends State<InboxScreen> {
                   ),
                 )
               : ListView.builder(
-                  itemCount: store.inboxTasks.length,
+                  itemCount: store.tasks.where((t) => t.projectId == null && t.deadlineAt == null).toList().length,
                   itemBuilder: (context, index) {
-                    final task = store.inboxTasks[index];
+                    final task = store.tasks.where((t) => t.projectId == null && t.deadlineAt == null).toList()[index];
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       child: Card(
@@ -278,7 +278,7 @@ class _InboxScreenState extends State<InboxScreen> {
                               if (value == 'plan') {
                                 _showPlanDialog(context, store, task);
                               } else if (value == 'achieve') {
-                                store.toggleTaskStatus(task, true);
+                                store.completeTask(task);
                               } else if (value == 'delete') {
                                 store.deleteTask(task.id);
                               }
@@ -294,3 +294,8 @@ class _InboxScreenState extends State<InboxScreen> {
     );
   }
 }
+
+String _formatTaskDate(DateTime date) {
+  return '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+}
+

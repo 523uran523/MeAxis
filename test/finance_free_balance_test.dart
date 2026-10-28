@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:MeAxis/core/calculators/free_balance_calculator.dart';
+import 'package:meaxis/core/calculators/free_balance_calculator.dart';
+import 'package:meaxis/data/models/plan_item.dart';
 
 void main() {
   group('Free Balance Calculator', () {

@@ -1,4 +1,4 @@
-name: finance
+name: meaxis
 description: "Finance — локальный трекер личных финансов."
 publish_to: 'none'
 version: 0.1.0+1

@@ -1,0 +1,820 @@
+import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../app/ui.dart';
+import '../../core/utils/app_utils.dart';
+import '../../core/backup_service.dart';
+import '../../core/reminder_service.dart';
+import '../categories/categories_screen.dart';
+import 'csv_import.dart';
+import '../goals/goals_screen.dart';
+import '../members/members_screen.dart';
+import '../loans/loans_screen.dart';
+import '../loans/debts_screen.dart';
+import '../recurring/recurring_screen.dart';
+import '../onboarding/onboarding_sheet.dart';
+import '../../core/sync_service.dart';
+import '../../core/yandex/yandex_oauth_service.dart';
+import '../../data/repositories/sync_repository.dart';
+import '../../data/models/category.dart';
+import '../../state/finance_store.dart';
+import '../../state/settings_controller.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late final TextEditingController _pinController;
+  int _syncTick = 0;
+
+  YandexOAuthService? _yandex;
+  final TextEditingController _yandexClientController = TextEditingController();
+  final TextEditingController _yandexRedirectController = TextEditingController();
+  final TextEditingController _yandexCodeController = TextEditingController();
+  String? _yandexCodeVerifier;
+  bool _yandexLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pinController = TextEditingController();
+    _loadYandex();
+  }
+
+  Future<void> _loadYandex() async {
+    final service = await YandexOAuthService.load();
+    if (!mounted) return;
+    setState(() {
+      _yandex = service;
+      _yandexClientController.text = service.clientId ?? '';
+      _yandexRedirectController.text = service.redirectUri ?? '';
+    });
+  }
+
+  @override
+  void dispose() {
+    _pinController.dispose();
+    _yandexClientController.dispose();
+    _yandexRedirectController.dispose();
+    _yandexCodeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsController>();
+    final store = context.watch<FinanceStore>();
+    final colors = context.colors;
+
+    return CupertinoPageScaffold(
+      backgroundColor: colors.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Настройки'),
+        backgroundColor: colors.bar,
+      ),
+      child: SafeArea(
+        child: ListView(
+          children: [
+            CupertinoListSection.insetGrouped(
+              header: const Text('Внешний вид'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Тема'),
+                  additionalInfo: SizedBox(
+                    width: 220,
+                    child: CupertinoSlidingSegmentedControl<AppThemeMode>(
+                      groupValue: settings.themeMode,
+                      onValueChanged: (v) {
+                        if (v != null) settings.setThemeMode(v);
+                      },
+                      children: const {
+                        AppThemeMode.system:
+                            Padding(padding: EdgeInsets.all(4), child: Text('Система')),
+                        AppThemeMode.light:
+                            Padding(padding: EdgeInsets.all(4), child: Text('Светлая')),
+                        AppThemeMode.dark:
+                            Padding(padding: EdgeInsets.all(4), child: Text('Тёмная')),
+                      },
+                    ),
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Валюта по умолчанию'),
+                  additionalInfo: Text(settings.defaultCurrency),
+                  onTap: () => _pickCurrency(context, settings),
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Категории и счета'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Категории'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const CategoriesScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Участники семьи'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const MembersScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Кредиты'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const LoansScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Долги'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const DebtsScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Цели и накопления'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const GoalsScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Регулярные платежи'),
+                  subtitle: const Text('ЗП, кредиты, коммуналка'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const RecurringScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Напоминания'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Ежедневное напоминание'),
+                  trailing: CupertinoSwitch(
+                    value: settings.reminderEnabled,
+                    onChanged: (v) async {
+                      await settings.setReminder(v);
+                      if (v) {
+                        await ReminderService.scheduleDaily(
+                          settings.reminderHour,
+                          settings.reminderMinute,
+                        );
+                      } else {
+                        await ReminderService.cancel();
+                      }
+                    },
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Время'),
+                  additionalInfo: Text(
+                      '${settings.reminderHour.toString().padLeft(2, '0')}:${settings.reminderMinute.toString().padLeft(2, '0')}'),
+                  onTap: () => _pickReminderTime(context, settings),
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Безопасность'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('PIN-код'),
+                  additionalInfo: Text(settings.hasPin ? 'Включён' : 'Выключен'),
+                  onTap: () async {
+                    if (settings.hasPin) {
+                      await settings.disableLock();
+                    } else {
+                      _showSetPin(context, settings);
+                    }
+                  },
+                ),
+                if (settings.hasPin)
+                  CupertinoListTile(
+                    title: const Text('Биометрия'),
+                    trailing: CupertinoSwitch(
+                      value: settings.biometricEnabled,
+                      onChanged: (value) async {
+                        await settings.setBiometricEnabled(value);
+                      },
+                    ),
+                  ),
+              ],
+            ),
+            if (_yandex != null) ...[
+              CupertinoListSection.insetGrouped(
+                header: const Text('Яндекс ID'),
+                children: [
+                  CupertinoListTile(
+                    title: const Text('Статус'),
+                    subtitle: Text(_yandex!.statusMessage()),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: CupertinoTextField(
+                      controller: _yandexClientController,
+                      placeholder: 'YANDEX_CLIENT_ID',
+                      onChanged: (value) => _yandex!.clientId = value,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: CupertinoTextField(
+                      controller: _yandexRedirectController,
+                      placeholder: 'https://.../callback или finance://oauth/yandex',
+                      onChanged: (value) => _yandex!.redirectUri = value,
+                    ),
+                  ),
+                  CupertinoListTile(
+                    title: const Text('Сохранить настройки'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () async {
+                      _yandex!.clientId = _yandexClientController.text;
+                      _yandex!.redirectUri = _yandexRedirectController.text;
+                      if (mounted) {
+                        await showAppAlert(
+                          context,
+                          title: 'Сохранено',
+                          message: _yandex!.statusMessage(),
+                        );
+                      }
+                    },
+                  ),
+                  CupertinoListTile(
+                    title: const Text('Подключить Яндекс'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () async {
+                      final service = _yandex!;
+                      if (service.clientId == null || service.redirectUri == null) {
+                        await showAppAlert(
+                          context,
+                          title: 'Вход не настроен',
+                          message: service.statusMessage(),
+                        );
+                        return;
+                      }
+                      setState(() => _yandexLoading = true);
+                      try {
+                        final verifier = service.createCodeVerifier();
+                        final challenge = service.createCodeChallenge(verifier);
+                        _yandexCodeVerifier = verifier;
+                        await service.launchAuthorize(challenge);
+                        if (mounted) {
+                          await showAppAlert(
+                            context,
+                            title: 'Браузер открыт',
+                            message:
+                                'Войдите в Яндекс и вставьте сюда code или redirect URL.',
+                          );
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          await showAppAlert(
+                            context,
+                            title: 'Ошибка',
+                            message: e.toString(),
+                          );
+                        }
+                      } finally {
+                        if (mounted) setState(() => _yandexLoading = false);
+                      }
+                    },
+                  ),
+                  if (_yandexCodeVerifier != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: CupertinoTextField(
+                        controller: _yandexCodeController,
+                        placeholder: 'Вставьте code или redirect URL',
+                      ),
+                    ),
+                    CupertinoListTile(
+                      title: const Text('Завершить вход'),
+                      trailing: _yandexLoading
+                          ? const CupertinoActivityIndicator()
+                          : const CupertinoListTileChevron(),
+                      onTap: () async {
+                        if (_yandexCodeVerifier == null) return;
+                        setState(() => _yandexLoading = true);
+                        try {
+                          final input = _yandexCodeController.text.trim();
+                          Uri uri;
+                          if (input.startsWith('http')) {
+                            uri = Uri.parse(input);
+                          } else {
+                            uri = Uri.parse(
+                                'https://example.com/callback?code=$input');
+                          }
+                          await _yandex!.handleCallbackUri(uri, _yandexCodeVerifier!);
+                          final profile = await _yandex!.fetchProfile();
+                          if (mounted) {
+                            await showAppAlert(
+                              context,
+                              title: 'Подключено',
+                              message: _yandex!.statusMessage() +
+                                  (profile.email == null
+                                      ? ''
+                                      : '\n${profile.email}'),
+                            );
+                            setState(() {});
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            await showAppAlert(
+                              context,
+                              title: 'Ошибка входа',
+                              message: e.toString(),
+                            );
+                          }
+                        } finally {
+                          if (mounted) setState(() => _yandexLoading = false);
+                        }
+                      },
+                    ),
+                  ],
+                  if (_yandex!.isSignedIn)
+                    CupertinoListTile(
+                      title: const Text('Отключить Яндекс'),
+                      trailing: const CupertinoListTileChevron(),
+                      onTap: () async {
+                        await _yandex!.signOut();
+                        _yandexCodeVerifier = null;
+                        _yandexCodeController.clear();
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                ],
+              ),
+            ],
+            CupertinoListSection.insetGrouped(
+              header: const Text('Данные'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Резервная копия (JSON)'),
+                  onTap: () async {
+                    try {
+                      final ok = await BackupService.saveJson(store.backupData());
+                      if (ok && context.mounted) {
+                        await showAppAlert(context,
+                            title: 'Сохранено', message: 'Резервная копия создана');
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+                      }
+                    }
+                  },
+                ),
+                CupertinoListTile(
+                  title: const Text('Слить данные из файла (merge)'),
+                  onTap: () async {
+                    try {
+                      final data = await BackupService.pickJson();
+                      if (data == null) return;
+                      if (!context.mounted) return;
+                      await store.mergeFromBackup(data);
+                      if (context.mounted) {
+                        await showAppAlert(context,
+                            title: 'Готово', message: 'Данные объединены');
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+                      }
+                    }
+                  },
+                ),
+                CupertinoListTile(
+                  title: const Text('Восстановить из JSON'),
+                  onTap: () async {
+                    try {
+                      final data = await BackupService.pickJson();
+                      if (data == null) return;
+                      if (!context.mounted) return;
+                      final ok = await showAppConfirm(
+                        context,
+                        title: 'Восстановить?',
+                        message:
+                            'Текущие данные будут заменены резервной копией.',
+                        destructive: true,
+                      );
+                      if (ok) {
+                        await store.restoreFromBackup(data);
+                        if (context.mounted) {
+                          await showAppAlert(context,
+                              title: 'Готово', message: 'Данные восстановлены');
+                        }
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+                      }
+                    }
+                  },
+                ),
+                CupertinoListTile(
+                  title: const Text('Импорт операций (CSV)'),
+                  onTap: () => importTransactionsFromCsv(context, store),
+                ),
+                CupertinoListTile(
+                  title: const Text('Пересчитать балансы по операциям'),
+                  onTap: () async {
+                    await store.rebuildBalances();
+                    if (context.mounted) {
+                      await showAppAlert(context,
+                          title: 'Готово',
+                          message: 'Балансы пересчитаны');
+                    }
+                  },
+                ),
+                CupertinoListTile(
+                  title: const Text('Экспорт операций (CSV)'),
+                  onTap: () async {
+                    try {
+                      final ok = await BackupService.saveTransactionsCsv(
+                          store.transactions);
+                      if (ok && context.mounted) {
+                        await showAppAlert(context,
+                            title: 'Сохранено', message: 'CSV файл создан');
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+                      }
+                    }
+                  },
+                ),
+                CupertinoListTile(
+                  title: const Text('Пересчитать балансы по операциям'),
+                  onTap: () async {
+                    await store.rebuildBalances();
+                    if (context.mounted) {
+                      await showAppAlert(context,
+                          title: 'Готово',
+                          message: 'Балансы пересчитаны');
+                    }
+                  },
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Синхронизация'),
+              children: [
+                StreamBuilder<SyncStatus>(
+                  stream: context.read<SyncService>().statusStream,
+                  initialData: context.read<SyncService>().status,
+                  builder: (context, snapshot) {
+                    final status = snapshot.data ?? context.read<SyncService>().status;
+                    return CupertinoListTile(
+                      title: const Text('Статус синхронизации'),
+                      subtitle: Text(_syncStatusLabel(status)),
+                      additionalInfo: Text(context.read<SyncService>().deviceId ?? '-'),
+                    );
+                  },
+                ),
+                CupertinoListTile(
+                  title: const Text('Ожидающие изменения'),
+                  trailing: FutureBuilder<int>(
+                    key: ValueKey(_syncTick),
+                    future: context.read<SyncRepository>().pendingCount(),
+                    builder: (context, snapshot) {
+                      return Text('${snapshot.data ?? 0}');
+                    },
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Синхронизировать'),
+                  subtitle: const Text('Локальная очередь и облачный backend, когда он подключён'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () async {
+                    final service = context.read<SyncService>();
+                    final result = await service.syncNow();
+                    if (!context.mounted) return;
+                    setState(() => _syncTick++);
+                    await showAppAlert(
+                      context,
+                      title: result.success ? 'Готово' : 'Синхронизация недоступна',
+                      message: result.success
+                          ? 'Отправлено: ${result.pushed}, получено: ${result.pulled}'
+                          : (result.error ?? 'Backend не подключён'),
+                    );
+                  },
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Семейная синхронизация'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Парольная фраза для шифрования'),
+                  subtitle: const Text('Используется при отправке данных в облако'),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: CupertinoTextField(
+                    placeholder: 'Фраза (не показывается)',
+                    obscureText: true,
+                    onChanged: (value) async {
+                      await context.read<SettingsController>().setFamilyPassphrase(value);
+                    },
+                  ),
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Валюты'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Совокупный баланс (базовая валюта RUB)'),
+                  additionalInfo: Text(
+                    formatMoney(store.totalBalanceInBaseMinor(settings.exchangeRates)),
+                  ),
+                ),
+                for (final currency in const ['USD', 'EUR'])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: CupertinoTextField(
+                      placeholder: 'Курс 1 $currency = ? RUB',
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      controller: TextEditingController(
+                        text: (settings.exchangeRates[currency] ?? 1).toString(),
+                      ),
+                      onChanged: (value) {
+                        final rate = double.tryParse(value.replaceAll(',', '.'));
+                        if (rate != null) settings.setExchangeRate(currency, rate);
+                      },
+                    ),
+                  ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Правила категорий для импорта'),
+              children: [
+                ...settings.categoryRules.map((rule) {
+                  final cat = store.categoryById(rule.categoryId);
+                  return CupertinoListTile(
+                    title: Text(rule.keyword),
+                    subtitle: Text(cat?.name ?? rule.categoryId),
+                    trailing: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      child: const Icon(CupertinoIcons.delete),
+                      onPressed: () async {
+                        final idx = settings.categoryRules.indexOf(rule);
+                        await settings.removeCategoryRuleAt(idx);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  );
+                }),
+                CupertinoListTile(
+                  title: const Text('Добавить правило'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => _addCategoryRule(context, settings, store),
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Автобэкап'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Последняя копия'),
+                  additionalInfo: Text(
+                    settings.lastAutoBackupAt == null
+                        ? 'никогда'
+                        : '${DateTime.now().difference(settings.lastAutoBackupAt!).inDays} дн. назад',
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Сделать автобэкап сейчас'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () async {
+                    final path =
+                        await BackupService.saveAutoJson(store.backupData());
+                    if (path != null) {
+                      await settings.markAutoBackupNow();
+                      if (context.mounted) {
+                        await showAppAlert(
+                          context,
+                          title: 'Автобэкап сохранён',
+                          message: path,
+                        );
+                      }
+                    } else if (context.mounted) {
+                      await showAppAlert(
+                        context,
+                        title: 'Ошибка',
+                        message: 'Не удалось записать файл',
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('Онбординг'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Показать снова'),
+                  onTap: () async {
+                    await settings.resetOnboarding();
+                    if (context.mounted) showFinanceOnboarding(context);
+                  },
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
+              header: const Text('О приложении'),
+              children: [
+                const CupertinoListTile(
+                  title: Text('Finance'),
+                  subtitle: Text('Версия 0.1.0'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _syncStatusLabel(SyncStatus status) => switch (status) {
+        SyncStatus.idle => 'Ожидание',
+        SyncStatus.syncing => 'Синхронизация…',
+        SyncStatus.success => 'Успешно',
+        SyncStatus.error => 'Ошибка',
+        SyncStatus.offline => 'Офлайн',
+        SyncStatus.unauthenticated => 'Локальный режим (аккаунт не подключён)',
+      };
+
+  Future<void> _addCategoryRule(
+      BuildContext context, SettingsController settings, FinanceStore store) async {
+    final keywordController = TextEditingController();
+    final keyword = await showCupertinoDialog<String>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Ключевое слово'),
+        content: CupertinoTextField(
+          controller: keywordController,
+          placeholder: 'Например, пятёрочка',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('Отмена'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            child: const Text('Далее'),
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(keywordController.text.trim()),
+          ),
+        ],
+      ),
+    );
+    keywordController.dispose();
+    if (keyword == null || keyword.isEmpty) return;
+
+    final category = await showCupertinoModalPopup<Category>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Категория'),
+        actions: store.categoriesByType(CategoryType.expense).map((c) {
+          return CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(ctx).pop(c),
+            child: Text(c.name),
+          );
+        }).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.of(ctx).pop(),
+        ),
+      ),
+    );
+    if (category == null) return;
+    await settings.addCategoryRule(keyword, category.id);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _pickCurrency(BuildContext context, SettingsController settings) async {
+    final result = await showCupertinoModalPopup<String>(
+      context: context,
+      builder: (_) => CupertinoActionSheet(
+        title: const Text('Валюта'),
+        actions: ['RUB', 'USD', 'EUR'].map((c) {
+          return CupertinoActionSheetAction(
+            child: Text(c),
+            onPressed: () => Navigator.of(context).pop(c),
+          );
+        }).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+    if (result != null) await settings.setDefaultCurrency(result);
+  }
+
+  Future<void> _pickReminderTime(
+      BuildContext context, SettingsController settings) async {
+    var hour = settings.reminderHour;
+    var minute = settings.reminderMinute;
+    await showCupertinoModalPopup<void>(
+      context: context,
+      builder: (_) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.time,
+                initialDateTime:
+                    DateTime(2020, 1, 1, hour, minute),
+                onDateTimeChanged: (d) {
+                  hour = d.hour;
+                  minute = d.minute;
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: PrimaryButton(
+                label: 'Сохранить',
+                onPressed: () async {
+                  await settings.setReminder(true, hour: hour, minute: minute);
+                  await ReminderService.scheduleDaily(hour, minute);
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showSetPin(BuildContext context, SettingsController settings) {
+    _pinController.clear();
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Установить PIN'),
+        content: CupertinoTextField(
+          controller: _pinController,
+          placeholder: '4 цифры',
+          obscureText: true,
+          keyboardType: TextInputType.number,
+        ),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('Отмена'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            child: const Text('Сохранить'),
+            onPressed: () async {
+              final pin = _pinController.text.trim();
+              if (pin.length < 4) return;
+              await settings.setPin(pin);
+              if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

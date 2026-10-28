@@ -1,0 +1,137 @@
+import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../app/ui.dart';
+import '../../core/utils/app_utils.dart';
+import '../budgets/budget_form_screen.dart';
+import '../../state/finance_store.dart';
+
+class BudgetsScreen extends StatelessWidget {
+  const BudgetsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = context.watch<FinanceStore>();
+    final colors = context.colors;
+    final now = DateTime.now();
+    final key = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+
+    final bs = store.budgets.where((b) => b.periodKey == key).toList();
+
+    return CupertinoPageScaffold(
+      backgroundColor: colors.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Бюджеты'),
+        backgroundColor: colors.bar,
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          child: const Icon(CupertinoIcons.add),
+          onPressed: () => Navigator.of(context).push(
+            CupertinoPageRoute(
+              builder: (_) => const BudgetFormScreen(),
+              fullscreenDialog: true,
+            ),
+          ),
+        ),
+      ),
+      child: SafeArea(
+        child: bs.isEmpty
+            ? Center(
+                child: EmptyState(
+                  title: 'Нет бюджетов',
+                  message: 'Добавьте лимит на месяц',
+                  actions: [
+                    PrimaryButton(
+                      label: 'Создать бюджет',
+                      onPressed: () => Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) => const BudgetFormScreen(),
+                          fullscreenDialog: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: bs.length,
+                itemBuilder: (context, i) {
+                  final b = bs[i];
+                  final spent = store.spentForBudget(b);
+                  final pct = b.limitAmountMinor == 0
+                      ? 0.0
+                      : spent / b.limitAmountMinor;
+                  final over = spent > b.limitAmountMinor;
+                  final cat = b.categoryId == null
+                      ? null
+                      : store.categoryById(b.categoryId!);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: AppCard(
+                      onTap: () => Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) => BudgetFormScreen(budget: b),
+                          fullscreenDialog: true,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                cat?.name ?? 'Общий бюджет',
+                                style: TextStyle(
+                                    color: colors.label,
+                                    fontWeight: FontWeight.w600),
+                              ),
+                              CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                child: Icon(CupertinoIcons.delete,
+                                    size: 18, color: colors.red),
+                                onPressed: () async {
+                                  final ok = await showAppConfirm(
+                                    context,
+                                    title: 'Удалить бюджет?',
+                                    message: 'Действие нельзя отменить.',
+                                    destructive: true,
+                                  );
+                                  if (ok) await store.deleteBudget(b.id);
+                                },
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${formatMoney(spent)} / ${formatMoney(b.limitAmountMinor)}',
+                            style: TextStyle(
+                                color: colors.secondaryLabel, fontSize: 13),
+                          ),
+                          const SizedBox(height: 8),
+                          ProgressBar(
+                            value: pct.clamp(0.0, 1.0),
+                            color: over ? colors.red : colors.accent,
+                          ),
+                          if (over)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                'Перерасход: ${formatMoney(spent - b.limitAmountMinor)}',
+                                style: TextStyle(
+                                    color: colors.red, fontSize: 12),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+      ),
+    );
+  }
+}

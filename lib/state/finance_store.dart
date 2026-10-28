@@ -1,0 +1,1639 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' hide Category;
+import 'package:sqflite/sqflite.dart';
+
+import '../core/budget_calculator.dart';
+import '../core/currency.dart';
+import '../data/models/debt.dart';
+import '../data/models/goal.dart';
+import '../data/repositories/debt_repository.dart';
+import '../data/repositories/goal_repository.dart';
+import '../data/models/loan.dart';
+import '../data/models/loan_payment.dart';
+import '../data/repositories/loan_repository.dart';
+import '../core/recurring_schedule.dart';
+import '../core/reminder_service.dart';
+import '../core/sync_conflict_resolver.dart';
+import '../core/utils/app_utils.dart';
+import '../data/app_database.dart';
+import '../data/repositories/sync_repository.dart';
+import '../data/models/account.dart';
+import '../data/models/budget.dart';
+import '../data/models/category.dart';
+import '../data/models/recurring_payment.dart';
+import '../data/models/transaction.dart';
+import '../data/models/member.dart';
+import '../data/models/plan_item.dart';
+import '../data/repositories/member_repository.dart';
+import '../data/repositories/plan_item_repository.dart';
+import '../data/repositories/account_repository.dart';
+import '../data/repositories/budget_repository.dart';
+import '../data/repositories/category_repository.dart';
+import '../data/repositories/recurring_repository.dart';
+import '../data/repositories/transaction_repository.dart';
+
+class FinanceStore extends ChangeNotifier {
+  FinanceStore(AppDatabase database, {this._syncRepository})
+      : _db = database.database,
+        _accounts = AccountRepository(database.database),
+        _categories = CategoryRepository(database.database),
+        _transactions = TransactionRepository(database.database),
+        _budgets = BudgetRepository(database.database),
+        _recurring = RecurringRepository(database.database),
+        _members = MemberRepository(database.database),
+        _loans = LoanRepository(database.database),
+        _debts = DebtRepository(database.database),
+        _goals = GoalRepository(database.database),
+        _planItems = PlanItemRepository(database.database);
+
+  final Database _db;
+  final SyncRepository? _syncRepository;
+  final List<FinanceTransaction> _deletedTransactions = <FinanceTransaction>[];
+  final List<Debt> _deletedDebts = <Debt>[];
+  final List<Goal> _deletedGoals = <Goal>[];
+  final AccountRepository _accounts;
+  final CategoryRepository _categories;
+  final TransactionRepository _transactions;
+  final BudgetRepository _budgets;
+  final RecurringRepository _recurring;
+  final MemberRepository _members;
+  final LoanRepository _loans;
+  final DebtRepository _debts;
+  final GoalRepository _goals;
+  final PlanItemRepository _planItems;
+
+  List<Loan> loans = const [];
+  List<Goal> goals = const [];
+  List<Debt> debts = const [];
+  List<Member> members = const [];
+  List<PlanItem> planItems = const [];
+  String selectedMonthKey = '';
+
+  List<Account> accounts = const [];
+  List<Category> categories = const [];
+  List<FinanceTransaction> transactions = const [];
+  List<Budget> budgets = const [];
+  List<RecurringPayment> recurringPayments = const [];
+
+  bool _loaded = false;
+  bool get isLoaded => _loaded;
+
+  int get totalBalanceMinor =>
+      accounts.where((a) => !a.isArchived).fold(0, (s, a) => s + a.balanceMinor);
+
+  int totalBalanceInBaseMinor(Map<String, double> rates) => accounts
+      .where((a) => !a.isArchived)
+      .fold<int>(
+        0,
+        (s, a) => s + convertMinorToBase(
+              amountMinor: a.balanceMinor,
+              fromCurrency: a.currency,
+              ratesToBase: rates,
+            ),
+      );
+
+  List<Account> get activeAccounts =>
+      accounts.where((a) => !a.isArchived).toList();
+
+  List<RecurringPayment> get dueRecurringPayments => recurringPayments
+      .where((p) =>
+          p.isActive &&
+          !p.autoPost &&
+          p.remind &&
+          !p.nextDueDate.isAfter(DateTime.now()))
+      .toList();
+
+  List<Category> categoriesByType(CategoryType type) =>
+      categories.where((c) => c.type == type && !c.isArchived).toList();
+
+  Future<void> load() async {
+    accounts = await _accounts.getAll();
+    categories = await _categories.getAll();
+    transactions = await _transactions.getAll();
+    budgets = await _budgets.getAll();
+    members = await _members.getAll();
+    loans = await _loans.getAll();
+    debts = await _debts.getAll();
+    goals = await _goals.getAll();
+    recurringPayments = await _recurring.getAll();
+    for (final p in recurringPayments) {
+      await ReminderService.schedulePaymentReminder(p);
+    }
+
+    final now = DateTime.now();
+    selectedMonthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    planItems = await _planItems.getForMonth(selectedMonthKey);
+
+    if (categories.isEmpty) {
+      await _seedCategories();
+      categories = await _categories.getAll();
+    }
+    if (accounts.isEmpty) {
+      final now = DateTime.now();
+      final acc = Account(
+        id: newId(),
+        name: 'Наличные',
+        type: AccountType.cash,
+        currency: 'RUB',
+        balanceMinor: 0,
+        color: 0xFF34C759,
+        icon: 0,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await _accounts.save(acc);
+      accounts = await _accounts.getAll();
+    }
+
+    _loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> _seedCategories() async {
+    final defaults = <Category>[
+      _cat('Еда', CategoryType.expense, 0xFFFF3B30),
+      _cat('Транспорт', CategoryType.expense, 0xFFFF9500),
+      _cat('Жильё', CategoryType.expense, 0xFFAF52DE),
+      _cat('Развлечения', CategoryType.expense, 0xFFFF2D55),
+      _cat('Здоровье', CategoryType.expense, 0xFF34C759),
+      _cat('Одежда', CategoryType.expense, 0xFF5856D6),
+      _cat('Связь', CategoryType.expense, 0xFF007AFF),
+      _cat('Прочее расходы', CategoryType.expense, 0xFF8E8E93),
+      _cat('Зарплата', CategoryType.income, 0xFF34C759),
+      _cat('Подарки', CategoryType.income, 0xFFFF9500),
+      _cat('Инвестиции', CategoryType.income, 0xFF007AFF),
+      _cat('Прочее доходы', CategoryType.income, 0xFF8E8E93),
+    ];
+    for (final c in defaults) {
+      await _categories.save(c);
+    }
+  }
+
+  Category _cat(String name, CategoryType type, int color) {
+    final now = DateTime.now();
+    return Category(
+      id: newId(),
+      name: name,
+      type: type,
+      color: color,
+      isDefault: true,
+      createdAt: now,
+    );
+  }
+
+  Account? accountById(String id) {
+    try {
+      return accounts.firstWhere((a) => a.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Category? categoryById(String id) {
+    try {
+      return categories.firstWhere((c) => c.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Accounts
+  Future<void> addAccount(Account account) async {
+    await _accounts.save(account);
+    await _enqueueSync(
+      entityType: 'account',
+      entityId: account.id,
+      operation: 'upsert',
+      payload: (account.toJson()..remove('balance_minor')),
+    );
+    accounts = [...accounts.where((a) => a.id != account.id), account];
+    notifyListeners();
+  }
+
+  Future<void> updateAccount(Account account) async {
+    await _accounts.save(account);
+    await _enqueueSync(
+      entityType: 'account',
+      entityId: account.id,
+      operation: 'upsert',
+      payload: (account.toJson()..remove('balance_minor')),
+    );
+    accounts = accounts
+        .map((a) => a.id == account.id ? account : a)
+        .toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> archiveAccount(String id, bool archived) async {
+    final acc = accountById(id);
+    if (acc == null) return;
+    await updateAccount(acc.copyWith(isArchived: archived, updatedAt: DateTime.now()));
+  }
+
+  // Categories
+  Future<void> addCategory(Category category) async {
+    await _categories.save(category);
+    await _enqueueSync(
+      entityType: 'category',
+      entityId: category.id,
+      operation: 'upsert',
+      payload: category.toJson(),
+    );
+    categories = [...categories.where((c) => c.id != category.id), category];
+    notifyListeners();
+  }
+
+  Future<void> updateCategory(Category category) async {
+    await _categories.save(category);
+    await _enqueueSync(
+      entityType: 'category',
+      entityId: category.id,
+      operation: 'upsert',
+      payload: category.toJson(),
+    );
+    categories = categories
+        .map((c) => c.id == category.id ? category : c)
+        .toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> archiveCategory(String id, bool archived) async {
+    final cat = categoryById(id);
+    if (cat == null) return;
+    await updateCategory(cat.copyWith(isArchived: archived));
+  }
+
+  // Members
+  Future<void> addMember(Member member) async {
+    await _members.save(member);
+    await _enqueueSync(
+      entityType: 'member',
+      entityId: member.id,
+      operation: 'upsert',
+      payload: member.toJson(),
+    );
+    members = [...members.where((m) => m.id != member.id), member];
+    notifyListeners();
+  }
+
+  Future<void> updateMember(Member member) async {
+    await _members.save(member);
+    await _enqueueSync(
+      entityType: 'member',
+      entityId: member.id,
+      operation: 'upsert',
+      payload: member.toJson(),
+    );
+    members = members.map((m) => m.id == member.id ? member : m).toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> deleteMember(String id) async {
+    await _members.delete(id);
+    await _enqueueSync(
+      entityType: 'member',
+      entityId: id,
+      operation: 'delete',
+    );
+    members = members.where((m) => m.id != id).toList();
+    notifyListeners();
+  }
+
+  // Transactions
+  Future<void> addTransaction(FinanceTransaction tx) async {
+    // Apply balance effects
+    final acc = accountById(tx.accountId);
+    if (acc != null) {
+      if (tx.type == TransactionType.income) {
+        await updateAccount(acc.copyWith(
+            balanceMinor: acc.balanceMinor + tx.amountMinor,
+            updatedAt: DateTime.now()));
+      } else if (tx.type == TransactionType.expense) {
+        await updateAccount(acc.copyWith(
+            balanceMinor: acc.balanceMinor - tx.amountMinor,
+            updatedAt: DateTime.now()));
+      } else if (tx.type == TransactionType.transfer && tx.toAccountId != null) {
+        final from = accountById(tx.accountId);
+        final to = accountById(tx.toAccountId!);
+        if (from != null) {
+          await updateAccount(from.copyWith(
+              balanceMinor: from.balanceMinor - tx.amountMinor,
+              updatedAt: DateTime.now()));
+        }
+        if (to != null) {
+          await updateAccount(to.copyWith(
+              balanceMinor: to.balanceMinor + tx.amountMinor,
+              updatedAt: DateTime.now()));
+        }
+      }
+    }
+    await _transactions.save(tx);
+    await _enqueueSync(
+      entityType: 'transaction',
+      entityId: tx.id,
+      operation: 'upsert',
+      payload: tx.toJson(),
+    );
+    final filtered = transactions.where((t) => t.id != tx.id).toList();
+    transactions = [tx, ...filtered]
+      ..sort((a, b) => b.date.compareTo(a.date));
+    // account already updated in list? updateAccount in-memory.
+    notifyListeners();
+  }
+
+  Future<void> _revertTransaction(FinanceTransaction tx) async {
+    final acc = accountById(tx.accountId);
+    if (tx.type == TransactionType.income) {
+      if (acc != null) {
+        await updateAccount(acc.copyWith(
+            balanceMinor: acc.balanceMinor - tx.amountMinor,
+            updatedAt: DateTime.now()));
+      }
+    } else if (tx.type == TransactionType.expense) {
+      if (acc != null) {
+        await updateAccount(acc.copyWith(
+            balanceMinor: acc.balanceMinor + tx.amountMinor,
+            updatedAt: DateTime.now()));
+      }
+    } else if (tx.type == TransactionType.transfer && tx.toAccountId != null) {
+      final from = accountById(tx.accountId);
+      final to = accountById(tx.toAccountId!);
+      if (from != null) {
+        await updateAccount(from.copyWith(
+            balanceMinor: from.balanceMinor + tx.amountMinor,
+            updatedAt: DateTime.now()));
+      }
+      if (to != null) {
+        await updateAccount(to.copyWith(
+            balanceMinor: to.balanceMinor - tx.amountMinor,
+            updatedAt: DateTime.now()));
+      }
+    }
+  }
+
+  Future<void> deleteTransaction(String id) async {
+    FinanceTransaction? tx;
+    try {
+      tx = transactions.firstWhere((t) => t.id == id);
+    } catch (_) {}
+    if (tx != null) await _revertTransaction(tx);
+    await _transactions.delete(id);
+    final deleted = tx;
+    if (deleted != null) _deletedTransactions.add(deleted);
+    await _enqueueSync(
+      entityType: 'transaction',
+      entityId: id,
+      operation: 'delete',
+    );
+    transactions = transactions.where((t) => t.id != id).toList();
+    notifyListeners();
+  }
+
+  Future<void> updateTransaction(FinanceTransaction updated) async {
+    FinanceTransaction? old;
+    try {
+      old = transactions.firstWhere((t) => t.id == updated.id);
+    } catch (_) {}
+    if (old != null) await _revertTransaction(old);
+    await addTransaction(updated.copyWith(updatedAt: DateTime.now()));
+  }
+
+  // Budgets
+  Future<void> addBudget(Budget budget) async {
+    await _budgets.save(budget);
+    await _enqueueSync(
+      entityType: 'budget',
+      entityId: budget.id,
+      operation: 'upsert',
+      payload: budget.toJson(),
+    );
+    budgets = [...budgets.where((b) => b.id != budget.id), budget];
+    notifyListeners();
+  }
+
+  Future<void> updateBudget(Budget budget) async {
+    await _budgets.save(budget);
+    await _enqueueSync(
+      entityType: 'budget',
+      entityId: budget.id,
+      operation: 'upsert',
+      payload: budget.toJson(),
+    );
+    budgets = budgets
+        .map((b) => b.id == budget.id ? budget : b)
+        .toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> deleteBudget(String id) async {
+    await _budgets.delete(id);
+    await _enqueueSync(
+      entityType: 'budget',
+      entityId: id,
+      operation: 'delete',
+    );
+    budgets = budgets.where((b) => b.id != id).toList();
+    notifyListeners();
+  }
+
+  // Recurring
+  Future<void> addRecurring(RecurringPayment p) async {
+    await _recurring.save(p);
+    await _enqueueSync(
+      entityType: 'recurring_payment',
+      entityId: p.id,
+      operation: 'upsert',
+      payload: p.toJson(),
+    );
+    recurringPayments = [...recurringPayments.where((e) => e.id != p.id), p]
+      ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+    await ReminderService.schedulePaymentReminder(p);
+    notifyListeners();
+  }
+
+  Future<void> updateRecurring(RecurringPayment p) async {
+    await _recurring.save(p);
+    await _enqueueSync(
+      entityType: 'recurring_payment',
+      entityId: p.id,
+      operation: 'upsert',
+      payload: p.toJson(),
+    );
+    recurringPayments = recurringPayments
+        .map((e) => e.id == p.id ? p : e)
+        .toList(growable: false)
+      ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+    await ReminderService.schedulePaymentReminder(p);
+    notifyListeners();
+  }
+
+  Future<void> deleteRecurring(String id) async {
+    await ReminderService.cancelPaymentReminder(id);
+    await _recurring.delete(id);
+    await _enqueueSync(
+      entityType: 'recurring_payment',
+      entityId: id,
+      operation: 'delete',
+    );
+    recurringPayments = recurringPayments.where((e) => e.id != id).toList();
+    notifyListeners();
+  }
+
+  Future<void> processRecurring() async {
+    final now = DateTime.now();
+    for (final p in [...recurringPayments]) {
+      if (!p.isActive) continue;
+      if (p.autoPost) {
+        var current = p;
+        while (!current.nextDueDate.isAfter(now)) {
+          final tx = FinanceTransaction(
+            id: newDeterministicId(
+              'recurring',
+              '${current.id}:${current.nextDueDate.toIso8601String().substring(0, 10)}',
+            ),
+            type: current.type,
+            amountMinor: current.amountMinor,
+            accountId: current.accountId,
+            categoryId: current.categoryId,
+            date: current.nextDueDate,
+            note: 'Автоплатёж: ${current.title}',
+            tags: const ['recurring'],
+            createdAt: now,
+            updatedAt: now,
+          );
+          await addTransaction(tx);
+          current = current.copyWith(
+            nextDueDate: shiftRecurringDate(
+                current.nextDueDate, current.frequency),
+            updatedAt: now,
+          );
+          await _recurring.save(current);
+        }
+      } else if (p.remind) {
+        if (!p.nextDueDate.isAfter(now)) {
+          await ReminderService.showImmediate(
+            p.id.hashCode,
+            'Платёж: ${p.title}',
+            'Сумма ${formatMoney(p.amountMinor)}. Проверьте оплату.',
+          );
+        }
+      }
+    }
+    recurringPayments = await _recurring.getAll();
+    for (final p in recurringPayments) {
+      await ReminderService.schedulePaymentReminder(p);
+    }
+    transactions = await _transactions.getAll();
+    accounts = await _accounts.getAll();
+    notifyListeners();
+  }
+
+  Future<void> payRecurring(String id) async {
+    RecurringPayment? p;
+    try {
+      p = recurringPayments.firstWhere((e) => e.id == id);
+    } catch (_) {}
+    if (p == null) return;
+    final now = DateTime.now();
+    final tx = FinanceTransaction(
+      id: newDeterministicId(
+        'recurring-payment',
+        '${p.id}:${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
+      ),
+      type: p.type,
+      amountMinor: p.amountMinor,
+      accountId: p.accountId,
+      categoryId: p.categoryId,
+      date: now,
+      note: 'Оплата: ${p.title}',
+      tags: const ['recurring'],
+      createdAt: now,
+      updatedAt: now,
+    );
+    await addTransaction(tx);
+    final updated = p.copyWith(
+      nextDueDate: shiftRecurringDate(p.nextDueDate, p.frequency),
+      updatedAt: now,
+    );
+    await _recurring.save(updated);
+    recurringPayments = await _recurring.getAll();
+    notifyListeners();
+  }
+
+  Future<void> loadPlanForMonth(
+    String monthKey, {
+    int? reserveAnnualMinor,
+  }) async {
+    selectedMonthKey = monthKey;
+    planItems = await _planItems.getForMonth(monthKey);
+
+    // Automatically keep one reserve item for irregular expenses.
+    if (reserveAnnualMinor != null && reserveAnnualMinor > 0) {
+      final monthly = (reserveAnnualMinor / 12).round();
+      final existing = planItems.where((item) => item.kind == 'reserve').toList();
+      final now = DateTime.now();
+      if (existing.isEmpty) {
+        await _planItems.save(PlanItem(
+          id: newId(),
+          monthKey: monthKey,
+          kind: 'reserve',
+          title: 'Резерв на нерегулярные расходы',
+          plannedMinor: monthly,
+          note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
+          createdAt: now,
+          updatedAt: now,
+        ));
+      } else {
+        await _planItems.save(existing.first.copyWith(
+          plannedMinor: monthly,
+          note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
+          updatedAt: now,
+        ));
+      }
+      planItems = await _planItems.getForMonth(monthKey);
+    }
+
+    // Automatically surface monthly goal contributions in the monthly plan.
+    final savingTitles = planItems
+        .where((item) => item.kind == 'saving')
+        .map((item) => item.title)
+        .toSet();
+    final now = DateTime.now();
+    for (final goal in goals) {
+      if (goal.monthlyContributionMinor <= 0) continue;
+      if (savingTitles.contains(goal.title)) continue;
+      await _planItems.save(PlanItem(
+        id: newId(),
+        monthKey: monthKey,
+        kind: 'saving',
+        title: goal.title,
+        plannedMinor: goal.monthlyContributionMinor,
+        createdAt: now,
+        updatedAt: now,
+      ));
+      savingTitles.add(goal.title);
+    }
+    if (goals.any((g) => g.monthlyContributionMinor > 0)) {
+      planItems = await _planItems.getForMonth(monthKey);
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> addPlanItem(PlanItem item) async {
+    await _planItems.save(item);
+    await _enqueueSync(
+      entityType: 'plan_item',
+      entityId: item.id,
+      operation: 'upsert',
+      payload: item.toJson(),
+    );
+    planItems = await _planItems.getForMonth(selectedMonthKey);
+    notifyListeners();
+  }
+
+  Future<void> updatePlanItem(PlanItem item) async {
+    await _planItems.save(item);
+    await _enqueueSync(
+      entityType: 'plan_item',
+      entityId: item.id,
+      operation: 'upsert',
+      payload: item.toJson(),
+    );
+    planItems = await _planItems.getForMonth(selectedMonthKey);
+    notifyListeners();
+  }
+
+  Future<void> deletePlanItem(String id) async {
+    await _planItems.delete(id);
+    await _enqueueSync(
+      entityType: 'plan_item',
+      entityId: id,
+      operation: 'delete',
+    );
+    planItems = await _planItems.getForMonth(selectedMonthKey);
+    notifyListeners();
+  }
+
+  Map<String, int> averageExpenseByCategory({int monthsBack = 6}) {
+    final now = DateTime.now();
+    final sums = <String, int>{};
+    for (var i = 0; i < monthsBack; i++) {
+      final d = DateTime(now.year, now.month - i, 1);
+      for (final tx in transactions) {
+        if (tx.type != TransactionType.expense) continue;
+        if (tx.date.year != d.year || tx.date.month != d.month) continue;
+        final key = tx.categoryId ?? 'uncategorized';
+        sums[key] = (sums[key] ?? 0) + tx.amountMinor;
+      }
+    }
+    return {
+      for (final entry in sums.entries) entry.key: (entry.value / monthsBack).round(),
+    };
+  }
+
+  MonthlyPlanSummary planSummary(String monthKey) {
+    // Fact income this month
+    final monthParts = monthKey.split('-');
+    final y = int.parse(monthParts[0]);
+    final m = int.parse(monthParts[1]);
+    final factIncome = transactions
+        .where((t) =>
+            t.type == TransactionType.income &&
+            t.date.year == y &&
+            t.date.month == m)
+        .fold<int>(0, (s, t) => s + t.amountMinor);
+    final mandatoryFact = transactions
+        .where((t) =>
+            t.type == TransactionType.expense &&
+            t.date.year == y &&
+            t.date.month == m &&
+            (t.tags.contains('recurring')))
+        .fold<int>(0, (s, t) => s + t.amountMinor);
+    final categoryFact = transactions
+        .where((t) =>
+            t.type == TransactionType.expense &&
+            t.date.year == y &&
+            t.date.month == m &&
+            !t.tags.contains('recurring'))
+        .fold<int>(0, (s, t) => s + t.amountMinor);
+    final List<PlanItem> items = monthKey == selectedMonthKey
+        ? planItems
+        : const <PlanItem>[];
+    // ensure plan items
+    return BudgetCalculator.calculate(
+      planItems: items,
+      factIncome: factIncome,
+      mandatoryFact: mandatoryFact,
+      categoryFact: categoryFact,
+      savingsFact: 0,
+    );
+  }
+
+  Future<void> copyPlanFromPrevious() async {
+    final parts = selectedMonthKey.split('-');
+    final y = int.parse(parts[0]);
+    final m = int.parse(parts[1]);
+    int py = y;
+    int pm = m - 1;
+    if (pm < 1) {
+      pm += 12;
+      py -= 1;
+    }
+    final prevKey = '$py-${pm.toString().padLeft(2, '0')}';
+    final prevItems = await _planItems.getForMonth(prevKey);
+    for (final item in prevItems) {
+      await _planItems.save(PlanItem(
+        id: newId(),
+        monthKey: selectedMonthKey,
+        kind: item.kind,
+        categoryId: item.categoryId,
+        memberId: item.memberId,
+        plannedMinor: item.plannedMinor,
+        title: item.title,
+        note: item.note,
+        sortOrder: item.sortOrder,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ));
+    }
+    planItems = await _planItems.getForMonth(selectedMonthKey);
+    notifyListeners();
+  }
+
+  Future<void> rolloverRemaining() async {
+    final summary = planSummary(selectedMonthKey);
+    final remaining = summary.remainingToSpend;
+    final parts = selectedMonthKey.split('-');
+    final y = int.parse(parts[0]);
+    final m = int.parse(parts[1]);
+    int ny = y;
+    int nm = m + 1;
+    if (nm > 12) {
+      nm -= 12;
+      ny += 1;
+    }
+    final nextKey = '$ny-${nm.toString().padLeft(2, '0')}';
+    await loadPlanForMonth(nextKey);
+    await addPlanItem(PlanItem(
+      id: newId(),
+      monthKey: nextKey,
+      kind: 'income',
+      title: 'Перенос остатка',
+      plannedMinor: remaining,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    ));
+    await loadPlanForMonth(selectedMonthKey);
+  }
+
+  // Loans
+  Future<void> addLoan(Loan loan) async {
+    await _loans.save(loan);
+    await _enqueueSync(
+      entityType: 'loan',
+      entityId: loan.id,
+      operation: 'upsert',
+      payload: loan.toJson(),
+    );
+    loans = [...loans.where((l) => l.id != loan.id), loan];
+    notifyListeners();
+  }
+
+  Future<void> updateLoan(Loan loan) async {
+    await _loans.save(loan);
+    await _enqueueSync(
+      entityType: 'loan',
+      entityId: loan.id,
+      operation: 'upsert',
+      payload: loan.toJson(),
+    );
+    loans = loans.map((l) => l.id == loan.id ? loan : l).toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> deleteLoan(String id) async {
+    await _loans.delete(id);
+    await _enqueueSync(
+      entityType: 'loan',
+      entityId: id,
+      operation: 'delete',
+    );
+    loans = loans.where((l) => l.id != id).toList();
+    notifyListeners();
+  }
+
+  Future<List<LoanPayment>> loanPayments(String id) => _loans.payments(id);
+
+  Future<void> addLoanPayment(LoanPayment payment, Loan updatedLoan) async {
+    await _loans.savePayment(payment);
+    await _enqueueSync(
+      entityType: 'loan_payment',
+      entityId: payment.id,
+      operation: 'upsert',
+      payload: payment.toJson(),
+    );
+    await _loans.save(updatedLoan);
+    await _enqueueSync(
+      entityType: 'loan',
+      entityId: updatedLoan.id,
+      operation: 'upsert',
+      payload: updatedLoan.toJson(),
+    );
+    loans = await _loans.getAll();
+    notifyListeners();
+  }
+
+  // Debts
+  Future<void> addDebt(Debt debt) async {
+    await _debts.save(debt);
+    await ReminderService.scheduleDebtReminder(debt);
+    await _enqueueSync(
+      entityType: 'debt',
+      entityId: debt.id,
+      operation: 'upsert',
+      payload: debt.toJson(),
+    );
+    debts = [...debts.where((d) => d.id != debt.id), debt];
+    notifyListeners();
+  }
+
+  Future<void> updateDebt(Debt debt) async {
+    await _debts.save(debt);
+    await ReminderService.scheduleDebtReminder(debt);
+    await _enqueueSync(
+      entityType: 'debt',
+      entityId: debt.id,
+      operation: 'upsert',
+      payload: debt.toJson(),
+    );
+    debts = debts.map((d) => d.id == debt.id ? debt : d).toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> payDebt(Debt debt, int amountMinor) async {
+    if (amountMinor <= 0) return;
+    final accountId = debt.accountId ?? activeAccounts.firstOrNull?.id;
+    final now = DateTime.now();
+    if (accountId != null) {
+      final tx = FinanceTransaction(
+        id: newId(),
+        type: debt.type == 'iOwe'
+            ? TransactionType.expense
+            : TransactionType.income,
+        amountMinor: amountMinor,
+        accountId: accountId,
+        date: now,
+        note: 'Погашение долга: ${debt.title}',
+        tags: ['debt', 'debt:${debt.id}'],
+        createdAt: now,
+        updatedAt: now,
+      );
+      await addTransaction(tx);
+      if (debt.accountId == null) {
+        await updateDebt(debt.copyWith(accountId: accountId));
+      }
+    }
+
+    final updated = (debt.accountId == null && accountId != null
+            ? debt.copyWith(accountId: accountId)
+            : debt)
+        .copyWith(
+      remainingMinor: (debt.remainingMinor - amountMinor)
+          .clamp(0, debt.remainingMinor),
+      isClosed:
+          (debt.remainingMinor - amountMinor) <= 0,
+      updatedAt: now,
+    );
+    await updateDebt(updated);
+  }
+
+  Future<void> deleteDebt(String id) async {
+    final debt = debts.where((d) => d.id == id).cast<Debt?>().firstOrNull;
+    if (debt != null) _deletedDebts.add(debt);
+    await ReminderService.cancelDebtReminder(id);
+    await _debts.delete(id);
+    await _enqueueSync(
+      entityType: 'debt',
+      entityId: id,
+      operation: 'delete',
+    );
+    debts = debts.where((d) => d.id != id).toList();
+    notifyListeners();
+  }
+
+  // Goals
+  Future<void> addGoal(Goal goal) async {
+    await _goals.save(goal);
+    await _enqueueSync(
+      entityType: 'goal',
+      entityId: goal.id,
+      operation: 'upsert',
+      payload: goal.toJson(),
+    );
+    goals = [...goals.where((g) => g.id != goal.id), goal];
+    notifyListeners();
+  }
+
+  Future<void> updateGoal(Goal goal) async {
+    await _goals.save(goal);
+    await _enqueueSync(
+      entityType: 'goal',
+      entityId: goal.id,
+      operation: 'upsert',
+      payload: goal.toJson(),
+    );
+    goals = goals.map((g) => g.id == goal.id ? goal : g).toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> deleteGoal(String id) async {
+    final goal = goals.where((g) => g.id == id).cast<Goal?>().firstOrNull;
+    if (goal != null) _deletedGoals.add(goal);
+    await _goals.delete(id);
+    await _enqueueSync(
+      entityType: 'goal',
+      entityId: id,
+      operation: 'delete',
+    );
+    goals = goals.where((g) => g.id != id).toList();
+    notifyListeners();
+  }
+
+  bool get canUndoDebtDelete => _deletedDebts.isNotEmpty;
+
+  Future<void> undoLastDebtDelete() async {
+    if (_deletedDebts.isEmpty) return;
+    await addDebt(_deletedDebts.removeLast());
+  }
+
+  bool get canUndoGoalDelete => _deletedGoals.isNotEmpty;
+
+  Future<void> undoLastGoalDelete() async {
+    if (_deletedGoals.isEmpty) return;
+    await addGoal(_deletedGoals.removeLast());
+  }
+
+  Future<void> rebuildBalances() async {
+    final balances = <String, int>{};
+    for (final a in accounts) {
+      balances[a.id] = 0;
+    }
+    final sorted = [...transactions]
+      ..sort((a, b) => a.date.compareTo(b.date));
+    for (final tx in sorted) {
+      if (tx.type == TransactionType.income) {
+        balances[tx.accountId] = (balances[tx.accountId] ?? 0) + tx.amountMinor;
+      } else if (tx.type == TransactionType.expense) {
+        balances[tx.accountId] = (balances[tx.accountId] ?? 0) - tx.amountMinor;
+      } else if (tx.type == TransactionType.transfer) {
+        balances[tx.accountId] = (balances[tx.accountId] ?? 0) - tx.amountMinor;
+        if (tx.toAccountId != null) {
+          balances[tx.toAccountId!] =
+              (balances[tx.toAccountId!] ?? 0) + tx.amountMinor;
+        }
+      }
+    }
+    for (final a in accounts) {
+      await _accounts.save(
+          a.copyWith(balanceMinor: balances[a.id] ?? 0, updatedAt: DateTime.now()));
+    }
+    accounts = accounts
+        .map((a) => a.copyWith(
+            balanceMinor: balances[a.id] ?? a.balanceMinor,
+            updatedAt: DateTime.now()))
+        .toList(growable: false);
+    notifyListeners();
+  }
+
+  Future<void> applyRemoteRows(List<Map<String, Object?>> rows) async {
+    final groups = <String, List<Map<String, Object?>>>{};
+    for (final row in rows) {
+      final key = (row['table'] ??
+              row['entity_type'] ??
+              row['entityType'] ??
+              row['entity'])
+          ?.toString();
+      if (key == null || key.isEmpty) continue;
+      groups.putIfAbsent(key, () => <Map<String, Object?>>[]).add(row);
+    }
+
+    // Load the last shared snapshot for three-way field-level merge.
+    final baseSnapshotRaw = await _syncRepository?.getState('base_snapshot');
+    final baseGroups = <String, Map<String, Map<String, Object?>>>{};
+    if (baseSnapshotRaw != null && baseSnapshotRaw.isNotEmpty) {
+      final baseData =
+          Map<String, dynamic>.from(jsonDecode(baseSnapshotRaw) as Map);
+      _backupGroups(baseData, baseGroups);
+    }
+
+    await _applyAccountRows(groups['accounts'] ?? const [], baseGroups['accounts']);
+    await _applyCategoryRows(groups['categories'] ?? const [], baseGroups['categories']);
+    await _applyBudgetRows(groups['budgets'] ?? const [], baseGroups['budgets']);
+    await _applyRecurringRows(groups['recurring_payments'] ?? const [], baseGroups['recurring_payments']);
+    await _applyMemberRows(groups['members'] ?? const [], baseGroups['members']);
+    await _applyPlanItemRows(groups['plan_items'] ?? const [], baseGroups['plan_items']);
+    await _applyLoanRows(groups['loans'] ?? const [], baseGroups['loans']);
+    await _applyLoanPaymentRows(groups['loan_payments'] ?? const [], baseGroups['loan_payments']);
+    await _applyDebtRows(groups['debts'] ?? const [], baseGroups['debts']);
+    await _applyGoalRows(groups['goals'] ?? const [], baseGroups['goals']);
+    await _applyTransactionRows(groups['transactions'] ?? const [], baseGroups['transactions']);
+
+    await rebuildBalances();
+    notifyListeners();
+  }
+
+  void _backupGroups(
+    Map<String, dynamic> data,
+    Map<String, Map<String, Map<String, Object?>>> target,
+  ) {
+    void collect(String table, dynamic list) {
+      if (list is! List) return;
+      final byId = <String, Map<String, Object?>>{};
+      for (final raw in list) {
+        final map = Map<String, Object?>.from(raw as Map);
+        final id = map['id']?.toString();
+        if (id != null) byId[id] = map;
+      }
+      target[table] = byId;
+    }
+
+    collect('accounts', data['accounts']);
+    collect('categories', data['categories']);
+    collect('members', data['members']);
+    collect('transactions', data['transactions']);
+    collect('budgets', data['budgets']);
+    collect('recurring_payments', data['recurringPayments']);
+    collect('plan_items', data['planItems']);
+    collect('loans', data['loans']);
+    collect('loan_payments', data['loanPayments']);
+    collect('debts', data['debts']);
+    collect('goals', data['goals']);
+  }
+
+
+
+  Future<void> _applyAccountRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final a in accounts) a.id: a};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = Account.fromMap(merged);
+      await _accounts.save(model);
+      accounts = [
+        ...accounts.where((a) => a.id != model.id),
+        model,
+      ];
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyCategoryRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final c in categories) c.id: c};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = Category.fromMap(merged);
+      await _categories.save(model);
+      categories = [
+        ...categories.where((c) => c.id != model.id),
+        model,
+      ];
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyBudgetRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final b in budgets) b.id: b};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = Budget.fromMap(merged);
+      await _budgets.save(model);
+      budgets = [
+        ...budgets.where((b) => b.id != model.id),
+        model,
+      ];
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyRecurringRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final r in recurringPayments) r.id: r};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = RecurringPayment.fromMap(merged);
+      await _recurring.save(model);
+      recurringPayments = [
+        ...recurringPayments.where((r) => r.id != model.id),
+        model,
+      ]..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyMemberRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final m in members) m.id: m};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = Member.fromMap(merged);
+      await _members.save(model);
+      members = [
+        ...members.where((m) => m.id != model.id),
+        model,
+      ];
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyPlanItemRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      PlanItem? local;
+      try {
+        local = planItems.firstWhere((p) => p.id == id);
+      } catch (_) {}
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = PlanItem.fromMap(merged);
+      await _planItems.save(model);
+    }
+    if (selectedMonthKey.isNotEmpty) {
+      planItems = await _planItems.getForMonth(selectedMonthKey);
+    }
+  }
+
+  Future<void> _applyLoanRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final l in loans) l.id: l};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = Loan.fromMap(merged);
+      await _loans.save(model);
+      loans = [
+        ...loans.where((l) => l.id != model.id),
+        model,
+      ];
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyDebtRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final d in debts) d.id: d};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = Debt.fromMap(merged);
+      await _debts.save(model);
+      debts = [
+        ...debts.where((d) => d.id != model.id),
+        model,
+      ];
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyGoalRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final g in goals) g.id: g};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = Goal.fromMap(merged);
+      await _goals.save(model);
+      goals = [
+        ...goals.where((g) => g.id != model.id),
+        model,
+      ];
+      localById[model.id] = model;
+    }
+  }
+
+  Future<void> _applyLoanPaymentRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final localModel = null;
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: localModel?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = LoanPayment.fromMap(merged);
+      await _loans.savePayment(model);
+    }
+  }
+
+  Future<void> _applyTransactionRows(
+    List<Map<String, Object?>> rows, [
+    Map<String, Map<String, Object?>>? baseById,
+  ]) async {
+    final localById = {for (final t in transactions) t.id: t};
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw);
+      final id = row['id']?.toString();
+      if (id == null) continue;
+      final local = localById[id];
+      final merged = SyncConflictResolver.merge3Way(
+        base: baseById?[id],
+        local: local?.toMap() ?? <String, Object?>{},
+        remote: row,
+      );
+      final model = FinanceTransaction.fromMap(merged);
+      await _transactions.save(model);
+      transactions = [
+        ...transactions.where((t) => t.id != model.id),
+        model,
+      ]
+        ..sort((a, b) => b.date.compareTo(a.date));
+      localById[model.id] = model;
+    }
+    await rebuildBalances();
+  }
+
+  bool get canUndoTransactionDelete => _deletedTransactions.isNotEmpty;
+
+  Future<void> undoLastTransactionDelete() async {
+    if (_deletedTransactions.isEmpty) return;
+    final restored = _deletedTransactions.removeLast();
+    await addTransaction(restored);
+  }
+
+  Future<void> _enqueueSync({
+    required String entityType,
+    required String entityId,
+    required String operation,
+    Map<String, dynamic>? payload,
+  }) async {
+    final repo = _syncRepository;
+    if (repo == null) return;
+    try {
+      await repo.enqueue(
+        entityType: entityType,
+        entityId: entityId,
+        operation: operation,
+        payloadJson: payload == null ? null : jsonEncode(payload),
+      );
+    } catch (_) {
+      // Sync queue is best-effort and must not break local operations.
+    }
+  }
+
+  Future<void> mergeFromBackup(Map<String, dynamic> data) async {
+    final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
+    if (version > 3) {
+      throw Exception('Неподдерживаемая версия резервной копии: $version');
+    }
+
+    final toUpsert = <_BackupWrite>[];
+
+    for (final raw in (data['accounts'] as List? ?? const [])) {
+      final item = Account.fromJson(Map<String, dynamic>.from(raw as Map));
+      final existing = accountById(item.id);
+      if (existing == null || item.updatedAt.isAfter(existing.updatedAt)) {
+        toUpsert.add(_BackupWrite('accounts', item.toMap()));
+      }
+    }
+    for (final raw in (data['categories'] as List? ?? const [])) {
+      final item = Category.fromJson(Map<String, dynamic>.from(raw as Map));
+      final existing = categoryById(item.id);
+      final newUpdated = item.updatedAt ?? item.createdAt;
+      final existingUpdated = existing == null
+          ? null
+          : (existing.updatedAt ?? existing.createdAt);
+      if (existing == null ||
+          (existingUpdated != null && newUpdated.isAfter(existingUpdated))) {
+        toUpsert.add(_BackupWrite('categories', item.toMap()));
+      }
+    }
+    for (final raw in (data['transactions'] as List? ?? const [])) {
+      final item =
+          FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('transactions', item.toMap()));
+    }
+    for (final raw in (data['budgets'] as List? ?? const [])) {
+      final item = Budget.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('budgets', item.toMap()));
+    }
+    for (final raw in (data['recurringPayments'] as List? ?? const [])) {
+      final item =
+          RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('recurring_payments', item.toMap()));
+    }
+    for (final raw in (data['planItems'] as List? ??
+        (data['plan_items'] as List? ?? const []))) {
+      final item = PlanItem.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('plan_items', item.toMap()));
+    }
+    for (final raw in (data['members'] as List? ?? const [])) {
+      final item = Member.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('members', item.toMap()));
+    }
+    for (final raw in (data['loans'] as List? ?? const [])) {
+      final item = Loan.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('loans', item.toMap()));
+    }
+    for (final raw in (data['loanPayments'] as List? ??
+        (data['loan_payments'] as List? ?? const []))) {
+      final item =
+          LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('loan_payments', item.toMap()));
+    }
+    for (final raw in (data['debts'] as List? ?? const [])) {
+      final item = Debt.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('debts', item.toMap()));
+    }
+    for (final raw in (data['goals'] as List? ?? const [])) {
+      final item = Goal.fromJson(Map<String, dynamic>.from(raw as Map));
+      toUpsert.add(_BackupWrite('goals', item.toMap()));
+    }
+
+    // One transaction: either all rows upserted or none.
+    await _db.transaction((txn) async {
+      for (final write in toUpsert) {
+        await txn.insert(
+          write.table,
+          write.values,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+
+    await rebuildBalances();
+    await load();
+  }
+
+  Map<String, dynamic> backupData() => {
+        'schemaVersion': 3,
+        'app': 'finance',
+        'exportedAt': DateTime.now().toIso8601String(),
+        'accounts': accounts.map((a) => a.toJson()).toList(),
+        'categories': categories.map((c) => c.toJson()).toList(),
+        'transactions': transactions.map((t) => t.toJson()).toList(),
+        'budgets': budgets.map((b) => b.toJson()).toList(),
+        'recurringPayments':
+            recurringPayments.map((r) => r.toJson()).toList(),
+        'planItems': planItems.map((p) => p.toJson()).toList(),
+        'members': members.map((m) => m.toJson()).toList(),
+        'loans': loans.map((l) => l.toJson()).toList(),
+        'loanPayments': [], // populated by loanPayments() only when requested
+        'debts': debts.map((d) => d.toJson()).toList(),
+        'goals': goals.map((g) => g.toJson()).toList(),
+      };
+
+  Future<void> restoreFromBackup(Map<String, dynamic> data) async {
+    final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
+    if (version > 3) {
+      throw Exception('Неподдерживаемая версия резервной копии: $version');
+    }
+
+    // Flatten models now; perform writes in one transaction.
+    final writes = <_BackupWrite>[
+      ...((data['accounts'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'accounts',
+                Account.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+      ...((data['categories'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'categories',
+                Category.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+      ...((data['members'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'members',
+                Member.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+      ...((data['transactions'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'transactions',
+                FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map))
+                    .toMap(),
+              ))),
+      ...((data['budgets'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'budgets',
+                Budget.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+      ...((data['recurringPayments'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'recurring_payments',
+                RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map))
+                    .toMap(),
+              ))),
+      ...((data['planItems'] as List? ??
+              (data['plan_items'] as List? ?? const []))
+          .map((raw) => _BackupWrite(
+                'plan_items',
+                PlanItem.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+      ...((data['loans'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'loans',
+                Loan.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+      ...((data['loanPayments'] as List? ??
+              (data['loan_payments'] as List? ?? const []))
+          .map((raw) => _BackupWrite(
+                'loan_payments',
+                LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map))
+                    .toMap(),
+              ))),
+      ...((data['debts'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'debts',
+                Debt.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+      ...((data['goals'] as List? ?? const [])
+          .map((raw) => _BackupWrite(
+                'goals',
+                Goal.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+              ))),
+    ];
+
+    try {
+      await _db.transaction((txn) async {
+        // Clear all app tables.
+        final tables = <String>[
+          'loan_payments',
+          'loans',
+          'debts',
+          'goals',
+          'plan_items',
+          'recurring_payments',
+          'budgets',
+          'transactions',
+          'categories',
+          'accounts',
+          'members',
+        ];
+        for (final table in tables) {
+          await txn.delete(table);
+        }
+        for (final write in writes) {
+          await txn.insert(
+            write.table,
+            write.values,
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+      });
+    } catch (e) {
+      throw Exception('Восстановление резервной копии отменено: $e');
+    }
+
+    await rebuildBalances();
+    await load();
+  }
+
+  // Helpers for reports
+  List<FinanceTransaction> transactionsForMonth(DateTime month) {
+    return transactions.where((t) {
+      return t.date.year == month.year && t.date.month == month.month;
+    }).toList();
+  }
+
+  int expensesForMonth(DateTime month, {String? categoryId}) {
+    return transactions
+        .where((t) =>
+            t.type == TransactionType.expense &&
+            t.date.year == month.year &&
+            t.date.month == month.month &&
+            (categoryId == null || t.categoryId == categoryId))
+        .fold(0, (s, t) => s + t.amountMinor);
+  }
+
+  int incomeForMonth(DateTime month, {String? categoryId}) {
+    return transactions
+        .where((t) =>
+            t.type == TransactionType.income &&
+            t.date.year == month.year &&
+            t.date.month == month.month &&
+            (categoryId == null || t.categoryId == categoryId))
+        .fold(0, (s, t) => s + t.amountMinor);
+  }
+
+  Map<String, int> expenseByCategory(DateTime month) {
+    final map = <String, int>{};
+    for (final t in transactions.where((t) =>
+        t.type == TransactionType.expense &&
+        t.date.year == month.year &&
+        t.date.month == month.month)) {
+      final key = t.categoryId ?? 'uncategorized';
+      map[key] = (map[key] ?? 0) + t.amountMinor;
+    }
+    return map;
+  }
+
+  List<MapEntry<DateTime, ({int income, int expense})>> monthlyTotals(
+      int monthsBack) {
+    final now = DateTime.now();
+    final result = <MapEntry<DateTime, ({int income, int expense})>>[];
+    for (var i = monthsBack - 1; i >= 0; i--) {
+      final d = DateTime(now.year, now.month - i, 1);
+      result.add(MapEntry(d, (
+        income: incomeForMonth(d),
+        expense: expensesForMonth(d),
+      )));
+    }
+    return result;
+  }
+
+  // Budget progress for month
+  int spentForBudget(Budget b) {
+    final key = b.periodKey; // YYYY-MM
+    DateTime month;
+    try {
+      final parts = key.split('-');
+      month = DateTime(int.parse(parts[0]), int.parse(parts[1]), 1);
+    } catch (_) {
+      final now = DateTime.now();
+      month = DateTime(now.year, now.month, 1);
+    }
+    if (b.categoryId == null) {
+      return expensesForMonth(month);
+    }
+    return expensesForMonth(month, categoryId: b.categoryId);
+  }
+}
+
+
+class _BackupWrite {
+  const _BackupWrite(this.table, this.values);
+  final String table;
+  final Map<String, Object?> values;
+}

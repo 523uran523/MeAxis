@@ -1,3 +1,5 @@
+import 'package:meaxis/data/models/plan_item.dart';
+
 // Free Balance Calculator: "Свободно до конца месяца"
 // Formula: Свободно = Баланс на счетах + Доходы по плану до конца месяца - Обязательные расходы до конца месяца
 
@@ -53,12 +55,5 @@ class PlanMonthSummary {
   });
 }
 
-// Stub for PlanItem model (will be filled during migration)
-class PlanItem {
-  String? monthKey;
-  String? kind;
-  int? plannedMinor;
-  int? actualMinor;
-
-  PlanItem({this.monthKey, this.kind, this.plannedMinor, this.actualMinor});
-}
+// Use the real Finance PlanItem data model.
+import 'package:meaxis/data/models/plan_item.dart';

@@ -1,0 +1,155 @@
+import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../app/ui.dart';
+import '../../core/utils/app_utils.dart';
+import '../../data/models/category.dart';
+import '../../state/finance_store.dart';
+
+class CategoryFormScreen extends StatefulWidget {
+  const CategoryFormScreen({super.key, this.category});
+
+  final Category? category;
+
+  @override
+  State<CategoryFormScreen> createState() => _CategoryFormScreenState();
+}
+
+class _CategoryFormScreenState extends State<CategoryFormScreen> {
+  late final TextEditingController _nameController;
+  late CategoryType _type;
+  late int _color;
+
+  static const _colors = [
+    0xFFFF3B30,
+    0xFFFF9500,
+    0xFFFFCC00,
+    0xFF34C759,
+    0xFF007AFF,
+    0xFF5856D6,
+    0xFFAF52DE,
+    0xFFFF2D55,
+    0xFF8E8E93,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final c = widget.category;
+    _nameController = TextEditingController(text: c?.name ?? '');
+    _type = c?.type ?? CategoryType.expense;
+    _color = c?.color ?? _colors.first;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return CupertinoPageScaffold(
+      backgroundColor: colors.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(widget.category == null
+            ? 'Новая категория'
+            : 'Редактировать'),
+        backgroundColor: colors.bar,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          child: const Text('Сохранить'),
+          onPressed: () => _save(context),
+        ),
+      ),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            AppCard(
+              child: CupertinoTextField(
+                controller: _nameController,
+                placeholder: 'Название',
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                decoration: const BoxDecoration(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppCard(
+              child: CupertinoSlidingSegmentedControl<CategoryType>(
+                groupValue: _type,
+                onValueChanged: (v) {
+                  if (v != null) setState(() => _type = v);
+                },
+                children: const {
+                  CategoryType.expense: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      child: Text('Расход')),
+                  CategoryType.income: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      child: Text('Доход')),
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            SectionLabel('Цвет'),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: _colors
+                  .map((c) => GestureDetector(
+                        onTap: () => setState(() => _color = c),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: Color(c),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _color == c
+                                  ? colors.label
+                                  : colors.separator,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ))
+                  .toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save(BuildContext context) async {
+    final store = context.read<FinanceStore>();
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      await showAppAlert(context, title: 'Введите название');
+      return;
+    }
+    final now = DateTime.now();
+    final cat = Category(
+      id: widget.category?.id ?? newId(),
+      name: name,
+      type: _type,
+      color: _color,
+      isDefault: widget.category?.isDefault ?? false,
+      createdAt: widget.category?.createdAt ?? now,
+    );
+    if (widget.category == null) {
+      await store.addCategory(cat);
+    } else {
+      await store.updateCategory(cat);
+    }
+    if (context.mounted) Navigator.of(context).pop();
+  }
+}

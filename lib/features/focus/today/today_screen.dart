@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../state/focus_store.dart';
-import '../../../data/models/task.dart';
-import '../../../utils/date_utils.dart';
+import 'package:meaxis/state/focus_store.dart';
+import 'package:meaxis/state/focus_store_today.dart';
+import 'package:meaxis/data/models/task.dart';
+
+extension _TaskPriority on Task {
+  bool get isHigh =>
+      priority == TaskPriority.high || priority == TaskPriority.urgent;
+}
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -14,6 +19,8 @@ class TodayScreen extends StatelessWidget {
     required Function(Task) onTaskTap,
   }) {
     if (tasks.isEmpty) return const SizedBox.shrink();
+
+    final store = context.read<FocusStore>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,24 +42,19 @@ class TodayScreen extends StatelessWidget {
               elevation: 1,
               child: ListTile(
                 leading: Checkbox(
-                  value: task.status == 'done',
+                  value: task.status == TaskStatus.done,
                   onChanged: (value) {
-                    context.read<FocusStore>().toggleTaskStatus(task.id, value);
+                    if (value == true) {
+                      store.completeTask(task);
+                    }
                   },
                 ),
                 title: Text(task.title),
-                subtitle: task.description != null ? Text(task.description!) : null,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (task.priority != null && task.priority! > 1)
-                      Icon(
-                        Icons.priority_high,
-                        color: Colors.red,
-                        size: 16,
-                      ),
-                  ],
-                ),
+                subtitle: task.description.isNotEmpty ? Text(task.description) : null,
+                trailing: (task.priority == TaskPriority.high ||
+                        task.priority == TaskPriority.urgent)
+                    ? const Icon(Icons.priority_high, color: Colors.red, size: 16)
+                    : null,
                 onTap: () => onTaskTap(task),
               ),
             ),
@@ -71,7 +73,6 @@ class TodayScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // РАЗДЕЛ 1: Просроченные (красная верхняя полоса)
           if (store.overdueTasks.isNotEmpty)
             Container(
               color: Colors.red.shade50,
@@ -79,48 +80,42 @@ class TodayScreen extends StatelessWidget {
                 context: context,
                 title: '⚠️ Просроченные',
                 tasks: store.overdueTasks,
-                onTaskTap: (task) =>
-                    Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
+                onTaskTap: (task) => Navigator.of(context).pushNamed(
+                  '/task-detail',
+                  arguments: task.id,
+                ),
               ),
             ),
 
-          // РАЗДЕЛ 2: Сегодня (главное)
           _buildSection(
             context: context,
             title: '📅 Сегодня',
             tasks: store.todayTasks,
-            onTaskTap: (task) =>
-                Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
+            onTaskTap: (task) => Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
           ),
 
-          // РАЗДЕЛ 3: Без даты (но приоритетные)
           if (store.noDueDateTasks.isNotEmpty)
             _buildSection(
               context: context,
               title: '📌 Без срока',
-              tasks: store.noDueDateTasks.take(5).toList(),
-              onTaskTap: (task) =>
-                  Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
+              tasks: store.noDueDateTasks,
+              onTaskTap: (task) => Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
             ),
 
-          // РАЗДЕЛ 4: Рутины (привычки на сегодня)
           if (store.todayRoutines.isNotEmpty)
             _buildSection(
               context: context,
               title: '🔄 Привычки',
               tasks: store.todayRoutines,
-              onTaskTap: (task) =>
-                  Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
+              onTaskTap: (task) => Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
             ),
 
-          // РАЗДЕЛ 5: Завтра (для планирования)
           if (store.tomorrowTasks.isNotEmpty)
             _buildSection(
               context: context,
               title: '➡️ Завтра',
-              tasks: store.tomorrowTasks.take(3).toList(),
-              onTaskTap: (task) =>
-                  Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
+              tasks: store.tomorrowTasks,
+              onTaskTap: (task) => Navigator.of(context).pushNamed('/task-detail', arguments: task.id),
             ),
 
           const SizedBox(height: 20),
