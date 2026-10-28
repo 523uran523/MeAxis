@@ -36,10 +36,10 @@ void main() {
 
     test('getPlanMonthData собирает корректные суммы', () {
       final planItems = [
-        PlanItem(monthKey: '2026-10', kind: 'income', plannedMinor: 1000000, actualMinor: 1000000),
-        PlanItem(monthKey: '2026-10', kind: 'mandatory', plannedMinor: 500000, actualMinor: 500000),
-        PlanItem(monthKey: '2026-10', kind: 'categoryLimit', plannedMinor: 300000, actualMinor: 300000),
-        PlanItem(monthKey: '2026-11', kind: 'income', plannedMinor: 999, actualMinor: 999), // другой месяц
+        PlanItem(id: '1', monthKey: '2026-10', kind: 'income', plannedMinor: 1000000, actualMinor: 1000000, createdAt: DateTime(2026), updatedAt: DateTime(2026)),
+        PlanItem(id: '2', monthKey: '2026-10', kind: 'mandatory', plannedMinor: 500000, actualMinor: 500000, createdAt: DateTime(2026), updatedAt: DateTime(2026)),
+        PlanItem(id: '3', monthKey: '2026-10', kind: 'categoryLimit', plannedMinor: 300000, actualMinor: 300000, createdAt: DateTime(2026), updatedAt: DateTime(2026)),
+        PlanItem(id: '4', monthKey: '2026-11', kind: 'income', plannedMinor: 999, actualMinor: 999, createdAt: DateTime(2026), updatedAt: DateTime(2026)), // другой месяц
       ];
 
       final result = FreeBalanceCalculator.getPlanMonthData(

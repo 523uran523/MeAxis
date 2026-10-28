@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../state/finance_store.dart';
 import '../../../core/calculators/free_balance_calculator.dart';
-import '../../../core/utils/format_money.dart';
+import '../../../core/utils/app_utils.dart';
 
 /// Widget показывает "Свободно до конца месяца" на главном экране
 class FreeBalanceWidget extends StatefulWidget {
@@ -192,7 +192,6 @@ class FreeBalanceDetailsSheet extends StatelessWidget {
           const SizedBox(height: 20),
           ElevatedButton(
             onPressed: () => Navigator.pop(context),
-            isScrollControlled: true,
             child: const Text('Ясно'),
           ),
         ],

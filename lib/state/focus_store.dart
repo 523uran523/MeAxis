@@ -11,7 +11,7 @@ import '../data/models/subtask.dart';
 import '../data/models/tag.dart';
 import '../data/models/task.dart';
 import '../data/models/task_reminder.dart';
-import '../data/repositories/goal_repository.dart';
+import '../data/repositories/focus_goal_repository.dart';
 import '../data/repositories/habit_repository.dart';
 import '../data/models/habit.dart';
 import '../data/repositories/project_repository.dart';
@@ -25,7 +25,7 @@ import 'settings_controller.dart';
 class FocusStore extends ChangeNotifier {
   FocusStore(this._appDatabase, this.settings) {
     _sessionRepository = SessionRepository(_appDatabase.database);
-    _goalRepository = GoalRepository(_appDatabase.database);
+    _goalRepository = FocusGoalRepository(_appDatabase.database);
     _taskRepository = TaskRepository(_appDatabase.database);
     _subtaskRepository = SubtaskRepository(_appDatabase.database);
     _tagRepository = TagRepository(_appDatabase.database);
@@ -38,7 +38,7 @@ class FocusStore extends ChangeNotifier {
   final SettingsController settings;
 
   late final SessionRepository _sessionRepository;
-  late final GoalRepository _goalRepository;
+  late final FocusGoalRepository _goalRepository;
   late final TaskRepository _taskRepository;
   late final SubtaskRepository _subtaskRepository;
   late final TagRepository _tagRepository;

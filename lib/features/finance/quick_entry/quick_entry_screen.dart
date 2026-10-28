@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../state/finance_store.dart';
-import '../../../data/models/transaction.dart';
-import '../../../data/models/account.dart';
-import '../../../data/models/category.dart';
-import '../../../core/utils/format_money.dart';
+import '../../../state/finance_store_methods.dart';
+import 'package:meaxis/data/models/transaction.dart';
+import 'package:meaxis/data/models/account.dart';
+import 'package:meaxis/data/models/category.dart';
+import '../../../core/utils/app_utils.dart';
 
 class QuickEntrySheet extends StatefulWidget {
   const QuickEntrySheet({super.key});
@@ -62,14 +63,16 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       return;
     }
 
-    final transaction = Transaction(
+    final transaction = FinanceTransaction(
       id: newId(),
-      type: 'expense',
+      type: TransactionType.expense,
       amountMinor: amount,
       categoryId: _selectedCategoryId!,
       accountId: _selectedAccountId!,
       date: _selectedDate,
       note: '',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
     );
 
     await store.addTransaction(transaction);
@@ -233,3 +236,4 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     );
   }
 }
+

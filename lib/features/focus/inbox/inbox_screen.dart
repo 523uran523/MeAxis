@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../state/focus_store.dart';
+import '../../../core/utils/app_utils.dart';
 import '../../../data/models/task.dart';
 
 class InboxScreen extends StatefulWidget {
@@ -27,7 +28,7 @@ class _InboxScreenState extends State<InboxScreen> {
     super.dispose();
   }
 
-  void _addInboxTask(BuildContext context, FocusStore store) {
+  Future<void> _addInboxTask(BuildContext context, FocusStore store) async {
     if (_taskController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Напиши задачу')),
@@ -35,22 +36,12 @@ class _InboxScreenState extends State<InboxScreen> {
       return;
     }
 
-    final task = Task(
-      id: newId(),
+    await store.createTask(
       title: _taskController.text.trim(),
-      description: null,
-      status: 'queue',
-      priority: 1,
-      deadline: null,
       projectId: null,
-      tags: [],
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-      deletedAt: null,
-      archived: false,
+      deadlineAt: null,
+      description: '',
     );
-
-    store.addTask(task);
 
     _taskController.clear();
 
@@ -64,7 +55,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
   Future<void> _showPlanDialog(BuildContext context, FocusStore store, Task task) async {
     _selectedProjectId = task.projectId;
-    _selectedDate = task.deadline;
+    _selectedDate = task.deadlineAt;
 
     await showDialog(
       context: context,
@@ -169,7 +160,7 @@ class _InboxScreenState extends State<InboxScreen> {
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
-                    onPressed: () => _addInboxTask(context, store),
+                    onPressed: () { _addInboxTask(context, store); },
                     icon: const Icon(Icons.add),
                     label: const Text('Добавить'),
                   ),
@@ -278,7 +269,7 @@ class _InboxScreenState extends State<InboxScreen> {
                               if (value == 'plan') {
                                 _showPlanDialog(context, store, task);
                               } else if (value == 'achieve') {
-                                store.completeTask(task);
+                                store.moveTaskStatus(task.id, TaskStatus.done);
                               } else if (value == 'delete') {
                                 store.deleteTask(task.id);
                               }

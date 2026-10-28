@@ -1,28 +1,17 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
-enum AppInterfaceMode { simple, standard, advanced }
-
-extension AppInterfaceModeLabel on AppInterfaceMode {
-  String get label => switch (this) {
-        AppInterfaceMode.simple => 'Простой',
-        AppInterfaceMode.standard => 'Стандарт',
-        AppInterfaceMode.advanced => 'Расширенный',
-      };
-}
+import '../data/models/category_rule.dart';
 
 enum AppThemeMode { system, light, dark }
 
 extension AppThemeModeLabel on AppThemeMode {
   String get label => switch (this) {
         AppThemeMode.system => 'Системная',
-        AppThemeMode.light => 'Светлая',
-        AppThemeMode.dark => 'Тёмная',
-      };
-
-  String get shortLabel => switch (this) {
-        AppThemeMode.system => 'Система',
         AppThemeMode.light => 'Светлая',
         AppThemeMode.dark => 'Тёмная',
       };
@@ -34,39 +23,22 @@ class SettingsController extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   static const _themeKey = 'theme_mode';
-  static const _interfaceModeKey = 'interface_mode';
   static const _onboardingKey = 'onboarding_done';
-  static const _pendingQuickAddKey = 'pending_quick_add';
-  static const _pendingQuickAddTextKey = 'pending_quick_add_text';  static const _reminderEnabledKey = 'reminder_enabled';
+  static const _lockEnabledKey = 'app_lock_enabled';
+  static const _lockPinKey = 'app_lock_pin_hash';
+  static const _biometricEnabledKey = 'biometric_enabled';
+  static const _reminderEnabledKey = 'reminder_enabled';
   static const _reminderHourKey = 'reminder_hour';
   static const _reminderMinuteKey = 'reminder_minute';
-  static const _dndEnabledKey = 'dnd_enabled';
-  static const _autoBackupEnabledKey = 'auto_backup_enabled';
-  static const _autoBackupHourKey = 'auto_backup_hour';
-
-  @visibleForTesting
-  static Future<SettingsController> forTest() async {
-    // ignore: invalid_use_of_visible_for_testing_member
-    SharedPreferences.setMockInitialValues({});
-    return SettingsController._(await SharedPreferences.getInstance());
-  }
+  static const _currencyKey = 'default_currency';
+  static const _categoryRulesKey = 'category_rules';
+  static const _familyPassphraseKey = 'family_passphrase';
+  static const _lastAutoBackupKey = 'last_auto_backup_ms';
+  static const _exchangeRatesKey = 'exchange_rates';
 
   static Future<SettingsController> load() async {
     tzdata.initializeTimeZones();
     return SettingsController._(await SharedPreferences.getInstance());
-  }
-
-  AppInterfaceMode get interfaceMode {
-    final raw = _prefs.getString(_interfaceModeKey);
-    return AppInterfaceMode.values.firstWhere(
-      (mode) => mode.name == raw,
-      orElse: () => AppInterfaceMode.simple,
-    );
-  }
-
-  Future<void> setInterfaceMode(AppInterfaceMode mode) async {
-    await _prefs.setString(_interfaceModeKey, mode.name);
-    notifyListeners();
   }
 
   AppThemeMode get themeMode {
@@ -82,9 +54,21 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get onboardingDone => _prefs.getBool(_onboardingKey) ?? false;
+
+  Future<void> resetOnboarding() async {
+    await _prefs.setBool(_onboardingKey, false);
+    notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    await _prefs.setBool(_onboardingKey, true);
+    notifyListeners();
+  }
+
   bool get reminderEnabled => _prefs.getBool(_reminderEnabledKey) ?? false;
 
-  int get reminderHour => _prefs.getInt(_reminderHourKey) ?? 20;
+  int get reminderHour => _prefs.getInt(_reminderHourKey) ?? 9;
 
   int get reminderMinute => _prefs.getInt(_reminderMinuteKey) ?? 0;
 
@@ -95,48 +79,129 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get dndEnabled => _prefs.getBool(_dndEnabledKey) ?? false;
+  String get defaultCurrency => _prefs.getString(_currencyKey) ?? 'RUB';
 
-  Future<void> setDndEnabled(bool value) async {
-    await _prefs.setBool(_dndEnabledKey, value);
+  Future<void> setDefaultCurrency(String currency) async {
+    await _prefs.setString(_currencyKey, currency);
     notifyListeners();
   }
 
-  bool get autoBackupEnabled => _prefs.getBool(_autoBackupEnabledKey) ?? true;
+  static const _reserveAnnualKey = 'reserve_annual_minor';
 
-  int get autoBackupHour => _prefs.getInt(_autoBackupHourKey) ?? 2;
+  int get reserveAnnualMinor => _prefs.getInt(_reserveAnnualKey) ?? 0;
 
-  Future<void> setAutoBackupEnabled(bool value) async {
-    await _prefs.setBool(_autoBackupEnabledKey, value);
-    notifyListeners();
-  }
-
-  Future<void> setAutoBackupHour(int hour) async {
-    await _prefs.setInt(_autoBackupHourKey, hour.clamp(0, 23));
-    notifyListeners();
-  }
-
-  bool get pendingQuickAdd => _prefs.getBool(_pendingQuickAddKey) ?? false;
-  String? get pendingQuickAddText => _prefs.getString(_pendingQuickAddTextKey);
-
-  Future<void> setPendingQuickAddText(String? value) async {
-    if (value == null || value.isEmpty) {
-      await _prefs.remove(_pendingQuickAddTextKey);
+  Future<void> setReserveAnnual(int amount) async {
+    if (amount <= 0) {
+      await _prefs.remove(_reserveAnnualKey);
     } else {
-      await _prefs.setString(_pendingQuickAddTextKey, value);
+      await _prefs.setInt(_reserveAnnualKey, amount);
+    }
+    notifyListeners();
+  }
+
+  List<CategoryRule> get categoryRules =>
+      CategoryRule.decodeList(_prefs.getString(_categoryRulesKey));
+
+  Future<void> addCategoryRule(String keyword, String categoryId) async {
+    final rules = categoryRules.toList();
+    rules.add(CategoryRule(keyword: keyword.trim(), categoryId: categoryId));
+    await _prefs.setString(_categoryRulesKey, CategoryRule.encodeList(rules));
+    notifyListeners();
+  }
+
+  Future<void> removeCategoryRuleAt(int index) async {
+    final rules = categoryRules.toList();
+    if (index < 0 || index >= rules.length) return;
+    rules.removeAt(index);
+    await _prefs.setString(_categoryRulesKey, CategoryRule.encodeList(rules));
+    notifyListeners();
+  }
+
+  String? get familyPassphrase => _prefs.getString(_familyPassphraseKey);
+
+  Future<void> setFamilyPassphrase(String? value) async {
+    if (value == null || value.trim().isEmpty) {
+      await _prefs.remove(_familyPassphraseKey);
+    } else {
+      await _prefs.setString(_familyPassphraseKey, value.trim());
+    }
+    notifyListeners();
+  }
+
+  bool get lockEnabled => _prefs.getBool(_lockEnabledKey) ?? false;
+
+  String? get _pinHash => _prefs.getString(_lockPinKey);
+
+  bool get hasPin => _pinHash != null;
+
+  bool get biometricEnabled => _prefs.getBool(_biometricEnabledKey) ?? false;
+
+  Future<void> setBiometricEnabled(bool value) async {
+    await _prefs.setBool(_biometricEnabledKey, value);
+    notifyListeners();
+  }
+
+  bool verifyPin(String pin) {
+    if (_pinHash == null) return false;
+    final hash = sha256.convert(utf8.encode(pin)).toString();
+    return hash == _pinHash;
+  }
+
+  Future<void> setPin(String pin) async {
+    final hash = sha256.convert(utf8.encode(pin)).toString();
+    await _prefs.setString(_lockPinKey, hash);
+    await _prefs.setBool(_lockEnabledKey, true);
+    notifyListeners();
+  }
+
+  Future<void> disableLock() async {
+    await _prefs.remove(_lockPinKey);
+    await _prefs.setBool(_lockEnabledKey, false);
+    notifyListeners();
+  }
+
+  DateTime? get lastAutoBackupAt {
+    final raw = _prefs.getInt(_lastAutoBackupKey);
+    if (raw == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(raw);
+  }
+
+  Future<void> markAutoBackupNow() async {
+    await _prefs.setInt(_lastAutoBackupKey, DateTime.now().millisecondsSinceEpoch);
+    notifyListeners();
+  }
+
+  Map<String, double> get exchangeRates {
+    final defaults = <String, double>{
+      'RUB': 1.0,
+      'USD': 90.0,
+      'EUR': 98.0,
+    };
+    final raw = _prefs.getString(_exchangeRatesKey);
+    if (raw == null || raw.trim().isEmpty) return defaults;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final result = Map<String, double>.from(defaults);
+      decoded.forEach((key, value) {
+        final rate = (value as num?)?.toDouble();
+        if (rate != null && rate > 0) result[key] = rate;
+      });
+      result['RUB'] = 1.0;
+      return result;
+    } catch (_) {
+      return defaults;
     }
   }
 
-  Future<void> clearPendingQuickAdd() async {
-    await _prefs.remove(_pendingQuickAddKey);
-    await _prefs.remove(_pendingQuickAddTextKey);
-    notifyListeners();
-  }
-
-  bool get onboardingDone => _prefs.getBool(_onboardingKey) ?? false;
-
-  Future<void> completeOnboarding() async {
-    await _prefs.setBool(_onboardingKey, true);
+  Future<void> setExchangeRate(String currency, double rate) async {
+    final rates = Map<String, double>.from(exchangeRates);
+    if (rate <= 0) {
+      rates.remove(currency);
+    } else {
+      rates[currency] = rate;
+    }
+    rates['RUB'] = 1.0;
+    await _prefs.setString(_exchangeRatesKey, jsonEncode(rates));
     notifyListeners();
   }
 }
