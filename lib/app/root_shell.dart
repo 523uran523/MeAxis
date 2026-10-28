@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../features/onboarding/onboarding_sheet.dart';
+import '../features/focus/today/today_screen.dart';
 import '../features/monthly_plan/monthly_plan_screen.dart';
 import '../features/accounts/accounts_screen.dart';
 import '../features/reports/reports_screen.dart';
@@ -33,6 +34,11 @@ class _RootShellState extends State<RootShell> {
       icon: CupertinoIcons.creditcard,
       label: 'Счета',
       screen: AccountsScreen(),
+    ),
+    _RootDestination(
+      icon: CupertinoIcons.alarm,
+      label: 'Фокус',
+      screen: TodayScreen(),
     ),
     _RootDestination(
       icon: CupertinoIcons.chart_bar,
