@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'app/app.dart';
@@ -14,6 +16,7 @@ import 'core/yandex/yandex_oauth_service.dart';
 import 'data/app_database.dart';
 import 'data/repositories/sync_repository.dart';
 import 'state/finance_store.dart';
+import 'state/focus_store.dart';
 import 'state/settings_controller.dart';
 
 Future<void> main() async {
@@ -56,15 +59,27 @@ Future<void> main() async {
   await syncService.initialize();
 
   final store = FinanceStore(database, syncRepository: syncRepository);
+  final focusStore = FocusStore(database, settings);
   transport.backupProvider = () async => store.backupData();
   syncService.onRemoteRows = store.applyRemoteRows;
   await store.load();
+  await focusStore.load();
   await store.processRecurring();
 
-  runApp(FinanceApp(
-    store: store,
-    settings: settings,
-    syncRepository: syncRepository,
-    syncService: syncService,
-  ));
+  runApp(
+    Provider<Database>.value(
+      value: database.database,
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: focusStore),
+        ],
+        child: FinanceApp(
+          store: store,
+          settings: settings,
+          syncRepository: syncRepository,
+          syncService: syncService,
+        ),
+      ),
+    ),
+  );
 }

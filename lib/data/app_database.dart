@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'focus_tables.dart';
 
 class AppDatabase {
   AppDatabase._(this.database);
@@ -21,6 +22,7 @@ class AppDatabase {
       onUpgrade: _upgradeSchema,
     );
 
+    await ensureFocusTables(database);
     return AppDatabase._(database);
   }
 
@@ -452,3 +454,4 @@ class AppDatabase {
 
   Future<void> close() => database.close();
 }
+
