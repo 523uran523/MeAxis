@@ -1,0 +1,41 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pubspec.lock
+
+# Build outputs
+/build/
+/ios/Flutter/ephemeral/
+/ios/Pods/
+/ios/Podfile.lock
+/macos/Flutter/ephemeral/
+/windows/flutter/ephemeral/
+/android/build/
+/android/app/build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Misc
+.DS_Store
+*.log
+*.pyc
+__pycache__/
+
+# Generated files
+*.g.dart
+*.freezed.dart
+*.config.dart
+coverage/
+
+# Secrets / local config
+*.env
+secrets.dart
+.env.local
