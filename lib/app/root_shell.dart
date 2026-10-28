@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../features/onboarding/onboarding_sheet.dart';
 import '../features/focus/today/today_screen.dart';
+import '../features/meaxis/unified_goals_screen.dart';
 import '../features/monthly_plan/monthly_plan_screen.dart';
 import '../features/accounts/accounts_screen.dart';
 import '../features/reports/reports_screen.dart';
@@ -44,6 +45,11 @@ class _RootShellState extends State<RootShell> {
       icon: CupertinoIcons.chart_bar,
       label: 'Отчёты',
       screen: ReportsScreen(),
+    ),
+    _RootDestination(
+      icon: CupertinoIcons.compass,
+      label: 'ReadyGoals',
+      screen: UnifiedGoalsScreen(),
     ),
     _RootDestination(
       icon: CupertinoIcons.gear,
