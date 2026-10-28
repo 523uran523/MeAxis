@@ -1,0 +1,26 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../models/member.dart';
+
+class MemberRepository {
+  MemberRepository(this._db);
+  final Database _db;
+
+  Future<List<Member>> getAll() async {
+    final rows = await _db.query('members',
+        where: 'deleted_at IS NULL', orderBy: 'created_at ASC');
+    return rows.map(Member.fromMap).toList();
+  }
+
+  Future<void> save(Member member) async {
+    await _db.insert('members', member.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> delete(String id) async {
+    await _db.update('members', {'deleted_at': DateTime.now().millisecondsSinceEpoch},
+        where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteAll() async => _db.delete('members');
+}
