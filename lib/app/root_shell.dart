@@ -51,7 +51,7 @@ class _RootShellState extends State<RootShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showFinanceOnboarding(context);
+      showMeAxisOnboarding(context);
     });
   }
 

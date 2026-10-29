@@ -12,8 +12,8 @@ import '../features/lock/lock_screen.dart';
 import 'root_shell.dart';
 import 'theme/app_theme.dart';
 
-class FinanceApp extends StatefulWidget {
-  const FinanceApp({
+class MeAxisApp extends StatefulWidget {
+  const MeAxisApp({
     super.key,
     required this.store,
     required this.settings,
@@ -27,10 +27,10 @@ class FinanceApp extends StatefulWidget {
   final SyncService syncService;
 
   @override
-  State<FinanceApp> createState() => _FinanceAppState();
+  State<MeAxisApp> createState() => _MeAxisAppState();
 }
 
-class _FinanceAppState extends State<FinanceApp> with WidgetsBindingObserver {
+class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
   late Brightness _platformBrightness;
   bool _unlocked = false;
   bool _backupChecked = false;
@@ -115,7 +115,7 @@ class _FinanceAppState extends State<FinanceApp> with WidgetsBindingObserver {
           };
 
           return CupertinoApp(
-            title: 'Finance',
+            title: 'MeAxis',
             debugShowCheckedModeBanner: false,
             theme: buildCupertinoTheme(brightness),
             locale: const Locale('ru', 'RU'),

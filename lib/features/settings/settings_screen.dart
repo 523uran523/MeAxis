@@ -647,7 +647,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: const Text('Показать снова'),
                   onTap: () async {
                     await settings.resetOnboarding();
-                    if (context.mounted) showFinanceOnboarding(context);
+                    if (context.mounted) showMeAxisOnboarding(context);
                   },
                 ),
               ],
@@ -656,8 +656,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               header: const Text('О приложении'),
               children: [
                 const CupertinoListTile(
-                  title: Text('Finance'),
-                  subtitle: Text('Версия 0.1.0'),
+                  title: Text('MeAxis'),
+                  subtitle: Text('Задачи, время и деньги · версия 0.1.0'),
                 ),
               ],
             ),

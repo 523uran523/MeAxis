@@ -72,7 +72,7 @@ Future<void> main() async {
         providers: [
           ChangeNotifierProvider.value(value: focusStore),
         ],
-        child: FinanceApp(
+        child: MeAxisApp(
           store: store,
           settings: settings,
           syncRepository: syncRepository,

@@ -5,7 +5,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../state/settings_controller.dart';
 
-void showFinanceOnboarding(BuildContext context) {
+void showMeAxisOnboarding(BuildContext context) {
   final settings = context.read<SettingsController>();
   if (settings.onboardingDone) return;
 
@@ -31,30 +31,37 @@ void showFinanceOnboarding(BuildContext context) {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    height: 160,
+                    height: 190,
                     child: PageView(
                       controller: pageController,
                       onPageChanged: (value) => setSheetState(() => step = value),
                       children: const [
                         _OnboardingPage(
-                          title: '1. Учёт счетов',
+                          title: '1. Задачи и фокус',
                           body:
-                              'Добавьте наличные, карты и вклады, чтобы видеть общий баланс.',
+                              'Канбан, таймер, сессии и привычки — всё для того, чтобы делать важное.',
+                          icon: CupertinoIcons.checkmark_square,
+                          color: Color(0xFF7A5CFF),
+                        ),
+                        _OnboardingPage(
+                          title: '2. Деньги',
+                          body:
+                              'Счета, операции, бюджеты и регулярные платежи в одной понятной картине.',
                           icon: CupertinoIcons.creditcard,
                           color: Color(0xFF007AFF),
                         ),
                         _OnboardingPage(
-                          title: '2. Операции',
+                          title: '3. Задачи + деньги',
                           body:
-                              'Записывайте доходы, расходы и переводы между счетами.',
-                          icon: CupertinoIcons.list_bullet,
+                              'Привязывайте суммы к задачам, оплачивайте в один тап и следите за целями.',
+                          icon: CupertinoIcons.link,
                           color: Color(0xFF34C759),
                         ),
                         _OnboardingPage(
-                          title: '3. Бюджеты и отчёты',
+                          title: '4. Всё под контролем',
                           body:
-                              'Установите лимиты, следите за перерасходом и анализируйте траты по категориям.',
-                          icon: CupertinoIcons.chart_bar,
+                              'Главная, Задачи, Финансы, Итоги и Ещё. Данные хранятся локально.',
+                          icon: CupertinoIcons.compass,
                           color: Color(0xFFFF9500),
                         ),
                       ],
@@ -64,7 +71,7 @@ void showFinanceOnboarding(BuildContext context) {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      for (var i = 0; i < 3; i++)
+                      for (var i = 0; i < 4; i++)
                         Container(
                           width: 8,
                           height: 8,
@@ -94,12 +101,12 @@ void showFinanceOnboarding(BuildContext context) {
                       if (step > 0) const SizedBox(width: 10),
                       Expanded(
                         child: PrimaryButton(
-                          label: step == 2 ? 'Начать' : 'Далее',
-                          icon: step == 2
+                          label: step == 3 ? 'Начать' : 'Далее',
+                          icon: step == 3
                               ? CupertinoIcons.check_mark
                               : CupertinoIcons.chevron_right,
                           onPressed: () {
-                            if (step == 2) {
+                            if (step == 3) {
                               settings.completeOnboarding();
                               Navigator.of(sheetContext).pop();
                             } else {

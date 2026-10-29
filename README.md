@@ -1,17 +1,51 @@
-# meaxis
+# MeAxis
 
-A new Flutter project.
+Единое local-first приложение для **задач, времени и денег**.
+Объединяет два модуля:
 
-## Getting Started
+- **Focus** — задачи, канбан, таймер, сессии, привычки, статистика.
+- **Finance** — счета, операции, бюджеты, регулярные платежи, кредиты, долги,
+  цели и план месяца.
 
-This project is a starting point for a Flutter application.
+## Возможности
 
-A few resources to get you started if this is your first Flutter project:
+- 5 основных вкладок: Главная, Задачи, Финансы, Итоги, Ещё.
+- Главная собирает реальные данные: свободный баланс, дела на сегодня,
+  фокус-минуты, бюджеты задач, ближайшие платежи и цели.
+- Smart Reminder связывает регулярный платёж с задачей и бюджетом, следит за
+  перерасходом недели и целями под угрозой.
+- Бюджет задачи: сумма привязывается к задаче Focus; оплата создаёт расход и
+  уменьшает баланс счёта, отмена оплаты возвращает всё назад.
+- Локальная SQLite-база v7 с пространствами `fin_*` / `foc_*` и общими
+  таблицами `financial_task`, `unified_goal`, `sync_state`, `sync_outbox`.
+- Импорт существующей базы Focus и миграция Finance v6 без потери данных.
+- Резервные копии, синхронизация, блокировка приложения, тёмная тема.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Стек
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter / Dart, Cupertino UI.
+- SQLite (`sqflite`, `sqflite_common_ffi` на desktop).
+- Provider для состояния.
+- `flutter_local_notifications`, `workmanager` для напоминаний и фоновых задач.
+
+## Запуск
+
+```bash
+flutter pub get
+flutter run -d windows   # или android / ios / macos
+```
+
+## Проверка
+
+```bash
+flutter analyze
+flutter test
+```
+
+Тесты: миграции Finance v6→v7 и Focus→v7, импорт `focus.db`, Smart Reminder,
+агрегация главного экрана, формула свободного баланса.
+
+## Документация
+
+- `docs/DB_SCHEMA_V7.md` — схема базы и миграции.
+- `docs/DEVELOPMENT_LOG.md` — журнал разработки.
