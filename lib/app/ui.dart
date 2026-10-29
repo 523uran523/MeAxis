@@ -90,9 +90,12 @@ class PrimaryButton extends StatelessWidget {
     final colors = context.colors;
     final active = enabled && onPressed != null;
 
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      pressedOpacity: 0.82,
+    return Semantics(
+      label: label,
+      button: true,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        pressedOpacity: 0.82,
       onPressed: active ? onPressed : null,
       child: Container(
         width: double.infinity,
@@ -125,6 +128,7 @@ class PrimaryButton extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -144,11 +148,14 @@ class SecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      pressedOpacity: 0.7,
-      onPressed: onPressed,
-      child: Container(
+    return Semantics(
+      label: label,
+      button: true,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        pressedOpacity: 0.7,
+        onPressed: onPressed,
+        child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
         decoration: BoxDecoration(
@@ -172,6 +179,7 @@ class SecondaryButton extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
