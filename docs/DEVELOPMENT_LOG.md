@@ -233,3 +233,13 @@
 - Interface modes now surface guidance in Dashboard and Finance Home (simple mode tip).
 - Finance tiles expose semantic button labels; StatTile already exposes value.
 - Analyze 0/0; tests 36/36; release APK rebuilt and copied to MyPro\MeAxis-v0.2.1.apk.
+
+## Iteration — Android signing + import presets
+
+**30 октября 2026**
+
+- Сгенерирован release-keystore (RSA 2048, alias meaxis) вне репозитория.
+- ndroid/key.properties настроен, APK собирается и проверяется как signed.
+- Усилен импорт CSV: алиасы колонок (рус/англ) и поддержка debit/credit.
+- Auto-update клиент проверен сборкой.
+- Analyze 0/0, tests 36/36, APK скопирован в MyPro.
