@@ -34,16 +34,24 @@ Future<void> importTransactionsFromCsv(
 
     final header =
         rows.first.map((e) => e.toString().toLowerCase().trim()).toList();
-    int idx(String name) =>
-        header.indexWhere((h) => h == name || h.contains(name));
-    final di = idx('date');
-    final ti = idx('type');
-    final ai = idx('amount');
-    final acci = idx('account');
-    final ci = idx('category');
-    final ni = idx('note');
+    int idx(List<String> aliases) {
+      for (final alias in aliases) {
+        final i = header.indexWhere((h) => h == alias || h.contains(alias));
+        if (i >= 0) return i;
+      }
+      return -1;
+    }
 
-    if (ai < 0) {
+    final di = idx(['дата', 'date', 'booking', 'операции']);
+    final ti = idx(['тип', 'type', 'вид операции', 'operation']);
+    final ai = idx(['сумма', 'amount', 'sum']);
+    final acci = idx(['счёт', 'счет', 'account', 'карта', 'card']);
+    final ci = idx(['категория', 'category', 'mcc']);
+    final ni = idx(['описание', 'description', 'note', 'comment', 'назначение', 'details']);
+    final debitIdx = idx(['debit', 'списание', 'расход', 'withdrawal']);
+    final creditIdx = idx(['credit', 'зачисление', 'приход', 'deposit']);
+
+    if (ai < 0 && debitIdx < 0 && creditIdx < 0) {
       await showAppAlert(context, title: 'Нет колонки amount');
       return;
     }
@@ -53,10 +61,41 @@ Future<void> importTransactionsFromCsv(
       final r = rows[i];
       if (r.isEmpty || r.every((e) => e.toString().trim().isEmpty)) continue;
 
-      final amount = parseMoneyToMinor(r[ai].toString());
+      int amount = 0;
+      bool creditSide = false;
+      if (ai >= 0) {
+        amount = parseMoneyToMinor(r[ai].toString());
+      } else {
+        final debit = debitIdx >= 0
+            ? parseMoneyToMinor(r[debitIdx].toString())
+            : 0;
+        final credit = creditIdx >= 0
+            ? parseMoneyToMinor(r[creditIdx].toString())
+            : 0;
+        if (credit > 0 && debit <= 0) {
+          amount = credit;
+          creditSide = true;
+        } else if (debit > 0) {
+          amount = debit;
+        } else {
+          amount = credit;
+          creditSide = credit > 0;
+        }
+      }
       if (amount <= 0) continue;
 
-      final typeStr = ti >= 0 ? r[ti].toString().toLowerCase() : 'expense';
+      String typeStr;
+      if (ti >= 0) {
+        typeStr = r[ti].toString().toLowerCase();
+      } else if (ai < 0 && debitIdx >= 0 && creditIdx >= 0) {
+        typeStr = creditSide ? 'income' : 'expense';
+      } else if (creditIdx >= 0 && debitIdx < 0) {
+        typeStr = 'income';
+      } else if (debitIdx >= 0 && creditIdx < 0) {
+        typeStr = 'expense';
+      } else {
+        typeStr = 'expense';
+      }
       final type = typeStr.contains('income')
           ? TransactionType.income
           : (typeStr.contains('transfer')
