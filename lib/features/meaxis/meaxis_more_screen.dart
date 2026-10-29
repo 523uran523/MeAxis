@@ -365,12 +365,12 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Column(
-      children: [
-        CupertinoButton(
-          padding: EdgeInsets.zero,
-          pressedOpacity: 0.65,
-          onPressed: onTap,
-          child: Padding(
+        children: [
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            pressedOpacity: 0.65,
+            onPressed: onTap,
+              child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
