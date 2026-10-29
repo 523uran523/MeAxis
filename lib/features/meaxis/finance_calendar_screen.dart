@@ -38,6 +38,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
       events.putIfAbsent(day, () => []).add(_CalendarEvent(
             title: payment.title,
             subtitle: '+${formatMoney(payment.amountMinor)}',
+            amountMinor: payment.amountMinor,
             icon: CupertinoIcons.arrow_2_circlepath,
             color: context.colors.orange,
             isMoney: true,
@@ -50,6 +51,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
       events.putIfAbsent(day, () => []).add(_CalendarEvent(
             title: task.title,
             subtitle: 'Задача',
+            amountMinor: 0,
             icon: CupertinoIcons.checkmark_square,
             color: context.colors.accent,
             isMoney: false,
@@ -165,6 +167,25 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                     )
                   : Column(
                       children: [
+                        AppCard(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Событий: ${_eventsForDay(_selectedDay!, events).length}',
+                                  style: const TextStyle(fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                              Text(
+                                formatMoney(_eventsForDay(_selectedDay!, events)
+                                    .fold<int>(0, (sum, e) => sum + e.amountMinor)),
+                                style: TextStyle(color: context.colors.orange, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         for (final e in _eventsForDay(_selectedDay!, events))
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -300,10 +321,12 @@ class _CalendarEvent {
     required this.icon,
     required this.color,
     required this.isMoney,
+    this.amountMinor = 0,
   });
   final String title;
   final String subtitle;
   final IconData icon;
   final Color color;
   final bool isMoney;
+  final int amountMinor;
 }
