@@ -787,7 +787,10 @@ class _TasksScreenState extends State<TasksScreen> {
                                   destructive: true,
                                   confirmLabel: '�������',
                                 ),
-                                onDismissed: (_) => context.read<FocusStore>().deleteTask(task.id),
+                                onDismissed: (_) {
+                                  context.read<FocusStore>().deleteTask(task.id);
+                                  _showDeleteUndo([task.id]);
+                                },
                                 child: row,
                               ),
                          ),
