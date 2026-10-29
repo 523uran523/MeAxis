@@ -34,6 +34,8 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _pinController;
+  final TextEditingController _settingsSearchController = TextEditingController();
+  String _settingsQuery = '';
   int _syncTick = 0;
 
   YandexOAuthService? _yandex;
@@ -47,6 +49,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _pinController = TextEditingController();
+    _settingsSearchController.addListener(() {
+      if (!mounted) return;
+      setState(() => _settingsQuery = _settingsSearchController.text.trim());
+    });
     _loadYandex();
     UpdateService.instance.init();
   }
@@ -64,6 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void dispose() {
     _pinController.dispose();
+    _settingsSearchController.dispose();
     _yandexClientController.dispose();
     _yandexRedirectController.dispose();
     _yandexCodeController.dispose();
@@ -86,7 +93,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: SafeArea(
         child: ListView(
           children: [
-            CupertinoListSection.insetGrouped(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: CupertinoSearchTextField(
+                controller: _settingsSearchController,
+                placeholder: 'Поиск по настройкам',
+              ),
+            ),
+            if (_settingsQuery.isEmpty || _sectionVisible(['внешний вид', 'тема', 'интерфейс', 'theme', 'interface']))
+            if (_sectionVisible(['Внешний вид']))
+if (_sectionVisible(['Внешний вид']))
+CupertinoListSection.insetGrouped(
               header: const Text('Внешний вид'),
               children: [
                 CupertinoListTile(
@@ -116,7 +133,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Категории и счета']))
+if (_sectionVisible(['Категории и счета']))
+CupertinoListSection.insetGrouped(
               header: const Text('Категории и счета'),
               children: [
                 CupertinoListTile(
@@ -182,7 +201,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Напоминания']))
+if (_sectionVisible(['Напоминания']))
+CupertinoListSection.insetGrouped(
               header: const Text('Напоминания'),
               children: [
                 CupertinoListTile(
@@ -210,7 +231,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Безопасность']))
+if (_sectionVisible(['Безопасность']))
+CupertinoListSection.insetGrouped(
               header: const Text('Безопасность'),
               children: [
                 CupertinoListTile(
@@ -237,7 +260,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
             if (_yandex != null) ...[
-              CupertinoListSection.insetGrouped(
+              if (_sectionVisible(['Яндекс ID']))
+if (_sectionVisible(['Яндекс ID']))
+CupertinoListSection.insetGrouped(
                 header: const Text('Яндекс ID'),
                 children: [
                   CupertinoListTile(
@@ -381,7 +406,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ],
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Данные']))
+if (_sectionVisible(['Данные']))
+CupertinoListSection.insetGrouped(
               header: const Text('Данные'),
               children: [
                 CupertinoListTile(
@@ -492,7 +519,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Синхронизация']))
+if (_sectionVisible(['Синхронизация']))
+CupertinoListSection.insetGrouped(
               header: const Text('Синхронизация'),
               children: [
                 StreamBuilder<SyncStatus>(
@@ -537,7 +566,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Семейная синхронизация']))
+if (_sectionVisible(['Семейная синхронизация']))
+CupertinoListSection.insetGrouped(
               header: const Text('Семейная синхронизация'),
               children: [
                 CupertinoListTile(
@@ -556,13 +587,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Валюты']))
+if (_sectionVisible(['Валюты']))
+CupertinoListSection.insetGrouped(
               header: const Text('Валюты'),
               children: [
                 CupertinoListTile(
                   title: const Text('Совокупный баланс (базовая валюта RUB)'),
                   additionalInfo: Text(
                     formatMoney(store.totalBalanceInBaseMinor(settings.exchangeRates)),
+                  ),
+                ),
+                CupertinoListTile(
+                  title: const Text('Синхронизировать курсы с интернетом'),
+                  trailing: CupertinoSwitch(
+                    value: settings.autoSyncExchangeRates,
+                    onChanged: (value) async {
+                      await settings.setAutoSyncExchangeRates(value);
+                      if (value && mounted) {
+                        final ok = await settings.syncExchangeRatesFromInternet();
+                        if (mounted) {
+                          await showAppAlert(
+                            context,
+                            title: ok ? 'Готово' : 'Ошибка',
+                            message: ok ? 'Курсы обновлены' : 'Не удалось загрузить курсы',
+                          );
+                        }
+                      }
+                      if (mounted) setState(() {});
+                    },
                   ),
                 ),
                 for (final currency in const ['USD', 'EUR'])
@@ -583,7 +636,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Правила категорий для импорта']))
+if (_sectionVisible(['Правила категорий для импорта']))
+CupertinoListSection.insetGrouped(
               header: const Text('Правила категорий для импорта'),
               children: [
                 ...settings.categoryRules.map((rule) {
@@ -609,7 +664,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Автобэкап']))
+if (_sectionVisible(['Автобэкап']))
+CupertinoListSection.insetGrouped(
               header: const Text('Автобэкап'),
               children: [
                 CupertinoListTile(
@@ -646,7 +703,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Онбординг']))
+if (_sectionVisible(['Онбординг']))
+CupertinoListSection.insetGrouped(
               header: const Text('Онбординг'),
               children: [
                 CupertinoListTile(
@@ -658,7 +717,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Интерфейс']))
+if (_sectionVisible(['Интерфейс']))
+CupertinoListSection.insetGrouped(
               header: const Text('Интерфейс'),
               children: [
                 Padding(
@@ -688,7 +749,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['Лицензия']))
+if (_sectionVisible(['Лицензия']))
+CupertinoListSection.insetGrouped(
               header: const Text('Лицензия'),
               children: [
                 CupertinoListTile(
@@ -736,7 +799,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   default:
                     statusText = 'Не проверялось';
                 }
-                return CupertinoListSection.insetGrouped(
+                return if (_sectionVisible(['Обновления']))
+if (_sectionVisible(['Обновления']))
+CupertinoListSection.insetGrouped(
                   header: const Text('Обновления'),
                   children: [
                     CupertinoListTile(
@@ -806,7 +871,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 );
               },
             ),
-            CupertinoListSection.insetGrouped(
+            if (_sectionVisible(['О приложении']))
+if (_sectionVisible(['О приложении']))
+CupertinoListSection.insetGrouped(
               header: const Text('О приложении'),
               children: [
                 const CupertinoListTile(
@@ -827,6 +894,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  bool _sectionVisible(List<String> keywords) {
+    if (_settingsQuery.isEmpty) return true;
+    final q = _settingsQuery.toLowerCase();
+    return keywords.any((k) => k.toLowerCase().contains(q) || q.contains(k.toLowerCase()));
   }
 
   String _licenseTitle(LicenseService license) => switch (license.state) {

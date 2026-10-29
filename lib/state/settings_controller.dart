@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
@@ -54,6 +55,7 @@ class SettingsController extends ChangeNotifier {
   static const _lastAutoBackupKey = 'last_auto_backup_ms';
   static const _exchangeRatesKey = 'exchange_rates';
   static const _interfaceModeKey = 'interface_mode';
+  static const _autoSyncRatesKey = 'auto_sync_exchange_rates';
   static const _dndEnabledKey = 'dnd_enabled';
   static const _autoBackupEnabledKey = 'auto_backup_enabled';
   static const _autoBackupHourKey = 'auto_backup_hour';
@@ -288,4 +290,35 @@ class SettingsController extends ChangeNotifier {
     await _prefs.setString(_exchangeRatesKey, jsonEncode(rates));
     notifyListeners();
   }
-}
+
+  bool get autoSyncExchangeRates => _prefs.getBool(_autoSyncRatesKey) ?? false;
+
+  Future<void> setAutoSyncExchangeRates(bool value) async {
+    await _prefs.setBool(_autoSyncRatesKey, value);
+    notifyListeners();
+  }
+
+  /// Best-effort fetch from a public rates endpoint.
+  Future<bool> syncExchangeRatesFromInternet() async {
+    try {
+      final response = await http
+          .get(Uri.parse('https://api.exchangerate-api.com/v4/latest/RUB'))
+          .timeout(const Duration(seconds: 8));
+      if (response.statusCode != 200) return false;
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final rates = decoded['rates'] as Map<String, dynamic>?;
+      if (rates == null) return false;
+      final current = Map<String, double>.from(exchangeRates);
+      for (final currency in ['USD', 'EUR']) {
+        final value = (rates[currency] as num?)?.toDouble();
+        if (value != null && value > 0) {
+          current[currency] = 1 / value;
+        }
+      }
+      await _prefs.setString(_exchangeRatesKey, jsonEncode(current));
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }}
