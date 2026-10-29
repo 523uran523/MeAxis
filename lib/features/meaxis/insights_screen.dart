@@ -171,8 +171,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            const SectionLabel('Куда уходят деньги'),
+            if (detailed) ...[
+              const SizedBox(height: 20),
+              const SectionLabel('Куда уходят деньги'),
             if (categories.isEmpty)
               AppCard(
                 child: Text(
@@ -231,6 +232,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   ],
                 ),
               ),
+            ],
             const SizedBox(height: 20),
             const SectionLabel('Динамика'),
             AppCard(
@@ -418,12 +420,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: SecondaryButton(
-                    label: 'Отчёты',
+            if (detailed) ...[
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton(
+                      label: 'Отчёты',
                     icon: CupertinoIcons.chart_bar,
                     onPressed: () => Navigator.of(context).push(
                       CupertinoPageRoute(builder: (_) => const ReportsScreen()),
@@ -442,6 +445,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ),
               ],
             ),
+            ],
           ],
         ),
       ),

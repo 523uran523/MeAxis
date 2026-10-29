@@ -208,3 +208,20 @@
   PremiumGate widget tests instead.
 
 
+
+## Iteration — missed-reminder recovery + a11y + interface-mode gating
+
+**30 октября 2026**
+
+- Added MissedRemindersScreen with per-item snooze (10/30 min), open-task,
+  dismiss, and bulk snooze/dismiss actions. Wired from Today missed-reminder banner.
+- Interface mode now gates Insights details (categories, reports/stats) in simple mode.
+- A11y: AppCard tappable surfaces become semantic buttons; StatTile exposes value label.
+- Cleaned analyze warnings (command_palette, finance_calendar); indicators 0/0.
+- Device-facing leftovers still tracked: legal texts, keystore, device tests.
+
+### Verification
+
+- lutter analyze: 0 errors / 0 warnings.
+- lutter test: 36/36 passing.
+- lutter build apk --release: success (68.5 MB); copied to MyPro\MeAxis-v0.2.1.apk.

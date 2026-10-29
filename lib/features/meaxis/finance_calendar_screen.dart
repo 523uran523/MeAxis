@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
-import '../../data/models/recurring_payment.dart';
-import '../../data/models/task.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 
@@ -62,7 +60,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
     final cells = <Widget>[];
     // leading empties
-    for (var i = 0; i < firstWeekday; i++) cells.add(const SizedBox());
+    for (var i = 0; i < firstWeekday; i++) { cells.add(const SizedBox()); }
     for (var d = 1; d <= daysInMonth; d++) {
       final day = DateTime(_month.year, _month.month, d);
       final key = _dayKey(day);
@@ -78,7 +76,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
       ));
     }
     // fill trailing up to multiple of 7 (max 42)
-    while (cells.length < 42) cells.add(const SizedBox());
+    while (cells.length < 42) { cells.add(const SizedBox()); }
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(

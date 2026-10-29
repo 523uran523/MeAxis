@@ -14,6 +14,7 @@ import '../../../state/focus_store.dart';
 import '../../../state/settings_controller.dart';
 import '../../licensing/limit_checks.dart';
 import '../settings/reminder_diagnostics_screen.dart';
+import 'missed_reminders_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tasks/task_detail_screen.dart';
 import '../tasks/tasks_screen.dart';
@@ -401,7 +402,7 @@ class _TodayScreenState extends State<TodayScreen> {
                       onPressed: () =>
                           Navigator.of(context, rootNavigator: true).push(
                         CupertinoPageRoute(
-                          builder: (_) => const ReminderDiagnosticsScreen(),
+                          builder: (_) => const MissedRemindersScreen(),
                         ),
                       ),
                       child: const Text('Проверить'),

@@ -35,11 +35,15 @@ class AppCard extends StatelessWidget {
 
     if (onTap == null) return surface;
 
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      pressedOpacity: 0.72,
-      onPressed: onTap,
-      child: surface,
+    return Semantics(
+      button: true,
+      container: true,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        pressedOpacity: 0.72,
+        onPressed: onTap,
+        child: surface,
+      ),
     );
   }
 }
@@ -319,7 +323,9 @@ class StatTile extends StatelessWidget {
     final colors = context.colors;
     final accent = tint ?? colors.accent;
 
-    return AppCard(
+    return Semantics(
+      label: '$label, $value${unit == null ? '' : ' $unit'}',
+      child: AppCard(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,6 +370,7 @@ class StatTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

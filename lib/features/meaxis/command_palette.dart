@@ -2,14 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../app/ui.dart';
-import '../../state/finance_store.dart';
-import '../../state/focus_store.dart';
 import '../finance/quick_entry/quick_entry_screen.dart';
 import '../focus/tasks/tasks_screen.dart';
 import 'financial_tasks_screen.dart';
 import 'unified_search_screen.dart';
-import '../focus/today/today_screen.dart';
 import '../transactions/transactions_screen.dart';
 
 class CommandPaletteAction {
@@ -28,8 +24,6 @@ class CommandPaletteAction {
 
 class CommandPalette {
   static List<CommandPaletteAction> actions(BuildContext context) {
-    final finance = context.read<FinanceStore>();
-    final focus = context.read<FocusStore>();
     return <CommandPaletteAction>[
       CommandPaletteAction(
         title: 'Быстрый поиск',
