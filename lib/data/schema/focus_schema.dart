@@ -212,17 +212,34 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
     'ON foc_habit_checkins(habit_id, day)',
   );
 
-  // FTS5 virtual table for full-text search
-  await db.execute('''
-    CREATE VIRTUAL TABLE IF NOT EXISTS foc_tasks_fts USING fts5(
-      task_id UNINDEXED,
-      title,
-      description,
-      subtasks,
-      notes,
-      tags
-    )
-  ''');
+  try {
+    await db.execute('''
+      CREATE VIRTUAL TABLE IF NOT EXISTS foc_tasks_fts USING fts5(
+        task_id UNINDEXED,
+        title,
+        description,
+        subtasks,
+        notes,
+        tags
+      )
+    ''');
+  } catch (_) {
+    // FTS5 module unavailable on this device — use a regular table instead.
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS foc_tasks_fts (
+        task_id TEXT NOT NULL,
+        title TEXT,
+        description TEXT,
+        subtasks TEXT,
+        notes TEXT,
+        tags TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_foc_tasks_fts_task_id
+      ON foc_tasks_fts(task_id)
+    ''');
+  }
 }
 
 /// Renames Focus tables that live in the unified database into `foc_`.
