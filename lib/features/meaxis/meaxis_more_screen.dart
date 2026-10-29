@@ -25,6 +25,7 @@ import '../focus/tasks/tasks_screen.dart';
 import 'financial_tasks_screen.dart';
 import 'unified_goals_screen.dart';
 import 'unified_search_screen.dart';
+import 'finance_calendar_screen.dart';
 
 class MeAxisMoreScreen extends StatelessWidget {
   const MeAxisMoreScreen({super.key});
@@ -206,6 +207,12 @@ class MeAxisMoreScreen extends StatelessWidget {
                     title: 'Бюджет задач',
                     subtitle: 'Связь денег и задач',
                     onTap: () => _push(context, const FinancialTasksScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.calendar,
+                    title: 'Финансовый календарь',
+                    subtitle: 'Платежи + дедлайны',
+                    onTap: () => _push(context, const FinanceCalendarScreen()),
                   ),
                   _Tile(
                     icon: CupertinoIcons.flag,

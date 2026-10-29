@@ -1,0 +1,311 @@
+import 'package:flutter/cupertino.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../app/ui.dart';
+import '../../core/utils/app_utils.dart';
+import '../../data/models/recurring_payment.dart';
+import '../../data/models/task.dart';
+import '../../state/finance_store.dart';
+import '../../state/focus_store.dart';
+
+class FinanceCalendarScreen extends StatefulWidget {
+  const FinanceCalendarScreen({super.key});
+
+  @override
+  State<FinanceCalendarScreen> createState() => _FinanceCalendarScreenState();
+}
+
+class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
+  late DateTime _month;
+  DateTime? _selectedDay;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+    _selectedDay = DateTime(now.year, now.month, now.day);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final finance = context.watch<FinanceStore>();
+    final focus = context.watch<FocusStore>();
+
+    final events = <DateTime, List<_CalendarEvent>>{};
+    for (final payment in finance.recurringPayments) {
+      final day = _dayKey(payment.nextDueDate);
+      events.putIfAbsent(day, () => []).add(_CalendarEvent(
+            title: payment.title,
+            subtitle: '+${formatMoney(payment.amountMinor)}',
+            icon: CupertinoIcons.arrow_2_circlepath,
+            color: context.colors.orange,
+            isMoney: true,
+          ));
+    }
+    for (final task in focus.tasks) {
+      final deadline = task.deadlineAt;
+      if (deadline == null) continue;
+      final day = _dayKey(deadline);
+      events.putIfAbsent(day, () => []).add(_CalendarEvent(
+            title: task.title,
+            subtitle: 'Задача',
+            icon: CupertinoIcons.checkmark_square,
+            color: context.colors.accent,
+            isMoney: false,
+          ));
+    }
+
+    final firstWeekday = _firstWeekday(_month);
+    final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
+    final cells = <Widget>[];
+    // leading empties
+    for (var i = 0; i < firstWeekday; i++) cells.add(const SizedBox());
+    for (var d = 1; d <= daysInMonth; d++) {
+      final day = DateTime(_month.year, _month.month, d);
+      final key = _dayKey(day);
+      final hasEvents = events.containsKey(key);
+      final isToday = _isToday(day);
+      final isSelected = _selectedDay == day;
+      cells.add(_DayCell(
+        day: d,
+        hasEvents: hasEvents,
+        isToday: isToday,
+        isSelected: isSelected,
+        onTap: () => setState(() => _selectedDay = day),
+      ));
+    }
+    // fill trailing up to multiple of 7 (max 42)
+    while (cells.length < 42) cells.add(const SizedBox());
+
+    return CupertinoPageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Календарь'),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => _shiftMonth(-1),
+          child: Icon(CupertinoIcons.chevron_left, size: 18),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            // month + navigation
+            Row(
+              children: [
+                CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => _shiftMonth(-1),
+                  child: Icon(
+                    CupertinoIcons.chevron_left,
+                    color: context.colors.label,
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      DateFormat('LLLL yyyy', 'ru').format(_month),
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: context.colors.label,
+                      ),
+                    ),
+                  ),
+                ),
+                CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => _shiftMonth(1),
+                  child: Icon(CupertinoIcons.chevron_right,
+                      color: context.colors.label),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // weekday headers
+            Row(
+              children: const ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']
+                  .map((s) => Expanded(
+                        child: Center(
+                          child: Text(s,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: null,
+                                  fontWeight: FontWeight.w600)),
+                        ),
+                      ))
+                  .toList(),
+            ),
+            const SizedBox(height: 8),
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 7,
+              mainAxisSpacing: 6,
+              crossAxisSpacing: 6,
+              children: cells,
+            ),
+            const SizedBox(height: 16),
+            SectionLabel(
+              _selectedDay == null
+                  ? 'События'
+                  : DateFormat('d MMMM', 'ru').format(_selectedDay!),
+            ),
+            if (_selectedDay == null)
+              const Text('')
+            else
+              (_eventsForDay(_selectedDay!, events).isEmpty)
+                  ? AppCard(
+                      child: Text('Нет событий',
+                          style: TextStyle(
+                              color: context.colors.secondaryLabel,
+                              fontSize: 13.5)),
+                    )
+                  : Column(
+                      children: [
+                        for (final e in _eventsForDay(_selectedDay!, events))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: AppCard(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                children: [
+                                  Icon(e.icon, color: e.color, size: 20),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(e.title,
+                                            style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w500)),
+                                        if (e.subtitle.isNotEmpty)
+                                          Text(e.subtitle,
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: context.colors.secondaryLabel)),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  DateTime _dayKey(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  bool _isToday(DateTime day) {
+    final now = DateTime.now();
+    return day.year == now.year &&
+        day.month == now.month &&
+        day.day == now.day;
+  }
+
+  int _firstWeekday(DateTime month) {
+    // JS-like Monday-first: weekday 1 Monday
+    final w = DateTime(month.year, month.month, 1).weekday;
+    return w - 1; // monday=1 -> 0 leading slots
+  }
+
+  List<_CalendarEvent> _eventsForDay(
+    DateTime day,
+    Map<DateTime, List<_CalendarEvent>> events,
+  ) =>
+      events[_dayKey(day)] ?? const [];
+
+  void _shiftMonth(int delta) {
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+      _selectedDay = null;
+    });
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.hasEvents,
+    required this.isToday,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final int day;
+  final bool hasEvents;
+  final bool isToday;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final bg = isSelected
+        ? colors.accent.withValues(alpha: 0.20)
+        : (isToday ? colors.cardElevated : colors.card);
+    final fg = isSelected ? colors.accent : colors.label;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              '$day',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                color: fg,
+              ),
+            ),
+            if (hasEvents)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Container(
+                  width: 4,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.orange,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CalendarEvent {
+  const _CalendarEvent({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.isMoney,
+  });
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final bool isMoney;
+}
