@@ -67,6 +67,60 @@ class _TasksScreenState extends State<TasksScreen> {
     return Color(int.parse('FF$cleaned', radix: 16));
   }
 
+  void _showViewPicker(BuildContext context) {
+    var temp = _view;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 260,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            const SizedBox(height: 6),
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 30,
+                scrollController: FixedExtentScrollController(
+                  initialItem: const ['list', 'process', 'calendar'].indexOf(temp),
+                ),
+                onSelectedItemChanged: (i) {
+                  temp = const ['list', 'process', 'calendar'][i];
+                },
+                children: const [
+                  Center(child: Text('Список', style: TextStyle(fontSize: 15))),
+                  Center(child: Text('Процессы', style: TextStyle(fontSize: 15))),
+                  Center(child: Text('Календарь', style: TextStyle(fontSize: 15))),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () {
+                  setState(() => _view = temp);
+                  Navigator.of(mc).pop();
+                },
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _viewLabel(String v) => switch (v) {
+        'list' => 'Список',
+        'process' => 'Процессы',
+        'calendar' => 'Календарь',
+        _ => 'Список',
+      };
+
+  String _quickFilterLabel(int i) {
+    const labels = ['Все', 'Сегодня', 'Завтра', 'Неделя', 'Просроч.', 'Без даты', 'Важное'];
+    return i >= 0 && i < labels.length ? labels[i] : 'Фильтр';
+  }
+
   Future<void> _openFilters() async {
     int due = _dueFilterIndex;
     final priorities = Set<TaskPriority>.from(_filterPriorities);
@@ -506,23 +560,48 @@ class _TasksScreenState extends State<TasksScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: CupertinoSlidingSegmentedControl<String>(
-                groupValue: _view,
-                onValueChanged: (v) => setState(() => _view = v ?? 'list'),
-                children: const {
-                  'list': Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Text('Список'),
+              child: Row(
+                children: [
+                  const Text('Вид:', style: TextStyle(fontSize: 13)),
+                  const SizedBox(width: 8),
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => _showViewPicker(context),
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: context.colors.cardElevated,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_viewLabel(_view),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: context.colors.label,
+                                fontWeight: FontWeight.w600,
+                              )),
+                          const SizedBox(width: 4),
+                          Icon(CupertinoIcons.chevron_down,
+                              size: 12, color: context.colors.secondaryLabel),
+                        ],
+                      ),
+                    ),
                   ),
-                  'process': Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Text('Процессы'),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      _quickFilterLabel(_quickFilterIndex),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.colors.secondaryLabel,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  'calendar': Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Text('Календарь'),
-                  ),
-                },
+                ],
               ),
             ),
             SizedBox(
@@ -774,7 +853,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w600)),
                         const SizedBox(width: 6),
                         Text('${tasks.length}',
-                            style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+                            style: TextStyle(color: context.colors.secondaryLabel, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -998,7 +1077,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         if (dayTasks.length > 3)
                           Text(
                             '+${dayTasks.length - 3}',
-                            style: TextStyle(fontSize: 9, color: colors.secondaryLabel),
+                            style: TextStyle(fontSize: 9, color: context.colors.secondaryLabel),
                           ),
                       ],
                     ),
@@ -1102,7 +1181,7 @@ class _TaskRow extends StatelessWidget {
                         ? TextDecoration.lineThrough
                         : null,
                     color: task.status == TaskStatus.done
-                        ? colors.secondaryLabel
+                        ? context.colors.secondaryLabel
                         : colors.label,
                   ),
                 ),
@@ -1114,7 +1193,7 @@ class _TaskRow extends StatelessWidget {
                       DateFormat('d MMM', 'ru').format(task.deadlineAt!),
                     if (total > 0) '$done/$total',
                   ].join(' • '),
-                  style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
+                  style: TextStyle(color: context.colors.secondaryLabel, fontSize: 12),
                 ),
               ],
             ),
@@ -1207,11 +1286,11 @@ class _TaskCard extends StatelessWidget {
               if (task.deadlineAt != null)
                 Text(
                   DateFormat('d MMM', 'ru').format(task.deadlineAt!),
-                  style: TextStyle(color: colors.secondaryLabel, fontSize: 11),
+                  style: TextStyle(color: context.colors.secondaryLabel, fontSize: 11),
                 ),
               if (total > 0) ...[
                 const SizedBox(width: 6),
-                Text('$done/$total', style: TextStyle(color: colors.secondaryLabel, fontSize: 11)),
+                Text('$done/$total', style: TextStyle(color: context.colors.secondaryLabel, fontSize: 11)),
               ],
             ],
           ),
