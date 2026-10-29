@@ -353,6 +353,17 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (mounted) setState(() {});
   }
 
+  String _repeatEndLabel(RepeatRule rule) {
+    if (rule.endAt != null) {
+      final d = rule.endAt!.toLocal();
+      return 'до ${d.day}.${d.month}.${d.year}';
+    }
+    if (rule.endCount != null && rule.endCount! > 0) {
+      return '${rule.endCount} повторов';
+    }
+    return 'бесконечно';
+  }
+
   Future<void> _addReminder() async {
     final store = context.read<FocusStore>();
     final task = store.taskById(widget.taskId);
@@ -821,7 +832,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     child: Text(
                       task.repeat == null
                           ? 'Не повторяется'
-                          : '${task.repeat!.type.label}${task.repeat!.trigger == RepeatTrigger.afterCompletion ? ' после выполнения' : ''}',
+                          : '${task.repeat!.type.label}${task.repeat!.trigger == RepeatTrigger.afterCompletion ? ' после выполнения' : ''} · ${_repeatEndLabel(task.repeat!)}',
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
