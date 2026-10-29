@@ -18,6 +18,7 @@ import '../../state/focus_store.dart';
 import '../finance/quick_entry/quick_entry_screen.dart';
 import '../focus/tasks/task_detail_screen.dart';
 import '../licensing/limit_checks.dart';
+import 'command_palette.dart';
 import 'financial_tasks_screen.dart';
 import 'unified_goals_screen.dart';
 import 'unified_search_screen.dart';
@@ -352,7 +353,7 @@ class _Header extends StatelessWidget {
         ),
         CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: onSearch,
+          onPressed: () => CommandPalette.show(context),
           child: Container(
             width: 42,
             height: 42,
