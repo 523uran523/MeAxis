@@ -243,3 +243,12 @@
 - Усилен импорт CSV: алиасы колонок (рус/англ) и поддержка debit/credit.
 - Auto-update клиент проверен сборкой.
 - Analyze 0/0, tests 36/36, APK скопирован в MyPro.
+
+## Iteration — roadmap/docs cleanup
+
+**30 октября 2026**
+
+- Synchronized roadmap with implemented (auto-update, signing, archive/merge, CSV bank presets, calendar summary).
+- Added build-speed prompt and release-checklist build rules.
+- Cleaned temporary build logs from project root.
+- Device tests remain manual (no adb device connected).

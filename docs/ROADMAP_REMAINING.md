@@ -58,3 +58,31 @@ Ed25519-лицензии, единый поиск, PremiumGate, CI, иконка
 3. P1 №7 (Итоги) — самая заметная для пользователя дыра.
 4. P1 №8–13 — по одной задаче за итерацию.
 5. P2 — перед публикацией.
+
+---
+
+## Update — session progress
+
+### P0
+1. ✅ Лимиты Free/Premium реально работают (limit_checks.dart).
+2. ⚠️ Paywall UI есть; внешняя оплата/выдача ключа остаётся серверной/ручной частью.
+3. ✅ Юридические документы доступны в приложении через docs/PRIVACY.md, docs/TERMS.md.
+4. ✅ Android-виджет присутствует и регистрируется в manifest.
+5. ✅ Подпись релиза настроена через ndroid/key.properties + keystore вне репозитория.
+6. ⏳ Device-test остаётся ручным (TECNO не подключена в текущей среде).
+
+### P1
+7. ✅ Итоги: периоды day/week/month/year + сравнение.
+8. ✅ Массовые действия и undo.
+9. ⚠️ Проекты: archive/merge добавлены; иконки всё ещё planned.
+10. ✅ Repeat endAt/endCount UI; yearly/monthly edge cases улучшены.
+11. ✅ Пропущенные напоминания: экран восстановления добавлен.
+12. ✅ Interface modes: More/Insights/Home/Finance guidance.
+13. ⚠️ A11y: частичный sweep (общие компоненты + экраны).
+
+### Добавлено в этой сессии
+- Auto-update клиент + FileProvider + SHA-256 + UI в настройках.
+- Архив/объединение проектов в ManagementScreen.
+- Finance calendar day summary.
+- Bank CSV column aliases + debit/credit import.
+- Gradle/CI optimizations and docs prompts.
