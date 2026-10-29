@@ -146,4 +146,29 @@
   `LicenseService.defaultPublicKeyBase64`, then sign customer keys with
   `tool/license_tool.dart sign`. Never commit the private key.
 
+## Phase 5 — platform builds, icons and branding
+
+**29 октября 2026**
+
+- ✅ Added missing Android and Web platform scaffolding
+  (`flutter create --platforms=android,web`).
+- ✅ Android release APK builds successfully
+  (`build/app/outputs/flutter-apk/app-release.apk`, ~66 MB).
+- ✅ Web release builds successfully (`build/web`).
+- ✅ Android blocking dependency fixed: enabled core-library desugaring.
+- ✅ Android manifest: label "MeAxis", Internet permission.
+- ✅ Web manifest/index: title "MeAxis", branded colors/description.
+- ✅ Generated MeAxis icon set (M on blue→purple gradient) for Android mipmap-*,
+  Web icons and the Windows `app_icon.ico`.
+- ✅ Removed the broken default `test/widget_test.dart` scaffold.
+- ⚠️ Windows desktop build still requires Visual Studio "Desktop
+  development with C++"; documented in installed VS requirement.
+
+### Verification
+
+- `flutter build apk --release` — success.
+- `flutter build web --release` — success.
+- `flutter analyze`: 0 errors / 0 warnings.
+- `flutter test`: 33/33 passing.
+
 
