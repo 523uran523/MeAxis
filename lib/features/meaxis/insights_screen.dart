@@ -369,7 +369,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ],
               ),
             ),
-            if (goals.isNotEmpty) ...[
+            if (advanced && goals.isNotEmpty) ...[
               const SizedBox(height: 20),
               const SectionLabel('Цели'),
               AppCard(
