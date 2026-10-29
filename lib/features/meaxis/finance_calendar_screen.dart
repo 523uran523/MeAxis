@@ -83,8 +83,8 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
         middle: const Text('Календарь'),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: () => _shiftMonth(-1),
-          child: Icon(CupertinoIcons.chevron_left, size: 18),
+          onPressed: () => _shiftMonth(1),
+          child: Icon(CupertinoIcons.chevron_right, size: 18),
         ),
       ),
       child: SafeArea(
