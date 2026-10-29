@@ -21,7 +21,8 @@
   flutter test      # all passing
   ```
 - [ ] Verify platform artifacts:
-  - Android: `flutter build apk --release` (test app on a device).
+  - Android: `flutter build apk --release` / `--debug` (test app on a device).
+  - Copy the **release** artifact to `C:\\\\Users\\\\523ur\\\\Documents\\\\MyPro` with a friendly name (e.g. `MeAxis-vX.Y.Z.apk`) immediately after building.
   - Web: `flutter build web --release` (serve `build/web`).
   - Windows (optional, where VS is installed): `flutter build windows --release`.
 - [ ] Test licensing end-to-end on a fresh install (demo countdown, expiry
