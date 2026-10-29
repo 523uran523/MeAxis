@@ -19,6 +19,7 @@ import '../licensing/legal_screen.dart';
 import '../../core/sync_service.dart';
 import '../../core/yandex/yandex_oauth_service.dart';
 import '../../core/licensing/license_service.dart';
+import '../../core/update/update_service.dart';
 import '../../data/repositories/sync_repository.dart';
 import '../../data/models/category.dart';
 import '../../state/finance_store.dart';
@@ -47,6 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _pinController = TextEditingController();
     _loadYandex();
+    UpdateService.instance.init();
   }
 
   Future<void> _loadYandex() async {
@@ -700,6 +702,109 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ],
+            ),
+            AnimatedBuilder(
+              animation: UpdateService.instance,
+              builder: (context, _) {
+                final u = UpdateService.instance;
+                String statusText;
+                switch (u.status) {
+                  case UpdateStatus.checking:
+                    statusText = 'Проверка...';
+                    break;
+                  case UpdateStatus.downloading:
+                    statusText = 'Скачивание ${(u.downloadProgress * 100).toStringAsFixed(0)}%';
+                    break;
+                  case UpdateStatus.verifying:
+                    statusText = 'Проверка файла...';
+                    break;
+                  case UpdateStatus.upToDate:
+                    statusText = 'Установлена актуальная версия';
+                    break;
+                  case UpdateStatus.available:
+                    statusText = 'Доступно: ${u.info?.latestVersionName ?? ''}';
+                    break;
+                  case UpdateStatus.readyToInstall:
+                    statusText = 'Готово к установке';
+                    break;
+                  case UpdateStatus.permissionRequired:
+                    statusText = 'Нужно разрешение на установку';
+                    break;
+                  case UpdateStatus.error:
+                    statusText = u.error ?? 'Ошибка';
+                    break;
+                  default:
+                    statusText = 'Не проверялось';
+                }
+                return CupertinoListSection.insetGrouped(
+                  header: const Text('Обновления'),
+                  children: [
+                    CupertinoListTile(
+                      title: const Text('Проверить обновления'),
+                      subtitle: Text(statusText),
+                      trailing: u.status == UpdateStatus.checking ||
+                              u.status == UpdateStatus.downloading ||
+                              u.status == UpdateStatus.verifying
+                          ? const CupertinoActivityIndicator()
+                          : const CupertinoListTileChevron(),
+                      onTap: () async {
+                        await u.check(force: true);
+                        if (!mounted) return;
+                        if (u.hasUpdate) {
+                          final go = await showAppConfirm(
+                            context,
+                            title: 'Доступно обновление',
+                            message:
+                                '${u.info?.latestVersionName ?? ''}\n${u.info?.changelog ?? ''}',
+                            confirmLabel: 'Обновить',
+                          );
+                          if (go) await u.downloadAndInstall();
+                        } else if (u.status == UpdateStatus.upToDate) {
+                          await showAppAlert(
+                            context,
+                            title: 'Актуально',
+                            message: 'Установлена актуальная версия',
+                          );
+                        } else if (u.status == UpdateStatus.error) {
+                          await showAppAlert(
+                            context,
+                            title: 'Ошибка',
+                            message: u.error ?? 'Не удалось проверить обновления',
+                          );
+                        }
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                    if (u.hasUpdate)
+                      CupertinoListTile(
+                        title: Text('Обновить до ${u.info?.latestVersionName ?? ''}'),
+                        subtitle: const Text('Скачать и установить'),
+                        trailing: u.status == UpdateStatus.downloading ||
+                                u.status == UpdateStatus.verifying
+                            ? const CupertinoActivityIndicator()
+                            : const CupertinoListTileChevron(),
+                        onTap: () async {
+                          await u.downloadAndInstall();
+                          if (!mounted) return;
+                          if (u.status == UpdateStatus.permissionRequired) {
+                            await showAppAlert(
+                              context,
+                              title: 'Разрешение',
+                              message: 'Разрешите установку приложений для MeAxis в системе.',
+                            );
+                          } else if (u.status == UpdateStatus.error) {
+                            await showAppAlert(
+                              context,
+                              title: 'Ошибка',
+                              message: u.error ?? 'Не удалось скачать обновление',
+                            );
+                          }
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                  ],
+                );
+              },
             ),
             CupertinoListSection.insetGrouped(
               header: const Text('О приложении'),
