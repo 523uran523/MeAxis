@@ -945,6 +945,30 @@ class FocusStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> archiveProject(String id, bool archived) async {
+    await _projectRepository.archive(id, archived);
+    final idx = _projects.indexWhere((p) => p.id == id);
+    if (idx != -1) {
+      _projects[idx] = _projects[idx].copyWith(archived: archived);
+      notifyListeners();
+    }
+  }
+
+  Future<void> mergeProjects(String sourceId, String targetId) async {
+    if (sourceId == targetId) return;
+    _tasks = _tasks
+        .map((t) => t.projectId == sourceId
+            ? t.copyWith(projectId: targetId, updatedAt: DateTime.now())
+            : t)
+        .toList();
+    for (final task in _tasks.where((t) => t.projectId == targetId)) {
+      await _taskRepository.save(task);
+    }
+    await _projectRepository.delete(sourceId);
+    _projects = _projects.where((p) => p.id != sourceId).toList();
+    notifyListeners();
+  }
+
   Future<void> renameTag(String id, String name) async {
     await _tagRepository.rename(id, name);
     final idx = _tags.indexWhere((t) => t.id == id);

@@ -156,6 +156,60 @@ class _ManagementScreenState extends State<ManagementScreen> {
     if (context.mounted) setState(() {});
   }
 
+  Future<void> _archiveProject(String id, bool value) async {
+    final store = context.read<FocusStore>();
+    await store.archiveProject(id, value);
+    if (context.mounted) setState(() {});
+  }
+
+  Future<void> _mergeProject(String sourceId, String sourceName) async {
+    final store = context.read<FocusStore>();
+    final candidates = store.projects.where((p) => p.id != sourceId && !p.archived).toList();
+    if (candidates.isEmpty) {
+      await showAppAlert(context, title: 'Нет целевого проекта', message: 'Создайте или выберите другой проект.');
+      return;
+    }
+    String targetId = candidates.first.id;
+    final ok = await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (dc) => Container(
+        height: 300,
+        color: dc.colors.card,
+        child: Column(
+          children: [
+            CupertinoPicker(
+              itemExtent: 32,
+              onSelectedItemChanged: (i) => targetId = candidates[i].id,
+              children: candidates
+                  .map((p) => Center(child: Text(p.name)))
+                  .toList(),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(child: SecondaryButton(label: 'Отмена', onPressed: () => Navigator.of(dc).pop(false))),
+                  const SizedBox(width: 8),
+                  Expanded(child: PrimaryButton(label: 'Объединить', onPressed: () => Navigator.of(dc).pop(true))),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    final confirm = await showAppConfirm(
+      context,
+      title: 'Объединить проекты?',
+      message: 'Все задачи из "$sourceName" перейдут в выбранный проект, а "$sourceName" будет удалён.',
+      confirmLabel: 'Объединить',
+    );
+    if (!confirm) return;
+    await store.mergeProjects(sourceId, targetId);
+    if (context.mounted) setState(() {});
+  }
+
   Future<void> _addTag() async {
     final store = context.read<FocusStore>();
     final controller = TextEditingController();
@@ -260,11 +314,30 @@ class _ManagementScreenState extends State<ManagementScreen> {
                                     margin: const EdgeInsets.only(right: 8),
                                     decoration: BoxDecoration(color: _hexColor(p.colorHex), shape: BoxShape.circle),
                                   ),
-                                  Expanded(child: Text(p.name)),
+                                  Expanded(
+                                    child: Text(
+                                      p.archived ? '${p.name} (архив)' : p.name,
+                                      style: TextStyle(color: p.archived ? colors.secondaryLabel : colors.label),
+                                    ),
+                                  ),
                                   CupertinoButton(
                                     padding: EdgeInsets.zero,
                                     onPressed: () => _renameProject(p.id, p.name),
                                     child: const Icon(CupertinoIcons.pencil, size: 18),
+                                  ),
+                                  CupertinoButton(
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () => _mergeProject(p.id, p.name),
+                                    child: const Icon(CupertinoIcons.arrow_merge, size: 18),
+                                  ),
+                                  CupertinoButton(
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () => _archiveProject(p.id, !p.archived),
+                                    child: Icon(
+                                      p.archived ? CupertinoIcons.arrow_up_circle : CupertinoIcons.archivebox,
+                                      size: 18,
+                                      color: colors.accent,
+                                    ),
                                   ),
                                   CupertinoButton(
                                     padding: EdgeInsets.zero,
