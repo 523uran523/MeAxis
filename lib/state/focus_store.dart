@@ -401,7 +401,11 @@ class FocusStore extends ChangeNotifier {
     }
     _taskTagIds.remove(id);
     _taskSearchText.remove(id);
-    await _appDatabase.database.delete('foc_tasks_fts', where: 'task_id = ?', whereArgs: [id]);
+    try {
+      await _appDatabase.database.delete('foc_tasks_fts', where: 'task_id = ?', whereArgs: [id]);
+    } catch (_) {
+      // FTS table unavailable — search falls back to in-memory text.
+    }
     notifyListeners();
   }
 
@@ -427,7 +431,11 @@ class FocusStore extends ChangeNotifier {
     _taskReminders = _taskReminders.where((r) => r.taskId != id).toList();
     _taskTagIds.remove(id);
     _taskSearchText.remove(id);
-    await _appDatabase.database.delete('foc_tasks_fts', where: 'task_id = ?', whereArgs: [id]);
+    try {
+      await _appDatabase.database.delete('foc_tasks_fts', where: 'task_id = ?', whereArgs: [id]);
+    } catch (_) {
+      // FTS table unavailable — search falls back to in-memory text.
+    }
     notifyListeners();
   }
 
