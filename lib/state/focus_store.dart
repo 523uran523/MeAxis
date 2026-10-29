@@ -644,15 +644,15 @@ class FocusStore extends ChangeNotifier {
         final months = repeat.interval < 1 ? 1 : repeat.interval;
         next = _addMonths(next, months);
         break;
-      case RepeatType.yearly:
-        next = DateTime(
-          next.year + (repeat.interval < 1 ? 1 : repeat.interval),
-          next.month,
-          next.day,
-          next.hour,
-          next.minute,
-        );
+      case RepeatType.yearly: {
+        final interval = repeat.interval < 1 ? 1 : repeat.interval;
+        final year = next.year + interval;
+        final month = next.month;
+        final lastDay = DateTime(year, month + 1, 0).day;
+        final day = next.day > lastDay ? lastDay : next.day;
+        next = DateTime(year, month, day, next.hour, next.minute, next.second);
         break;
+      }
       default:
         next = next.add(Duration(days: repeat.interval < 1 ? 1 : repeat.interval));
         break;

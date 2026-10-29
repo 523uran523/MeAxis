@@ -359,7 +359,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       return 'до ${d.day}.${d.month}.${d.year}';
     }
     if (rule.endCount != null && rule.endCount! > 0) {
-      return '${rule.endCount} повторов';
+      return '${rule.occurrence.clamp(1, rule.endCount!)}/${rule.endCount} повторов';
     }
     return 'бесконечно';
   }
