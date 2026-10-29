@@ -225,3 +225,11 @@
 - lutter analyze: 0 errors / 0 warnings.
 - lutter test: 36/36 passing.
 - lutter build apk --release: success (68.5 MB); copied to MyPro\MeAxis-v0.2.1.apk.
+
+## Iteration — interface-mode guidance + finance tile a11y
+
+**30 октября 2026**
+
+- Interface modes now surface guidance in Dashboard and Finance Home (simple mode tip).
+- Finance tiles expose semantic button labels; StatTile already exposes value.
+- Analyze 0/0; tests 36/36; release APK rebuilt and copied to MyPro\MeAxis-v0.2.1.apk.
