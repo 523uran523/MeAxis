@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'app/app.dart';
+import 'core/licensing/license_service.dart';
 import 'core/reminder_service.dart';
 import 'core/sync_coordinator.dart';
 import 'core/yandex/yandex_disk_transport.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
 
   final database = await AppDatabase.open();
   final settings = await SettingsController.load();
+  final license = await LicenseService.load();
   await ReminderService.init();
   if (settings.reminderEnabled) {
     await ReminderService.scheduleDaily(
@@ -71,10 +73,12 @@ Future<void> main() async {
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: focusStore),
+          ChangeNotifierProvider.value(value: license),
         ],
         child: MeAxisApp(
           store: store,
           settings: settings,
+          license: license,
           syncRepository: syncRepository,
           syncService: syncService,
         ),

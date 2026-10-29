@@ -14,8 +14,10 @@ import '../loans/loans_screen.dart';
 import '../loans/debts_screen.dart';
 import '../recurring/recurring_screen.dart';
 import '../onboarding/onboarding_sheet.dart';
+import '../licensing/license_screen.dart';
 import '../../core/sync_service.dart';
 import '../../core/yandex/yandex_oauth_service.dart';
+import '../../core/licensing/license_service.dart';
 import '../../data/repositories/sync_repository.dart';
 import '../../data/models/category.dart';
 import '../../state/finance_store.dart';
@@ -69,6 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
     final store = context.watch<FinanceStore>();
+    final license = context.watch<LicenseService>();
     final colors = context.colors;
 
     return CupertinoPageScaffold(
@@ -653,6 +656,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
             CupertinoListSection.insetGrouped(
+              header: const Text('Лицензия'),
+              children: [
+                CupertinoListTile(
+                  title: Text(_licenseTitle(license)),
+                  subtitle: Text(_licenseSubtitle(license)),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
+                    CupertinoPageRoute(
+                      builder: (_) => LicenseScreen(service: license),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
               header: const Text('О приложении'),
               children: [
                 const CupertinoListTile(
@@ -666,6 +684,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+
+  String _licenseTitle(LicenseService license) => switch (license.state) {
+        LicenseState.premium => 'Premium',
+        LicenseState.premiumExpired => 'Лицензия истекла',
+        LicenseState.demoExpired => 'Требуется активация',
+        LicenseState.demo => 'Пробный период',
+      };
+
+  String _licenseSubtitle(LicenseService license) => switch (license.state) {
+        LicenseState.premium => 'Активна · ${license.license?.name ?? 'Premium'}',
+        LicenseState.premiumExpired => 'Активируйте новый ключ',
+        LicenseState.demoExpired => 'Демо закончилось',
+        LicenseState.demo => 'Осталось ${license.demoDaysLeft} дн. из 30',
+      };
 
   String _syncStatusLabel(SyncStatus status) => switch (status) {
         SyncStatus.idle => 'Ожидание',

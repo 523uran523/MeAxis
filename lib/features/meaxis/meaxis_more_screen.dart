@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
+import '../../core/licensing/license_service.dart';
 import '../categories/categories_screen.dart';
 import '../focus/history/history_screen.dart';
 import '../focus/management/management_screen.dart';
@@ -12,6 +14,7 @@ import '../focus/stats/stats_screen.dart';
 import '../goals/goals_screen.dart';
 import '../loans/debts_screen.dart';
 import '../loans/loans_screen.dart';
+import '../licensing/license_screen.dart';
 import '../members/members_screen.dart';
 import '../recurring/recurring_screen.dart';
 import '../settings/settings_screen.dart' as app_settings;
@@ -31,6 +34,7 @@ class MeAxisMoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final license = context.watch<LicenseService>();
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(middle: Text('Ещё')),
       child: SafeArea(
@@ -213,6 +217,13 @@ class MeAxisMoreScreen extends StatelessWidget {
                         _push(context, const app_settings.SettingsScreen()),
                   ),
                   _Tile(
+                    icon: CupertinoIcons.checkmark_seal,
+                    title: 'Лицензия',
+                    subtitle: _licenseSubtitle(license),
+                    onTap: () =>
+                        _push(context, LicenseScreen(service: license)),
+                  ),
+                  _Tile(
                     icon: CupertinoIcons.info_circle,
                     title: 'О MeAxis',
                     subtitle: 'Версия 0.1.0 · local-first',
@@ -233,6 +244,14 @@ class MeAxisMoreScreen extends StatelessWidget {
       ),
     );
   }
+
+  String _licenseSubtitle(LicenseService license) => switch (license.state) {
+        LicenseState.premium => 'Premium активен',
+        LicenseState.premiumExpired => 'Срок действия истёк',
+        LicenseState.demoExpired => 'Требуется активация',
+        LicenseState.demo =>
+          'Пробный период · осталось ${license.demoDaysLeft} дн.',
+      };
 
   void _showAbout(BuildContext context) {
     showCupertinoDialog<void>(

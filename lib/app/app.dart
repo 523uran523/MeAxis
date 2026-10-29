@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import '../core/sync_service.dart';
 import '../app/ui.dart';
 import '../core/widget_service.dart';
+import '../core/licensing/license_service.dart';
 import '../data/repositories/sync_repository.dart';
 import '../state/finance_store.dart';
 import '../state/settings_controller.dart';
+import '../features/licensing/license_screen.dart';
 import '../features/lock/lock_screen.dart';
 import 'root_shell.dart';
 import 'theme/app_theme.dart';
@@ -17,12 +19,14 @@ class MeAxisApp extends StatefulWidget {
     super.key,
     required this.store,
     required this.settings,
+    required this.license,
     required this.syncRepository,
     required this.syncService,
   });
 
   final FinanceStore store;
   final SettingsController settings;
+  final LicenseService license;
   final SyncRepository syncRepository;
   final SyncService syncService;
 
@@ -32,6 +36,7 @@ class MeAxisApp extends StatefulWidget {
 
 class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
   late Brightness _platformBrightness;
+  late final Listenable _appState;
   bool _unlocked = false;
   bool _backupChecked = false;
 
@@ -40,6 +45,7 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
     super.initState();
     _platformBrightness =
         WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    _appState = Listenable.merge([widget.settings, widget.license]);
     WidgetsBinding.instance.addObserver(this);
     widget.store.addListener(_updateWidget);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateWidget());
@@ -80,6 +86,7 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
       widget.store.processRecurring();
+      widget.license.refresh();
     }
     if ((state == AppLifecycleState.paused ||
             state == AppLifecycleState.hidden) &&
@@ -102,11 +109,12 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
       providers: [
         ChangeNotifierProvider.value(value: widget.store),
         ChangeNotifierProvider.value(value: widget.settings),
+        ChangeNotifierProvider.value(value: widget.license),
         Provider<SyncRepository>.value(value: widget.syncRepository),
         Provider<SyncService>.value(value: widget.syncService),
       ],
       child: AnimatedBuilder(
-        animation: widget.settings,
+        animation: _appState,
         builder: (context, _) {
           final brightness = switch (widget.settings.themeMode) {
             AppThemeMode.system => _platformBrightness,
@@ -130,7 +138,9 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
             ],
             home: widget.settings.lockEnabled && !_unlocked
                 ? LockScreen(onUnlocked: () => setState(() => _unlocked = true))
-                : const RootShell(),
+                : widget.license.isLocked
+                    ? LicenseScreen(service: widget.license, gate: true)
+                    : const RootShell(),
           );
         },
       ),

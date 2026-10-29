@@ -111,3 +111,39 @@
   toolchains.
 - End-to-end UI smoke test of the 5 tabs and timer flow.
 
+## Phase 4 — 30-day demo and Ed25519 licensing
+
+**29 октября 2026**
+
+### Licensing
+
+- ✅ Added `cryptography` dependency (Ed25519).
+- ✅ `LicenseService` with 30-day demo, clock-rollback protection, Ed25519
+  verification, persistence, state machine (`demo` / `demoExpired` /
+  `premium` / `premiumExpired`), debug bypass.
+- ✅ `LicenseScreen` as full gate after demo expiry and as management screen
+  from More/Settings.
+- ✅ `tool/license_tool.dart` to generate the key pair and sign licenses;
+  public key embedded in the app, private key kept in
+  `../MeAxis-license-keys`.
+- ✅ License tile added to More and app settings screens.
+- ✅ App shell gates the whole app behind the activation screen once the demo
+  expires, and refreshes on resume.
+- ✅ Documentation `docs/LICENSING.md`.
+- ✅ New tests: 17 licensing tests (demo countdown, expiry, rollback, unlock,
+  activation, malformed/tampered/wrong-key/expired/future-dated keys,
+  persistence, deactivation, refresh). Total now 33/33.
+
+### Verification
+
+- `flutter analyze`: **0 errors, 0 warnings** (34 info).
+- `flutter test`: **33/33 passing**.
+
+### Release notes
+
+- Before shipping, generate a fresh production key pair with
+  `tool/license_tool.dart generate` and replace
+  `LicenseService.defaultPublicKeyBase64`, then sign customer keys with
+  `tool/license_tool.dart sign`. Never commit the private key.
+
+
