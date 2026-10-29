@@ -1,0 +1,166 @@
+import 'package:flutter/cupertino.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../app/ui.dart';
+import '../../../core/utils/app_utils.dart';
+import '../../../data/models/task.dart';
+import '../../../state/focus_store.dart';
+
+class ReviewScreen extends StatelessWidget {
+  const ReviewScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final store = context.watch<FocusStore>();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = today.add(const Duration(days: 1));
+    final tasks = store.tasks.where((t) => !t.archived && !t.isDeleted);
+    final doneToday = tasks.where((t) => t.status == TaskStatus.done && t.completedAt != null && t.completedAt!.isAfter(today)).length;
+    final overdue = tasks.where((t) {
+      final d = t.deadlineAt;
+      if (d == null || t.status == TaskStatus.done) return false;
+      return d.isBefore(today);
+    }).toList();
+    final inbox = tasks.where((t) => t.deadlineAt == null && t.projectId == null && t.status != TaskStatus.done).toList();
+    final dueToday = tasks.where((t) {
+      final d = t.deadlineAt;
+      if (d == null || t.status == TaskStatus.done) return false;
+      return d.year == today.year && d.month == today.month && d.day == today.day;
+    }).toList();
+    final dueTomorrow = tasks.where((t) {
+      final d = t.deadlineAt;
+      if (d == null || t.status == TaskStatus.done) return false;
+      return d.year == tomorrow.year && d.month == tomorrow.month && d.day == tomorrow.day;
+    }).toList();
+    final focusMinutes = store.minutesForDay(now);
+
+    final weekStart = today.subtract(Duration(days: today.weekday - 1));
+    final focusWeek = List.generate(7, (i) => store.minutesForDay(weekStart.add(Duration(days: i)))).fold<int>(0, (s, v) => s + v);
+    final doneWeek = tasks.where((t) => t.status == TaskStatus.done && t.completedAt != null && t.completedAt!.isAfter(weekStart)).length;
+    final recommendations = <String>[];
+    if (overdue.isNotEmpty) recommendations.add('Перенесите ${overdue.length} просроченных дел или разбейте их на маленькие шаги.');
+    if (inbox.isNotEmpty) recommendations.add('В inbox ${inbox.length} неразобранных дел — разберите хотя бы 3.');
+    if (focusMinutes < 25) recommendations.add('Запустите фокус-сессию на 25 минут — даже одна поможет сохранить ритм.');
+    if (doneToday > 0) recommendations.add('Сегодня уже сделано $doneToday. Зафиксируйте это как шаг к цели.');
+
+    return CupertinoPageScaffold(
+      navigationBar: const CupertinoNavigationBar(middle: Text('Обзор')),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Сегодня', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text('Выполнено задач: $doneToday', style: TextStyle(color: colors.secondaryLabel)),
+                Text('Просрочено: ${overdue.length}', style: TextStyle(color: colors.secondaryLabel)),
+                Text('В inbox: ${inbox.length}', style: TextStyle(color: colors.secondaryLabel)),
+                Text('Фокус: ${formatMinutes(focusMinutes)}', style: TextStyle(color: colors.secondaryLabel)),
+              ],
+            ),
+          ),
+          if (overdue.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            SecondaryButton(
+              label: 'Перенести просроченное на завтра',
+              icon: CupertinoIcons.forward,
+              onPressed: () async {
+                for (final t in overdue) {
+                  await store.updateTask(t.copyWith(deadlineAt: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 18, 0)));
+                }
+                if (context.mounted) {
+                  await showAppAlert(context, title: 'Готово', message: 'Просроченное перенесено.');
+                }
+              },
+            ),
+          ],
+          const SizedBox(height: 12),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('За неделю', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text('Фокус: ${formatMinutes(focusWeek)}', style: TextStyle(color: colors.secondaryLabel)),
+                Text('Завершено задач: $doneWeek', style: TextStyle(color: colors.secondaryLabel)),
+                if (recommendations.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  const Text('Рекомендации', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  ...recommendations.map((r) => Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text('• $r', style: TextStyle(color: colors.secondaryLabel, fontSize: 13)),
+                      )),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionLabel('Сегодня'),
+          ...dueToday.map((t) => _ReviewTask(task: t)),
+          if (dueToday.isEmpty) Text('Нет задач с дедлайном на сегодня.', style: TextStyle(color: colors.secondaryLabel)),
+          const SizedBox(height: 12),
+          SectionLabel('Вечерний ритуал'),
+          ...dueToday.take(5).map((t) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppCard(
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () async {
+                          await store.updateTask(t.copyWith(
+                              deadlineAt: DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 18, 0)));
+                        },
+                        child: const Text('Завтра'),
+                      ),
+                      CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () async {
+                          await store.deleteTask(t.id);
+                        },
+                        child: const Text('Выбросить'),
+                      ),
+                    ],
+                  ),
+                ),
+              )),
+          if (dueToday.isEmpty) Text('Нечего разбирать.', style: TextStyle(color: colors.secondaryLabel)),
+          const SizedBox(height: 12),
+          SectionLabel('Завтра'),
+          ...dueTomorrow.map((t) => _ReviewTask(task: t)),
+          if (dueTomorrow.isEmpty) Text('Ничего не запланировано.', style: TextStyle(color: colors.secondaryLabel)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReviewTask extends StatelessWidget {
+  const _ReviewTask({required this.task});
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AppCard(
+        child: Row(
+          children: [
+            Expanded(child: Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            if (task.deadlineAt != null)
+              Text(DateFormat('HH:mm').format(task.deadlineAt!), style: TextStyle(color: context.colors.secondaryLabel, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+}

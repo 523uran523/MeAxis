@@ -7,6 +7,16 @@ import 'package:timezone/data/latest.dart' as tzdata;
 
 import '../data/models/category_rule.dart';
 
+enum AppInterfaceMode { simple, standard, advanced }
+
+extension AppInterfaceModeLabel on AppInterfaceMode {
+  String get label => switch (this) {
+        AppInterfaceMode.simple => '????? ???',
+        AppInterfaceMode.standard => '???????????',
+        AppInterfaceMode.advanced => '??????????',
+      };
+}
+
 enum AppThemeMode { system, light, dark }
 
 extension AppThemeModeLabel on AppThemeMode {
@@ -14,6 +24,14 @@ extension AppThemeModeLabel on AppThemeMode {
         AppThemeMode.system => 'Системная',
         AppThemeMode.light => 'Светлая',
         AppThemeMode.dark => 'Тёмная',
+      };
+}
+
+extension AppThemeModeShortLabel on AppThemeMode {
+  String get shortLabel => switch (this) {
+        AppThemeMode.system => '????????????',
+        AppThemeMode.light => '????? ???',
+        AppThemeMode.dark => '????????',
       };
 }
 
@@ -35,6 +53,10 @@ class SettingsController extends ChangeNotifier {
   static const _familyPassphraseKey = 'family_passphrase';
   static const _lastAutoBackupKey = 'last_auto_backup_ms';
   static const _exchangeRatesKey = 'exchange_rates';
+  static const _interfaceModeKey = 'interface_mode';
+  static const _dndEnabledKey = 'dnd_enabled';
+  static const _autoBackupEnabledKey = 'auto_backup_enabled';
+  static const _autoBackupHourKey = 'auto_backup_hour';
 
   static Future<SettingsController> load() async {
     tzdata.initializeTimeZones();
@@ -63,6 +85,40 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> completeOnboarding() async {
     await _prefs.setBool(_onboardingKey, true);
+    notifyListeners();
+  }
+
+  AppInterfaceMode get interfaceMode {
+    final raw = _prefs.getString(_interfaceModeKey);
+    return AppInterfaceMode.values.firstWhere(
+      (mode) => mode.name == raw,
+      orElse: () => AppInterfaceMode.standard,
+    );
+  }
+
+  Future<void> setInterfaceMode(AppInterfaceMode mode) async {
+    await _prefs.setString(_interfaceModeKey, mode.name);
+    notifyListeners();
+  }
+
+  bool get dndEnabled => _prefs.getBool(_dndEnabledKey) ?? false;
+
+  Future<void> setDndEnabled(bool value) async {
+    await _prefs.setBool(_dndEnabledKey, value);
+    notifyListeners();
+  }
+
+  bool get autoBackupEnabled => _prefs.getBool(_autoBackupEnabledKey) ?? true;
+
+  int get autoBackupHour => _prefs.getInt(_autoBackupHourKey) ?? 2;
+
+  Future<void> setAutoBackupEnabled(bool value) async {
+    await _prefs.setBool(_autoBackupEnabledKey, value);
+    notifyListeners();
+  }
+
+  Future<void> setAutoBackupHour(int hour) async {
+    await _prefs.setInt(_autoBackupHourKey, hour.clamp(0, 23));
     notifyListeners();
   }
 
