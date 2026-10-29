@@ -13,6 +13,7 @@ import '../../data/models/transaction.dart';
 import '../../data/repositories/financial_task_repository.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
+import '../licensing/limit_checks.dart';
 
 class FinancialTasksScreen extends StatefulWidget {
   const FinancialTasksScreen({super.key});
@@ -63,6 +64,8 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
     final focus = context.read<FocusStore>();
     String? taskId = result.taskId;
     if (taskId == null && result.newTaskTitle != null) {
+      if (!await Limits.task(context)) return;
+      if (!mounted) return;
       final created = await focus.createTask(
         title: result.newTaskTitle!,
         priority: TaskPriority.medium,

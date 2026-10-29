@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/debt.dart';
 import '../../state/finance_store.dart';
+import '../licensing/limit_checks.dart';
 
 class DebtFormScreen extends StatefulWidget {
   const DebtFormScreen({super.key, this.debt});
@@ -168,6 +169,8 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
       return;
     }
     final now = DateTime.now();
+    if (widget.debt == null && !await Limits.debt(context)) return;
+    if (!mounted) return;
     final debt = Debt(
       id: widget.debt?.id ?? newId(),
       title: title,

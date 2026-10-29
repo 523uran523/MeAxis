@@ -15,6 +15,7 @@ import '../loans/debts_screen.dart';
 import '../recurring/recurring_screen.dart';
 import '../onboarding/onboarding_sheet.dart';
 import '../licensing/license_screen.dart';
+import '../licensing/legal_screen.dart';
 import '../../core/sync_service.dart';
 import '../../core/yandex/yandex_oauth_service.dart';
 import '../../core/licensing/license_service.dart';
@@ -675,7 +676,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 const CupertinoListTile(
                   title: Text('MeAxis'),
-                  subtitle: Text('Задачи, время и деньги · версия 0.1.0'),
+                  subtitle: Text('Задачи, время и деньги · версия 0.2.0'),
+                ),
+                CupertinoListTile(
+                  title: const Text('Документы'),
+                  subtitle: const Text('Политика и пользовательское соглашение'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
+                    CupertinoPageRoute(builder: (_) => const LegalScreen()),
+                  ),
                 ),
               ],
             ),

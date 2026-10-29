@@ -1,0 +1,9 @@
+# Copy this file to android/key.properties and adjust values.
+# Generate a keystore with:
+#   keytool -genkey -v -keystore ~/meaxis-release.jks -keyalg RSA \
+#     -keysize 2048 -validity 10000 -alias meaxis
+
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=meaxis
+storeFile=/absolute/path/to/meaxis-release.jks

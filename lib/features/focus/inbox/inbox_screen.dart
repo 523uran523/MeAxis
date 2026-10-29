@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../state/focus_store.dart';
 import '../../../data/models/task.dart';
+import '../../licensing/limit_checks.dart';
 
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
@@ -34,6 +35,9 @@ class _InboxScreenState extends State<InboxScreen> {
       );
       return;
     }
+
+    if (!await Limits.task(context)) return;
+    if (!context.mounted) return;
 
     await store.createTask(
       title: _taskController.text.trim(),

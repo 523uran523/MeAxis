@@ -8,6 +8,7 @@ import '../core/widget_service.dart';
 import '../core/licensing/license_service.dart';
 import '../data/repositories/sync_repository.dart';
 import '../state/finance_store.dart';
+import '../state/focus_store.dart';
 import '../state/settings_controller.dart';
 import '../features/licensing/license_screen.dart';
 import '../features/lock/lock_screen.dart';
@@ -18,6 +19,7 @@ class MeAxisApp extends StatefulWidget {
   const MeAxisApp({
     super.key,
     required this.store,
+    required this.focusStore,
     required this.settings,
     required this.license,
     required this.syncRepository,
@@ -25,6 +27,7 @@ class MeAxisApp extends StatefulWidget {
   });
 
   final FinanceStore store;
+  final FocusStore focusStore;
   final SettingsController settings;
   final LicenseService license;
   final SyncRepository syncRepository;
@@ -70,7 +73,8 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
   }
 
   void _updateWidget() {
-    WidgetService.update(widget.store);
+    if (!mounted) return;
+    WidgetService.update(widget.store, focus: widget.focusStore);
   }
 
   @override

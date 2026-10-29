@@ -15,6 +15,8 @@ import '../goals/goals_screen.dart';
 import '../loans/debts_screen.dart';
 import '../loans/loans_screen.dart';
 import '../licensing/license_screen.dart';
+import '../licensing/legal_screen.dart';
+import '../licensing/paywall_screen.dart';
 import '../members/members_screen.dart';
 import '../recurring/recurring_screen.dart';
 import '../settings/settings_screen.dart' as app_settings;
@@ -96,7 +98,9 @@ class MeAxisMoreScreen extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     onPressed: () => _push(
                       context,
-                      LicenseScreen(service: license),
+                      license.isPremium
+                          ? LicenseScreen(service: license)
+                          : PaywallScreen(service: license),
                     ),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -259,16 +263,28 @@ class MeAxisMoreScreen extends StatelessWidget {
                   ),
                   _Tile(
                     icon: CupertinoIcons.checkmark_seal,
-                    title: 'Лицензия',
+                    title: license.isPremium ? 'Лицензия' : 'Premium',
                     subtitle: _licenseSubtitle(license),
-                    onTap: () =>
-                        _push(context, LicenseScreen(service: license)),
+                    onTap: () => _push(
+                      context,
+                      license.isPremium
+                          ? LicenseScreen(service: license)
+                          : PaywallScreen(service: license),
+                    ),
                   ),
                   _Tile(
                     icon: CupertinoIcons.info_circle,
                     title: 'О MeAxis',
-                    subtitle: 'Версия 0.1.0 · local-first',
+                    subtitle: 'Версия 0.2.0 · local-first',
                     onTap: () => _showAbout(context),
+                    last: false,
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.doc_text,
+                    title: 'Документы',
+                    subtitle: 'Политика и соглашение',
+                    onTap: () =>
+                        _push(context, const LegalScreen()),
                     last: true,
                   ),
                 ],

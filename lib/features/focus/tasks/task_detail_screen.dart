@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
@@ -9,6 +9,7 @@ import '../../../app/ui.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
+import '../../licensing/limit_checks.dart';
 
 class TaskDetailScreen extends StatefulWidget {
   const TaskDetailScreen({super.key, required this.taskId});
@@ -113,11 +114,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   CupertinoButton(
-                    child: const Text('РћС‚РјРµРЅР°'),
+                    child: const Text('Отмена'),
                     onPressed: () => Navigator.of(modalContext).pop(),
                   ),
                   CupertinoButton(
-                    child: const Text('Р“РѕС‚РѕРІРѕ'),
+                    child: const Text('Готово'),
                     onPressed: () => Navigator.of(modalContext).pop(picked),
                   ),
                 ],
@@ -452,6 +453,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       trigger = DateTime.now().add(const Duration(hours: 1));
     }
     if (trigger == null) return;
+    if (!await Limits.reminder(context)) return;
+    if (!mounted) return;
     await store.addTaskReminder(taskId: task.id, triggerAt: trigger, kind: preset);
     if (mounted) setState(() {});
   }
@@ -527,20 +530,20 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final name = await showCupertinoDialog<String?>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('РќРѕРІС‹Р№ С‚РµРі'),
+        title: const Text('Новый тег'),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(controller: controller, placeholder: 'РќР°Р·РІР°РЅРёРµ'),
+          child: CupertinoTextField(controller: controller, placeholder: 'Название'),
         ),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('РћС‚РјРµРЅР°'),
+            child: const Text('Отмена'),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('РЎРѕР·РґР°С‚СЊ'),
+            child: const Text('Создать'),
           ),
         ],
       ),
@@ -568,10 +571,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'РЈРґР°Р»РёС‚СЊ Р·Р°РґР°С‡Сѓ?',
-      message: 'РџРѕРґР·Р°РґР°С‡Рё Рё СЃРІСЏР·Рё Р±СѓРґСѓС‚ СѓРґР°Р»РµРЅС‹.',
+      title: 'Удалить задачу?',
+      message: 'Подзадачи и связи будут удалены.',
       destructive: true,
-      confirmLabel: 'РЈРґР°Р»РёС‚СЊ',
+      confirmLabel: 'Удалить',
     );
     if (!ok) return;
     await store.deleteTask(widget.taskId);
@@ -599,7 +602,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
     if (task == null) {
       return CupertinoPageScaffold(
-        navigationBar: const CupertinoNavigationBar(middle: Text('Р—Р°РґР°С‡Р°')),
+        navigationBar: const CupertinoNavigationBar(middle: Text('Задача')),
         child: const Center(child: CupertinoActivityIndicator()),
       );
     }
@@ -623,7 +626,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          SectionLabel('РЎС‚Р°С‚СѓСЃ'),
+          SectionLabel('Статус'),
           AppCard(
             child: Wrap(
               spacing: 8,
@@ -648,7 +651,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('РќР°Р·РІР°РЅРёРµ'),
+          SectionLabel('Название'),
           CupertinoTextField(
             controller: _titleController,
             maxLines: 2,
@@ -664,18 +667,18 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             padding: const EdgeInsets.all(12),
           ),
           const SizedBox(height: 12),
-          SectionLabel('РџСЂРѕРµРєС‚'),
+          SectionLabel('Проект'),
           AppCard(
             child: GestureDetector(
               onTap: () async {
                 final selected = await showCupertinoModalPopup<String?>(
                   context: context,
                   builder: (mc) => CupertinoActionSheet(
-                    title: const Text('РџСЂРѕРµРєС‚'),
+                    title: const Text('Проект'),
                     actions: [
                       CupertinoActionSheetAction(
                         onPressed: () => Navigator.of(mc).pop('none'),
-                        child: const Text('Р‘РµР· РїСЂРѕРµРєС‚Р°'),
+                        child: const Text('Без проекта'),
                       ),
                       ...store.projects.map((p) => CupertinoActionSheetAction(
                             onPressed: () => Navigator.of(mc).pop(p.id),
@@ -696,13 +699,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       CupertinoActionSheetAction(
                         onPressed: () => Navigator.of(mc).pop('new'),
                         isDefaultAction: true,
-                        child: const Text('РќРѕРІС‹Р№ РїСЂРѕРµРєС‚'),
+                        child: const Text('Новый проект'),
                       ),
                     ],
                     cancelButton: CupertinoActionSheetAction(
                       onPressed: () => Navigator.of(mc).pop(),
                       isDestructiveAction: true,
-                      child: const Text('РћС‚РјРµРЅР°'),
+                      child: const Text('Отмена'),
                     ),
                   ),
                 );
@@ -715,25 +718,27 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   final name = await showCupertinoDialog<String?>(
                     context: context,
                     builder: (dc) => CupertinoAlertDialog(
-                      title: const Text('РќРѕРІС‹Р№ РїСЂРѕРµРєС‚'),
+                      title: const Text('Новый проект'),
                       content: Padding(
                         padding: const EdgeInsets.only(top: 12),
-                        child: CupertinoTextField(controller: controller, placeholder: 'РќР°Р·РІР°РЅРёРµ'),
+                        child: CupertinoTextField(controller: controller, placeholder: 'Название'),
                       ),
                       actions: [
                         CupertinoDialogAction(
                           onPressed: () => Navigator.of(dc).pop(),
-                          child: const Text('РћС‚РјРµРЅР°'),
+                          child: const Text('Отмена'),
                         ),
                         CupertinoDialogAction(
                           isDefaultAction: true,
                           onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
-                          child: const Text('РЎРѕР·РґР°С‚СЊ'),
+                          child: const Text('Создать'),
                         ),
                       ],
                     ),
                   );
                   if (name != null && name.isNotEmpty) {
+                    if (!await Limits.project(context)) return;
+                    if (!context.mounted) return;
                     final project = await store.createProject(name);
                     await _changeProject(project.id);
                   }
@@ -755,7 +760,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     ),
                     Text(project.name),
                   ] else
-                    Text('Р‘РµР· РїСЂРѕРµРєС‚Р°', style: TextStyle(color: colors.secondaryLabel)),
+                    Text('Без проекта', style: TextStyle(color: colors.secondaryLabel)),
                   const Spacer(),
                   Icon(CupertinoIcons.chevron_forward, size: 16, color: colors.tertiaryLabel),
                 ],
@@ -763,7 +768,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('РџСЂРёРѕСЂРёС‚РµС‚'),
+          SectionLabel('Приоритет'),
           AppCard(
             child: CupertinoSegmentedControl<TaskPriority>(
               groupValue: task.priority,
@@ -778,13 +783,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('Р”РµРґР»Р°Р№РЅ'),
+          SectionLabel('Дедлайн'),
           AppCard(
             child: Row(
               children: [
                 Text(
                   task.deadlineAt == null
-                      ? 'Р‘РµР· РґРµРґР»Р°Р№РЅР°'
+                      ? 'Без дедлайна'
                       : DateFormat('d MMM yyyy, HH:mm', 'ru').format(task.deadlineAt!),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
@@ -798,7 +803,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   CupertinoButton(
                     padding: EdgeInsets.zero,
                     onPressed: _clearDeadline,
-                    child: const Text('РћС‡РёСЃС‚РёС‚СЊ'),
+                    child: const Text('Очистить'),
                   ),
               ],
             ),
@@ -875,7 +880,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('РўРµРіРё'),
+          SectionLabel('Теги'),
           AppCard(
             child: Wrap(
               spacing: 6,
@@ -893,13 +898,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 }),
                 GestureDetector(
                   onTap: _createTag,
-                  child: Pill('+ С‚РµРі', color: colors.accent),
+                  child: Pill('+ тег', color: colors.accent),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('РџРѕРґР·Р°РґР°С‡Рё ($doneCount/$total)'),
+          SectionLabel('Подзадачи ($doneCount/$total)'),
           AppCard(
             child: Column(
               children: [
@@ -935,7 +940,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     Expanded(
                       child: CupertinoTextField(
                         controller: _subtaskController,
-                        placeholder: 'РќРѕРІР°СЏ РїРѕРґР·Р°РґР°С‡Р°',
+                        placeholder: 'Новая подзадача',
                         onSubmitted: (_) => _addSubtask(),
                       ),
                     ),
@@ -951,7 +956,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('РћРїРёСЃР°РЅРёРµ'),
+          SectionLabel('Описание'),
           CupertinoTextField(
             controller: _descriptionController,
             maxLines: 6,
@@ -969,7 +974,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             padding: const EdgeInsets.all(12),
           ),
           const SizedBox(height: 12),
-          SectionLabel('Р¤РѕРєСѓСЃ-РІСЂРµРјСЏ'),
+          SectionLabel('Фокус-время'),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -980,14 +985,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
                 const SizedBox(height: 8),
                 SecondaryButton(
-                  label: 'РЎС‚Р°СЂС‚ С„РѕРєСѓСЃР° РїРѕ Р·Р°РґР°С‡Рµ',
+                  label: 'Старт фокуса по задаче',
                   icon: CupertinoIcons.play_fill,
                   onPressed: () {
                     store.setFocusTaskId(task.id);
                     showAppAlert(context,
-                        title: 'Р—Р°РґР°С‡Р° РІС‹Р±СЂР°РЅР°',
+                        title: 'Задача выбрана',
                         message:
-                            'РћС‚РєСЂРѕР№С‚Рµ РІРєР»Р°РґРєСѓ В«РЎРµРіРѕРґРЅСЏВ» Рё Р·Р°РїСѓСЃС‚РёС‚Рµ С‚Р°Р№РјРµСЂ вЂ” СЃРµСЃСЃРёСЏ РїСЂРёРІСЏР¶РµС‚СЃСЏ Рє Р·Р°РґР°С‡Рµ.');
+                            'Откройте вкладку «Сегодня» и запустите таймер — сессия привяжется к задаче.');
                   },
                 ),
                 if (focusSessions.isNotEmpty) ...[
@@ -995,7 +1000,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   ...focusSessions.take(5).map((s) => Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          '${DateFormat('d MMM, HH:mm', 'ru').format(s.startedAt)} вЂ” ${formatMinutes(s.durationMinutes)}',
+                          '${DateFormat('d MMM, HH:mm', 'ru').format(s.startedAt)} — ${formatMinutes(s.durationMinutes)}',
                           style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
                         ),
                       )),
@@ -1005,11 +1010,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           ),
           const SizedBox(height: 16),
           SecondaryButton(
-            label: 'Р”СѓР±Р»РёСЂРѕРІР°С‚СЊ',
+            label: 'Дублировать',
             icon: CupertinoIcons.doc_on_doc,
             onPressed: () async {
+              if (!await Limits.task(context)) return;
+              if (!context.mounted) return;
               final newTask = await store.createTask(
-                title: '${task.title} (РєРѕРїРёСЏ)',
+                title: '${task.title} (копия)',
                 projectId: task.projectId,
                 priority: task.priority,
                 deadlineAt: task.deadlineAt,
@@ -1024,13 +1031,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           ),
           const SizedBox(height: 8),
           SecondaryButton(
-            label: 'Р’ Р°СЂС…РёРІ',
+            label: 'В архив',
             icon: CupertinoIcons.archivebox,
             onPressed: _archiveTask,
           ),
           const SizedBox(height: 8),
           SecondaryButton(
-            label: 'РЈРґР°Р»РёС‚СЊ',
+            label: 'Удалить',
             icon: CupertinoIcons.trash,
             onPressed: _delete,
           ),

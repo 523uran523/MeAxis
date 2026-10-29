@@ -5,8 +5,11 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/utils/app_utils.dart';
+import '../../../core/licensing/license_service.dart';
 import '../../../data/models/focus_session.dart';
 import '../../../state/focus_store.dart';
+import '../../licensing/limit_checks.dart';
+import '../../licensing/paywall_screen.dart';
 import '../settings/settings_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -16,7 +19,13 @@ class HistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final store = context.watch<FocusStore>();
-    final sessions = store.sessions;
+    final sessions = Limits.historyWindow(
+      context,
+      store.sessions,
+      (s) => s.startedAt,
+    );
+    final licensed = context.watch<LicenseService>().isPremium;
+    final trimmed = store.sessions.length - sessions.length;
 
     final groups = <DateTime, List<FocusSession>>{};
     for (final s in sessions) {
@@ -44,7 +53,82 @@ class HistoryScreen extends StatelessWidget {
               art: Icon(CupertinoIcons.timer,
                   size: 48, color: colors.tertiaryLabel),
             )
-          : ListView.builder(
+          : trimmed > 0 && !licensed
+              ? Column(
+                  children: [
+                    _HistoryLimitBanner(hidden: trimmed),
+                    Expanded(
+                      child: _HistoryList(
+                        groups: groups,
+                        sortedDays: sortedDays,
+                        store: store,
+                      ),
+                    ),
+                  ],
+                )
+              : _HistoryList(
+                  groups: groups,
+                  sortedDays: sortedDays,
+                  store: store,
+                ),
+    );
+  }
+}
+
+class _HistoryLimitBanner extends StatelessWidget {
+  const _HistoryLimitBanner({required this.hidden});
+
+  final int hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final license = context.watch<LicenseService>();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: AppCard(
+        child: Row(
+          children: [
+            Icon(CupertinoIcons.lock, size: 18, color: colors.secondaryLabel),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Скрыто $hidden сессий старше 30 дней. '
+                'Premium открывает всю историю.',
+                style: TextStyle(fontSize: 12.5, color: colors.secondaryLabel),
+              ),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => Navigator.of(context, rootNavigator: true).push(
+                CupertinoPageRoute(
+                  builder: (_) => PaywallScreen(service: license),
+                ),
+              ),
+              child: const Text('Premium'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HistoryList extends StatelessWidget {
+  const _HistoryList({
+    required this.groups,
+    required this.sortedDays,
+    required this.store,
+  });
+
+  final Map<DateTime, List<FocusSession>> groups;
+  final List<DateTime> sortedDays;
+  final FocusStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return ListView.builder(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               itemCount: sortedDays.length,
               itemBuilder: (context, dayIndex) {
@@ -145,7 +229,6 @@ class HistoryScreen extends StatelessWidget {
                   ],
                 );
               },
-            ),
-    );
+            );
   }
 }

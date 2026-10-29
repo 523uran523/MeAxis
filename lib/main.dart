@@ -77,6 +77,7 @@ Future<void> main() async {
         ],
         child: MeAxisApp(
           store: store,
+          focusStore: focusStore,
           settings: settings,
           license: license,
           syncRepository: syncRepository,

@@ -5,6 +5,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 
 import '../../../state/focus_store.dart';
+import '../../licensing/limit_checks.dart';
 
 
 class ManagementScreen extends StatefulWidget {
@@ -44,6 +45,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
       ),
     );
     if (name == null || name.isEmpty) return;
+    if (!await Limits.project(context)) return;
+    if (!context.mounted) return;
     await store.createProject(name, colorHex: '#007AFF');
     if (context.mounted) setState(() {});
   }
@@ -278,6 +281,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
                                 ),
                               );
                               if (title == null || title.isEmpty) return;
+                              if (!await Limits.habit(context)) return;
+                              if (!context.mounted) return;
                               await store.createHabit(title);
                               if (context.mounted) setState(() {});
                             },

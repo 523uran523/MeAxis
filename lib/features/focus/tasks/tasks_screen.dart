@@ -11,6 +11,7 @@ import '../../../app/ui.dart';
 
 import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
+import '../../licensing/limit_checks.dart';
 import 'task_detail_screen.dart';
 
 class TasksScreen extends StatefulWidget {
@@ -434,6 +435,8 @@ class _TasksScreenState extends State<TasksScreen> {
       ),
     );
     if (title == null || title.isEmpty) return;
+    if (!await Limits.task(context)) return;
+    if (!mounted) return;
     final parsed = TaskPhraseParser().parse(title);
     final task = await store.createTask(
       title: parsed.title,

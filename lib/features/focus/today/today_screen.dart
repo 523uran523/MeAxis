@@ -12,6 +12,7 @@ import '../../../data/models/focus_session.dart';
 import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
 import '../../../state/settings_controller.dart';
+import '../../licensing/limit_checks.dart';
 import '../settings/reminder_diagnostics_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tasks/task_detail_screen.dart';
@@ -107,6 +108,8 @@ class _TodayScreenState extends State<TodayScreen> {
       ),
     );
     if (title == null || title.isEmpty) return;
+    if (!await Limits.task(context)) return;
+    if (!mounted) return;
     final task = await store.createTask(title: title);
     if (context.mounted) {
       navigator.push(

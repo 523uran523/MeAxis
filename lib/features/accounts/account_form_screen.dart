@@ -7,6 +7,7 @@ import '../../core/utils/app_utils.dart';
 import '../../data/models/account.dart';
 import '../../state/finance_store.dart';
 import '../../state/settings_controller.dart';
+import '../licensing/limit_checks.dart';
 
 class AccountFormScreen extends StatefulWidget {
   const AccountFormScreen({super.key, this.account});
@@ -136,6 +137,8 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
       await showAppAlert(context, title: 'Введите название');
       return;
     }
+    if (widget.account == null && !await Limits.account(context)) return;
+    if (!mounted) return;
     final balance = parseMoneyToMinor(_balanceController.text);
     final now = DateTime.now();
     if (widget.account == null) {

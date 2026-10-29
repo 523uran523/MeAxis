@@ -486,6 +486,7 @@ Future<bool> showAppConfirm(
   required String title,
   required String message,
   String confirmLabel = 'Продолжить',
+  String cancelLabel = 'Отмена',
   bool destructive = false,
 }) async {
   final result = await showCupertinoDialog<bool>(
@@ -496,7 +497,7 @@ Future<bool> showAppConfirm(
       actions: [
         CupertinoDialogAction(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('Отмена'),
+          child: Text(cancelLabel),
         ),
         CupertinoDialogAction(
           isDestructiveAction: destructive,

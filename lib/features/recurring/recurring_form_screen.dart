@@ -8,6 +8,7 @@ import '../../data/models/category.dart';
 import '../../data/models/recurring_payment.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
+import '../licensing/limit_checks.dart';
 
 class RecurringFormScreen extends StatefulWidget {
   const RecurringFormScreen({super.key, this.payment});
@@ -304,6 +305,8 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
       return;
     }
     final now = DateTime.now();
+    if (widget.payment == null && !await Limits.recurring(context)) return;
+    if (!mounted) return;
     final payment = RecurringPayment(
       id: widget.payment?.id ?? newId(),
       title: title,

@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/goal.dart';
 import '../../state/finance_store.dart';
+import '../licensing/limit_checks.dart';
 
 class GoalFormScreen extends StatefulWidget {
   const GoalFormScreen({super.key, this.goal});
@@ -175,6 +176,8 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       createdAt: widget.goal?.createdAt ?? now,
       updatedAt: now,
     );
+    if (widget.goal == null && !await Limits.goal(context)) return;
+    if (!mounted) return;
     if (widget.goal == null) {
       await store.addGoal(goal);
     } else {
