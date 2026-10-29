@@ -7,6 +7,7 @@ import '../../../app/ui.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../data/models/transaction.dart';
 import '../../../state/finance_store.dart';
+import '../../../state/settings_controller.dart';
 import '../../accounts/accounts_screen.dart';
 import '../../budgets/budgets_screen.dart';
 import '../../categories/categories_screen.dart';
@@ -51,6 +52,8 @@ class FinanceHomeScreen extends StatelessWidget {
     }
     final recent = [...finance.transactions]
       ..sort((a, b) => b.date.compareTo(a.date));
+    final settings = context.watch<SettingsController>();
+    final simple = settings.interfaceMode == AppInterfaceMode.simple;
 
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(middle: Text('Финансы')),
@@ -59,6 +62,16 @@ class FinanceHomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
+            if (simple) ...[
+              AppCard(
+                child: Text(
+                  'Простой режим: показаны основные разделы. '
+                  'Переключите в Настройках для расширенного вида.',
+                  style: TextStyle(color: colors.secondaryLabel, fontSize: 13),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -303,11 +316,14 @@ class _Tile extends StatelessWidget {
     final colors = context.colors;
     return Column(
       children: [
-        CupertinoButton(
-          padding: EdgeInsets.zero,
-          pressedOpacity: 0.65,
-          onPressed: onTap,
-          child: Padding(
+        Semantics(
+          button: true,
+          label: title,
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            pressedOpacity: 0.65,
+            onPressed: onTap,
+            child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
@@ -337,6 +353,7 @@ class _Tile extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
         if (!last)
           Padding(

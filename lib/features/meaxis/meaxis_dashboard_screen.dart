@@ -15,6 +15,7 @@ import '../../data/repositories/financial_task_repository.dart';
 import '../../data/repositories/unified_goal_repository.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
+import '../../state/settings_controller.dart';
 import '../finance/quick_entry/quick_entry_screen.dart';
 import '../focus/tasks/task_detail_screen.dart';
 import '../licensing/limit_checks.dart';
@@ -201,6 +202,8 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
     final colors = context.colors;
     final finance = context.watch<FinanceStore>();
     final focus = context.watch<FocusStore>();
+    final settings = context.watch<SettingsController>();
+    final simple = settings.interfaceMode == AppInterfaceMode.simple;
 
     if (_loading) {
       return const CupertinoPageScaffold(
@@ -229,6 +232,16 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                 onSearch: _openSearch,
               ),
               const SizedBox(height: 16),
+              if (simple) ...[
+                AppCard(
+                  child: Text(
+                    'Простой режим: показаны основные данные. '
+                    'Расширенный вид доступен в Настройках.',
+                    style: TextStyle(color: colors.secondaryLabel, fontSize: 13),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               _FreeBalanceCard(snapshot: snapshot),
               if (snapshot.reminders.isNotEmpty) ...[
                 const SizedBox(height: 16),
