@@ -11,6 +11,7 @@ import '../../accounts/accounts_screen.dart';
 import '../../budgets/budgets_screen.dart';
 import '../../categories/categories_screen.dart';
 import '../../finance/quick_entry/quick_entry_screen.dart';
+import '../../finance/overview/free_balance_widget.dart';
 import '../../goals/goals_screen.dart';
 import '../../loans/debts_screen.dart';
 import '../../loans/loans_screen.dart';
@@ -106,6 +107,8 @@ class FinanceHomeScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 12),
+            const FreeBalanceWidget(),
             const SizedBox(height: 12),
             PrimaryButton(
               label: 'Добавить операцию',

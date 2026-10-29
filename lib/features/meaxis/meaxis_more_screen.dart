@@ -6,8 +6,8 @@ import '../../app/ui.dart';
 import '../../core/licensing/license_service.dart';
 import '../categories/categories_screen.dart';
 import '../focus/history/history_screen.dart';
+import '../focus/inbox/inbox_screen.dart';
 import '../focus/management/management_screen.dart';
-import '../focus/more/more_screen.dart';
 import '../focus/review/review_screen.dart';
 import '../focus/settings/settings_screen.dart' as focus_settings;
 import '../focus/stats/stats_screen.dart';
@@ -21,6 +21,7 @@ import '../settings/settings_screen.dart' as app_settings;
 import '../focus/tasks/tasks_screen.dart';
 import 'financial_tasks_screen.dart';
 import 'unified_goals_screen.dart';
+import 'unified_search_screen.dart';
 
 class MeAxisMoreScreen extends StatelessWidget {
   const MeAxisMoreScreen({super.key});
@@ -90,6 +91,40 @@ class MeAxisMoreScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => _push(
+                      context,
+                      LicenseScreen(service: license),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: license.isPremium
+                            ? const Color(0xFF34C759).withValues(alpha: 0.16)
+                            : colors.cardElevated,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        license.isPremium
+                            ? 'Premium'
+                            : license.state == LicenseState.demo
+                                ? 'Демо · ${license.demoDaysLeft} дн.'
+                                : 'Активировать',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: license.isPremium
+                              ? const Color(0xFF1F9D4D)
+                              : colors.secondaryLabel,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -100,10 +135,16 @@ class MeAxisMoreScreen extends StatelessWidget {
               child: Column(
                 children: [
                   _Tile(
-                    icon: CupertinoIcons.square_grid_2x2,
-                    title: 'Обзор Focus',
-                    subtitle: 'Все инструменты модуля',
-                    onTap: () => _push(context, const MoreScreen()),
+                    icon: CupertinoIcons.search,
+                    title: 'Поиск',
+                    subtitle: 'Задачи, операции и цели',
+                    onTap: () => _push(context, const UnifiedSearchScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.tray,
+                    title: 'Инбокс',
+                    subtitle: 'Быстрый сбор задач',
+                    onTap: () => _push(context, const InboxScreen()),
                   ),
                   _Tile(
                     icon: CupertinoIcons.square_grid_2x2,

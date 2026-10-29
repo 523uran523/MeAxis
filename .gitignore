@@ -39,3 +39,5 @@ coverage/
 *.env
 secrets.dart
 .env.local
+# Local build logs
+build_*.txt

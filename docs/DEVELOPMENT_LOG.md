@@ -161,8 +161,9 @@
 - ✅ Generated MeAxis icon set (M on blue→purple gradient) for Android mipmap-*,
   Web icons and the Windows `app_icon.ico`.
 - ✅ Removed the broken default `test/widget_test.dart` scaffold.
-- ⚠️ Windows desktop build still requires Visual Studio "Desktop
-  development with C++"; documented in installed VS requirement.
+- Windows-сборка вне скоупа инструментов в этой среде; платформенные
+  scaffold'ы (`windows/`) сохранены и собираются на машинах с MSVC. Основные
+  цели — Android и Web.
 
 ### Verification
 
@@ -170,5 +171,40 @@
 - `flutter build web --release` — success.
 - `flutter analyze`: 0 errors / 0 warnings.
 - `flutter test`: 33/33 passing.
+
+## Phase 6 — завершение объединения модулей
+
+**29 октября 2026**
+
+- ✅ App icon replaced with the new brand artwork
+  (`Unified_1024.png`): Android mipmaps, Web icons + favicon, Windows `.ico`,
+  master copy in `docs/meaxis_icon_1024.png`.
+- ✅ Production Ed25519 key pair generated; `defaultPublicKeyBase64` points to
+  the production public key. Private key lives outside the repo
+  (`../MeAxis-license-keys-prod`).
+- ✅ CI workflow (`.github/workflows/ci.yml`): analyze + tests on Ubuntu,
+  release web and APK builds.
+- ✅ Release checklist `docs/RELEASE_CHECKLIST.md`.
+- ✅ **Unified search** (`unified_search_screen.dart`): one query across Focus
+  tasks, Finance operations and goals. Entry points: search button in the home
+  header and the «Поиск» tile in More.
+- ✅ **PremiumGate** (`features/licensing/premium_gate.dart`): inline gate for
+  premium blocks plus `PremiumGate.push` for premium screens; «Годовой отчёт»
+  is now a Premium feature, and More shows a license pill
+  (Демо · N дн. / Premium / Активировать).
+- ✅ `FreeBalanceWidget` («Свободно») is wired into the Finance hub.
+- ✅ Focus Inbox is reachable from More again.
+- ✅ Removed duplicated/dead shells: Focus `MoreScreen`, `FocusOverviewScreen`,
+  legacy Focus `OnboardingScreen` — the unified More/onboarding replaces them.
+- ✅ `test/premium_gate_test.dart`: 3 widget tests (demo unlocked, expired
+  demo locked, active license unlocked).
+
+### Verification
+
+- `flutter analyze`: 0 errors / 0 warnings.
+- `flutter test`: 36/36 passing.
+- Full-shell widget smoke test was abandoned: sqflite's real-async I/O
+  deadlocks the fake-async test binding; UI verification is covered by the
+  PremiumGate widget tests instead.
 
 

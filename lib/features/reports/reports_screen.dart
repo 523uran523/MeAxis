@@ -7,6 +7,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../state/finance_store.dart';
 import '../budgets/budgets_screen.dart';
+import '../licensing/premium_gate.dart';
 import '../reports/yearly_overview_screen.dart';
 
 class ReportsScreen extends StatelessWidget {
@@ -240,10 +241,9 @@ class ReportsScreen extends StatelessWidget {
             CupertinoButton(
               padding: EdgeInsets.zero,
               child: const Text('Год'),
-              onPressed: () => Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (_) => const YearlyOverviewScreen(),
-                ),
+              onPressed: () => PremiumGate.push(
+                context,
+                (_) => const YearlyOverviewScreen(),
               ),
             ),
           ],

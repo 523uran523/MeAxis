@@ -19,6 +19,7 @@ import '../finance/quick_entry/quick_entry_screen.dart';
 import '../focus/tasks/task_detail_screen.dart';
 import 'financial_tasks_screen.dart';
 import 'unified_goals_screen.dart';
+import 'unified_search_screen.dart';
 
 class MeAxisDashboardScreen extends StatefulWidget {
   const MeAxisDashboardScreen({super.key});
@@ -106,6 +107,12 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
       CupertinoPageRoute(builder: (_) => const FinancialTasksScreen()),
     );
     await _load();
+  }
+
+  void _openSearch() {
+    Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute(builder: (_) => const UnifiedSearchScreen()),
+    );
   }
 
   Future<void> _openTask(DashboardTaskItem item) async {
@@ -215,6 +222,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               _Header(
                 onAddTask: _quickAddTask,
                 onQuickEntry: _openQuickEntry,
+                onSearch: _openSearch,
               ),
               const SizedBox(height: 16),
               _FreeBalanceCard(snapshot: snapshot),
@@ -300,10 +308,15 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onAddTask, required this.onQuickEntry});
+  const _Header({
+    required this.onAddTask,
+    required this.onQuickEntry,
+    required this.onSearch,
+  });
 
   final VoidCallback onAddTask;
   final VoidCallback onQuickEntry;
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -334,6 +347,24 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: onSearch,
+          child: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: colors.card,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              CupertinoIcons.search,
+              size: 20,
+              color: colors.secondaryLabel,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
         CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: onQuickEntry,
