@@ -121,6 +121,13 @@ class _TasksScreenState extends State<TasksScreen> {
     return i >= 0 && i < labels.length ? labels[i] : 'Фильтр';
   }
 
+  String _statusLabel(TaskStatus s) => switch (s) {
+        TaskStatus.queue => 'Новые',
+        TaskStatus.inProgress => 'В работе',
+        TaskStatus.done => 'Закрытые',
+        TaskStatus.review => 'Проверка',
+      };
+
   Future<void> _openFilters() async {
     int due = _dueFilterIndex;
     final priorities = Set<TaskPriority>.from(_filterPriorities);
@@ -829,10 +836,10 @@ class _TasksScreenState extends State<TasksScreen> {
   Widget _buildProcessView(FocusStore store) {
     final colors = context.colors;
     final isWide = MediaQuery.of(context).size.width >= 720;
-    final columns = TaskStatus.values.map((status) {
+    final columns = const [TaskStatus.queue, TaskStatus.inProgress, TaskStatus.done].map((status) {
       final tasks = store.tasksByStatus(status);
       return Container(
-        width: isWide ? null : 280,
+        width: isWide ? null : double.infinity,
           margin: const EdgeInsets.only(right: 10),
           child: DragTarget<Task>(
             onWillAcceptWithDetails: (_) => true,
@@ -852,7 +859,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     ),
                     child: Row(
                       children: [
-                        Text(status.label,
+                        Text(_statusLabel(status),
                             style: const TextStyle(fontWeight: FontWeight.w600)),
                         const SizedBox(width: 6),
                         Text('${tasks.length}',
@@ -870,7 +877,10 @@ class _TasksScreenState extends State<TasksScreen> {
                             ),
                           )
                         : ListView.builder(
+                            scrollDirection: isWide ? Axis.vertical : Axis.horizontal,
+                            itemExtent: isWide ? null : 260,
                             physics: const ClampingScrollPhysics(),
+                            shrinkWrap: !isWide,
                             itemCount: tasks.length,
                             itemBuilder: (context, i) {
                               final task = tasks[i];
@@ -929,9 +939,13 @@ class _TasksScreenState extends State<TasksScreen> {
       );
     }
     return ListView(
-      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-      children: columns,
+      children: [
+        for (final column in columns) ...[
+          SizedBox(height: 260, child: column),
+          const SizedBox(height: 16),
+        ],
+      ],
     );
   }
 
