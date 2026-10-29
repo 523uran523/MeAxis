@@ -11,9 +11,9 @@ enum AppInterfaceMode { simple, standard, advanced }
 
 extension AppInterfaceModeLabel on AppInterfaceMode {
   String get label => switch (this) {
-        AppInterfaceMode.simple => '????? ???',
-        AppInterfaceMode.standard => '???????????',
-        AppInterfaceMode.advanced => '??????????',
+        AppInterfaceMode.simple => 'Простой',
+        AppInterfaceMode.standard => 'Стандартный',
+        AppInterfaceMode.advanced => 'Расширенный',
       };
 }
 
@@ -29,9 +29,9 @@ extension AppThemeModeLabel on AppThemeMode {
 
 extension AppThemeModeShortLabel on AppThemeMode {
   String get shortLabel => switch (this) {
-        AppThemeMode.system => '????????????',
-        AppThemeMode.light => '????? ???',
-        AppThemeMode.dark => '????????',
+        AppThemeMode.system => 'Системная',
+        AppThemeMode.light => 'Светлая',
+        AppThemeMode.dark => 'Тёмная',
       };
 }
 

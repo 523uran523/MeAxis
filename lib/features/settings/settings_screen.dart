@@ -657,6 +657,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
             CupertinoListSection.insetGrouped(
+              header: const Text('Интерфейс'),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: CupertinoSlidingSegmentedControl<AppInterfaceMode>(
+                    groupValue: settings.interfaceMode,
+                    onValueChanged: (v) { if (v != null) settings.setInterfaceMode(v); },
+                    children: {
+                      for (final mode in AppInterfaceMode.values)
+                        mode: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                          child: Text(mode.label, style: const TextStyle(fontSize: 13)),
+                        ),
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    settings.interfaceMode == AppInterfaceMode.simple
+                        ? 'Простой: основные функции, минимум деталей.'
+                        : settings.interfaceMode == AppInterfaceMode.standard
+                            ? 'Стандартный: текущий баланс, аналитика.'
+                            : 'Расширенный: все возможности.',
+                    style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
               header: const Text('Лицензия'),
               children: [
                 CupertinoListTile(
