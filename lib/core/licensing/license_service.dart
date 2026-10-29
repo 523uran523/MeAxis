@@ -73,7 +73,7 @@ class LicenseService extends ChangeNotifier {
   /// The matching private key must never be committed. Use
   /// `tool/license_tool.dart` to generate and sign licenses.
   static const String defaultPublicKeyBase64 =
-      'U+0nPkwuIb9q5LSP+bFSqmn8iHvQj5RxAH863/LQfPw=';
+      'Ss7LbA5uqYhgikpEHZFsyEsDxszRGAf3Sl/5wwrBVWY=';
 
   static const String _demoStartKey = 'license_demo_started_at';
   static const String _lastSeenKey = 'license_last_seen_at';
