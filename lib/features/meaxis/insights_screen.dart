@@ -8,6 +8,7 @@ import '../../core/utils/app_utils.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
+import '../../state/settings_controller.dart';
 import '../focus/stats/stats_screen.dart';
 import '../licensing/limit_checks.dart';
 import '../reports/reports_screen.dart';
@@ -29,6 +30,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final colors = context.colors;
     final finance = context.watch<FinanceStore>();
     final focus = context.watch<FocusStore>();
+    final settings = context.watch<SettingsController>();
+    final advanced = settings.interfaceMode == AppInterfaceMode.advanced;
+    final detailed = settings.interfaceMode != AppInterfaceMode.simple;
     final now = DateTime.now();
 
     final range = _rangeFor(_period, now);
