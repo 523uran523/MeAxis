@@ -74,7 +74,10 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
 
   void _updateWidget() {
     if (!mounted) return;
-    WidgetService.update(widget.store, focus: widget.focusStore);
+    WidgetService.update(widget.store, focus: widget.focusStore)
+        .catchError((Object e, StackTrace st) {
+      debugPrint('WidgetService.update failed: $e\n$st');
+    });
   }
 
   @override

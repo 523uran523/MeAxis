@@ -212,6 +212,7 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
     'ON foc_habit_checkins(habit_id, day)',
   );
 
+  // FTS5 virtual table for full-text search
   await db.execute('''
     CREATE VIRTUAL TABLE IF NOT EXISTS foc_tasks_fts USING fts5(
       task_id UNINDEXED,

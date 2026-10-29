@@ -28,10 +28,9 @@ Future<void> main() async {
     DeviceOrientation.portraitUp,
   ]);
 
-  if (Platform.isWindows || Platform.isLinux) {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
-  }
+  // Initialize sqflite_ffi for all platforms to get full SQLite with FTS5
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
 
   await initializeDateFormatting('ru');
   Intl.defaultLocale = 'ru';
