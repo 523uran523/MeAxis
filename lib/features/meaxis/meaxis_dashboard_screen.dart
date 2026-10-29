@@ -1,34 +1,98 @@
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
-import '../finance/overview/free_balance_widget.dart';
-import '../finance/quick_entry/quick_entry_screen.dart';
+import 'package:sqflite/sqflite.dart';
 import '../../state/finance_store.dart';
+import '../../state/focus_store.dart';
 import '../../state/focus_store_today.dart';
 import '../../core/utils/app_utils.dart';
-import '../../state/focus_store.dart';
-import '../meaxis/unified_goals_screen.dart';
-import '../meaxis/financial_tasks_screen.dart';
+import '../../data/models/unified_goal.dart';
+import '../../data/models/financial_task.dart';
+import '../../data/repositories/unified_goal_repository.dart';
+import '../../data/repositories/financial_task_repository.dart';
+import '../finance/overview/free_balance_widget.dart';
+import '../finance/quick_entry/quick_entry_screen.dart';
+import 'unified_goals_screen.dart';
+import 'financial_tasks_screen.dart';
 
-class MeAxisDashboardScreen extends StatelessWidget {
+class MeAxisDashboardScreen extends StatefulWidget {
   const MeAxisDashboardScreen({super.key});
 
-  Future<void> _openQuickEntry(BuildContext context) async {
+  @override
+  State<MeAxisDashboardScreen> createState() => _MeAxisDashboardScreenState();
+}
+
+class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
+  UnifiedGoalRepository? _goalRepo;
+  FinancialTaskRepository? _financialTaskRepo;
+  List<UnifiedGoal> _goals = const [];
+  List<FinancialTask> _financialTasks = const [];
+  bool _loading = true;
+
+  Future<void> _ensureRepos() async {
+    _goalRepo ??= UnifiedGoalRepository(context.read<Database>());
+    _financialTaskRepo ??= FinancialTaskRepository(context.read<Database>());
+  }
+
+  Future<void> _load() async {
+    await _ensureRepos();
+    final rows = await _goalRepo!.getAll();
+    final tasks = await _financialTaskRepo!.getAll();
+    if (!mounted) return;
+    setState(() {
+      _goals = rows;
+      _financialTasks = tasks;
+      _loading = false;
+    });
+  }
+
+  Future<void> _openQuickEntry() async {
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (context) => const QuickEntrySheet(),
     );
   }
 
+  Future<void> _openGoals() async {
+    await Navigator.of(context).push(
+      CupertinoPageRoute(builder: (context) => const UnifiedGoalsScreen()),
+    );
+    await _load();
+  }
+
+  Future<void> _openFinancialTasks() async {
+    await Navigator.of(context).push(
+      CupertinoPageRoute(builder: (context) => const FinancialTasksScreen()),
+    );
+    await _load();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final finance = context.watch<FinanceStore>();
     final focus = context.watch<FocusStore>();
-    final colors = CupertinoTheme.of(context).textTheme;
 
-    final totalBalance = finance.accounts.fold<int>(0, (sum, a) => sum + a.balanceMinor);
+    final totalBalance = finance.accounts
+        .fold<int>(0, (sum, a) => sum + a.balanceMinor);
     final activeAccounts = finance.accounts.where((a) => !a.isArchived).length;
-    final todayTasks = focus.todayTasks;
-    final overdueTasks = focus.overdueTasks;
+    final availableFundsText = formatMoney(totalBalance);
+    final unpaid = _financialTasks.where((t) => !t.isPaid).length;
+    final completedGoals = _goals.where((g) =>
+        (g.targetAmountMinor != null &&
+            g.targetAmountMinor! > 0 &&
+            g.currentAmountMinor >= g.targetAmountMinor!)).length;
+    final likelyGoal = _goals.isEmpty ? 0 : (_goals.length);
+
+    if (_loading) {
+      return const CupertinoPageScaffold(
+        child: Center(child: CupertinoActivityIndicator()),
+      );
+    }
 
     return CupertinoPageScaffold(
       child: SafeArea(
@@ -39,65 +103,61 @@ class MeAxisDashboardScreen extends StatelessWidget {
             children: [
               Text(
                 'MeAxis Dashboard',
-                style: colors.navTitleTextStyle,
+                style: CupertinoTheme.of(context).textTheme.navTitleTextStyle,
               ),
               const SizedBox(height: 12),
-
-              // Finance overview
               const FreeBalanceWidget(),
               const SizedBox(height: 12),
-
               _InfoCard(
                 title: 'Счета',
-                value: formatMoney(totalBalance),
+                value: availableFundsText,
                 subtitle: 'Активных счетов: $activeAccounts',
                 icon: CupertinoIcons.creditcard,
               ),
               const SizedBox(height: 12),
-
-              // Focus overview
               _InfoCard(
                 title: 'Дела на сегодня',
-                value: '${todayTasks.length}',
-                subtitle: overdueTasks.isEmpty
+                value: '${focus.todayTasks.length}',
+                subtitle: focus.overdueTasks.isEmpty
                     ? 'Просроченных: 0'
-                    : 'Просроченных: ${overdueTasks.length}',
+                    : 'Просроченных: ${focus.overdueTasks.length}',
                 icon: CupertinoIcons.checkmark_square,
               ),
               const SizedBox(height: 12),
-
+              _InfoCard(
+                title: 'Цели',
+                value: '$likelyGoal',
+                subtitle: 'Выполнено: $completedGoals/$likelyGoal',
+                icon: CupertinoIcons.compass,
+              ),
+              const SizedBox(height: 12),
+              _InfoCard(
+                title: 'Бюджет задач',
+                value: '${_financialTasks.length}',
+                subtitle: 'Неоплаченных: $unpaid',
+                icon: CupertinoIcons.briefcase,
+              ),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
                     child: CupertinoButton.filled(
-                      onPressed: () => _openQuickEntry(context),
+                      onPressed: _openQuickEntry,
                       child: const Text('Быстрый ввод'),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: CupertinoButton.filled(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          CupertinoPageRoute(
-                            builder: (context) => const UnifiedGoalsScreen(),
-                          ),
-                        );
-                      },
+                      onPressed: _openGoals,
                       child: const Text('Цели'),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: CupertinoButton.filled(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          CupertinoPageRoute(
-                            builder: (context) => const FinancialTasksScreen(),
-                          ),
-                        );
-                      },
-                      child: const Text('Бюджет задач'),
+                      onPressed: _openFinancialTasks,
+                      child: const Text('Бюджет'),
                     ),
                   ),
                 ],
@@ -139,7 +199,7 @@ class _InfoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: CupertinoTheme.of(context).textTheme.tabLabelTextStyle),
+                Text(title),
                 Text(value, style: CupertinoTheme.of(context).textTheme.navTitleTextStyle),
                 Text(subtitle, style: const TextStyle(fontSize: 12)),
               ],
