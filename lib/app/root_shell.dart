@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../features/onboarding/onboarding_sheet.dart';
 import '../features/focus/today/today_screen.dart';
+import '../features/meaxis/meaxis_dashboard_screen.dart';
 import '../features/meaxis/unified_goals_screen.dart';
 import '../features/monthly_plan/monthly_plan_screen.dart';
 import '../features/accounts/accounts_screen.dart';
@@ -40,6 +41,11 @@ class _RootShellState extends State<RootShell> {
       icon: CupertinoIcons.alarm,
       label: 'Фокус',
       screen: TodayScreen(),
+    ),
+    _RootDestination(
+      icon: CupertinoIcons.house_alt,
+      label: 'Главная',
+      screen: MeAxisDashboardScreen(),
     ),
     _RootDestination(
       icon: CupertinoIcons.chart_bar,
@@ -203,3 +209,4 @@ class _SidebarDestination extends StatelessWidget {
     );
   }
 }
+
