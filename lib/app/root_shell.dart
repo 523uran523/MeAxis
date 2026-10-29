@@ -1,15 +1,11 @@
 import 'package:flutter/cupertino.dart';
 
-import '../features/onboarding/onboarding_sheet.dart';
+import '../features/finance/home/finance_home_screen.dart';
 import '../features/focus/today/today_screen.dart';
-import '../features/focus/more/more_screen.dart';
+import '../features/meaxis/insights_screen.dart';
 import '../features/meaxis/meaxis_dashboard_screen.dart';
-import '../features/meaxis/unified_goals_screen.dart';
-import '../features/monthly_plan/monthly_plan_screen.dart';
-import '../features/accounts/accounts_screen.dart';
-import '../features/reports/reports_screen.dart';
-import '../features/settings/settings_screen.dart';
-import '../features/transactions/transactions_screen.dart';
+import '../features/meaxis/meaxis_more_screen.dart';
+import '../features/onboarding/onboarding_sheet.dart';
 import 'theme/app_theme.dart';
 
 class RootShell extends StatefulWidget {
@@ -24,44 +20,29 @@ class _RootShellState extends State<RootShell> {
 
   static const _destinations = <_RootDestination>[
     _RootDestination(
-      icon: CupertinoIcons.calendar,
-      label: 'Месяц',
-      screen: MonthlyPlanScreen(),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.list_bullet,
-      label: 'Операции',
-      screen: TransactionsScreen(),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.creditcard,
-      label: 'Счета',
-      screen: AccountsScreen(),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.alarm,
-      label: 'Фокус',
-      screen: MoreScreen(),
-    ),
-    _RootDestination(
       icon: CupertinoIcons.house_alt,
       label: 'Главная',
       screen: MeAxisDashboardScreen(),
     ),
     _RootDestination(
+      icon: CupertinoIcons.checkmark_square,
+      label: 'Задачи',
+      screen: TodayScreen(),
+    ),
+    _RootDestination(
+      icon: CupertinoIcons.creditcard,
+      label: 'Финансы',
+      screen: FinanceHomeScreen(),
+    ),
+    _RootDestination(
       icon: CupertinoIcons.chart_bar,
-      label: 'Отчёты',
-      screen: ReportsScreen(),
+      label: 'Итоги',
+      screen: InsightsScreen(),
     ),
     _RootDestination(
-      icon: CupertinoIcons.compass,
-      label: 'ReadyGoals',
-      screen: UnifiedGoalsScreen(),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.gear,
-      label: 'Настройки',
-      screen: SettingsScreen(),
+      icon: CupertinoIcons.ellipsis_circle,
+      label: 'Ещё',
+      screen: MeAxisMoreScreen(),
     ),
   ];
 
@@ -210,4 +191,3 @@ class _SidebarDestination extends StatelessWidget {
     );
   }
 }
-

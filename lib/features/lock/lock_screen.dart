@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:local_auth_platform_interface/types/auth_options.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';

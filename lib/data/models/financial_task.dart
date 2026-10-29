@@ -25,29 +25,37 @@ class FinancialTask {
   final DateTime? deletedAt;
   final String? deviceId;
 
+  static const Object _unset = Object();
+
   FinancialTask copyWith({
-    String? taskId,
-    int? amountMinor,
-    String? categoryId,
-    String? accountId,
-    bool? isPaid,
-    String? transactionId,
-    DateTime? updatedAt,
-    DateTime? deletedAt,
-    String? deviceId,
+    Object? taskId = _unset,
+    Object? amountMinor = _unset,
+    Object? categoryId = _unset,
+    Object? accountId = _unset,
+    Object? isPaid = _unset,
+    Object? transactionId = _unset,
+    Object? updatedAt = _unset,
+    Object? deletedAt = _unset,
+    Object? deviceId = _unset,
   }) {
     return FinancialTask(
       id: id,
-      taskId: taskId ?? this.taskId,
-      amountMinor: amountMinor ?? this.amountMinor,
-      categoryId: categoryId ?? this.categoryId,
-      accountId: accountId ?? this.accountId,
-      isPaid: isPaid ?? this.isPaid,
-      transactionId: transactionId ?? this.transactionId,
+      taskId: taskId == _unset ? this.taskId : taskId as String?,
+      amountMinor:
+          amountMinor == _unset ? this.amountMinor : amountMinor as int,
+      categoryId:
+          categoryId == _unset ? this.categoryId : categoryId as String?,
+      accountId: accountId == _unset ? this.accountId : accountId as String?,
+      isPaid: isPaid == _unset ? this.isPaid : isPaid as bool,
+      transactionId: transactionId == _unset
+          ? this.transactionId
+          : transactionId as String?,
       createdAt: createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      deviceId: deviceId ?? this.deviceId,
+      updatedAt:
+          updatedAt == _unset ? this.updatedAt : updatedAt as DateTime,
+      deletedAt:
+          deletedAt == _unset ? this.deletedAt : deletedAt as DateTime?,
+      deviceId: deviceId == _unset ? this.deviceId : deviceId as String?,
     );
   }
 

@@ -8,7 +8,7 @@ class PlanItemRepository {
 
   Future<List<PlanItem>> getForMonth(String monthKey) async {
     final rows = await _db.query(
-      'plan_items',
+      'fin_plan_items',
       where: 'month_key = ? AND deleted_at IS NULL',
       whereArgs: [monthKey],
       orderBy: 'sort_order ASC, created_at ASC',
@@ -17,13 +17,13 @@ class PlanItemRepository {
   }
 
   Future<void> save(PlanItem item) async {
-    await _db.insert('plan_items', item.toMap(),
+    await _db.insert('fin_plan_items', item.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('plan_items', where: 'id = ?', whereArgs: [id]);
+    await _db.delete('fin_plan_items', where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> deleteAll() async => _db.delete('plan_items');
+  Future<void> deleteAll() async => _db.delete('fin_plan_items');
 }

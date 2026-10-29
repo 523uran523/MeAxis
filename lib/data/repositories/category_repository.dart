@@ -7,18 +7,18 @@ class CategoryRepository {
   final Database _db;
 
   Future<List<Category>> getAll() async {
-    final rows = await _db.query('categories', orderBy: 'created_at ASC');
+    final rows = await _db.query('fin_categories', orderBy: 'created_at ASC');
     return rows.map(Category.fromMap).toList();
   }
 
   Future<void> save(Category category) async {
-    await _db.insert('categories', category.toMap(),
+    await _db.insert('fin_categories', category.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('categories', where: 'id = ?', whereArgs: [id]);
+    await _db.delete('fin_categories', where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> deleteAll() async => _db.delete('categories');
+  Future<void> deleteAll() async => _db.delete('fin_categories');
 }

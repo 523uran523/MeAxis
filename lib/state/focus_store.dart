@@ -401,7 +401,7 @@ class FocusStore extends ChangeNotifier {
     }
     _taskTagIds.remove(id);
     _taskSearchText.remove(id);
-    await _appDatabase.database.delete('tasks_fts', where: 'task_id = ?', whereArgs: [id]);
+    await _appDatabase.database.delete('foc_tasks_fts', where: 'task_id = ?', whereArgs: [id]);
     notifyListeners();
   }
 
@@ -427,7 +427,7 @@ class FocusStore extends ChangeNotifier {
     _taskReminders = _taskReminders.where((r) => r.taskId != id).toList();
     _taskTagIds.remove(id);
     _taskSearchText.remove(id);
-    await _appDatabase.database.delete('tasks_fts', where: 'task_id = ?', whereArgs: [id]);
+    await _appDatabase.database.delete('foc_tasks_fts', where: 'task_id = ?', whereArgs: [id]);
     notifyListeners();
   }
 
@@ -738,7 +738,7 @@ class FocusStore extends ChangeNotifier {
   // --- fts search helpers ---
   Future<void> _rebuildFtsIndex() async {
     try {
-      await _appDatabase.database.execute('DELETE FROM tasks_fts');
+      await _appDatabase.database.execute('DELETE FROM foc_tasks_fts');
       final batch = _appDatabase.database.batch();
       for (final task in _tasks) {
         if (task.isDeleted) continue;
@@ -746,7 +746,7 @@ class FocusStore extends ChangeNotifier {
         final tagNames = _tags.where((t) => ids.contains(t.id)).map((t) => t.name).join(' ');
         final subtaskNames = _subtasks.where((s) => s.taskId == task.id).map((s) => s.title).join(' ');
         final notes = _sessions.where((s) => s.taskId == task.id).map((s) => s.note ?? '').join(' ');
-        batch.insert('tasks_fts', <String, Object?>{
+        batch.insert('foc_tasks_fts', <String, Object?>{
           'task_id': task.id,
           'title': task.title,
           'description': task.description,
@@ -764,14 +764,14 @@ class FocusStore extends ChangeNotifier {
   Future<void> _syncFtsTask(String taskId) async {
     try {
       final db = _appDatabase.database;
-      await db.delete('tasks_fts', where: 'task_id = ?', whereArgs: [taskId]);
+      await db.delete('foc_tasks_fts', where: 'task_id = ?', whereArgs: [taskId]);
       final task = taskById(taskId);
       if (task == null || task.isDeleted) return;
       final ids = _taskTagIds[taskId] ?? const <String>[];
       final tagNames = _tags.where((t) => ids.contains(t.id)).map((t) => t.name).join(' ');
       final subtaskNames = _subtasks.where((s) => s.taskId == taskId).map((s) => s.title).join(' ');
       final notes = _sessions.where((s) => s.taskId == taskId).map((s) => s.note ?? '').join(' ');
-      await db.insert('tasks_fts', <String, Object?>{
+      await db.insert('foc_tasks_fts', <String, Object?>{
         'task_id': taskId,
         'title': task.title,
         'description': task.description,
@@ -797,7 +797,7 @@ class FocusStore extends ChangeNotifier {
       if (tokens.isEmpty) return List<Task>.from(tasks);
       final ftsQuery = tokens.map((w) => '"${w.replaceAll('"', '')}"*').join(' ');
       final rows = await _appDatabase.database.rawQuery(
-        'SELECT task_id FROM tasks_fts WHERE tasks_fts MATCH ?',
+        'SELECT task_id FROM foc_tasks_fts WHERE foc_tasks_fts MATCH ?',
         <Object>[ftsQuery],
       );
       final ids = rows.map((r) => r['task_id'] as String).toList();
@@ -887,7 +887,7 @@ class FocusStore extends ChangeNotifier {
   Future<void> logReminderScheduled(String reminderId, String taskId, DateTime scheduledFor) async {
     try {
       await _appDatabase.database.insert(
-        'reminder_log',
+        'foc_reminder_log',
         <String, Object?>{
           'id': reminderId,
           'task_id': taskId,
@@ -903,7 +903,7 @@ class FocusStore extends ChangeNotifier {
   Future<int> countPotentiallyMissedReminders() async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final rows = await _appDatabase.database.rawQuery(
-      'SELECT COUNT(*) AS c FROM reminder_log WHERE scheduled_for < ? AND action IS NULL',
+      'SELECT COUNT(*) AS c FROM foc_reminder_log WHERE scheduled_for < ? AND action IS NULL',
       <Object>[now],
     );
     return (rows.isNotEmpty ? rows.first['c'] as int? : 0) ?? 0;
@@ -1160,28 +1160,28 @@ class FocusStore extends ChangeNotifier {
     }
 
     await _appDatabase.database.transaction((txn) async {
-      await txn.delete('sessions');
-      await txn.delete('goals');
-      await txn.delete('task_tags');
-      await txn.delete('task_reminders');
-      await txn.delete('subtasks');
-      await txn.delete('tasks');
-      await txn.delete('tags');
-      await txn.delete('projects');
-      await txn.delete('habit_checkins');
-      await txn.delete('habits');
+      await txn.delete('foc_sessions');
+      await txn.delete('foc_focus_goals');
+      await txn.delete('foc_task_tags');
+      await txn.delete('foc_task_reminders');
+      await txn.delete('foc_subtasks');
+      await txn.delete('foc_tasks');
+      await txn.delete('foc_tags');
+      await txn.delete('foc_projects');
+      await txn.delete('foc_habit_checkins');
+      await txn.delete('foc_habits');
 
       final batch = txn.batch();
-      for (final p in projects) { batch.insert('projects', p.toMap()); }
-      for (final t in tasks) { batch.insert('tasks', t.toMap()); }
-      for (final s in subtasks) { batch.insert('subtasks', s.toMap()); }
-      for (final t in tags) { batch.insert('tags', t.toMap()); }
-      for (final r in taskReminders) { batch.insert('task_reminders', r.toMap()); }
-      for (final h in habits) { batch.insert('habits', h.toMap()); }
-      for (final checkin in habitCheckins) { batch.insert('habit_checkins', checkin); }
-      for (final s in sessions) { batch.insert('sessions', s.toMap()); }
+      for (final p in projects) { batch.insert('foc_projects', p.toMap()); }
+      for (final t in tasks) { batch.insert('foc_tasks', t.toMap()); }
+      for (final s in subtasks) { batch.insert('foc_subtasks', s.toMap()); }
+      for (final t in tags) { batch.insert('foc_tags', t.toMap()); }
+      for (final r in taskReminders) { batch.insert('foc_task_reminders', r.toMap()); }
+      for (final h in habits) { batch.insert('foc_habits', h.toMap()); }
+      for (final checkin in habitCheckins) { batch.insert('foc_habit_checkins', checkin); }
+      for (final s in sessions) { batch.insert('foc_sessions', s.toMap()); }
       for (final e in goals.entries) {
-        batch.insert('goals', {'period': e.key, 'target_minutes': e.value});
+        batch.insert('foc_focus_goals', {'period': e.key, 'target_minutes': e.value});
       }
       await batch.commit(noResult: true);
     });

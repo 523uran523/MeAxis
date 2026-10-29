@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../state/focus_store.dart';
-import '../../../core/utils/app_utils.dart';
 import '../../../data/models/task.dart';
 
 class InboxScreen extends StatefulWidget {
@@ -229,9 +228,9 @@ class _InboxScreenState extends State<InboxScreen> {
                         elevation: 1,
                         child: ListTile(
                           title: Text(task.title),
-                          subtitle: task.description != null
-                              ? Text(task.description!)
-                              : null,
+                          subtitle: task.description.isEmpty
+                              ? null
+                              : Text(task.description),
                           trailing: PopupMenuButton<String>(
                             itemBuilder: (context) => [
                               PopupMenuItem(

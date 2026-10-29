@@ -8,7 +8,7 @@ class FocusGoalRepository {
   final Database _db;
 
   Future<Map<String, int>> getAll() async {
-    final rows = await _db.query('goals');
+    final rows = await _db.query('foc_focus_goals');
     final map = <String, int>{};
     for (final row in rows) {
       final period = row['period'] as String;
@@ -19,13 +19,13 @@ class FocusGoalRepository {
 
   Future<void> set(String period, int targetMinutes) async {
     await _db.insert(
-      'goals',
+      'foc_focus_goals',
       {'period': period, 'target_minutes': targetMinutes},
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
   Future<void> deleteAll() async {
-    await _db.delete('goals');
+    await _db.delete('foc_focus_goals');
   }
 }

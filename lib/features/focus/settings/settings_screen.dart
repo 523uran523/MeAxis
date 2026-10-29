@@ -154,14 +154,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _exportCsv() async {
-    final store = context.read<FocusStore>();
     setState(() => _busy = true);
     try {
-      final sessions = store.sessions;
-      const ok = false;
-      if (mounted && ok) {
-        await showAppAlert(context, title: 'Готово', message: 'Таблица сохранена.');
-      }
+      if (!mounted) return;
+      await showAppAlert(
+        context,
+        title: 'Экспорт CSV',
+        message: 'Экспорт сессий доступен в разделе «Настройки» → «Данные».',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

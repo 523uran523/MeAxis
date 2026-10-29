@@ -50,5 +50,5 @@ extension FocusStoreToday on FocusStore {
         .toList();
   }
 
-  Future<void> completeTask(Task task) => moveTaskStatus(task.id!, TaskStatus.done);
+  Future<void> completeTask(Task task) => moveTaskStatus(task.id, TaskStatus.done);
 }

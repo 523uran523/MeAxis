@@ -1,0 +1,314 @@
+import 'package:flutter/cupertino.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../app/ui.dart';
+import '../categories/categories_screen.dart';
+import '../focus/history/history_screen.dart';
+import '../focus/management/management_screen.dart';
+import '../focus/more/more_screen.dart';
+import '../focus/review/review_screen.dart';
+import '../focus/settings/settings_screen.dart' as focus_settings;
+import '../focus/stats/stats_screen.dart';
+import '../goals/goals_screen.dart';
+import '../loans/debts_screen.dart';
+import '../loans/loans_screen.dart';
+import '../members/members_screen.dart';
+import '../recurring/recurring_screen.dart';
+import '../settings/settings_screen.dart' as app_settings;
+import '../focus/tasks/tasks_screen.dart';
+import 'financial_tasks_screen.dart';
+import 'unified_goals_screen.dart';
+
+class MeAxisMoreScreen extends StatelessWidget {
+  const MeAxisMoreScreen({super.key});
+
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute(builder: (_) => screen),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return CupertinoPageScaffold(
+      navigationBar: const CupertinoNavigationBar(middle: Text('Ещё')),
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: colors.card,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF2F6BFF), Color(0xFF7A5CFF)],
+                      ),
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.compass_fill,
+                      color: Color(0xFFFFFFFF),
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'MeAxis',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: colors.label,
+                          ),
+                        ),
+                        Text(
+                          'Задачи, время и деньги в одном месте',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.secondaryLabel,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const SectionLabel('Задачи и фокус'),
+            AppCard(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: [
+                  _Tile(
+                    icon: CupertinoIcons.square_grid_2x2,
+                    title: 'Обзор Focus',
+                    subtitle: 'Все инструменты модуля',
+                    onTap: () => _push(context, const MoreScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.square_grid_2x2,
+                    title: 'Канбан-доска',
+                    subtitle: 'Задачи по статусам',
+                    onTap: () => _push(context, const TasksScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.doc_text,
+                    title: 'Обзор недели',
+                    subtitle: 'Ревью задач и фокуса',
+                    onTap: () => _push(context, const ReviewScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.clock,
+                    title: 'История сессий',
+                    subtitle: 'Что было сделано',
+                    onTap: () => _push(context, const HistoryScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.chart_bar,
+                    title: 'Статистика фокуса',
+                    subtitle: 'Минуты, серии, теги',
+                    onTap: () => _push(context, const StatsScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.folder,
+                    title: 'Управление',
+                    subtitle: 'Проекты, теги, привычки',
+                    onTap: () => _push(context, const ManagementScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.gear,
+                    title: 'Настройки фокуса',
+                    subtitle: 'Таймер и напоминания',
+                    onTap: () => _push(context, const focus_settings.SettingsScreen()),
+                    last: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const SectionLabel('Финансы'),
+            AppCard(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: [
+                  _Tile(
+                    icon: CupertinoIcons.briefcase,
+                    title: 'Бюджет задач',
+                    subtitle: 'Связь денег и задач',
+                    onTap: () => _push(context, const FinancialTasksScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.flag,
+                    title: 'Общие цели',
+                    subtitle: 'Деньги + задачи',
+                    onTap: () => _push(context, const UnifiedGoalsScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.compass,
+                    title: 'Финансовые цели',
+                    subtitle: 'Накопления',
+                    onTap: () => _push(context, const GoalsScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.arrow_2_circlepath,
+                    title: 'Регулярные платежи',
+                    subtitle: 'Подписки и обязательные',
+                    onTap: () => _push(context, const RecurringScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.tag,
+                    title: 'Категории',
+                    subtitle: 'Настройка расходов и доходов',
+                    onTap: () => _push(context, const CategoriesScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.person_2,
+                    title: 'Участники',
+                    subtitle: 'Семейный бюджет',
+                    onTap: () => _push(context, const MembersScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.creditcard,
+                    title: 'Кредиты',
+                    subtitle: 'Графики платежей',
+                    onTap: () => _push(context, const LoansScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.person_crop_circle_badge_minus,
+                    title: 'Долги',
+                    subtitle: 'Кому я должен и кто мне',
+                    onTap: () => _push(context, const DebtsScreen()),
+                    last: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const SectionLabel('Приложение'),
+            AppCard(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: [
+                  _Tile(
+                    icon: CupertinoIcons.gear,
+                    title: 'Настройки',
+                    subtitle: 'Тема, блокировка, бэкап, синхронизация',
+                    onTap: () =>
+                        _push(context, const app_settings.SettingsScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.info_circle,
+                    title: 'О MeAxis',
+                    subtitle: 'Версия 0.1.0 · local-first',
+                    onTap: () => _showAbout(context),
+                    last: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Данные хранятся на устройстве. Резервная копия и синхронизация '
+              'настраиваются в разделе «Настройки».',
+              style: TextStyle(fontSize: 12, color: colors.tertiaryLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAbout(BuildContext context) {
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('MeAxis'),
+        content: const Text(
+          'Единое приложение для задач, времени и денег.\n\n'
+          'Локальные данные, без рекламы. Демо-период — 30 дней, '
+          'дальше — Premium по лицензии.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Закрыть'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.last = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      children: [
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          pressedOpacity: 0.65,
+          onPressed: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Icon(icon, size: 20, color: colors.accent),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+                      Text(
+                        subtitle,
+                        style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(CupertinoIcons.chevron_forward, size: 15, color: colors.tertiaryLabel),
+              ],
+            ),
+          ),
+        ),
+        if (!last)
+          Padding(
+            padding: const EdgeInsets.only(left: 44),
+            child: Container(height: 0.5, color: colors.separator),
+          ),
+      ],
+    );
+  }
+}

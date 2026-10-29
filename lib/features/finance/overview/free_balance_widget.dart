@@ -15,7 +15,6 @@ class FreeBalanceWidget extends StatefulWidget {
 class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
   int _freeBalance = 0;
   bool _isLoading = true;
-  bool _showDetails = false;
 
   @override
   void initState() {

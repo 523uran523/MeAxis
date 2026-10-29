@@ -8,16 +8,16 @@ class DebtRepository {
 
   Future<List<Debt>> getAll() async {
     final rows =
-        await _db.query('debts', orderBy: 'created_at ASC');
+        await _db.query('fin_debts', orderBy: 'created_at ASC');
     return rows.map(Debt.fromMap).toList();
   }
 
   Future<void> save(Debt debt) async {
-    await _db.insert('debts', debt.toMap(),
+    await _db.insert('fin_debts', debt.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('debts', where: 'id = ?', whereArgs: [id]);
+    await _db.delete('fin_debts', where: 'id = ?', whereArgs: [id]);
   }
 }

@@ -3,8 +3,6 @@ import 'package:provider/provider.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/finance_store_methods.dart';
 import 'package:meaxis/data/models/transaction.dart';
-import 'package:meaxis/data/models/account.dart';
-import 'package:meaxis/data/models/category.dart';
 import '../../../core/utils/app_utils.dart';
 
 class QuickEntrySheet extends StatefulWidget {
@@ -159,7 +157,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
               items: store.categories.map((cat) {
                 return DropdownMenuItem<String>(
                   value: cat.id,
-                  child: Text('${cat.icon ?? ""} ${cat.name}'),
+                  child: Text(cat.name),
                 );
               }).toList(),
               onChanged: (value) => setState(() => _selectedCategoryId = value),

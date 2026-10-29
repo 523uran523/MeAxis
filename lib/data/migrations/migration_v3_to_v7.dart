@@ -1,17 +1,13 @@
-// Phase 1 migration scaffold - focus v3 -> meaxis v7.
-//
-// Focus tables are renamed to foc_* and gain sync-ready metadata.
-//
-Future<void> migrateFocusV3ToMeAxisV7(dynamic db) async {
-  // TODO(phase1): implement transactional ALTER TABLE rename sequence.
-  // - tasks            -> foc_tasks
-  // - subtasks         -> foc_subtasks
-  // - projects        -> foc_projects
-  // - tags            -> foc_tags
-  // - task_reminders   -> foc_task_reminders
-  // - focus_sessions   -> foc_focus_sessions
-  // - focus_goals      -> foc_focus_goals
-  // - habits           -> foc_habits
-  // - add sync columns (updated_at, deleted_at, device_id)
-  // - normalize deadline fields to UTC-backed integers
+import 'package:sqflite/sqflite.dart';
+
+import '../schema/focus_schema.dart';
+
+/// Focus schema v3 (and any later legacy Focus schema) -> MeAxis v7.
+///
+/// Renames Focus tables into the `foc_` namespace, adds sync-ready columns and
+/// recreates the full-text index. Safe to run repeatedly.
+Future<void> migrateFocusV3ToMeAxisV7(Database db) async {
+  await db.transaction((txn) async {
+    await migrateFocusLegacyToV7(txn);
+  });
 }

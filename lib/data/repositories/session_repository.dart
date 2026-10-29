@@ -9,7 +9,7 @@ class SessionRepository {
 
   Future<List<FocusSession>> getAll() async {
     final rows = await _db.query(
-      'sessions',
+      'foc_sessions',
       orderBy: 'started_at DESC',
     );
     return rows.map(FocusSession.fromMap).toList();
@@ -17,17 +17,17 @@ class SessionRepository {
 
   Future<void> save(FocusSession session) async {
     await _db.insert(
-      'sessions',
+      'foc_sessions',
       session.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('sessions', where: 'id = ?', whereArgs: [id]);
+    await _db.delete('foc_sessions', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> deleteAll() async {
-    await _db.delete('sessions');
+    await _db.delete('foc_sessions');
   }
 }

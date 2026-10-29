@@ -1,6 +1,5 @@
 import 'package:sqflite/sqflite.dart';
 import '../models/financial_task.dart';
-import '../models/transaction.dart';
 
 class FinancialTaskRepository {
   FinancialTaskRepository(this._db);

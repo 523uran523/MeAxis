@@ -1,5 +1,3 @@
-import 'package:meaxis/data/models/account.dart';
-import 'package:meaxis/data/models/plan_item.dart';
 import 'package:meaxis/core/calculators/free_balance_calculator.dart';
 import 'finance_store.dart';
 

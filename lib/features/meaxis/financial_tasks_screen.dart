@@ -1,12 +1,18 @@
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../app/ui.dart';
+import '../../core/utils/app_utils.dart';
+import '../../data/models/account.dart';
+import '../../data/models/category.dart';
 import '../../data/models/financial_task.dart';
+import '../../data/models/task.dart';
 import '../../data/models/transaction.dart';
 import '../../data/repositories/financial_task_repository.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
-import '../../core/utils/app_utils.dart';
 
 class FinancialTasksScreen extends StatefulWidget {
   const FinancialTasksScreen({super.key});
@@ -18,9 +24,9 @@ class FinancialTasksScreen extends StatefulWidget {
 class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
   bool _loading = true;
   List<FinancialTask> _items = const [];
-  List _focusTasks = const []; // placeholder typed lazily below
-  List _accounts = const [];
-  List _categories = const [];
+  List<Task> _focusTasks = const [];
+  List<Account> _accounts = const [];
+  List<Category> _categories = const [];
 
   FinancialTaskRepository? _repository;
 
@@ -30,6 +36,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
 
   Future<void> _load() async {
     await _ensureRepository();
+    if (!mounted) return;
     final finance = context.read<FinanceStore>();
     final focus = context.read<FocusStore>();
 
@@ -39,7 +46,8 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       _items = rows;
       _focusTasks = focus.tasks;
       _accounts = finance.activeAccounts;
-      _categories = finance.categories.where((c) => c.type == 'expense').toList();
+      _categories =
+          finance.categories.where((c) => c.type == CategoryType.expense).toList();
       _loading = false;
     });
   }
@@ -47,17 +55,27 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
   Future<void> _addTask() async {
     final result = await Navigator.of(context).push<_AddResult>(
       CupertinoPageRoute(
-        builder: (context) => const _AddFinancialTaskPage(),
+        builder: (_) => const _AddFinancialTaskPage(),
       ),
     );
-    if (result == null) return;
+    if (result == null || !mounted) return;
+
+    final focus = context.read<FocusStore>();
+    String? taskId = result.taskId;
+    if (taskId == null && result.newTaskTitle != null) {
+      final created = await focus.createTask(
+        title: result.newTaskTitle!,
+        priority: TaskPriority.medium,
+      );
+      taskId = created.id;
+    }
 
     final now = DateTime.now();
     await _ensureRepository();
     await _repository!.save(
       FinancialTask(
         id: newId(),
-        taskId: result.taskId,
+        taskId: taskId,
         amountMinor: result.amountMinor,
         accountId: result.accountId,
         categoryId: result.categoryId,
@@ -70,59 +88,109 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
   }
 
   Future<void> _togglePaid(FinancialTask task) async {
-    if (!task.isPaid) {
-      final finance = context.read<FinanceStore>();
-      final amount = task.amountMinor;
-      String? accountId = task.accountId;
-      String? categoryId = task.categoryId;
+    final finance = context.read<FinanceStore>();
+    final now = DateTime.now();
 
-      // Fallback: use first available account/category when new Task lacks metadata.
-      if (accountId == null && finance.activeAccounts.isNotEmpty) {
-        accountId = finance.activeAccounts.first.id;
+    if (task.isPaid) {
+      // Un-pay: remove the linked transaction so the balance is restored.
+      if (task.transactionId != null) {
+        await finance.deleteTransaction(task.transactionId!);
       }
-      if (categoryId == null) {
-        final cats = finance.categories.where((c) => c.type == 'expense').toList();
-        if (cats.isNotEmpty) categoryId = cats.first.id;
-      }
-
-      if (accountId != null) {
-        final transactionId = newId();
-        await finance.addTransaction(
-          FinanceTransaction(
-            id: transactionId,
-            type: TransactionType.expense,
-            amountMinor: amount,
-            accountId: accountId,
-            categoryId: categoryId,
-            date: DateTime.now(),
-            note: 'Budget task',
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-          ),
-        );
-
-        await _ensureRepository();
-        await _repository!.save(
-          task.copyWith(
-            isPaid: true,
-            transactionId: transactionId,
-            accountId: accountId,
-            categoryId: categoryId,
-            updatedAt: DateTime.now(),
-          ),
-        );
-      } else {
-        await _ensureRepository();
-        await _repository!.save(
-          task.copyWith(isPaid: true, updatedAt: DateTime.now()),
-        );
-      }
-    } else {
       await _ensureRepository();
       await _repository!.save(
-        task.copyWith(isPaid: false, transactionId: null, updatedAt: DateTime.now()),
+        task.copyWith(
+          isPaid: false,
+          transactionId: null,
+          updatedAt: now,
+        ),
       );
+      await _load();
+      return;
     }
+
+    var accountId = task.accountId;
+    if (accountId == null && finance.activeAccounts.isNotEmpty) {
+      accountId = finance.activeAccounts.first.id;
+    }
+    if (accountId == null) {
+      await showCupertinoDialog<void>(
+        context: context,
+        builder: (context) => CupertinoAlertDialog(
+          title: const Text('Нет счёта'),
+          content: const Text('Сначала создайте хотя бы один счёт в финансах.'),
+          actions: [
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Понятно'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    var categoryId = task.categoryId;
+    if (categoryId == null && _categories.isNotEmpty) {
+      categoryId = _categories.first.id;
+    }
+
+    final title = _taskTitle(task);
+    final transactionId = newId();
+    await finance.addTransaction(
+      FinanceTransaction(
+        id: transactionId,
+        type: TransactionType.expense,
+        amountMinor: task.amountMinor,
+        accountId: accountId,
+        categoryId: categoryId,
+        date: now,
+        note: 'Бюджет задачи: $title',
+        tags: const ['budget-task'],
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await _ensureRepository();
+    await _repository!.save(
+      task.copyWith(
+        isPaid: true,
+        transactionId: transactionId,
+        accountId: accountId,
+        categoryId: categoryId,
+        updatedAt: now,
+      ),
+    );
+    await _load();
+  }
+
+  Future<void> _delete(FinancialTask task) async {
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('Удалить бюджет?'),
+        content: Text('Связь с задачей «${_taskTitle(task)}» будет удалена.'),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Отмена'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final finance = context.read<FinanceStore>();
+    if (task.isPaid && task.transactionId != null) {
+      await finance.deleteTransaction(task.transactionId!);
+    }
+    await _ensureRepository();
+    await _repository!.softDelete(task.id);
     await _load();
   }
 
@@ -135,16 +203,27 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
   String _taskTitle(FinancialTask task) {
     if (task.taskId == null) return 'Без связанной задачи';
     final focus = context.read<FocusStore>();
-    try {
-      final found = focus.tasks.firstWhere((t) => t.id == task.taskId);
-      return found.title;
-    } catch (_) {
-      return 'Задача #${task.taskId!.substring(0, 6)}';
+    final taskModel = focus.taskById(task.taskId);
+    return taskModel?.title ?? 'Задача #${task.taskId!.substring(0, 6)}';
+  }
+
+  String _accountName(FinancialTask task) {
+    for (final account in _accounts) {
+      if (account.id == task.accountId) return account.name;
     }
+    return 'Счёт не выбран';
+  }
+
+  String _categoryName(FinancialTask task) {
+    for (final category in _categories) {
+      if (category.id == task.categoryId) return category.name;
+    }
+    return 'Без категории';
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     if (_loading) {
       return const CupertinoPageScaffold(
         child: Center(child: CupertinoActivityIndicator()),
@@ -162,32 +241,125 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       ),
       child: SafeArea(
         child: _items.isEmpty
-            ? const Center(child: Text('Нет задач с бюджетом'))
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(CupertinoIcons.money_dollar_circle,
+                          size: 44, color: colors.tertiaryLabel),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Нет задач с бюджетом',
+                        style: TextStyle(fontSize: 17, color: colors.secondaryLabel),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Добавьте сумму к задаче — и она появится здесь и на главной.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: colors.tertiaryLabel),
+                      ),
+                      const SizedBox(height: 16),
+                      PrimaryButton(
+                        label: 'Добавить бюджет',
+                        icon: CupertinoIcons.add,
+                        onPressed: _addTask,
+                      ),
+                    ],
+                  ),
+                ),
+              )
             : ListView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 itemCount: _items.length,
                 itemBuilder: (context, index) {
                   final task = _items[index];
+                  final linked = task.taskId == null
+                      ? null
+                      : _focusTasks.where((t) => t.id == task.taskId).firstOrNull;
+                  final done = linked?.status == TaskStatus.done;
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: CupertinoColors.systemGrey6,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_taskTitle(task)),
-                          const SizedBox(height: 4),
-                          Text('Сумма: ${formatMoney(task.amountMinor)}'),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(task.isPaid ? 'Оплачено' : 'Не оплачено'),
+                              Expanded(
+                                child: Text(
+                                  _taskTitle(task),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              if (done)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: colors.green.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(7),
+                                  ),
+                                  child: Text(
+                                    'Выполнена',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.green,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            formatMoney(task.amountMinor),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: task.isPaid ? colors.green : colors.label,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${_accountName(task)} · ${_categoryName(task)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.secondaryLabel,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
                               CupertinoSwitch(
                                 value: task.isPaid,
                                 onChanged: (_) => _togglePaid(task),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  task.isPaid
+                                      ? 'Оплачено — расход записан'
+                                      : 'Не оплачено',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: colors.secondaryLabel,
+                                  ),
+                                ),
+                              ),
+                              CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                onPressed: () => _delete(task),
+                                child: Icon(
+                                  CupertinoIcons.trash,
+                                  size: 19,
+                                  color: colors.red,
+                                ),
                               ),
                             ],
                           ),
@@ -208,154 +380,242 @@ class _AddResult {
     required this.taskId,
     required this.accountId,
     required this.categoryId,
+    this.newTaskTitle,
   });
 
   final int amountMinor;
   final String? taskId;
   final String? accountId;
   final String? categoryId;
+  final String? newTaskTitle;
 }
 
 class _AddFinancialTaskPage extends StatefulWidget {
-  const _AddFinancialTaskPage({super.key});
+  const _AddFinancialTaskPage();
 
   @override
   State<_AddFinancialTaskPage> createState() => _AddFinancialTaskPageState();
 }
 
 class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
-  final amountController = TextEditingController();
-  final formKey = GlobalKey<FormState>();
+  final _amountController = TextEditingController();
+  final _newTaskController = TextEditingController();
 
-  int selectedTaskIndex = 0;
-  int selectedAccountIndex = 0;
-  int selectedCategoryIndex = 0;
-  bool hasTask = false;
-  bool hasAccount = true;
+  String? _selectedTaskId;
+  String? _selectedAccountId;
+  String? _selectedCategoryId;
+  bool _createNewTask = false;
+  bool _linkTask = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final focus = context.read<FocusStore>();
+    final finance = context.read<FinanceStore>();
+    _selectedTaskId = focus.tasks.firstOrNull?.id;
+    _selectedAccountId = finance.activeAccounts.firstOrNull?.id;
+    _selectedCategoryId = finance.categories
+        .where((c) => c.type == CategoryType.expense)
+        .firstOrNull
+        ?.id;
+  }
 
   @override
   void dispose() {
-    amountController.dispose();
+    _amountController.dispose();
+    _newTaskController.dispose();
     super.dispose();
   }
 
-  void _save(BuildContext context) {
-    final amountText = amountController.text.trim();
-    final amount = parseMoneyToMinor(amountText);
+  void _save() {
+    final amount = parseMoneyToMinor(_amountController.text.trim());
     if (amount <= 0) {
+      showCupertinoDialog<void>(
+        context: context,
+        builder: (context) => CupertinoAlertDialog(
+          title: const Text('Сумма не указана'),
+          content: const Text('Введите сумму больше нуля.'),
+          actions: [
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Ок'),
+            ),
+          ],
+        ),
+      );
       return;
     }
 
-    final focus = context.read<FocusStore>();
-    final finance = context.read<FinanceStore>();
-
-    String? taskId;
-    if (hasTask && focus.tasks.isNotEmpty) {
-      taskId = focus.tasks[selectedTaskIndex].id;
-    }
-
-    String? accountId;
-    if (hasAccount && finance.activeAccounts.isNotEmpty) {
-      accountId = finance.activeAccounts[selectedAccountIndex].id;
-    }
-
-    final categories = finance.categories.where((c) => c.type == 'expense').toList();
-    String? categoryId;
-    if (hasAccount && categories.isNotEmpty) {
-      categoryId = categories[selectedCategoryIndex].id;
-    }
-
+    final newTitle = _newTaskController.text.trim();
     Navigator.pop(
       context,
       _AddResult(
         amountMinor: amount,
-        taskId: taskId,
-        accountId: accountId,
-        categoryId: categoryId,
+        taskId: _linkTask && !_createNewTask ? _selectedTaskId : null,
+        accountId: _selectedAccountId,
+        categoryId: _selectedCategoryId,
+        newTaskTitle:
+            _linkTask && _createNewTask && newTitle.isNotEmpty ? newTitle : null,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final focus = context.read<FocusStore>();
     final finance = context.read<FinanceStore>();
     final tasks = focus.tasks;
     final accounts = finance.activeAccounts;
-    final categories = finance.categories.where((c) => c.type == 'expense').toList();
+    final categories =
+        finance.categories.where((c) => c.type == CategoryType.expense).toList();
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Новая бюджетная задача'),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: () => _save(context),
+          onPressed: _save,
           child: const Text('Сохранить'),
         ),
       ),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             CupertinoFormSection.insetGrouped(
-              header: const Text('Сумма'),
+              header: const Text('СУММА'),
               children: [
                 CupertinoTextField(
-                  controller: amountController,
+                  controller: _amountController,
                   placeholder: 'Сумма, ₽',
-                  keyboardType: TextInputType.number,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  padding: const EdgeInsets.all(12),
                 ),
               ],
             ),
             CupertinoFormSection.insetGrouped(
-              header: const Text('Связать с задачей'),
+              header: const Text('ЗАДАЧА'),
               children: [
-                CupertinoSwitch(
-                  value: hasTask,
-                  onChanged: (v) => setState(() => hasTask = v),
+                _SwitchRow(
+                  label: 'Связать с задачей',
+                  value: _linkTask,
+                  onChanged: (v) => setState(() => _linkTask = v),
                 ),
-                if (hasTask && tasks.isNotEmpty)
+                if (_linkTask)
+                  _SwitchRow(
+                    label: 'Создать новую задачу',
+                    value: _createNewTask,
+                    onChanged: (v) => setState(() => _createNewTask = v),
+                  ),
+                if (_linkTask && _createNewTask)
+                  CupertinoTextField(
+                    controller: _newTaskController,
+                    placeholder: 'Название задачи',
+                    padding: const EdgeInsets.all(12),
+                  ),
+                if (_linkTask && !_createNewTask && tasks.isNotEmpty)
                   SizedBox(
-                    height: 180,
+                    height: 150,
                     child: CupertinoPicker(
-                      itemExtent: 32,
-                      onSelectedItemChanged: (i) => selectedTaskIndex = i,
-                      children: tasks.map((t) => Text(t.title)).toList(),
+                      itemExtent: 34,
+                      scrollController: FixedExtentScrollController(
+                        initialItem: tasks.indexWhere(
+                          (t) => t.id == _selectedTaskId,
+                        ).clamp(0, tasks.length - 1),
+                      ),
+                      onSelectedItemChanged: (i) =>
+                          _selectedTaskId = tasks[i].id,
+                      children: [
+                        for (final task in tasks)
+                          Center(child: Text(task.title, overflow: TextOverflow.ellipsis)),
+                      ],
                     ),
                   ),
-                if (hasTask && tasks.isEmpty)
-                  const Text('Нет задач Focus'),
+                if (_linkTask && !_createNewTask && tasks.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      'Задач пока нет — создайте новую.',
+                      style: TextStyle(color: colors.secondaryLabel),
+                    ),
+                  ),
               ],
             ),
             CupertinoFormSection.insetGrouped(
-              header: const Text('Счёт'),
+              header: const Text('СЧЁТ И КАТЕГОРИЯ'),
               children: [
-                CupertinoSwitch(
-                  value: hasAccount,
-                  onChanged: (v) => setState(() => hasAccount = v),
-                ),
-                if (hasAccount && accounts.isNotEmpty)
+                if (accounts.isNotEmpty)
                   SizedBox(
-                    height: 180,
+                    height: 120,
                     child: CupertinoPicker(
                       itemExtent: 32,
-                      onSelectedItemChanged: (i) => selectedAccountIndex = i,
-                      children: accounts.map((a) => Text(a.name)).toList(),
+                      scrollController: FixedExtentScrollController(
+                        initialItem: accounts.indexWhere(
+                          (a) => a.id == _selectedAccountId,
+                        ).clamp(0, accounts.length - 1),
+                      ),
+                      onSelectedItemChanged: (i) =>
+                          _selectedAccountId = accounts[i].id,
+                      children: [
+                        for (final account in accounts)
+                          Center(child: Text(account.name)),
+                      ],
                     ),
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text('Нет активных счетов'),
                   ),
-                if (hasAccount && categories.isNotEmpty)
+                if (categories.isNotEmpty)
                   SizedBox(
-                    height: 180,
+                    height: 120,
                     child: CupertinoPicker(
                       itemExtent: 32,
-                      onSelectedItemChanged: (i) => selectedCategoryIndex = i,
-                      children: categories.map((c) => Text(c.name)).toList(),
+                      scrollController: FixedExtentScrollController(
+                        initialItem: categories.indexWhere(
+                          (c) => c.id == _selectedCategoryId,
+                        ).clamp(0, categories.length - 1),
+                      ),
+                      onSelectedItemChanged: (i) =>
+                          _selectedCategoryId = categories[i].id,
+                      children: [
+                        for (final category in categories)
+                          Center(child: Text(category.name)),
+                      ],
                     ),
                   ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          CupertinoSwitch(value: value, onChanged: onChanged),
+        ],
       ),
     );
   }

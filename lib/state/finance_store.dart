@@ -1365,7 +1365,7 @@ class FinanceStore extends ChangeNotifier {
       final item = Account.fromJson(Map<String, dynamic>.from(raw as Map));
       final existing = accountById(item.id);
       if (existing == null || item.updatedAt.isAfter(existing.updatedAt)) {
-        toUpsert.add(_BackupWrite('accounts', item.toMap()));
+        toUpsert.add(_BackupWrite('fin_accounts', item.toMap()));
       }
     }
     for (final raw in (data['categories'] as List? ?? const [])) {
@@ -1377,49 +1377,49 @@ class FinanceStore extends ChangeNotifier {
           : (existing.updatedAt ?? existing.createdAt);
       if (existing == null ||
           (existingUpdated != null && newUpdated.isAfter(existingUpdated))) {
-        toUpsert.add(_BackupWrite('categories', item.toMap()));
+        toUpsert.add(_BackupWrite('fin_categories', item.toMap()));
       }
     }
     for (final raw in (data['transactions'] as List? ?? const [])) {
       final item =
           FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('transactions', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_transactions', item.toMap()));
     }
     for (final raw in (data['budgets'] as List? ?? const [])) {
       final item = Budget.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('budgets', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_budgets', item.toMap()));
     }
     for (final raw in (data['recurringPayments'] as List? ?? const [])) {
       final item =
           RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('recurring_payments', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_recurring_payments', item.toMap()));
     }
     for (final raw in (data['planItems'] as List? ??
         (data['plan_items'] as List? ?? const []))) {
       final item = PlanItem.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('plan_items', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_plan_items', item.toMap()));
     }
     for (final raw in (data['members'] as List? ?? const [])) {
       final item = Member.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('members', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_members', item.toMap()));
     }
     for (final raw in (data['loans'] as List? ?? const [])) {
       final item = Loan.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('loans', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_loans', item.toMap()));
     }
     for (final raw in (data['loanPayments'] as List? ??
         (data['loan_payments'] as List? ?? const []))) {
       final item =
           LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('loan_payments', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_loan_payments', item.toMap()));
     }
     for (final raw in (data['debts'] as List? ?? const [])) {
       final item = Debt.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('debts', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_debts', item.toMap()));
     }
     for (final raw in (data['goals'] as List? ?? const [])) {
       final item = Goal.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('goals', item.toMap()));
+      toUpsert.add(_BackupWrite('fin_goals', item.toMap()));
     }
 
     // One transaction: either all rows upserted or none.
@@ -1464,63 +1464,52 @@ class FinanceStore extends ChangeNotifier {
     // Flatten models now; perform writes in one transaction.
     final writes = <_BackupWrite>[
       ...((data['accounts'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'accounts',
+          .map((raw) => _BackupWrite('fin_accounts',
                 Account.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
       ...((data['categories'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'categories',
+          .map((raw) => _BackupWrite('fin_categories',
                 Category.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
       ...((data['members'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'members',
+          .map((raw) => _BackupWrite('fin_members',
                 Member.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
       ...((data['transactions'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'transactions',
+          .map((raw) => _BackupWrite('fin_transactions',
                 FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map))
                     .toMap(),
               ))),
       ...((data['budgets'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'budgets',
+          .map((raw) => _BackupWrite('fin_budgets',
                 Budget.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
       ...((data['recurringPayments'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'recurring_payments',
+          .map((raw) => _BackupWrite('fin_recurring_payments',
                 RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map))
                     .toMap(),
               ))),
       ...((data['planItems'] as List? ??
               (data['plan_items'] as List? ?? const []))
-          .map((raw) => _BackupWrite(
-                'plan_items',
+          .map((raw) => _BackupWrite('fin_plan_items',
                 PlanItem.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
       ...((data['loans'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'loans',
+          .map((raw) => _BackupWrite('fin_loans',
                 Loan.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
       ...((data['loanPayments'] as List? ??
               (data['loan_payments'] as List? ?? const []))
-          .map((raw) => _BackupWrite(
-                'loan_payments',
+          .map((raw) => _BackupWrite('fin_loan_payments',
                 LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map))
                     .toMap(),
               ))),
       ...((data['debts'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'debts',
+          .map((raw) => _BackupWrite('fin_debts',
                 Debt.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
       ...((data['goals'] as List? ?? const [])
-          .map((raw) => _BackupWrite(
-                'goals',
+          .map((raw) => _BackupWrite('fin_goals',
                 Goal.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
               ))),
     ];
@@ -1529,17 +1518,17 @@ class FinanceStore extends ChangeNotifier {
       await _db.transaction((txn) async {
         // Clear all app tables.
         final tables = <String>[
-          'loan_payments',
-          'loans',
-          'debts',
-          'goals',
-          'plan_items',
-          'recurring_payments',
-          'budgets',
-          'transactions',
-          'categories',
-          'accounts',
-          'members',
+          'fin_loan_payments',
+          'fin_loans',
+          'fin_debts',
+          'fin_goals',
+          'fin_plan_items',
+          'fin_recurring_payments',
+          'fin_budgets',
+          'fin_transactions',
+          'fin_categories',
+          'fin_accounts',
+          'fin_members',
         ];
         for (final table in tables) {
           await txn.delete(table);

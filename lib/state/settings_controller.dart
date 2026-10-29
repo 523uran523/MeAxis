@@ -57,6 +57,8 @@ class SettingsController extends ChangeNotifier {
   static const _dndEnabledKey = 'dnd_enabled';
   static const _autoBackupEnabledKey = 'auto_backup_enabled';
   static const _autoBackupHourKey = 'auto_backup_hour';
+  static const _pendingQuickAddKey = 'pending_quick_add';
+  static const _pendingQuickAddTextKey = 'pending_quick_add_text';
 
   static Future<SettingsController> load() async {
     tzdata.initializeTimeZones();
@@ -105,6 +107,32 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setDndEnabled(bool value) async {
     await _prefs.setBool(_dndEnabledKey, value);
+    notifyListeners();
+  }
+
+  bool get pendingQuickAdd => _prefs.getBool(_pendingQuickAddKey) ?? false;
+
+  String? get pendingQuickAddText =>
+      _prefs.getString(_pendingQuickAddTextKey);
+
+  Future<void> setPendingQuickAddText(String? value) async {
+    if (value == null || value.isEmpty) {
+      await _prefs.remove(_pendingQuickAddTextKey);
+    } else {
+      await _prefs.setString(_pendingQuickAddTextKey, value);
+    }
+    notifyListeners();
+  }
+
+  Future<void> requestQuickAdd({String? text}) async {
+    await _prefs.setBool(_pendingQuickAddKey, true);
+    await setPendingQuickAddText(text);
+    notifyListeners();
+  }
+
+  Future<void> clearPendingQuickAdd() async {
+    await _prefs.remove(_pendingQuickAddKey);
+    await _prefs.remove(_pendingQuickAddTextKey);
     notifyListeners();
   }
 

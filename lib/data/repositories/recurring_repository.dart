@@ -8,19 +8,19 @@ class RecurringRepository {
 
   Future<List<RecurringPayment>> getAll() async {
     final rows =
-        await _db.query('recurring_payments', orderBy: 'next_due_date ASC');
+        await _db.query('fin_recurring_payments', orderBy: 'next_due_date ASC');
     return rows.map(RecurringPayment.fromMap).toList();
   }
 
   Future<void> save(RecurringPayment payment) async {
-    await _db.insert('recurring_payments', payment.toMap(),
+    await _db.insert('fin_recurring_payments', payment.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('recurring_payments',
+    await _db.delete('fin_recurring_payments',
         where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> deleteAll() async => _db.delete('recurring_payments');
+  Future<void> deleteAll() async => _db.delete('fin_recurring_payments');
 }

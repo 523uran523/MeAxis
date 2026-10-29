@@ -172,7 +172,7 @@ class TaskReminderService {
     final now = DateTime.now();
     if (response.actionId == 'complete') {
       await db.database.update(
-        'tasks',
+        'foc_tasks',
         {
           'status': TaskStatus.done.dbValue,
           'completed_at': now.millisecondsSinceEpoch,
@@ -183,7 +183,7 @@ class TaskReminderService {
       );
       if (reminderId != null) {
         await db.database.update(
-          'reminder_log',
+          'foc_reminder_log',
           {'fired_at': now.millisecondsSinceEpoch, 'action': 'done'},
           where: 'id = ?',
           whereArgs: [reminderId],
@@ -192,7 +192,7 @@ class TaskReminderService {
     } else if (response.actionId == 'snooze_10') {
       if (reminderId != null) {
         final rows = await db.database.query(
-          'task_reminders',
+          'foc_task_reminders',
           where: 'id = ?',
           whereArgs: [reminderId],
           limit: 1,
@@ -201,13 +201,13 @@ class TaskReminderService {
           final current = rows.first['trigger_at'] as int? ?? now.millisecondsSinceEpoch;
           final next = DateTime.fromMillisecondsSinceEpoch(current).add(const Duration(minutes: 10));
           await db.database.update(
-            'task_reminders',
+            'foc_task_reminders',
             {'trigger_at': next.millisecondsSinceEpoch},
             where: 'id = ?',
             whereArgs: [reminderId],
           );
           await db.database.update(
-            'reminder_log',
+            'foc_reminder_log',
             {'fired_at': now.millisecondsSinceEpoch, 'action': 'snoozed'},
             where: 'id = ?',
             whereArgs: [reminderId],
