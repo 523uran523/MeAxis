@@ -26,28 +26,93 @@ class _ManagementScreenState extends State<ManagementScreen> {
   Future<void> _addProject() async {
     final store = context.read<FocusStore>();
     final controller = TextEditingController();
-    final name = await showCupertinoDialog<String?>(
+    String selectedColor = '#007AFF';
+    final colors = <String, String>{
+      'Небесный': '#007AFF',
+      'Зелёный': '#34C759',
+      'Оранжевый': '#FF9500',
+      'Фиолетовый': '#AF52DE',
+      'Красный': '#FF3B30',
+      'Серый': '#8E8E93',
+    };
+
+    final name = await showCupertinoModalPopup<String?>(
       context: context,
-      builder: (dc) => CupertinoAlertDialog(
-        title: const Text('Новый проект'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(controller: controller, placeholder: 'Название'),
-        ),
-        actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.of(dc).pop(), child: const Text('Отмена')),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
-            child: const Text('Создать'),
-          ),
-        ],
-      ),
+      builder: (dc) {
+        return StatefulBuilder(
+          builder: (stateContext, setState) {
+            return Container(
+              height: 360,
+              color: stateContext.colors.card,
+              padding: const EdgeInsets.all(16),
+              child: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('Новый проект', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 12),
+                    CupertinoTextField(
+                      controller: controller,
+                      placeholder: 'Название',
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Цвет', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (final entry in colors.entries)
+                          GestureDetector(
+                            onTap: () => setState(() => selectedColor = entry.value),
+                            child: Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: Color(int.parse('FF${entry.value.replaceAll('#', '')}', radix: 16)),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selectedColor == entry.value
+                                      ? const Color(0xFF000000)
+                                      : const Color(0x00000000),
+                                  width: 3,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SecondaryButton(
+                            label: 'Отмена',
+                            onPressed: () => Navigator.of(dc).pop(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: PrimaryButton(
+                            label: 'Создать',
+                            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
+
     if (name == null || name.isEmpty) return;
     if (!await Limits.project(context)) return;
     if (!context.mounted) return;
-    await store.createProject(name, colorHex: '#007AFF');
+    await store.createProject(name, colorHex: selectedColor);
     if (context.mounted) setState(() {});
   }
 
