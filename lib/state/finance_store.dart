@@ -17,6 +17,7 @@ import '../core/reminder_service.dart';
 import '../core/sync_conflict_resolver.dart';
 import '../core/utils/app_utils.dart';
 import '../data/app_database.dart';
+import 'settings_controller.dart';
 import '../data/repositories/sync_repository.dart';
 import '../data/models/account.dart';
 import '../data/models/budget.dart';
@@ -34,7 +35,7 @@ import '../data/repositories/recurring_repository.dart';
 import '../data/repositories/transaction_repository.dart';
 
 class FinanceStore extends ChangeNotifier {
-  FinanceStore(AppDatabase database, {this._syncRepository})
+  FinanceStore(AppDatabase database, {this._syncRepository, this.settings})
       : _db = database.database,
         _accounts = AccountRepository(database.database),
         _categories = CategoryRepository(database.database),
@@ -62,6 +63,7 @@ class FinanceStore extends ChangeNotifier {
   final DebtRepository _debts;
   final GoalRepository _goals;
   final PlanItemRepository _planItems;
+  final SettingsController? settings;
 
   List<Loan> loans = const [];
   List<Goal> goals = const [];
@@ -300,43 +302,62 @@ class FinanceStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  FinanceTransaction _applyCategoryRules(FinanceTransaction tx) {
+    final s = settings;
+    if (s == null) return tx;
+    final note = (tx.note ?? '').toLowerCase();
+    for (final rule in s.categoryRules) {
+      final keyword = rule.keyword.trim().toLowerCase();
+      if (keyword.isNotEmpty &&
+          note.contains(keyword) &&
+          rule.categoryId.isNotEmpty) {
+        return tx.copyWith(categoryId: rule.categoryId);
+      }
+    }
+    return tx;
+  }
+
   // Transactions
   Future<void> addTransaction(FinanceTransaction tx) async {
-    // Apply balance effects
-    final acc = accountById(tx.accountId);
+    // Auto-apply category rules from text when no category is provided.
+    final effectiveTx = (tx.categoryId != null && tx.categoryId!.isNotEmpty)
+        ? tx
+        : _applyCategoryRules(tx);
+  // Apply balance effects
+  final acc = accountById(effectiveTx.accountId);
     if (acc != null) {
-      if (tx.type == TransactionType.income) {
+      if (effectiveTx.type == TransactionType.income) {
         await updateAccount(acc.copyWith(
-            balanceMinor: acc.balanceMinor + tx.amountMinor,
+            balanceMinor: acc.balanceMinor + effectiveTx.amountMinor,
             updatedAt: DateTime.now()));
-      } else if (tx.type == TransactionType.expense) {
+      } else if (effectiveTx.type == TransactionType.expense) {
         await updateAccount(acc.copyWith(
-            balanceMinor: acc.balanceMinor - tx.amountMinor,
+            balanceMinor: acc.balanceMinor - effectiveTx.amountMinor,
             updatedAt: DateTime.now()));
-      } else if (tx.type == TransactionType.transfer && tx.toAccountId != null) {
-        final from = accountById(tx.accountId);
-        final to = accountById(tx.toAccountId!);
+      } else if (effectiveTx.type == TransactionType.transfer && effectiveTx.toAccountId != null) {
+        final from = accountById(effectiveTx.accountId);
+        final to = accountById(effectiveTx.toAccountId!);
         if (from != null) {
           await updateAccount(from.copyWith(
-              balanceMinor: from.balanceMinor - tx.amountMinor,
+              balanceMinor: from.balanceMinor - effectiveTx.amountMinor,
               updatedAt: DateTime.now()));
         }
         if (to != null) {
           await updateAccount(to.copyWith(
-              balanceMinor: to.balanceMinor + tx.amountMinor,
+              balanceMinor: to.balanceMinor + effectiveTx.amountMinor,
               updatedAt: DateTime.now()));
         }
       }
     }
-    await _transactions.save(tx);
+    await _transactions.save(effectiveTx);
     await _enqueueSync(
       entityType: 'transaction',
-      entityId: tx.id,
+      entityId: effectiveTx.id,
       operation: 'upsert',
-      payload: tx.toJson(),
+      payload: effectiveTx.toJson(),
     );
-    final filtered = transactions.where((t) => t.id != tx.id).toList();
-    transactions = [tx, ...filtered]
+    final filtered = transactions.where((t) => t.id != effectiveTx.id).toList();
+    transactions = [effectiveTx, ...filtered]
       ..sort((a, b) => b.date.compareTo(a.date));
     // account already updated in list? updateAccount in-memory.
     notifyListeners();
