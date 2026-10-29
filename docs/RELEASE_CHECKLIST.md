@@ -1,5 +1,7 @@
 # MeAxis — Release Checklist
 
+См. также правило copy-артефактов: `docs/BUILD_ARTIFACT_RULE.md` (alta жёстко: каждая сборка копируется в `C:\Users\523ur\Documents\MyPro` с понятным именем).
+
 ## Pre-release
 
 - [ ] Bump `version` in `pubspec.yaml` (currently `0.1.0+1`).
