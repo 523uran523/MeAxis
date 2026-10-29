@@ -80,6 +80,8 @@ cd C:\Users\523ur\Documents\MyProjects\MeAxis
 flutter pub get
 flutter analyze          # 0 errors / 0 warnings
 flutter test             # all
+flutter build apk --release --split-per-abi   # рабочая сборка (быстрее)
+# финальный universal APK перед копированием:
 flutter build apk --release
 # Copy release artifact:
 Copy-Item build\app\outputs\flutter-apk\app-release.apk C:\Users\523ur\Documents\MyPro\MeAxis-v0.2.x.apk

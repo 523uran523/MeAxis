@@ -23,7 +23,8 @@
   flutter test      # all passing
   ```
 - [ ] Verify platform artifacts:
-  - Android: `flutter build apk --release` / `--debug` (test app on a device).
+  - Android working build: `flutter build apk --release --split-per-abi`.
+  - Android final release build: `flutter build apk --release` (universal APK).
   - Copy the **release** artifact to `C:\\\\Users\\\\523ur\\\\Documents\\\\MyPro` with a friendly name (e.g. `MeAxis-vX.Y.Z.apk`) immediately after building.
   - Web: `flutter build web --release` (serve `build/web`).
   - Windows (optional, where VS is installed): `flutter build windows --release`.
