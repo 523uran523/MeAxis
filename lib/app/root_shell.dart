@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../features/onboarding/onboarding_sheet.dart';
 import '../features/focus/today/today_screen.dart';
+import '../features/focus/more/more_screen.dart';
 import '../features/meaxis/meaxis_dashboard_screen.dart';
 import '../features/meaxis/unified_goals_screen.dart';
 import '../features/monthly_plan/monthly_plan_screen.dart';
@@ -40,7 +41,7 @@ class _RootShellState extends State<RootShell> {
     _RootDestination(
       icon: CupertinoIcons.alarm,
       label: 'Фокус',
-      screen: TodayScreen(),
+      screen: MoreScreen(),
     ),
     _RootDestination(
       icon: CupertinoIcons.house_alt,
