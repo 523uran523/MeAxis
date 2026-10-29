@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/licensing/license_service.dart';
+import '../../state/settings_controller.dart';
 import '../categories/categories_screen.dart';
 import '../focus/history/history_screen.dart';
 import '../focus/inbox/inbox_screen.dart';
@@ -38,6 +39,8 @@ class MeAxisMoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final license = context.watch<LicenseService>();
+    final settings = context.watch<SettingsController>();
+    final advanced = settings.interfaceMode != AppInterfaceMode.simple;
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(middle: Text('Ещё')),
       child: SafeArea(
@@ -156,24 +159,26 @@ class MeAxisMoreScreen extends StatelessWidget {
                     subtitle: 'Задачи по статусам',
                     onTap: () => _push(context, const TasksScreen()),
                   ),
-                  _Tile(
-                    icon: CupertinoIcons.doc_text,
-                    title: 'Обзор недели',
-                    subtitle: 'Ревью задач и фокуса',
-                    onTap: () => _push(context, const ReviewScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.clock,
-                    title: 'История сессий',
-                    subtitle: 'Что было сделано',
-                    onTap: () => _push(context, const HistoryScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.chart_bar,
-                    title: 'Статистика фокуса',
-                    subtitle: 'Минуты, серии, теги',
-                    onTap: () => _push(context, const StatsScreen()),
-                  ),
+                  if (advanced) ...[
+                    _Tile(
+                      icon: CupertinoIcons.doc_text,
+                      title: 'Обзор недели',
+                      subtitle: 'Ревью задач и фокуса',
+                      onTap: () => _push(context, const ReviewScreen()),
+                    ),
+                    _Tile(
+                      icon: CupertinoIcons.clock,
+                      title: 'История сессий',
+                      subtitle: 'Что было сделано',
+                      onTap: () => _push(context, const HistoryScreen()),
+                    ),
+                    _Tile(
+                      icon: CupertinoIcons.chart_bar,
+                      title: 'Статистика фокуса',
+                      subtitle: 'Минуты, серии, теги',
+                      onTap: () => _push(context, const StatsScreen()),
+                    ),
+                  ],
                   _Tile(
                     icon: CupertinoIcons.folder,
                     title: 'Управление',

@@ -71,40 +71,50 @@ class _InsightsScreenState extends State<InsightsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            CupertinoSlidingSegmentedControl<InsightsPeriod>(
-              groupValue: _period,
-              thumbColor: colors.card,
-              onValueChanged: (value) {
-                if (value != null) setState(() => _period = value);
-              },
-              children: const {
-                InsightsPeriod.day: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Text('День', style: TextStyle(fontSize: 13)),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _rangeLabel(_period, range),
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      color: colors.label,
+                    ),
+                  ),
                 ),
-                InsightsPeriod.week: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Text('Неделя', style: TextStyle(fontSize: 13)),
+                CupertinoButton(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  minSize: 0,
+                  onPressed: () => _showPeriodPicker(context),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: colors.cardElevated,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _periodLabel(_period),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: colors.label,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(CupertinoIcons.chevron_down,
+                            size: 12, color: colors.secondaryLabel),
+                      ],
+                    ),
+                  ),
                 ),
-                InsightsPeriod.month: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Text('Месяц', style: TextStyle(fontSize: 13)),
-                ),
-                InsightsPeriod.year: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
-                  child: Text('Год', style: TextStyle(fontSize: 13)),
-                ),
-              },
-            ),
-            const SizedBox(height: 14),
-            Text(
-              _rangeLabel(_period, range),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
-                color: colors.label,
-              ),
+              ],
             ),
             const SizedBox(height: 4),
             Text(
@@ -433,6 +443,56 @@ class _InsightsScreenState extends State<InsightsScreen> {
       ),
     );
   }
+
+  void _showPeriodPicker(BuildContext context) {
+    var temp = _period;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            const SizedBox(height: 6),
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 32,
+                scrollController: FixedExtentScrollController(
+                  initialItem: temp.index,
+                ),
+                onSelectedItemChanged: (i) => temp = InsightsPeriod.values[i],
+                children: InsightsPeriod.values
+                    .map((p) => Center(
+                          child: Text(
+                            _periodLabel(p),
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        ))
+                    .toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () {
+                  setState(() => _period = temp);
+                  Navigator.of(mc).pop();
+                },
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _periodLabel(InsightsPeriod p) => switch (p) {
+        InsightsPeriod.day => 'День',
+        InsightsPeriod.week => 'Неделя',
+        InsightsPeriod.month => 'Месяц',
+        InsightsPeriod.year => 'Год',
+      };
 
   String _categoryName(FinanceStore finance, String id) {
     if (id == 'none') return 'Без категории';
