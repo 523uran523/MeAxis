@@ -19,10 +19,8 @@ import '../../state/settings_controller.dart';
 import '../finance/quick_entry/quick_entry_screen.dart';
 import '../focus/tasks/task_detail_screen.dart';
 import '../licensing/limit_checks.dart';
-import 'command_palette.dart';
 import 'financial_tasks_screen.dart';
 import 'unified_goals_screen.dart';
-import 'unified_search_screen.dart';
 
 class MeAxisDashboardScreen extends StatefulWidget {
   const MeAxisDashboardScreen({super.key});
@@ -99,23 +97,15 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
   }
 
   Future<void> _openGoals() async {
-    await Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => const UnifiedGoalsScreen()),
-    );
+    await Navigator.of(context)
+        .push(CupertinoPageRoute(builder: (_) => const UnifiedGoalsScreen()));
     await _load();
   }
 
   Future<void> _openBudget() async {
-    await Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => const FinancialTasksScreen()),
-    );
+    await Navigator.of(context)
+        .push(CupertinoPageRoute(builder: (_) => const FinancialTasksScreen()));
     await _load();
-  }
-
-  void _openSearch() {
-    Navigator.of(context, rootNavigator: true).push(
-      CupertinoPageRoute(builder: (_) => const UnifiedSearchScreen()),
-    );
   }
 
   Future<void> _openTask(DashboardTaskItem item) async {
@@ -226,114 +216,108 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-              _Header(
-                onAddTask: _quickAddTask,
-                onQuickEntry: _openQuickEntry,
-                onSearch: _openSearch,
+            _Header(onAddTask: _quickAddTask, onQuickEntry: _openQuickEntry),
+            const SizedBox(height: 16),
+            if (simple) ...[
+              AppCard(
+                child: Text(
+                  'Простой режим: показаны основные данные. '
+                  'Расширенный вид доступен в Настройках.',
+                  style: TextStyle(color: colors.secondaryLabel, fontSize: 13),
+                ),
               ),
               const SizedBox(height: 16),
-              if (simple) ...[
-                AppCard(
-                  child: Text(
-                    'Простой режим: показаны основные данные. '
-                    'Расширенный вид доступен в Настройках.',
-                    style: TextStyle(color: colors.secondaryLabel, fontSize: 13),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              _FreeBalanceCard(snapshot: snapshot),
-              if (snapshot.reminders.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                _RemindersBlock(
-                  reminders: snapshot.reminders.take(3).toList(),
-                  onPaymentTap: (paymentId) {
-                    final payment = snapshot.upcomingPayments
-                        .where((p) => p.id == paymentId)
-                        .firstOrNull;
-                    if (payment != null) _payRecurring(payment);
-                  },
-                ),
-              ],
-              const SizedBox(height: 20),
-              SectionLabel('Дела на сегодня'),
-              _TodayTasksCard(
-                items: snapshot.todayTasks.take(6).toList(),
-                overdueCount: snapshot.overdueCount,
-                onTap: _openTask,
-                onComplete: _completeTask,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _FocusCard(
-                      minutes: snapshot.focusMinutesToday,
-                      goalMinutes: snapshot.focusGoalMinutes,
-                      sessions: snapshot.focusSessionsToday,
-                      streak: snapshot.focusStreakDays,
-                      progress: snapshot.focusProgress,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _BudgetCard(
-                      unpaidCount: snapshot.unpaidBudgetCount,
-                      unpaidMinor: snapshot.unpaidBudgetMinor,
-                      onTap: _openBudget,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              if (snapshot.upcomingPayments.isNotEmpty) ...[
-                SectionLabel('Платежи'),
-                _PaymentsCard(
-                  payments: snapshot.upcomingPayments.take(4).toList(),
-                  onPay: _payRecurring,
-                ),
-                const SizedBox(height: 20),
-              ],
-              SectionLabel('Цели'),
-              _GoalsCard(goals: snapshot.goals.take(3).toList(), onTap: _openGoals),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: SecondaryButton(
-                      label: 'Цели',
-                      icon: CupertinoIcons.compass,
-                      onPressed: _openGoals,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SecondaryButton(
-                      label: 'Бюджет',
-                      icon: CupertinoIcons.money_dollar_circle,
-                      onPressed: _openBudget,
-                    ),
-                  ),
-                ],
+            ],
+            _FreeBalanceCard(snapshot: snapshot),
+            if (snapshot.reminders.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _RemindersBlock(
+                reminders: snapshot.reminders.take(3).toList(),
+                onPaymentTap: (paymentId) {
+                  final payment = snapshot.upcomingPayments
+                      .where((p) => p.id == paymentId)
+                      .firstOrNull;
+                  if (payment != null) _payRecurring(payment);
+                },
               ),
             ],
-          ),
+            const SizedBox(height: 20),
+            SectionLabel('Дела на сегодня'),
+            _TodayTasksCard(
+              items: snapshot.todayTasks.take(6).toList(),
+              overdueCount: snapshot.overdueCount,
+              onTap: _openTask,
+              onComplete: _completeTask,
+            ),
+            const SizedBox(height: 20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _FocusCard(
+                    minutes: snapshot.focusMinutesToday,
+                    goalMinutes: snapshot.focusGoalMinutes,
+                    sessions: snapshot.focusSessionsToday,
+                    streak: snapshot.focusStreakDays,
+                    progress: snapshot.focusProgress,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _BudgetCard(
+                    unpaidCount: snapshot.unpaidBudgetCount,
+                    unpaidMinor: snapshot.unpaidBudgetMinor,
+                    onTap: _openBudget,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            if (snapshot.upcomingPayments.isNotEmpty) ...[
+              SectionLabel('Платежи'),
+              _PaymentsCard(
+                payments: snapshot.upcomingPayments.take(4).toList(),
+                onPay: _payRecurring,
+              ),
+              const SizedBox(height: 20),
+            ],
+            SectionLabel('Цели'),
+            _GoalsCard(
+              goals: snapshot.goals.take(3).toList(),
+              onTap: _openGoals,
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: SecondaryButton(
+                    label: 'Цели',
+                    icon: CupertinoIcons.compass,
+                    onPressed: _openGoals,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SecondaryButton(
+                    label: 'Бюджет',
+                    icon: CupertinoIcons.money_dollar_circle,
+                    onPressed: _openBudget,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
+      ),
     );
   }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.onAddTask,
-    required this.onQuickEntry,
-    required this.onSearch,
-  });
+  const _Header({required this.onAddTask, required this.onQuickEntry});
 
   final VoidCallback onAddTask;
   final VoidCallback onQuickEntry;
-  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -366,24 +350,6 @@ class _Header extends StatelessWidget {
         ),
         CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: () => CommandPalette.show(context),
-          child: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: colors.card,
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: Icon(
-              CupertinoIcons.search,
-              size: 20,
-              color: colors.secondaryLabel,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        CupertinoButton(
-          padding: EdgeInsets.zero,
           onPressed: onQuickEntry,
           child: Container(
             width: 42,
@@ -392,7 +358,11 @@ class _Header extends StatelessWidget {
               color: colors.card,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Icon(CupertinoIcons.arrow_down_doc, size: 20, color: colors.accent),
+            child: Icon(
+              CupertinoIcons.money_dollar_circle,
+              size: 20,
+              color: colors.green,
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -406,7 +376,11 @@ class _Header extends StatelessWidget {
               color: colors.accent,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(CupertinoIcons.add, size: 22, color: Color(0xFFFFFFFF)),
+            child: const Icon(
+              CupertinoIcons.add,
+              size: 22,
+              color: Color(0xFFFFFFFF),
+            ),
           ),
         ),
       ],
@@ -487,7 +461,10 @@ class _HeroStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 11.5)),
+        Text(
+          label,
+          style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 11.5),
+        ),
         const SizedBox(height: 3),
         Text(
           value,
@@ -548,7 +525,11 @@ class _RemindersBlock extends StatelessWidget {
                   ),
                 ),
                 if (reminder.paymentId != null)
-                  Icon(CupertinoIcons.chevron_forward, size: 15, color: colors.tertiaryLabel),
+                  Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 15,
+                    color: colors.tertiaryLabel,
+                  ),
               ],
             ),
           ),
@@ -559,11 +540,11 @@ class _RemindersBlock extends StatelessWidget {
   }
 
   static IconData _icon(SmartReminderKind kind) => switch (kind) {
-        SmartReminderKind.recurringPayment => CupertinoIcons.calendar_badge_minus,
-        SmartReminderKind.budgetOverload => CupertinoIcons.exclamationmark_circle,
-        SmartReminderKind.goalAtRisk => CupertinoIcons.compass,
-        SmartReminderKind.overdueTasks => CupertinoIcons.clock,
-      };
+    SmartReminderKind.recurringPayment => CupertinoIcons.calendar_badge_minus,
+    SmartReminderKind.budgetOverload => CupertinoIcons.exclamationmark_circle,
+    SmartReminderKind.goalAtRisk => CupertinoIcons.compass,
+    SmartReminderKind.overdueTasks => CupertinoIcons.clock,
+  };
 
   static Color _color(AppColors colors, SmartReminderSeverity severity) =>
       switch (severity) {
@@ -681,7 +662,11 @@ class _TaskRow extends StatelessWidget {
                   ),
                 ),
                 child: task.status == TaskStatus.inProgress
-                    ? Icon(CupertinoIcons.play_arrow_solid, size: 12, color: colors.accent)
+                    ? Icon(
+                        CupertinoIcons.play_arrow_solid,
+                        size: 12,
+                        color: colors.accent,
+                      )
                     : null,
               ),
             ),
@@ -710,7 +695,9 @@ class _TaskRow extends StatelessWidget {
                           : DateFormat('HH:mm', 'ru').format(task.deadlineAt!),
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: item.isOverdue ? colors.red : colors.secondaryLabel,
+                        color: item.isOverdue
+                            ? colors.red
+                            : colors.secondaryLabel,
                       ),
                     ),
                 ],
@@ -737,7 +724,11 @@ class _TaskRow extends StatelessWidget {
               ),
             ],
             const SizedBox(width: 4),
-            Icon(CupertinoIcons.chevron_forward, size: 14, color: colors.tertiaryLabel),
+            Icon(
+              CupertinoIcons.chevron_forward,
+              size: 14,
+              color: colors.tertiaryLabel,
+            ),
           ],
         ),
       ),
@@ -771,7 +762,13 @@ class _FocusCard extends StatelessWidget {
             children: [
               Icon(CupertinoIcons.timer, size: 18, color: colors.purple),
               const SizedBox(width: 8),
-              Text('Фокус', style: TextStyle(fontWeight: FontWeight.w600, color: colors.label)),
+              Text(
+                'Фокус',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: colors.label,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -835,9 +832,19 @@ class _BudgetCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(CupertinoIcons.money_dollar_circle, size: 18, color: colors.orange),
+              Icon(
+                CupertinoIcons.money_dollar_circle,
+                size: 18,
+                color: colors.orange,
+              ),
               const SizedBox(width: 8),
-              Text('Бюджет', style: TextStyle(fontWeight: FontWeight.w600, color: colors.label)),
+              Text(
+                'Бюджет',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: colors.label,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -851,7 +858,9 @@ class _BudgetCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            unpaidCount == 0 ? 'всё оплачено' : 'не оплачено задач: $unpaidCount',
+            unpaidCount == 0
+                ? 'всё оплачено'
+                : 'не оплачено задач: $unpaidCount',
             style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
           ),
           const SizedBox(height: 12),
@@ -866,7 +875,11 @@ class _BudgetCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 3),
-              Icon(CupertinoIcons.chevron_forward, size: 12, color: colors.accent),
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 12,
+                color: colors.accent,
+              ),
             ],
           ),
         ],
@@ -914,13 +927,19 @@ class _PaymentsCard extends StatelessWidget {
                         Text(
                           '${formatMoney(payment.amountMinor)} · '
                           '${DateFormat('d MMM', 'ru').format(payment.dueDate)}',
-                          style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: colors.secondaryLabel,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     color: colors.accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(9),
                     onPressed: () => onPay(payment),
@@ -964,7 +983,11 @@ class _GoalsCard extends StatelessWidget {
                 style: TextStyle(color: colors.secondaryLabel, fontSize: 13.5),
               ),
             ),
-            Icon(CupertinoIcons.chevron_forward, size: 15, color: colors.tertiaryLabel),
+            Icon(
+              CupertinoIcons.chevron_forward,
+              size: 15,
+              color: colors.tertiaryLabel,
+            ),
           ],
         ),
       );
@@ -975,10 +998,11 @@ class _GoalsCard extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < goals.length; i++) ...[
-            if (i > 0) Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Container(height: 0.5, color: colors.separator),
-            ),
+            if (i > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Container(height: 0.5, color: colors.separator),
+              ),
             Row(
               children: [
                 Expanded(
@@ -992,20 +1016,28 @@ class _GoalsCard extends StatelessWidget {
                               goals[i].title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w500),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                           if (goals[i].atRisk) ...[
                             const SizedBox(width: 6),
-                            Icon(CupertinoIcons.exclamationmark_triangle,
-                                size: 13, color: colors.orange),
+                            Icon(
+                              CupertinoIcons.exclamationmark_triangle,
+                              size: 13,
+                              color: colors.orange,
+                            ),
                           ],
                         ],
                       ),
                       const SizedBox(height: 4),
                       Text(
                         goals[i].subtitle,
-                        style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: colors.secondaryLabel,
+                        ),
                       ),
                       const SizedBox(height: 7),
                       ClipRRect(
@@ -1015,9 +1047,13 @@ class _GoalsCard extends StatelessWidget {
                           color: colors.cardElevated,
                           child: FractionallySizedBox(
                             alignment: Alignment.centerLeft,
-                            widthFactor: goals[i].progress == 0 ? 0.02 : goals[i].progress,
+                            widthFactor: goals[i].progress == 0
+                                ? 0.02
+                                : goals[i].progress,
                             child: Container(
-                              color: goals[i].atRisk ? colors.orange : colors.green,
+                              color: goals[i].atRisk
+                                  ? colors.orange
+                                  : colors.green,
                             ),
                           ),
                         ),
