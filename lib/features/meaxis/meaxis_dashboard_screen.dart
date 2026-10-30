@@ -89,10 +89,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
   }
 
   Future<void> _openQuickEntry() async {
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (_) => const QuickEntrySheet(),
-    );
+    await QuickEntrySheet.show(context);
     await _load();
   }
 

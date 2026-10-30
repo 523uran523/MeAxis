@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../finance/quick_entry/quick_entry_screen.dart';
@@ -40,9 +39,10 @@ class CommandPalette {
         subtitle: 'Добавить за секунду',
         icon: CupertinoIcons.add,
         run: (ctx) async {
-          Navigator.of(ctx, rootNavigator: true).push(
-            CupertinoPageRoute(builder: (_) => const TasksScreen()),
-          );
+          Navigator.of(
+            ctx,
+            rootNavigator: true,
+          ).push(CupertinoPageRoute(builder: (_) => const TasksScreen()));
         },
       ),
       CommandPaletteAction(
@@ -50,10 +50,7 @@ class CommandPalette {
         subtitle: 'Сумма и категория',
         icon: CupertinoIcons.money_dollar_circle,
         run: (ctx) async {
-          showCupertinoModalPopup<void>(
-            context: ctx,
-            builder: (_) => QuickEntrySheet(),
-          );
+          await QuickEntrySheet.show(ctx);
         },
       ),
       CommandPaletteAction(
@@ -102,12 +99,16 @@ class CommandPalette {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(action.title, style: const TextStyle(fontSize: 15)),
+                          Text(
+                            action.title,
+                            style: const TextStyle(fontSize: 15),
+                          ),
                           Text(
                             action.subtitle,
                             style: TextStyle(
-                                fontSize: 11.5,
-                                color: context.colors.secondaryLabel),
+                              fontSize: 11.5,
+                              color: context.colors.secondaryLabel,
+                            ),
                           ),
                         ],
                       ),

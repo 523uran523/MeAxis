@@ -30,10 +30,7 @@ class FinanceHomeScreen extends StatelessWidget {
   const FinanceHomeScreen({super.key});
 
   Future<void> _quickEntry(BuildContext context) async {
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (_) => const QuickEntrySheet(),
-    );
+    await QuickEntrySheet.show(context);
   }
 
   void _push(BuildContext context, Widget screen) {
@@ -92,7 +89,10 @@ class FinanceHomeScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Всего на счетах',
-                    style: TextStyle(fontSize: 13, color: colors.secondaryLabel),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colors.secondaryLabel,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -158,7 +158,8 @@ class FinanceHomeScreen extends StatelessWidget {
                   _Tile(
                     icon: CupertinoIcons.arrow_2_circlepath,
                     title: 'Регулярные платежи',
-                    subtitle: '${finance.recurringPayments.where((p) => p.isActive).length} активных',
+                    subtitle:
+                        '${finance.recurringPayments.where((p) => p.isActive).length} активных',
                     onTap: () => _push(context, const RecurringScreen()),
                   ),
                   _Tile(
@@ -238,7 +239,8 @@ class FinanceHomeScreen extends StatelessWidget {
                   _Tile(
                     icon: CupertinoIcons.person_crop_circle_badge_minus,
                     title: 'Долги',
-                    subtitle: '${finance.debts.where((d) => !d.isClosed).length} открытых',
+                    subtitle:
+                        '${finance.debts.where((d) => !d.isClosed).length} открытых',
                     onTap: () => _push(context, const DebtsScreen()),
                     last: true,
                   ),
@@ -255,7 +257,10 @@ class FinanceHomeScreen extends StatelessWidget {
                     for (var i = 0; i < recent.take(5).length; i++)
                       _TransactionRow(
                         transaction: recent[i],
-                        categoryName: _categoryName(finance, recent[i].categoryId),
+                        categoryName: _categoryName(
+                          finance,
+                          recent[i].categoryId,
+                        ),
                         last: i == recent.take(5).length - 1,
                       ),
                   ],
@@ -300,11 +305,18 @@ class _MiniStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+        ),
         const SizedBox(height: 2),
         Text(
           value,
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
         ),
       ],
     );
@@ -339,36 +351,46 @@ class _Tile extends StatelessWidget {
             pressedOpacity: 0.65,
             onPressed: onTap,
             child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: colors.accent.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(9),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: colors.accent.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(icon, size: 18, color: colors.accent),
                   ),
-                  child: Icon(icon, size: 18, color: colors.accent),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-                      Text(
-                        subtitle,
-                        style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
-                      ),
-                    ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: colors.secondaryLabel,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Icon(CupertinoIcons.chevron_forward, size: 15, color: colors.tertiaryLabel),
-              ],
+                  Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 15,
+                    color: colors.tertiaryLabel,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
         if (!last)
           Padding(
@@ -418,7 +440,10 @@ class _TransactionRow extends StatelessWidget {
                     Text(
                       '${categoryName} · '
                       '${DateFormat('d MMM, HH:mm', 'ru').format(transaction.date)}',
-                      style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.secondaryLabel,
+                      ),
                     ),
                   ],
                 ),

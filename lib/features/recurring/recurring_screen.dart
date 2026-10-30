@@ -57,6 +57,15 @@ class _RecurringScreenState extends State<RecurringScreen> {
 
     final bool emptyStore = store.recurringPayments.isEmpty;
 
+    // Group filtered payments by frequency, preserving enum order.
+    final grouped = <PaymentFrequency, List<RecurringPayment>>{};
+    for (final p in filtered) {
+      grouped.putIfAbsent(p.frequency, () => <RecurringPayment>[]).add(p);
+    }
+    final sections = PaymentFrequency.values
+        .where((f) => grouped.containsKey(f))
+        .toList();
+
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
@@ -80,7 +89,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                   title: 'Нет регулярных платежей',
                   message:
                       'Добавьте зарплату, подписки, кредиты или коммунальные',
-                  tip: 'Регулярные платежи будут создавать операции автоматически',
+                  tip: 'Здесь регулярные доходы и расходы.',
                   actions: [
                     PrimaryButton(
                       label: 'Создать',
@@ -153,127 +162,194 @@ class _RecurringScreenState extends State<RecurringScreen> {
                               message: 'Измените запрос или фильтр типа',
                             ),
                           )
-                        : ListView.builder(
+                        : ListView(
                             padding: const EdgeInsets.all(16),
-                            itemCount: filtered.length,
-                            itemBuilder: (context, i) {
-                              final p = filtered[i];
-                              final acc = store.accountById(p.accountId);
-                              final cat = store.categoryById(
-                                p.categoryId ?? '',
-                              );
-                              final color = p.type == TransactionType.income
-                                  ? colors.green
-                                  : colors.red;
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Dismissible(
-                                  key: Key(p.id),
-                                  direction: DismissDirection.endToStart,
-                                  background: Container(
-                                    alignment: Alignment.centerRight,
-                                    padding: const EdgeInsets.only(right: 20),
-                                    color: colors.red,
-                                    child: const Icon(
-                                      CupertinoIcons.delete,
-                                      color: Color(0xFFFFFFFF),
-                                    ),
-                                  ),
-                                  confirmDismiss: (_) async {
-                                    return await showAppConfirm(
-                                      context,
-                                      title: 'Удалить платёж?',
-                                      message: 'Действие нельзя отменить.',
-                                      destructive: true,
-                                    );
-                                  },
-                                  onDismissed: (_) =>
-                                      store.deleteRecurring(p.id),
-                                  child: AppCard(
-                                    onTap: () => Navigator.of(context).push(
-                                      CupertinoPageRoute(
-                                        builder: (_) =>
-                                            RecurringFormScreen(payment: p),
-                                        fullscreenDialog: true,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                p.title,
-                                                style: TextStyle(
-                                                  color: colors.label,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                '${p.frequency.label} · ${cat?.name ?? ''} · ${acc?.name ?? ''}',
-                                                style: TextStyle(
-                                                  color: colors.secondaryLabel,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                'Следующее: ${formatFullDate(p.nextDueDate)}',
-                                                style: TextStyle(
-                                                  color: colors.tertiaryLabel,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              if (!p.isActive)
-                                                Text(
-                                                  'Отключён',
-                                                  style: TextStyle(
-                                                    color: colors.red,
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                        Text(
-                                          '${p.type == TransactionType.expense ? '-' : '+'}${formatMoney(p.amountMinor)}',
-                                          style: TextStyle(
-                                            color: color,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        CupertinoButton(
-                                          padding: const EdgeInsets.only(
-                                            left: 8,
-                                          ),
-                                          onPressed: () async {
-                                            await store.payRecurring(p.id);
-                                            if (context.mounted) {
-                                              await showAppAlert(
-                                                context,
-                                                title: 'Готово',
-                                                message: 'Платёж отмечен как выполненный',
-                                              );
-                                            }
-                                          },
-                                          child: const Icon(
-                                            CupertinoIcons.checkmark_circle,
-                                            size: 20,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                            children: [
+                              for (final freq in sections)
+                                _FrequencySection(
+                                  key: ValueKey(freq),
+                                  frequency: freq,
+                                  payments: grouped[freq]!,
+                                  store: store,
                                 ),
-                              );
-                            },
+                            ],
                           ),
                   ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+class _FrequencySection extends StatefulWidget {
+  const _FrequencySection({
+    super.key,
+    required this.frequency,
+    required this.payments,
+    required this.store,
+  });
+
+  final PaymentFrequency frequency;
+  final List<RecurringPayment> payments;
+  final FinanceStore store;
+
+  @override
+  State<_FrequencySection> createState() => _FrequencySectionState();
+}
+
+class _FrequencySectionState extends State<_FrequencySection> {
+  bool _expanded = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final store = widget.store;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: Row(
+              children: [
+                Icon(
+                  _expanded
+                      ? CupertinoIcons.chevron_down
+                      : CupertinoIcons.chevron_right,
+                  size: 16,
+                  color: colors.secondaryLabel,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  widget.frequency.label,
+                  style: TextStyle(
+                    color: colors.label,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '(${widget.payments.length})',
+                  style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          if (_expanded) ...[
+            const SizedBox(height: 8),
+            for (final p in widget.payments)
+              _RecurringTile(payment: p, store: store),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RecurringTile extends StatelessWidget {
+  const _RecurringTile({required this.payment, required this.store});
+
+  final RecurringPayment payment;
+  final FinanceStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = payment;
+    final colors = context.colors;
+    final store = this.store;
+    final acc = store.accountById(p.accountId);
+    final cat = store.categoryById(p.categoryId ?? '');
+    final color = p.type == TransactionType.income ? colors.green : colors.red;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Dismissible(
+        key: Key(p.id),
+        direction: DismissDirection.endToStart,
+        background: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 20),
+          color: colors.red,
+          child: const Icon(CupertinoIcons.delete, color: Color(0xFFFFFFFF)),
+        ),
+        confirmDismiss: (_) async {
+          return await showAppConfirm(
+            context,
+            title: 'Удалить платёж?',
+            message: 'Действие нельзя отменить.',
+            destructive: true,
+          );
+        },
+        onDismissed: (_) => store.deleteRecurring(p.id),
+        child: AppCard(
+          onTap: () => Navigator.of(context).push(
+            CupertinoPageRoute(
+              builder: (_) => RecurringFormScreen(payment: p),
+              fullscreenDialog: true,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.title,
+                      style: TextStyle(
+                        color: colors.label,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${p.frequency.label} · ${cat?.name ?? ''} · ${acc?.name ?? ''}',
+                      style: TextStyle(
+                        color: colors.secondaryLabel,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Следующее: ${formatFullDate(p.nextDueDate)}',
+                      style: TextStyle(
+                        color: colors.tertiaryLabel,
+                        fontSize: 12,
+                      ),
+                    ),
+                    if (!p.isActive)
+                      Text(
+                        'Отключён',
+                        style: TextStyle(color: colors.red, fontSize: 12),
+                      ),
+                  ],
+                ),
+              ),
+              Text(
+                '${p.type == TransactionType.expense ? '-' : '+'}${formatMoney(p.amountMinor)}',
+                style: TextStyle(color: color, fontWeight: FontWeight.w700),
+              ),
+              CupertinoButton(
+                padding: const EdgeInsets.only(left: 8),
+                onPressed: () async {
+                  await store.payRecurring(p.id);
+                  if (context.mounted) {
+                    await showAppAlert(
+                      context,
+                      title: 'Готово',
+                      message: 'Платёж отмечен как выполненный',
+                    );
+                  }
+                },
+                child: const Icon(CupertinoIcons.checkmark_circle, size: 20),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

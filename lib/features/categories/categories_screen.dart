@@ -44,7 +44,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             child: EmptyState(
               title: 'Нет категорий',
               message: 'Добавьте первую категорию',
-              tip: 'Категории группируют расходы и доходы',
+              tip: 'Категории можно архивировать и восстанавливать.',
               actions: [
                 PrimaryButton(
                   label: 'Добавить категорию',

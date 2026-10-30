@@ -1,261 +1,367 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../state/finance_store.dart';
-import '../../../state/finance_store_methods.dart';
 import 'package:meaxis/data/models/transaction.dart';
 import 'package:meaxis/data/models/category.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../app/ui.dart';
+import '../../../state/finance_store.dart';
 import '../../../core/utils/app_utils.dart';
 
 class QuickEntrySheet extends StatefulWidget {
   const QuickEntrySheet({super.key});
+
+  /// Opens the quick entry modal over an opaque background so the previous
+  /// screen is not visible and the text stays readable.
+  static Future<void> show(BuildContext context) {
+    Brightness brightness;
+    try {
+      brightness = CupertinoTheme.brightnessOf(context);
+    } catch (_) {
+      brightness = Theme.of(context).brightness;
+    }
+    final colors = AppColors(brightness);
+    return showCupertinoModalPopup<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: colors.background,
+      builder: (modalContext) => const QuickEntrySheet(),
+    );
+  }
 
   @override
   State<QuickEntrySheet> createState() => _QuickEntrySheetState();
 }
 
 class _QuickEntrySheetState extends State<QuickEntrySheet> {
-  late TextEditingController _amountController;
+  final _amountController = TextEditingController();
+  final _noteController = TextEditingController();
+  final _tagsController = TextEditingController();
+
   TransactionType _type = TransactionType.expense;
   String? _selectedCategoryId;
   String? _selectedAccountId;
-  DateTime _selectedDate = DateTime.now();
-  bool _isSaved = false;
-  int _countdownSeconds = 3;
-
-  @override
-  void initState() {
-    super.initState();
-    _amountController = TextEditingController();
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (mounted) FocusScope.of(context).requestFocus(FocusNode());
-    });
-  }
 
   @override
   void dispose() {
     _amountController.dispose();
+    _noteController.dispose();
+    _tagsController.dispose();
     super.dispose();
   }
 
-  Future<void> _saveTransaction(BuildContext context, FinanceStore store) async {
-    final amountText = _amountController.text.trim();
-    if (amountText.isEmpty || _selectedCategoryId == null || _selectedAccountId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Заполни сумму, категорию и счёт')),
-      );
-      return;
-    }
-
-    int? amount;
-    try {
-      amount = (double.parse(amountText) * 100).round();
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Некорректная сумма')),
-      );
-      return;
-    }
-
+  Future<void> _save(FinanceStore store) async {
+    final amount = parseMoneyToMinor(_amountController.text);
     if (amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Сумма должна быть больше нуля')),
-      );
+      await showAppAlert(context, title: 'Введите сумму больше нуля');
       return;
     }
+
+    final accounts = store.activeAccounts;
+    if (_selectedAccountId == null && accounts.isNotEmpty) {
+      _selectedAccountId = accounts.first.id;
+    }
+    if (_selectedAccountId == null) {
+      await showAppAlert(context, title: 'Добавьте счёт');
+      return;
+    }
+
+    final now = DateTime.now();
+    final tags = _tagsController.text
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
 
     final transaction = FinanceTransaction(
       id: newId(),
       type: _type,
       amountMinor: amount,
-      categoryId: _selectedCategoryId!,
       accountId: _selectedAccountId!,
-      date: _selectedDate,
-      note: '',
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
+      categoryId: _selectedCategoryId,
+      date: now,
+      note: _noteController.text.trim().isEmpty
+          ? null
+          : _noteController.text.trim(),
+      tags: tags,
+      createdAt: now,
+      updatedAt: now,
     );
 
     await store.addTransaction(transaction);
 
-    setState(() {
-      _isSaved = true;
-      _countdownSeconds = 3;
-    });
-
-    // Undo countdown: 3 секунды
-    for (int i = 3; i > 0; i--) {
-      if (!mounted || !_isSaved) return;
-      await Future.delayed(const Duration(seconds: 1));
-      if (mounted) {
-        setState(() {
-          _countdownSeconds = i - 1;
-        });
-      }
-    }
-
-    if (mounted && _isSaved) {
-      Navigator.of(context).pop();
-    }
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FinanceStore>();
-    
-    // Автовыбор первого счёта
-    if (_selectedAccountId == null && store.accounts.isNotEmpty) {
-      _selectedAccountId = store.accounts.first.id;
+    Brightness brightness;
+    try {
+      brightness = CupertinoTheme.brightnessOf(context);
+    } catch (_) {
+      brightness = Theme.of(context).brightness;
     }
-    
-    // Автовыбор частой категории
-    if (_selectedCategoryId == null) {
+    final colors = AppColors(brightness);
+    final accounts = store.activeAccounts.isNotEmpty
+        ? store.activeAccounts
+        : store.accounts;
+
+    if (_selectedAccountId == null && accounts.isNotEmpty) {
+      _selectedAccountId = accounts.first.id;
+    }
+
+    final categories = store.categories.where((category) {
+      if (category.isArchived) return false;
       if (_type == TransactionType.income) {
-        final incomeCat = store.categories
-            .where((c) => c.type == CategoryType.income && !c.isArchived)
-            .firstOrNull;
-        _selectedCategoryId = incomeCat?.id;
-      } else {
-        _selectedCategoryId = store.getFrequentCategoryId();
+        return category.type == CategoryType.income;
       }
+      return category.type == CategoryType.expense;
+    }).toList();
+
+    if (_selectedCategoryId != null &&
+        !categories.any((category) => category.id == _selectedCategoryId)) {
+      _selectedCategoryId = null;
     }
 
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          top: 20,
-          left: 20,
-          right: 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Заголовок
-            Text(
-              'Быстрый ввод',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            top: 12,
+            left: 20,
+            right: 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SheetHandle(),
+              const SizedBox(height: 16),
+              Text(
+                'Быстрый ввод',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: colors.label,
+                ),
               ),
-            ),
-            DropdownButton<TransactionType>(
-              value: _type,
-              items: TransactionType.values.where((t) => t != TransactionType.transfer).map((t) => DropdownMenuItem(
-                value: t,
-                child: Text(t == TransactionType.expense ? 'Расход' : 'Доход'),
-              )).toList(),
-              onChanged: (v) => setState(() {
-                if (v != null) {
-                  _type = v;
-                  _selectedCategoryId = null;
-                }
-              }),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-            const SizedBox(height: 20),
-
-            // КАСАНИЕ 1: Сумма
-            TextField(
-              controller: _amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: 'Сумма операции',
-                hintText: 'Например: 500.50',
-                prefixText: '₽ ',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              // Clear income/expense toggle.
+              CupertinoSlidingSegmentedControl<TransactionType>(
+                groupValue: _type,
+                onValueChanged: (value) {
+                  if (value == null) return;
+                  setState(() {
+                    _type = value;
+                    _selectedCategoryId = null;
+                  });
+                },
+                children: const {
+                  TransactionType.income: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+                    child: Text('Доход'),
+                  ),
+                  TransactionType.expense: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+                    child: Text('Расход'),
+                  ),
+                },
               ),
-              autofocus: true,
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-            // КАСАНИЕ 2: Категория (предложено из истории)
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategoryId,
-              decoration: InputDecoration(
-                labelText: 'Категория',
-                hint: const Text('Предложено из истории (+)'),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              isExpanded: true,
-              items: store.categories.map((cat) {
-                return DropdownMenuItem<String>(
-                  value: cat.id,
-                  child: Text(cat.name),
-                );
-              }).toList(),
-              onChanged: (value) => setState(() => _selectedCategoryId = value),
-            ),
-            const SizedBox(height: 12),
-
-            // КАСАНИЕ 2 (альтернатива): Счёт
-            DropdownButtonFormField<String>(
-              initialValue: _selectedAccountId,
-              decoration: InputDecoration(
-                labelText: 'Счёт',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              isExpanded: true,
-              items: store.accounts.map((acc) {
-                return DropdownMenuItem<String>(
-                  value: acc.id,
-                  child: Text('${acc.name} — ${formatMoney(acc.balanceMinor)}'),
-                );
-              }).toList(),
-              onChanged: (value) => setState(() => _selectedAccountId = value),
-            ),
-            const SizedBox(height: 20),
-
-            // КАСАНИЕ 3: Кнопки действий
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _saveTransaction(context, store),
-                    icon: const Icon(Icons.check),
-                    label: const Text('Сохранить'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      backgroundColor: Colors.blue,
+              // Amount field.
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: CupertinoTextField(
+                  controller: _amountController,
+                  autofocus: false,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  placeholder: 'Сумма',
+                  prefix: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      '₽',
+                      style: TextStyle(color: colors.secondaryLabel),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Отмена'),
-                ),
-              ],
-            ),
-
-            // UNDO индикатор (3 секунды)
-            if (_isSaved)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.check_circle, color: Colors.green, size: 20),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Сохранено. Отмена через $_countdownSeconds сек',
-                          style: const TextStyle(color: Colors.green, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: _countdownSeconds / 3,
-                      color: Colors.green,
-                    ),
-                  ],
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
+                  style: TextStyle(color: colors.label, fontSize: 18),
+                  placeholderStyle: TextStyle(color: colors.secondaryLabel),
+                  decoration: const BoxDecoration(),
                 ),
               ),
-          ],
+              const SizedBox(height: 16),
+
+              // Optional account selection.
+              SectionLabel('Счёт (необязательно)'),
+              if (accounts.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'Сначала добавьте счёт в разделе «Финансы».',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: accounts.map((account) {
+                    final selected = _selectedAccountId == account.id;
+                    return CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () =>
+                          setState(() => _selectedAccountId = account.id),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected ? colors.accent : colors.cardElevated,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          account.name,
+                          style: TextStyle(
+                            color: selected
+                                ? const Color(0xFFFFFFFF)
+                                : colors.label,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              const SizedBox(height: 16),
+
+              // Optional category selection.
+              SectionLabel('Категория (необязательно)'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => setState(() => _selectedCategoryId = null),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _selectedCategoryId == null
+                            ? colors.accent
+                            : colors.cardElevated,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        'Без категории',
+                        style: TextStyle(
+                          color: _selectedCategoryId == null
+                              ? const Color(0xFFFFFFFF)
+                              : colors.label,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  ...categories.map((category) {
+                    final selected = _selectedCategoryId == category.id;
+                    return CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () =>
+                          setState(() => _selectedCategoryId = category.id),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected ? colors.accent : colors.cardElevated,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          category.name,
+                          style: TextStyle(
+                            color: selected
+                                ? const Color(0xFFFFFFFF)
+                                : colors.label,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Tags field.
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: CupertinoTextField(
+                  controller: _tagsController,
+                  placeholder: 'Теги через запятую (необязательно)',
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
+                  style: TextStyle(color: colors.label, fontSize: 16),
+                  placeholderStyle: TextStyle(color: colors.secondaryLabel),
+                  decoration: const BoxDecoration(),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Note field.
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: CupertinoTextField(
+                  controller: _noteController,
+                  placeholder: 'Заметка (необязательно)',
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
+                  style: TextStyle(color: colors.label, fontSize: 16),
+                  placeholderStyle: TextStyle(color: colors.secondaryLabel),
+                  decoration: const BoxDecoration(),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              PrimaryButton(label: 'Сохранить', onPressed: () => _save(store)),
+              const SizedBox(height: 8),
+              SecondaryButton(
+                label: 'Отмена',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-

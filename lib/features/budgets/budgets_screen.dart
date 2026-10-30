@@ -100,7 +100,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 child: EmptyState(
                   title: 'Нет бюджетов',
                   message: 'Добавьте лимит на месяц',
-                  tip: 'Бюджет поможет не превышать расходы за период',
+                  tip: 'Установите лимит на месяц.',
                   actions: [
                     PrimaryButton(
                       label: 'Создать бюджет',

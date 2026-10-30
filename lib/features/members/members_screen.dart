@@ -52,6 +52,7 @@ class _MembersScreenState extends State<MembersScreen> {
                     child: EmptyState(
                       title: 'Нет участников',
                       message: 'Добавьте членов семьи',
+                      tip: 'Добавьте участников семьи.',
                       actions: [
                         PrimaryButton(
                           label: 'Добавить',

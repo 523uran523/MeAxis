@@ -41,7 +41,7 @@ class GoalsScreen extends StatelessWidget {
                     child: EmptyState(
                       title: 'Нет целей',
                       message: 'Добавьте цель накопления',
-                      tip: 'Цель помогает откладывать деньги под задачу',
+                      tip: 'Цели помогают накопить.',
                       actions: [
                         PrimaryButton(
                           label: 'Создать',

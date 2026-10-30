@@ -975,6 +975,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   message: _query.isEmpty
                       ? 'Нажмите +, чтобы создать задачу.'
                       : 'Ничего не найдено.',
+                  tip: 'Нажмите +, чтобы создать задачу.',
                   art: Icon(
                     CupertinoIcons.checkmark_square,
                     size: 48,
@@ -1115,10 +1116,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                   if (_selectedTaskIds.length >= 2) ...[
                     const SizedBox(width: 8),
-                    _MassChip(
-                      label: 'Объединить',
-                      onTap: _mergeSelected,
-                    ),
+                    _MassChip(label: 'Объединить', onTap: _mergeSelected),
                   ],
                   const SizedBox(width: 8),
                   _MassChip(
