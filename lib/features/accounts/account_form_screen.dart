@@ -24,6 +24,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
   late AccountType _type;
   late String _currency;
   bool _archived = false;
+  int _color = 0xFF007AFF;
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     _type = a?.type ?? AccountType.cash;
     _currency = a?.currency ?? context.read<SettingsController>().defaultCurrency;
     _archived = a?.isArchived ?? false;
+    _color = a?.color ?? 0xFF007AFF;
   }
 
   @override
@@ -163,6 +165,25 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
             ),
             const SizedBox(height: 12),
             AppCard(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: const [0xFF007AFF, 0xFF34C759, 0xFFFF9500, 0xFFAF52DE, 0xFFFF3B30, 0xFF8E8E93].map((c) => GestureDetector(
+                  onTap: () => setState(() => _color = c),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Color(c),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _color == c ? colors.label : colors.separator, width: 2),
+                    ),
+                  ),
+                )).toList(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppCard(
               child: CupertinoTextField(
                 controller: _balanceController,
                 placeholder: 'Баланс',
@@ -214,8 +235,8 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
         name: name,
         type: _type,
         currency: _currency,
+        color: _color,
         balanceMinor: balance,
-        color: 0xFF007AFF,
         createdAt: now,
         updatedAt: now,
       );
@@ -225,6 +246,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
         name: name,
         type: _type,
         currency: _currency,
+        color: _color,
         balanceMinor: balance,
         updatedAt: now,
       );
