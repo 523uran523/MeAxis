@@ -60,10 +60,33 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(context),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.goal != null)
+              CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: const Text('Удалить', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                onPressed: () async {
+                  final store = context.read<FinanceStore>();
+                  final ok = await showAppConfirm(
+                    context,
+                    title: 'Удалить цель?',
+                    message: 'Действие нельзя отменить.',
+                    destructive: true,
+                    confirmLabel: 'Удалить',
+                  );
+                  if (!ok) return;
+                  await store.deleteGoal(widget.goal!.id);
+                  if (mounted) Navigator.of(context).pop();
+                },
+              ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Text('Сохранить'),
+              onPressed: () => _save(context),
+            ),
+          ],
         ),
       ),
       child: SafeArea(

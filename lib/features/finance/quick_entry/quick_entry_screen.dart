@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/finance_store_methods.dart';
 import 'package:meaxis/data/models/transaction.dart';
+import 'package:meaxis/data/models/category.dart';
 import '../../../core/utils/app_utils.dart';
 
 class QuickEntrySheet extends StatefulWidget {
@@ -14,6 +15,7 @@ class QuickEntrySheet extends StatefulWidget {
 
 class _QuickEntrySheetState extends State<QuickEntrySheet> {
   late TextEditingController _amountController;
+  TransactionType _type = TransactionType.expense;
   String? _selectedCategoryId;
   String? _selectedAccountId;
   DateTime _selectedDate = DateTime.now();
@@ -63,7 +65,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
 
     final transaction = FinanceTransaction(
       id: newId(),
-      type: TransactionType.expense,
+      type: _type,
       amountMinor: amount,
       categoryId: _selectedCategoryId!,
       accountId: _selectedAccountId!,
@@ -107,7 +109,14 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     
     // Автовыбор частой категории
     if (_selectedCategoryId == null) {
-      _selectedCategoryId = store.getFrequentCategoryId();
+      if (_type == TransactionType.income) {
+        final incomeCat = store.categories
+            .where((c) => c.type == CategoryType.income && !c.isArchived)
+            .firstOrNull;
+        _selectedCategoryId = incomeCat?.id;
+      } else {
+        _selectedCategoryId = store.getFrequentCategoryId();
+      }
     }
 
     return SingleChildScrollView(
@@ -129,6 +138,21 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            DropdownButton<TransactionType>(
+              value: _type,
+              items: TransactionType.values.where((t) => t != TransactionType.transfer).map((t) => DropdownMenuItem(
+                value: t,
+                child: Text(t == TransactionType.expense ? 'Расход' : 'Доход'),
+              )).toList(),
+              onChanged: (v) => setState(() {
+                if (v != null) {
+                  _type = v;
+                  _selectedCategoryId = null;
+                }
+              }),
+            ),
+            const SizedBox(height: 12),
+
             const SizedBox(height: 20),
 
             // КАСАНИЕ 1: Сумма

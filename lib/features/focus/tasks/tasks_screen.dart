@@ -173,6 +173,7 @@ class _TasksScreenState extends State<TasksScreen> {
     int due = _dueFilterIndex;
     final priorities = Set<TaskPriority>.from(_filterPriorities);
     final projects = Set<String>.from(_filterProjectIds);
+    final tags = Set<String>.from(_filterTagIds);
 
     await showCupertinoModalPopup<void>(
       context: context,
@@ -234,6 +235,22 @@ class _TasksScreenState extends State<TasksScreen> {
                                   }),
                                 ),
                               )),
+
+                          const SizedBox(height: 12),
+                          const Text('Теги', style: TextStyle(fontWeight: FontWeight.w600)),
+                          ...store.tags.map((t) => CupertinoListTile(
+                                title: Text(t.name),
+                                trailing: CupertinoSwitch(
+                                  value: tags.contains(t.id),
+                                  onChanged: (v) => setModalState(() {
+                                    if (v) {
+                                      tags.add(t.id);
+                                    } else {
+                                      tags.remove(t.id);
+                                    }
+                                  }),
+                                ),
+                              )),
                         ],
                       ),
                     ),
@@ -248,6 +265,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                 _dueFilterIndex = 0;
                                 _filterPriorities.clear();
                                 _filterProjectIds.clear();
+                                _filterTagIds.clear();
                               });
                               Navigator.of(mc).pop();
                             },
@@ -266,6 +284,9 @@ class _TasksScreenState extends State<TasksScreen> {
                                 _filterProjectIds
                                   ..clear()
                                   ..addAll(projects);
+                                _filterTagIds
+                                  ..clear()
+                                  ..addAll(tags);
                               });
                               Navigator.of(mc).pop();
                             },

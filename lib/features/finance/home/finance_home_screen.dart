@@ -22,6 +22,7 @@ import '../../recurring/recurring_screen.dart';
 import '../../reports/reports_screen.dart';
 import '../../transactions/transactions_screen.dart';
 import '../../meaxis/financial_tasks_screen.dart';
+import '../../meaxis/finance_calendar_screen.dart';
 import '../../meaxis/unified_goals_screen.dart';
 import '../../meaxis/unified_search_screen.dart';
 
@@ -199,6 +200,12 @@ class FinanceHomeScreen extends StatelessWidget {
                     title: 'Бюджет задач',
                     subtitle: 'Суммы, привязанные к задачам',
                     onTap: () => _push(context, const FinancialTasksScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.calendar,
+                    title: 'Финансовый календарь',
+                    subtitle: 'Платежи и дедлайны',
+                    onTap: () => _push(context, const FinanceCalendarScreen()),
                   ),
                   _Tile(
                     icon: CupertinoIcons.compass,

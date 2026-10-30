@@ -63,10 +63,33 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(context),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.category != null)
+              CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: const Text('Архивировать', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                onPressed: () async {
+                  final store = context.read<FinanceStore>();
+                  final ok = await showAppConfirm(
+                    context,
+                    title: 'Архивировать категорию?',
+                    message: 'Она скроется из списков, но останется в истории.',
+                    destructive: true,
+                    confirmLabel: 'Архивировать',
+                  );
+                  if (!ok) return;
+                  await store.archiveCategory(widget.category!.id, true);
+                  if (mounted) Navigator.of(context).pop();
+                },
+              ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Text('Сохранить'),
+              onPressed: () => _save(context),
+            ),
+          ],
         ),
       ),
       child: SafeArea(

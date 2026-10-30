@@ -42,6 +42,40 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     super.dispose();
   }
 
+  void _pickCurrency() {
+    const currencies = ['RUB', 'USD', 'EUR'];
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 260,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            const SizedBox(height: 6),
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 30,
+                scrollController: FixedExtentScrollController(
+                    initialItem: currencies.indexOf(_currency).clamp(0, currencies.length - 1)),
+                onSelectedItemChanged: (i) => setState(() => _currency = currencies[i]),
+                children: currencies
+                    .map((c) => Center(child: Text(c, style: const TextStyle(fontSize: 15))))
+                    .toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () => Navigator.of(mc).pop(),
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -56,10 +90,33 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: _save,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.account != null)
+              CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: const Text('Архивировать', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                onPressed: () async {
+                  final store = context.read<FinanceStore>();
+                  final ok = await showAppConfirm(
+                    context,
+                    title: 'Архивировать счёт?',
+                    message: 'Он скроется из списков, но останется в истории.',
+                    destructive: true,
+                    confirmLabel: 'Архивировать',
+                  );
+                  if (!ok) return;
+                  await store.archiveAccount(widget.account!.id, true);
+                  if (mounted) Navigator.of(context).pop();
+                },
+              ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Text('Сохранить'),
+              onPressed: _save,
+            ),
+          ],
         ),
       ),
       child: SafeArea(
@@ -113,13 +170,19 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
             ),
             const SizedBox(height: 12),
             AppCard(
-              child: Row(
-                children: [
-                  const Text('Валюта'),
-                  const Spacer(),
-                  Text(_currency,
-                      style: TextStyle(color: colors.secondaryLabel)),
-                ],
+              child: CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                onPressed: _pickCurrency,
+                child: Row(
+                  children: [
+                    const Text('Валюта'),
+                    const Spacer(),
+                    Text(_currency,
+                        style: TextStyle(color: colors.secondaryLabel)),
+                    const SizedBox(width: 6),
+                    const Icon(CupertinoIcons.chevron_down, size: 12),
+                  ],
+                ),
               ),
             ),
           ],

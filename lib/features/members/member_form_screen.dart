@@ -59,10 +59,33 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(context),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.member != null)
+              CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: const Text('Удалить', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                onPressed: () async {
+                  final store = context.read<FinanceStore>();
+                  final ok = await showAppConfirm(
+                    context,
+                    title: 'Удалить участника?',
+                    message: 'Действие нельзя отменить.',
+                    destructive: true,
+                    confirmLabel: 'Удалить',
+                  );
+                  if (!ok) return;
+                  await store.deleteMember(widget.member!.id);
+                  if (mounted) Navigator.of(context).pop();
+                },
+              ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Text('Сохранить'),
+              onPressed: () => _save(context),
+            ),
+          ],
         ),
       ),
       child: SafeArea(
