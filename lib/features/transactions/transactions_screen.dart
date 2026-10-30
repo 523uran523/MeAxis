@@ -28,6 +28,112 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     super.dispose();
   }
 
+  void _pickAccountFilter(FinanceStore store) {
+    final options = <String?>[null, ...store.activeAccounts.map((a) => a.id)];
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 32,
+                scrollController: FixedExtentScrollController(
+                    initialItem: options.indexOf(_accountFilter).clamp(0, options.length - 1)),
+                onSelectedItemChanged: (i) => setState(() => _accountFilter = options[i]),
+                children: [
+                  const Center(child: Text('Все счета')),
+                  ...store.activeAccounts.map((a) => Center(child: Text(a.name))),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () => Navigator.of(mc).pop(),
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickCategoryFilter(FinanceStore store) {
+    final cats = store.categories.where((c) => !c.isArchived).toList();
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 32,
+                onSelectedItemChanged: (i) {
+                  setState(() => _categoryFilter = i == 0 ? null : cats[i - 1].id);
+                },
+                children: [
+                  const Center(child: Text('Все категории')),
+                  ...cats.map((c) => Center(child: Text(c.name))),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () => Navigator.of(mc).pop(),
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickMonthFilter() {
+    final months = <DateTime>{};
+    for (final t in context.read<FinanceStore>().transactions) {
+      months.add(DateTime(t.date.year, t.date.month));
+    }
+    final sorted = months.toList()..sort((a, b) => b.compareTo(a));
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 32,
+                onSelectedItemChanged: (i) {
+                  setState(() => _monthFilter = i == 0 ? null : sorted[i - 1]);
+                },
+                children: [
+                  const Center(child: Text('Все месяцы')),
+                  ...sorted.map((m) => Center(child: Text('${m.month}.${m.year}'))),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () => Navigator.of(mc).pop(),
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FinanceStore>();
@@ -91,21 +197,57 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+                    Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
               children: [
-                _filterChip(
-                    'Все счета',
-                    _accountFilter == null,
-                    () => setState(() => _accountFilter = null)),
-                for (final a in store.activeAccounts)
-                  _filterChip(
-                      a.name,
-                      _accountFilter == a.id,
-                      () => setState(() => _accountFilter = a.id)),
+                Expanded(
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    color: colors.cardElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    onPressed: () => _pickAccountFilter(store),
+                    child: Text(
+                      _accountFilter == null
+                          ? 'Все счета'
+                          : store.accountById(_accountFilter!)?.name ?? 'Счёт',
+                      style: TextStyle(fontSize: 12, color: colors.label),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    color: colors.cardElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    onPressed: () => _pickCategoryFilter(store),
+                    child: Text(
+                      _categoryFilter == null
+                          ? 'Все категории'
+                          : store.categoryById(_categoryFilter!)?.name ?? 'Категория',
+                      style: TextStyle(fontSize: 12, color: colors.label),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    color: colors.cardElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    onPressed: () => _pickMonthFilter(),
+                    child: Text(
+                      _monthFilter == null
+                          ? 'Все месяцы'
+                          : '${_monthFilter!.month}.${_monthFilter!.year}',
+                      style: TextStyle(fontSize: 12, color: colors.label),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

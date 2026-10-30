@@ -64,7 +64,11 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Color _hexColor(String hex) {
     final cleaned = hex.replaceAll('#', '');
-    return Color(int.parse('FF$cleaned', radix: 16));
+    try {
+      return Color(int.parse('FF$cleaned', radix: 16));
+    } catch (_) {
+      return const Color(0xFF007AFF);
+    }
   }
 
   void _showViewPicker(BuildContext context) {

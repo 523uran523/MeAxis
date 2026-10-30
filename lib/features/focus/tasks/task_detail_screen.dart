@@ -24,6 +24,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _subtaskController = TextEditingController();
+  final _tagInputController = TextEditingController();
   Timer? _titleDebounce;
   Timer? _descriptionDebounce;
   List<String> _tagIds = [];
@@ -52,6 +53,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _subtaskController.dispose();
+    _tagInputController.dispose();
     super.dispose();
   }
 
@@ -569,6 +571,19 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _addTagFromInput() async {
+    final name = _tagInputController.text.trim();
+    if (name.isEmpty) return;
+    final store = context.read<FocusStore>();
+    final tag = await store.createTag(name);
+    if (!_tagIds.contains(tag.id)) {
+      final updated = [..._tagIds, tag.id];
+      _tagIds = updated;
+      await store.setTaskTags(widget.taskId, updated);
+    }
+    _tagInputController.clear();
+    if (mounted) setState(() {});
+  }
   void _toggleTag(String tagId) {
     final updated = _tagIds.contains(tagId)
         ? _tagIds.where((id) => id != tagId).toList()
@@ -600,7 +615,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   Color _hexColor(String hex) {
     final cleaned = hex.replaceAll('#', '');
-    return Color(int.parse('FF$cleaned', radix: 16));
+    try {
+      return Color(int.parse('FF$cleaned', radix: 16));
+    } catch (_) {
+      return const Color(0xFF007AFF);
+    }
   }
 
   @override
@@ -893,29 +912,86 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           const SizedBox(height: 12),
           SectionLabel('Теги'),
           AppCard(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ...store.tags.map((tag) {
-                  final selected = _tagIds.contains(tag.id);
-                  return GestureDetector(
-                    onTap: () => _toggleTag(tag.id),
-                    child: Pill(
-                      tag.name,
-                      color: selected ? _hexColor(tag.colorHex) : colors.tertiaryLabel,
+                CupertinoTextField(
+                  controller: _tagInputController,
+                  placeholder: 'Новый или существующий тег',
+                  onChanged: (_) => setState(() {}),
+                  onSubmitted: (_) => _addTagFromInput(),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: const BoxDecoration(),
+                  suffix: CupertinoButton(
+                    padding: const EdgeInsets.only(right: 8),
+                    onPressed: _addTagFromInput,
+                    child: const Icon(CupertinoIcons.add, size: 18),
+                  ),
+                ),
+                if (_tagInputController.text.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  ...store.tags
+                      .where((tag) => tag.name
+                          .toLowerCase()
+                          .contains(_tagInputController.text.trim().toLowerCase()))
+                      .map((tag) {
+                    final selected = _tagIds.contains(tag.id);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: CupertinoButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        color: selected
+                            ? _hexColor(tag.colorHex).withValues(alpha: 0.15)
+                            : colors.cardElevated,
+                        borderRadius: BorderRadius.circular(8),
+                        onPressed: () => _toggleTag(tag.id),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: _hexColor(tag.colorHex),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(tag.name, style: TextStyle(color: colors.label)),
+                            ),
+                            if (selected) const Icon(CupertinoIcons.checkmark, size: 16),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    ...store.tags.map((tag) {
+                      final selected = _tagIds.contains(tag.id);
+                      return GestureDetector(
+                        onTap: () => _toggleTag(tag.id),
+                        child: Pill(
+                          tag.name,
+                          color: selected ? _hexColor(tag.colorHex) : colors.tertiaryLabel,
+                        ),
+                      );
+                    }),
+                    GestureDetector(
+                      onTap: _createTag,
+                      child: Pill('+ Тег', color: colors.accent),
                     ),
-                  );
-                }),
-                GestureDetector(
-                  onTap: _createTag,
-                  child: Pill('+ тег', color: colors.accent),
+                  ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('Подзадачи ($doneCount/$total)'),
+SectionLabel('Подзадачи ($doneCount/$total)'),
           AppCard(
             child: Column(
               children: [

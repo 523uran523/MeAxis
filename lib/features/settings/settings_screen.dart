@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../focus/management/management_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -565,6 +566,21 @@ CupertinoListSection.insetGrouped(
                 ),
               ],
             ),
+            if (_sectionVisible(['Теги']))
+            CupertinoListSection.insetGrouped(
+              header: const Text('Теги'),
+              children: [
+                CupertinoListTile(
+                  title: const Text('Управление тегами'),
+                  subtitle: const Text('Добавление, переименование, удаление'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(
+                    CupertinoPageRoute(builder: (_) => const ManagementScreen(initialTab: 'tags')),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             if (_sectionVisible(['Валюты']))
 CupertinoListSection.insetGrouped(
               header: const Text('Валюты'),

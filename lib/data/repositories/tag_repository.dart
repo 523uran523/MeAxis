@@ -13,7 +13,7 @@ class TagRepository {
   Future<Tag> create(Tag tag) async {
     await _db.insert('foc_tags', tag.toMap(),
         conflictAlgorithm: ConflictAlgorithm.ignore);
-    final existing = await _db.query('foc_tags', where: 'name = ?', whereArgs: [tag.name]);
+    final existing = await _db.query('foc_tags', where: 'LOWER(name) = LOWER(?)', whereArgs: [tag.name]);
     if (existing.isNotEmpty) return Tag.fromMap(existing.first);
     return tag;
   }
@@ -23,7 +23,10 @@ class TagRepository {
   }
 
   Future<void> delete(String id) async {
-    await _db.delete('foc_tags', where: 'id = ?', whereArgs: [id]);
+    await _db.transaction((txn) async {
+      await txn.delete('foc_task_tags', where: 'tag_id = ?', whereArgs: [id]);
+      await txn.delete('foc_tags', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<List<String>> tagIdsForTask(String taskId) async {

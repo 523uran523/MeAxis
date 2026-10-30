@@ -521,8 +521,8 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       await showAppAlert(context, title: 'Выберите счёт');
       return;
     }
-    if (_type == TransactionType.transfer && _toAccountId == null) {
-      await showAppAlert(context, title: 'Выберите счёт назначения');
+    if (_type == TransactionType.transfer && _toAccountId == _accountId) {
+      await showAppAlert(context, title: 'Счёт отправителя и получателя должны различаться');
       return;
     }
     if (_type != TransactionType.transfer && _categoryId == null) {

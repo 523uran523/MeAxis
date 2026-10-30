@@ -873,9 +873,13 @@ class FocusStore extends ChangeNotifier {
 
   // --- tags ---
   Future<Tag> createTag(String name, {String colorHex = '#007AFF'}) async {
-    final existing = _tags.where((t) => t.name == name.trim()).toList();
-    if (existing.isNotEmpty) return existing.first;
-    final tag = Tag(id: newId(), name: name.trim(), colorHex: colorHex);
+    final normalized = name.trim();
+    final existing = _tags.firstWhere(
+      (t) => t.name.toLowerCase() == normalized.toLowerCase(),
+      orElse: () => Tag(id: '', name: '', colorHex: colorHex),
+    );
+    if (existing.id.isNotEmpty) return existing;
+    final tag = Tag(id: newId(), name: normalized, colorHex: colorHex);
     final created = await _tagRepository.create(tag);
     if (!_tags.any((t) => t.id == created.id)) {
       _tags = [..._tags, created]..sort((a, b) => a.name.compareTo(b.name));
@@ -979,6 +983,13 @@ class FocusStore extends ChangeNotifier {
   Future<void> deleteTag(String id) async {
     await _tagRepository.delete(id);
     _tags = _tags.where((t) => t.id != id).toList();
+    for (final taskId in _taskTagIds.keys.toList()) {
+      if (_taskTagIds[taskId]?.remove(id) ?? false) {
+        _taskTagIds[taskId] = List<String>.from(_taskTagIds[taskId]!);
+        _rebuildTaskSearchText(taskId);
+        await _syncFtsTask(taskId);
+      }
+    }
     notifyListeners();
   }
 

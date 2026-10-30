@@ -9,7 +9,8 @@ import '../../licensing/limit_checks.dart';
 
 
 class ManagementScreen extends StatefulWidget {
-  const ManagementScreen({super.key});
+  const ManagementScreen({super.key, this.initialTab = 'projects'});
+  final String initialTab;
 
   @override
   State<ManagementScreen> createState() => _ManagementScreenState();
@@ -18,9 +19,19 @@ class ManagementScreen extends StatefulWidget {
 class _ManagementScreenState extends State<ManagementScreen> {
   String _tab = 'projects';
 
+  @override
+  void initState() {
+    super.initState();
+    _tab = widget.initialTab;
+  }
+
   Color _hexColor(String hex) {
     final cleaned = hex.replaceAll('#', '');
-    return Color(int.parse('FF$cleaned', radix: 16));
+    try {
+      return Color(int.parse('FF$cleaned', radix: 16));
+    } catch (_) {
+      return const Color(0xFF007AFF);
+    }
   }
 
   Future<void> _addProject() async {
