@@ -17,6 +17,7 @@ class ManagementScreen extends StatefulWidget {
 
 class _ManagementScreenState extends State<ManagementScreen> {
   String _tab = 'projects';
+  bool _showArchivedHabits = false;
 
   @override
   void initState() {
@@ -451,7 +452,21 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 ? ListView(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     children: [
-                      ...store.habits.map(
+                      if (store.archivedHabits.isNotEmpty)
+                        SecondaryButton(
+                          label: _showArchivedHabits
+                              ? 'Скрыть архив (${store.archivedHabits.length})'
+                              : 'Показать архив (${store.archivedHabits.length})',
+                          icon: _showArchivedHabits
+                              ? CupertinoIcons.eye_slash
+                              : CupertinoIcons.eye,
+                          onPressed: () => setState(
+                            () => _showArchivedHabits = !_showArchivedHabits,
+                          ),
+                        ),
+                      if (store.archivedHabits.isNotEmpty)
+                        const SizedBox(height: 8),
+                      ...((_showArchivedHabits ? store.allHabits : store.habits).map(
                         (h) => Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: AppCard(
@@ -461,7 +476,117 @@ class _ManagementScreenState extends State<ManagementScreen> {
                                 Row(
                                   children: [
                                     Expanded(child: Text(h.title)),
+                                    if (h.archived)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
+                                        ),
+                                        child: Text(
+                                          'Архив',
+                                          style: TextStyle(
+                                            color:
+                                                context.colors.secondaryLabel,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ),
                                     _HabitStreak(habitId: h.id),
+                                    const SizedBox(width: 4),
+                                    CupertinoButton(
+                                      padding: EdgeInsets.zero,
+                                      child: const Icon(
+                                        CupertinoIcons.pencil,
+                                        size: 18,
+                                      ),
+                                      onPressed: () async {
+                                        final controller =
+                                            TextEditingController(
+                                              text: h.title,
+                                            );
+                                        final title =
+                                            await showCupertinoDialog<String?>(
+                                              context: context,
+                                              builder: (dc) =>
+                                                  CupertinoAlertDialog(
+                                                    title: const Text(
+                                                      'Переименовать',
+                                                    ),
+                                                    content: Padding(
+                                                      padding:
+                                                          const EdgeInsets.only(
+                                                            top: 12,
+                                                          ),
+                                                      child: CupertinoTextField(
+                                                        controller: controller,
+                                                      ),
+                                                    ),
+                                                    actions: [
+                                                      CupertinoDialogAction(
+                                                        onPressed: () =>
+                                                            Navigator.of(dc)
+                                                                .pop(),
+                                                        child: const Text(
+                                                          'Отмена',
+                                                        ),
+                                                      ),
+                                                      CupertinoDialogAction(
+                                                        isDefaultAction: true,
+                                                        onPressed: () =>
+                                                            Navigator.of(dc)
+                                                                .pop(
+                                                                  controller
+                                                                      .text
+                                                                      .trim(),
+                                                                ),
+                                                        child: const Text('OK'),
+                                                      ),
+                                                    ],
+                                                  ),
+                                            );
+                                        if (title == null ||
+                                            title.isEmpty ||
+                                            title == h.title)
+                                          return;
+                                        await store.renameHabit(h.id, title);
+                                        if (context.mounted) setState(() {});
+                                      },
+                                    ),
+                                    CupertinoButton(
+                                      padding: EdgeInsets.zero,
+                                      child: Icon(
+                                        h.archived
+                                            ? CupertinoIcons.arrow_up_circle
+                                            : CupertinoIcons.archivebox,
+                                        size: 18,
+                                      ),
+                                      onPressed: () async {
+                                        await store.archiveHabit(
+                                          h.id,
+                                          !h.archived,
+                                        );
+                                        if (context.mounted) setState(() {});
+                                      },
+                                    ),
+                                    CupertinoButton(
+                                      padding: EdgeInsets.zero,
+                                      child: Icon(
+                                        CupertinoIcons.trash,
+                                        size: 18,
+                                        color: context.colors.red,
+                                      ),
+                                      onPressed: () async {
+                                        final ok = await showAppConfirm(
+                                          context,
+                                          title: 'Удалить привычку?',
+                                          message: 'Привычка и её отметки будут удалены.',
+                                          destructive: true,
+                                          confirmLabel: 'Удалить',
+                                        );
+                                        if (!ok) return;
+                                        await store.deleteHabit(h.id);
+                                        if (context.mounted) setState(() {});
+                                      },
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
@@ -520,7 +645,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                             ),
                           ),
                         ),
-                      ),
+                      )),
                       SecondaryButton(
                         label: 'Добавить привычку',
                         icon: CupertinoIcons.plus,
