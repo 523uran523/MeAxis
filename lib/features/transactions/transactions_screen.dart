@@ -364,7 +364,23 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
     Widget list() {
       return filtered.isEmpty
-          ? const Center(child: Text('Нет операций'))
+          ? Center(
+              child: EmptyState(
+                title: 'Нет операций',
+                message: 'Добавьте первую операцию',
+                actions: [
+                  PrimaryButton(
+                    label: 'Добавить операцию',
+                    onPressed: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const TransactionFormScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                  ),
+                ],
+              ),
+            )
           : ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: filtered.length,
