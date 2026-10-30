@@ -31,7 +31,25 @@ class _AccountsScreenState extends State<AccountsScreen> {
         navigationBar: const CupertinoNavigationBar(
           middle: Text('Счета'),
         ),
-        child: const Center(child: Text('Нет счетов')),
+        child: SafeArea(
+          child: Center(
+            child: EmptyState(
+              title: 'Нет счетов',
+              message: 'Добавьте первый счёт для учета денег',
+              actions: [
+                PrimaryButton(
+                  label: 'Добавить счёт',
+                  onPressed: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => const AccountFormScreen(),
+                      fullscreenDialog: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
 
