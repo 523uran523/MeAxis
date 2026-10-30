@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../core/task_phrase_parser.dart';
 import '../../../app/ui.dart';
 
 import '../../../data/models/task.dart';
@@ -475,8 +474,9 @@ class _TasksScreenState extends State<TasksScreen> {
       final next = DateTime(now.year, now.month, now.day + 1, 18, 0);
       for (final id in selected) {
         final task = store.taskById(id);
-        if (task != null)
+        if (task != null) {
           await store.updateTask(task.copyWith(deadlineAt: next));
+        }
       }
     }
     if (mounted) {
@@ -668,63 +668,14 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Future<void> _quickAdd() async {
     final store = context.read<FocusStore>();
-    final controller = TextEditingController();
-    final title = await showCupertinoDialog<String?>(
-      context: context,
-      builder: (dc) => CupertinoAlertDialog(
-        title: const Text('Новая задача'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            placeholder: 'Название',
-            autofocus: true,
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(dc).pop(),
-            child: const Text('Отмена'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
-            child: const Text('Добавить'),
-          ),
-        ],
-      ),
-    );
-    if (title == null || title.isEmpty) return;
     if (!await Limits.task(context)) return;
     if (!mounted) return;
-    final parsed = TaskPhraseParser().parse(title);
-    final task = await store.createTask(
-      title: parsed.title,
-      priority: parsed.priority,
-      deadlineAt: parsed.deadlineAt,
+    final task = await store.createTask(title: '');
+    if (!mounted) return;
+    // ignore: use_build_context_synchronously
+    Navigator.of(context).push(
+      CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: task.id)),
     );
-    if (parsed.durationMinutes != null || parsed.repeat != null) {
-      await store.updateTask(
-        task.copyWith(
-          durationMinutes: parsed.durationMinutes ?? task.durationMinutes,
-          repeat: parsed.repeat ?? task.repeat,
-        ),
-      );
-    }
-    if (parsed.tags.isNotEmpty) {
-      final tagIds = <String>[];
-      for (final name in parsed.tags) {
-        final t = await store.createTag(name);
-        tagIds.add(t.id);
-      }
-      await store.setTaskTags(task.id, tagIds);
-    }
-    if (context.mounted) {
-      // ignore: use_build_context_synchronously
-      Navigator.of(context).push(
-        CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: task.id)),
-      );
-    }
   }
 
   @override
