@@ -129,6 +129,34 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
     }
   }
 
+  Future<void> _startFocusTaskTimer() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final focus = context.read<FocusStore>();
+      Task? task;
+      final focusId = focus.focusTaskId;
+      if (focusId != null) task = focus.taskById(focusId);
+      task ??= focus.tasks
+          .where((t) => !t.archived && t.status == TaskStatus.inProgress)
+          .firstOrNull;
+      task ??= focus
+          .todaysTasks()
+          .where((t) => t.status != TaskStatus.done)
+          .firstOrNull;
+      task ??= focus
+          .tasksByStatus(TaskStatus.queue)
+          .where((t) => !t.archived)
+          .firstOrNull;
+      if (task == null) return;
+      await focus.updateTask(task.copyWith(status: TaskStatus.inProgress));
+      focus.setFocusTaskId(task.id);
+      await _load();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _payRecurring(DashboardPaymentItem item) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -209,6 +237,19 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
       reminders: _reminders,
     );
 
+    final weekStart = DateTime.now().subtract(const Duration(days: 7));
+    final weekIncomeMinor = finance.transactions
+        .where((tx) => !tx.date.isBefore(weekStart) && tx.type.name == 'income')
+        .fold<int>(0, (sum, tx) => sum + tx.amountMinor);
+    final weekExpenseMinor = finance.transactions
+        .where(
+          (tx) => !tx.date.isBefore(weekStart) && tx.type.name == 'expense',
+        )
+        .fold<int>(0, (sum, tx) => sum + tx.amountMinor);
+    final activeTasksCount = focus.tasks
+        .where((t) => !t.archived && t.status != TaskStatus.done)
+        .length;
+
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       child: SafeArea(
@@ -229,6 +270,12 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               const SizedBox(height: 16),
             ],
             _FreeBalanceCard(snapshot: snapshot),
+            const SizedBox(height: 12),
+            _WeeklyReviewCard(
+              weekIncomeMinor: weekIncomeMinor,
+              weekExpenseMinor: weekExpenseMinor,
+              activeTasksCount: activeTasksCount,
+            ),
             if (snapshot.reminders.isNotEmpty) ...[
               const SizedBox(height: 16),
               _RemindersBlock(
@@ -260,6 +307,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                     sessions: snapshot.focusSessionsToday,
                     streak: snapshot.focusStreakDays,
                     progress: snapshot.focusProgress,
+                    onPlay: _busy ? null : () => _startFocusTaskTimer(),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -287,25 +335,6 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               onTap: _openGoals,
             ),
             const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: SecondaryButton(
-                    label: 'Цели',
-                    icon: CupertinoIcons.compass,
-                    onPressed: _openGoals,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SecondaryButton(
-                    label: 'Бюджет',
-                    icon: CupertinoIcons.money_dollar_circle,
-                    onPressed: _openBudget,
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
       ),
@@ -743,6 +772,7 @@ class _FocusCard extends StatelessWidget {
     required this.sessions,
     required this.streak,
     required this.progress,
+    this.onPlay,
   });
 
   final int minutes;
@@ -750,6 +780,7 @@ class _FocusCard extends StatelessWidget {
   final int sessions;
   final int streak;
   final double progress;
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -769,6 +800,18 @@ class _FocusCard extends StatelessWidget {
                   color: colors.label,
                 ),
               ),
+              const Spacer(),
+              if (onPlay != null)
+                CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(28, 28),
+                  onPressed: onPlay,
+                  child: Icon(
+                    CupertinoIcons.play_fill,
+                    size: 18,
+                    color: colors.purple,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),
@@ -1073,6 +1116,108 @@ class _GoalsCard extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _WeeklyReviewCard extends StatelessWidget {
+  const _WeeklyReviewCard({
+    required this.weekIncomeMinor,
+    required this.weekExpenseMinor,
+    required this.activeTasksCount,
+  });
+
+  final int weekIncomeMinor;
+  final int weekExpenseMinor;
+  final int activeTasksCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Обзор недели',
+            style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Доходы',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '+${formatMoney(weekIncomeMinor)}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: colors.green,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Расходы',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '-${formatMoney(weekExpenseMinor)}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: colors.red,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Активные',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$activeTasksCount задач',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: colors.label,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
