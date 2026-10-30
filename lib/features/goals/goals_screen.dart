@@ -88,7 +88,31 @@ class GoalsScreen extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              ProgressBar(value: g.progress),
+                              Builder(builder: (_) {
+                                 final parts = <String>[];
+                                 if (g.accountId != null) {
+                                   final accs = store.accounts
+                                       .where((a) => a.id == g.accountId)
+                                       .toList();
+                                   if (accs.isNotEmpty) parts.add(accs.first.name);
+                                 }
+                                 if (g.note != null && g.note!.trim().isNotEmpty) {
+                                   parts.add(g.note!.trim());
+                                 }
+                                 if (parts.isEmpty) return const SizedBox.shrink();
+                                 return Padding(
+                                   padding: const EdgeInsets.only(bottom: 4),
+                                   child: Text(
+                                     parts.join(' · '),
+                                     style: TextStyle(
+                                         color: colors.secondaryLabel,
+                                         fontSize: 11),
+                                     maxLines: 2,
+                                     overflow: TextOverflow.ellipsis,
+                                   ),
+                                 );
+                               }),
+                               ProgressBar(value: g.progress),
                               if (g.monthlyContributionMinor > 0) ...[
                                 Padding(
                                   padding: const EdgeInsets.only(top: 6),

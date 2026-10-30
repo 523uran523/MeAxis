@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
+import '../../data/models/account.dart';
 import '../../data/models/debt.dart';
 import '../../state/finance_store.dart';
 import '../licensing/limit_checks.dart';
@@ -21,8 +22,10 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _counterpartyController;
   late final TextEditingController _amountController;
+  late final TextEditingController _noteController;
   late String _type;
   late DateTime? _dueDate;
+  String? _accountId;
 
   @override
   void initState() {
@@ -33,8 +36,10 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
         TextEditingController(text: d?.counterparty ?? '');
     _amountController = TextEditingController(
         text: d == null ? '' : (d.remainingMinor / 100.0).toStringAsFixed(2));
+    _noteController = TextEditingController(text: d?.note ?? '');
     _type = d?.type ?? 'iOwe';
     _dueDate = d?.dueDate;
+    _accountId = d?.accountId;
   }
 
   @override
@@ -42,6 +47,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     _titleController.dispose();
     _counterpartyController.dispose();
     _amountController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -123,6 +129,32 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                     padding: EdgeInsets.zero,
                     child: Row(
                       children: [
+                        const Icon(CupertinoIcons.creditcard, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(_accountLabel(context)),
+                        ),
+                        const Icon(CupertinoIcons.chevron_right, size: 16),
+                      ],
+                    ),
+                    onPressed: _pickAccount,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppCard(
+                  child: CupertinoTextField(
+                    controller: _noteController,
+                    placeholder: 'Заметка',
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    decoration: const BoxDecoration(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppCard(
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    child: Row(
+                      children: [
                         const Icon(CupertinoIcons.calendar, size: 18),
                         const SizedBox(width: 8),
                         Text(_dueDate == null
@@ -156,6 +188,50 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     );
   }
 
+  String _accountLabel(BuildContext context) {
+    final store = context.read<FinanceStore>();
+    if (_accountId == null) return 'Счёт (не привязан)';
+    final acc = store.accounts.firstWhere(
+      (a) => a.id == _accountId,
+      orElse: () => store.accounts.isNotEmpty
+          ? store.accounts.first
+          : Account(
+              id: '',
+              name: 'Счёт',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+    );
+    if (acc.id.isEmpty) return 'Счёт (не привязан)';
+    return acc.name;
+  }
+
+  Future<void> _pickAccount() async {
+    final store = context.read<FinanceStore>();
+    final result = await showCupertinoModalPopup<String?>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Счёт'),
+        actions: [
+          CupertinoActionSheetAction(
+            child: const Text('Не привязывать'),
+            onPressed: () => Navigator.pop(ctx, '__none__'),
+          ),
+          ...store.activeAccounts.map((a) => CupertinoActionSheetAction(
+                child: Text(a.name),
+                onPressed: () => Navigator.pop(ctx, a.id),
+              )),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.pop(ctx, '__cancel__'),
+        ),
+      ),
+    );
+    if (result == null || result == '__cancel__') return;
+    setState(() => _accountId = result == '__none__' ? null : result);
+  }
+
   Future<void> _save(BuildContext context) async {
     final store = context.read<FinanceStore>();
     final title = _titleController.text.trim();
@@ -181,7 +257,11 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
           ? amount
           : widget.debt!.remainingMinor.clamp(0, amount),
       dueDate: _dueDate,
+      accountId: _accountId,
       isClosed: widget.debt?.isClosed ?? false,
+      note: _noteController.text.trim().isEmpty
+          ? null
+          : _noteController.text.trim(),
       createdAt: widget.debt?.createdAt ?? now,
       updatedAt: now,
     );

@@ -86,6 +86,27 @@ class DebtsScreen extends StatelessWidget {
                                           color: colors.secondaryLabel,
                                           fontSize: 12),
                                     ),
+                                    Builder(builder: (ctx) {
+                                      final parts = <String>[];
+                                      if (d.accountId != null) {
+                                        final accs = store.accounts
+                                            .where((a) => a.id == d.accountId)
+                                            .toList();
+                                        if (accs.isNotEmpty) parts.add(accs.first.name);
+                                      }
+                                      if (d.note != null && d.note!.trim().isNotEmpty) {
+                                        parts.add(d.note!.trim());
+                                      }
+                                      if (parts.isEmpty) return const SizedBox.shrink();
+                                      return Text(
+                                        parts.join(' · '),
+                                        style: TextStyle(
+                                            color: colors.secondaryLabel,
+                                            fontSize: 11),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      );
+                                    }),
                                   ],
                                 ),
                               ),

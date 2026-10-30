@@ -7,7 +7,6 @@ import '../../../app/ui.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
 
-
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({super.key, this.initialTab = 'projects'});
   final String initialTab;
@@ -60,14 +59,26 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Новый проект', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    const Text(
+                      'Новый проект',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     CupertinoTextField(
                       controller: controller,
                       placeholder: 'Название',
                     ),
                     const SizedBox(height: 16),
-                    const Text('Цвет', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const Text(
+                      'Цвет',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,
@@ -75,12 +86,18 @@ class _ManagementScreenState extends State<ManagementScreen> {
                       children: [
                         for (final entry in colors.entries)
                           GestureDetector(
-                            onTap: () => setState(() => selectedColor = entry.value),
+                            onTap: () =>
+                                setState(() => selectedColor = entry.value),
                             child: Container(
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: Color(int.parse('FF${entry.value.replaceAll('#', '')}', radix: 16)),
+                                color: Color(
+                                  int.parse(
+                                    'FF${entry.value.replaceAll('#', '')}',
+                                    radix: 16,
+                                  ),
+                                ),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: selectedColor == entry.value
@@ -106,7 +123,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
                         Expanded(
                           child: PrimaryButton(
                             label: 'Создать',
-                            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
+                            onPressed: () =>
+                                Navigator.of(dc).pop(controller.text.trim()),
                           ),
                         ),
                       ],
@@ -139,7 +157,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
           child: CupertinoTextField(controller: controller),
         ),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.of(dc).pop(), child: const Text('Отмена')),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dc).pop(),
+            child: const Text('Отмена'),
+          ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
@@ -175,9 +196,15 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Future<void> _mergeProject(String sourceId, String sourceName) async {
     final store = context.read<FocusStore>();
-    final candidates = store.projects.where((p) => p.id != sourceId && !p.archived).toList();
+    final candidates = store.projects
+        .where((p) => p.id != sourceId && !p.archived)
+        .toList();
     if (candidates.isEmpty) {
-      await showAppAlert(context, title: 'Нет целевого проекта', message: 'Создайте или выберите другой проект.');
+      await showAppAlert(
+        context,
+        title: 'Нет целевого проекта',
+        message: 'Создайте или выберите другой проект.',
+      );
       return;
     }
     String targetId = candidates.first.id;
@@ -199,9 +226,19 @@ class _ManagementScreenState extends State<ManagementScreen> {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  Expanded(child: SecondaryButton(label: 'Отмена', onPressed: () => Navigator.of(dc).pop(false))),
+                  Expanded(
+                    child: SecondaryButton(
+                      label: 'Отмена',
+                      onPressed: () => Navigator.of(dc).pop(false),
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: PrimaryButton(label: 'Объединить', onPressed: () => Navigator.of(dc).pop(true))),
+                  Expanded(
+                    child: PrimaryButton(
+                      label: 'Объединить',
+                      onPressed: () => Navigator.of(dc).pop(true),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -213,7 +250,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final confirm = await showAppConfirm(
       context,
       title: 'Объединить проекты?',
-      message: 'Все задачи из "$sourceName" перейдут в выбранный проект, а "$sourceName" будет удалён.',
+      message:
+          'Все задачи из "$sourceName" перейдут в выбранный проект, а "$sourceName" будет удалён.',
       confirmLabel: 'Объединить',
     );
     if (!confirm) return;
@@ -230,10 +268,16 @@ class _ManagementScreenState extends State<ManagementScreen> {
         title: const Text('Новый тег'),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(controller: controller, placeholder: 'Название'),
+          child: CupertinoTextField(
+            controller: controller,
+            placeholder: 'Название',
+          ),
         ),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.of(dc).pop(), child: const Text('Отмена')),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dc).pop(),
+            child: const Text('Отмена'),
+          ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
@@ -259,7 +303,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
           child: CupertinoTextField(controller: controller),
         ),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.of(dc).pop(), child: const Text('Отмена')),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dc).pop(),
+            child: const Text('Отмена'),
+          ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
@@ -302,10 +349,22 @@ class _ManagementScreenState extends State<ManagementScreen> {
               groupValue: _tab,
               onValueChanged: (v) => setState(() => _tab = v ?? 'projects'),
               children: const {
-                'projects': Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Text('Проекты')),
-                'tags': Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Text('Теги')),
-                'habits': Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Text('Привычки')),
-                'trash': Padding(padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Text('Корзина')),
+                'projects': Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text('Проекты'),
+                ),
+                'tags': Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text('Теги'),
+                ),
+                'habits': Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text('Привычки'),
+                ),
+                'trash': Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text('Корзина'),
+                ),
               },
             ),
           ),
@@ -314,229 +373,321 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 ? ListView(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     children: [
-                      ...store.projects.map((p) => Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: AppCard(
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 12,
-                                    height: 12,
-                                    margin: const EdgeInsets.only(right: 8),
-                                    decoration: BoxDecoration(color: _hexColor(p.colorHex), shape: BoxShape.circle),
+                      ...store.projects.map(
+                        (p) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: AppCard(
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 12,
+                                  height: 12,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: _hexColor(p.colorHex),
+                                    shape: BoxShape.circle,
                                   ),
-                                  Expanded(
-                                    child: Text(
-                                      p.archived ? '${p.name} (архив)' : p.name,
-                                      style: TextStyle(color: p.archived ? colors.secondaryLabel : colors.label),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    p.archived ? '${p.name} (архив)' : p.name,
+                                    style: TextStyle(
+                                      color: p.archived
+                                          ? colors.secondaryLabel
+                                          : colors.label,
                                     ),
                                   ),
-                                  CupertinoButton(
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () => _renameProject(p.id, p.name),
-                                    child: const Icon(CupertinoIcons.pencil, size: 18),
+                                ),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () => _renameProject(p.id, p.name),
+                                  child: const Icon(
+                                    CupertinoIcons.pencil,
+                                    size: 18,
                                   ),
-                                  CupertinoButton(
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () => _mergeProject(p.id, p.name),
-                                    child: const Icon(CupertinoIcons.arrow_merge, size: 18),
+                                ),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () => _mergeProject(p.id, p.name),
+                                  child: const Icon(
+                                    CupertinoIcons.arrow_merge,
+                                    size: 18,
                                   ),
-                                  CupertinoButton(
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () => _archiveProject(p.id, !p.archived),
-                                    child: Icon(
-                                      p.archived ? CupertinoIcons.arrow_up_circle : CupertinoIcons.archivebox,
-                                      size: 18,
-                                      color: colors.accent,
-                                    ),
+                                ),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () =>
+                                      _archiveProject(p.id, !p.archived),
+                                  child: Icon(
+                                    p.archived
+                                        ? CupertinoIcons.arrow_up_circle
+                                        : CupertinoIcons.archivebox,
+                                    size: 18,
+                                    color: colors.accent,
                                   ),
-                                  CupertinoButton(
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () => _deleteProject(p.id),
-                                    child: Icon(CupertinoIcons.trash, size: 18, color: colors.red),
+                                ),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () => _deleteProject(p.id),
+                                  child: Icon(
+                                    CupertinoIcons.trash,
+                                    size: 18,
+                                    color: colors.red,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          )),
-                      SecondaryButton(label: 'Добавить проект', icon: CupertinoIcons.plus, onPressed: _addProject),
+                          ),
+                        ),
+                      ),
+                      SecondaryButton(
+                        label: 'Добавить проект',
+                        icon: CupertinoIcons.plus,
+                        onPressed: _addProject,
+                      ),
                     ],
                   )
                 : _tab == 'habits'
-                    ? ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                        children: [
-                          ...store.habits.map((h) => Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: AppCard(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(child: Text(h.title)),
-                                          _HabitStreak(habitId: h.id),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Row(
-                                        children: List.generate(7, (index) {
-                                          final day = DateTime.now().subtract(Duration(days: 6 - index));
-                                          final checked = store.habitCheckinsSync(h.id).contains(DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch);
-                                          return Expanded(
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 2),
-                                              child: CupertinoButton(
-                                                padding: const EdgeInsets.symmetric(vertical: 4),
-                                                color: checked ? context.colors.accent : context.colors.cardElevated,
-                                                borderRadius: BorderRadius.circular(8),
-                                                onPressed: () async {
-                                                  await store.toggleHabitCheckin(h.id, day);
-                                                  if (context.mounted) setState(() {});
-                                                },
-                                                child: Text(
-                                                  '${day.day}',
-                                                  style: TextStyle(
-                                                    fontSize: 11,
-                                                    color: checked ? const Color(0xFFFFFFFF) : context.colors.label,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        }),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )),
-                          SecondaryButton(
-                            label: 'Добавить привычку',
-                            icon: CupertinoIcons.plus,
-                            onPressed: () async {
-                              final controller = TextEditingController();
-                              final title = await showCupertinoDialog<String?>(
-                                context: context,
-                                builder: (dc) => CupertinoAlertDialog(
-                                  title: const Text('Новая привычка'),
-                                  content: Padding(
-                                    padding: const EdgeInsets.only(top: 12),
-                                    child: CupertinoTextField(controller: controller, placeholder: 'Название'),
-                                  ),
-                                  actions: [
-                                    CupertinoDialogAction(onPressed: () => Navigator.of(dc).pop(), child: const Text('Отмена')),
-                                    CupertinoDialogAction(isDefaultAction: true, onPressed: () => Navigator.of(dc).pop(controller.text.trim()), child: const Text('Добавить')),
+                ? ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      ...store.habits.map(
+                        (h) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: AppCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(child: Text(h.title)),
+                                    _HabitStreak(habitId: h.id),
                                   ],
                                 ),
-                              );
-                              if (title == null || title.isEmpty) return;
-                              if (!await Limits.habit(context)) return;
-                              if (!context.mounted) return;
-                              await store.createHabit(title);
-                              if (context.mounted) setState(() {});
-                            },
-                          ),
-                        ],
-                      )
-                    : _tab == 'tags'
-                    ? ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                        children: [
-                          ...store.tags.map((t) => Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: AppCard(
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 12,
-                                        height: 12,
-                                        margin: const EdgeInsets.only(right: 8),
-                                        decoration: BoxDecoration(color: _hexColor(t.colorHex), shape: BoxShape.circle),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: List.generate(7, (index) {
+                                    final day = DateTime.now().subtract(
+                                      Duration(days: 6 - index),
+                                    );
+                                    final checked = store
+                                        .habitCheckinsSync(h.id)
+                                        .contains(
+                                          DateTime.utc(
+                                            day.year,
+                                            day.month,
+                                            day.day,
+                                          ).millisecondsSinceEpoch,
+                                        );
+                                    return Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 2,
+                                        ),
+                                        child: CupertinoButton(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 4,
+                                          ),
+                                          color: checked
+                                              ? context.colors.accent
+                                              : context.colors.cardElevated,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          onPressed: () async {
+                                            await store.toggleHabitCheckin(
+                                              h.id,
+                                              day,
+                                            );
+                                            if (context.mounted)
+                                              setState(() {});
+                                          },
+                                          child: Text(
+                                            '${day.day}',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: checked
+                                                  ? const Color(0xFFFFFFFF)
+                                                  : context.colors.label,
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                      Expanded(child: Text(t.name)),
-                                      CupertinoButton(
-                                        padding: EdgeInsets.zero,
-                                        onPressed: () => _renameTag(t.id, t.name),
-                                        child: const Icon(CupertinoIcons.pencil, size: 18),
-                                      ),
-                                      CupertinoButton(
-                                        padding: EdgeInsets.zero,
-                                        onPressed: () => _deleteTag(t.id),
-                                        child: Icon(CupertinoIcons.trash, size: 18, color: colors.red),
-                                      ),
-                                    ],
-                                  ),
+                                    );
+                                  }),
                                 ),
-                              )),
-                          SecondaryButton(label: 'Добавить тег', icon: CupertinoIcons.plus, onPressed: _addTag),
-                        ],
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                        children: [
-                          ...store.trashedTasks.map((t) => Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: AppCard(
-                                  child: Row(
-                                    children: [
-                                      Expanded(child: Text(t.title)),
-                                      CupertinoButton(
-                                        padding: EdgeInsets.zero,
-                                        onPressed: () async {
-                                          await store.restoreTask(t.id);
-                                          if (context.mounted) setState(() {});
-                                        },
-                                        child: const Text('Восстановить'),
-                                      ),
-                                      CupertinoButton(
-                                        padding: EdgeInsets.zero,
-                                        onPressed: () async {
-                                          final ok = await showAppConfirm(
-                                            context,
-                                            title: 'Удалить навсегда?',
-                                            message: 'Задача будет удалена без возможности восстановления.',
-                                            destructive: true,
-                                            confirmLabel: 'Удалить',
-                                          );
-                                          if (!ok) return;
-                                          await store.purgeTask(t.id);
-                                          if (context.mounted) setState(() {});
-                                        },
-                                        child: Icon(CupertinoIcons.trash_fill, size: 18, color: colors.red),
-                                      ),
-                                      CupertinoButton(
-                                        padding: EdgeInsets.zero,
-                                        onPressed: () async {
-                                          final ok = await showAppConfirm(
-                                            context,
-                                            title: 'Удалить навсегда?',
-                                            message: 'Действие нельзя отменить.',
-                                            destructive: true,
-                                            confirmLabel: 'Удалить',
-                                          );
-                                          if (!ok) return;
-                                          await store.purgeTask(t.id);
-                                          if (context.mounted) setState(() {});
-                                        },
-                                        child: Icon(CupertinoIcons.trash, size: 18, color: colors.red),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )),
-                          if (store.trashedTasks.isEmpty)
-                            EmptyState(
-                              title: 'Корзина пуста',
-                              message: 'Удаленные задачи будут храниться здесь 30 дней.',
+                              ],
                             ),
-                        ],
+                          ),
+                        ),
                       ),
+                      SecondaryButton(
+                        label: 'Добавить привычку',
+                        icon: CupertinoIcons.plus,
+                        onPressed: () async {
+                          final controller = TextEditingController();
+                          final title = await showCupertinoDialog<String?>(
+                            context: context,
+                            builder: (dc) => CupertinoAlertDialog(
+                              title: const Text('Новая привычка'),
+                              content: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: CupertinoTextField(
+                                  controller: controller,
+                                  placeholder: 'Название',
+                                ),
+                              ),
+                              actions: [
+                                CupertinoDialogAction(
+                                  onPressed: () => Navigator.of(dc).pop(),
+                                  child: const Text('Отмена'),
+                                ),
+                                CupertinoDialogAction(
+                                  isDefaultAction: true,
+                                  onPressed: () =>
+                                      Navigator.of(dc)
+                                          .pop(controller.text.trim()),
+                                  child: const Text('Добавить'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (title == null || title.isEmpty) return;
+                          if (!await Limits.habit(context)) return;
+                          if (!context.mounted) return;
+                          await store.createHabit(title);
+                          if (context.mounted) setState(() {});
+                        },
+                      ),
+                    ],
+                  )
+                : _tab == 'tags'
+                ? ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      ...store.tags.map(
+                        (t) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: AppCard(
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 12,
+                                  height: 12,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: _hexColor(t.colorHex),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                Expanded(child: Text(t.name)),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () => _renameTag(t.id, t.name),
+                                  child: const Icon(
+                                    CupertinoIcons.pencil,
+                                    size: 18,
+                                  ),
+                                ),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () => _deleteTag(t.id),
+                                  child: Icon(
+                                    CupertinoIcons.trash,
+                                    size: 18,
+                                    color: colors.red,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      SecondaryButton(
+                        label: 'Добавить тег',
+                        icon: CupertinoIcons.plus,
+                        onPressed: _addTag,
+                      ),
+                    ],
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    children: [
+                      ...store.trashedTasks.map(
+                        (t) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: AppCard(
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(t.title)),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () async {
+                                    await store.restoreTask(t.id);
+                                    if (context.mounted) setState(() {});
+                                  },
+                                  child: const Text('Восстановить'),
+                                ),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () async {
+                                    final ok = await showAppConfirm(
+                                      context,
+                                      title: 'Удалить навсегда?',
+                                      message: 'Задача будет удалена без возможности восстановления.',
+                                      destructive: true,
+                                      confirmLabel: 'Удалить',
+                                    );
+                                    if (!ok) return;
+                                    await store.purgeTask(t.id);
+                                    if (context.mounted) setState(() {});
+                                  },
+                                  child: Icon(
+                                    CupertinoIcons.trash_fill,
+                                    size: 18,
+                                    color: colors.red,
+                                  ),
+                                ),
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () async {
+                                    final ok = await showAppConfirm(
+                                      context,
+                                      title: 'Удалить навсегда?',
+                                      message: 'Действие нельзя отменить.',
+                                      destructive: true,
+                                      confirmLabel: 'Удалить',
+                                    );
+                                    if (!ok) return;
+                                    await store.purgeTask(t.id);
+                                    if (context.mounted) setState(() {});
+                                  },
+                                  child: Icon(
+                                    CupertinoIcons.trash,
+                                    size: 18,
+                                    color: colors.red,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (store.trashedTasks.isEmpty)
+                        EmptyState(
+                          title: 'Корзина пуста',
+                          message:
+                              'Удаленные задачи будут храниться здесь 30 дней.',
+                        ),
+                    ],
+                  ),
           ),
         ],
       ),
     );
   }
 }
+
 class _HabitStreak extends StatelessWidget {
   const _HabitStreak({required this.habitId});
 
@@ -553,7 +704,10 @@ class _HabitStreak extends StatelessWidget {
           padding: const EdgeInsets.only(left: 8),
           child: Text(
             '$streak д',
-            style: TextStyle(color: context.colors.secondaryLabel, fontSize: 12),
+            style: TextStyle(
+              color: context.colors.secondaryLabel,
+              fontSize: 12,
+            ),
           ),
         );
       },

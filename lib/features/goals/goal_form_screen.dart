@@ -22,7 +22,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   late final TextEditingController _targetController;
   late final TextEditingController _contributionController;
   late final TextEditingController _currentController;
+  late final TextEditingController _noteController;
   DateTime? _dueDate;
+  String? _accountId;
 
   @override
   void initState() {
@@ -35,7 +37,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
         text: g == null ? '' : (g.monthlyContributionMinor / 100.0).toStringAsFixed(2));
     _currentController = TextEditingController(
         text: g == null ? '0' : (g.currentMinor / 100.0).toStringAsFixed(2));
+    _noteController = TextEditingController(text: g?.note ?? '');
     _dueDate = g?.dueDate;
+    _accountId = g?.accountId;
   }
 
   @override
@@ -44,6 +48,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     _targetController.dispose();
     _contributionController.dispose();
     _currentController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -143,6 +148,32 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                     padding: EdgeInsets.zero,
                     child: Row(
                       children: [
+                        const Icon(CupertinoIcons.creditcard, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(_accountLabel(context)),
+                        ),
+                        const Icon(CupertinoIcons.chevron_right, size: 16),
+                      ],
+                    ),
+                    onPressed: _pickAccount,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppCard(
+                  child: CupertinoTextField(
+                    controller: _noteController,
+                    placeholder: 'Заметка',
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    decoration: const BoxDecoration(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppCard(
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    child: Row(
+                      children: [
                         const Icon(CupertinoIcons.calendar, size: 18),
                         const SizedBox(width: 8),
                         Text(_dueDate == null
@@ -176,6 +207,40 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     );
   }
 
+  String _accountLabel(BuildContext context) {
+    final store = context.read<FinanceStore>();
+    if (_accountId == null) return 'Счёт (не привязан)';
+    final matches = store.accounts.where((a) => a.id == _accountId).toList();
+    if (matches.isEmpty) return 'Счёт';
+    return matches.first.name;
+  }
+
+  Future<void> _pickAccount() async {
+    final store = context.read<FinanceStore>();
+    final result = await showCupertinoModalPopup<String?>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Счёт'),
+        actions: [
+          CupertinoActionSheetAction(
+            child: const Text('Не привязывать'),
+            onPressed: () => Navigator.pop(ctx, '__none__'),
+          ),
+          ...store.activeAccounts.map((a) => CupertinoActionSheetAction(
+                child: Text(a.name),
+                onPressed: () => Navigator.pop(ctx, a.id),
+              )),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.pop(ctx, '__cancel__'),
+        ),
+      ),
+    );
+    if (result == null || result == '__cancel__') return;
+    setState(() => _accountId = result == '__none__' ? null : result);
+  }
+
   Future<void> _save(BuildContext context) async {
     final store = context.read<FinanceStore>();
     final title = _titleController.text.trim();
@@ -195,7 +260,11 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       targetMinor: target,
       currentMinor: parseMoneyToMinor(_currentController.text),
       monthlyContributionMinor: parseMoneyToMinor(_contributionController.text),
+      accountId: _accountId,
       dueDate: _dueDate,
+      note: _noteController.text.trim().isEmpty
+          ? null
+          : _noteController.text.trim(),
       createdAt: widget.goal?.createdAt ?? now,
       updatedAt: now,
     );

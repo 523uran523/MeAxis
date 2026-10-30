@@ -71,6 +71,8 @@ class FocusStore extends ChangeNotifier {
   List<Task> get trashedTasks =>
       List.unmodifiable(_tasks.where((t) => t.isDeleted).toList());
   List<Habit> get habits => List.unmodifiable(_habits.where((h) => !h.archived).toList());
+  List<Habit> get archivedHabits => List.unmodifiable(_habits.where((h) => h.archived).toList());
+  List<Habit> get allHabits => List.unmodifiable(_habits);
   List<TaskReminder> get taskReminders => List.unmodifiable(_taskReminders);
   List<String> taskTagIdsForTask(String taskId) => List.unmodifiable(_taskTagIds[taskId] ?? const <String>[]);
   String taskSearchText(String taskId) => _taskSearchText[taskId] ?? '';
@@ -288,7 +290,7 @@ class FocusStore extends ChangeNotifier {
       _taskTagIds.putIfAbsent(task.id, () => const <String>[]);
     }
     _taskReminders = await _taskReminderRepository.getAll();
-    _habits = await _habitRepository.all();
+    _habits = await _habitRepository.all(includeArchived: true);
     _habitCheckins = await _habitRepository.allCheckins();    final subtasksByTask = <String, List<Subtask>>{};
     for (final subtask in _subtasks) {
       (subtasksByTask[subtask.taskId] ??= <Subtask>[]).add(subtask);
@@ -1000,6 +1002,33 @@ class FocusStore extends ChangeNotifier {
     _habits = [..._habits, habit]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     notifyListeners();
     return habit;
+  }
+
+  Future<void> renameHabit(String id, String title) async {
+    final idx = _habits.indexWhere((h) => h.id == id);
+    if (idx == -1) return;
+    final updated = _habits[idx].copyWith(title: title.trim());
+    await _habitRepository.upsert(updated);
+    _habits[idx] = updated;
+    notifyListeners();
+  }
+
+  Future<void> archiveHabit(String id, bool value) async {
+    final idx = _habits.indexWhere((h) => h.id == id);
+    if (idx == -1) return;
+    await _habitRepository.archive(id, value);
+    _habits[idx] = _habits[idx].copyWith(archived: value);
+    notifyListeners();
+  }
+
+  Future<void> deleteHabit(String id) async {
+    await _habitRepository.delete(id);
+    await _appDatabase.database.delete('foc_habit_checkins',
+        where: 'habit_id = ?', whereArgs: [id]);
+    _habits = _habits.where((h) => h.id != id).toList();
+    _habitCheckins =
+        _habitCheckins.where((c) => c['habit_id'] != id).toList();
+    notifyListeners();
   }
 
   Future<void> toggleHabitCheckin(String habitId, DateTime day) async {
