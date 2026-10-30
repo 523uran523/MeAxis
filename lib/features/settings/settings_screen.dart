@@ -557,7 +557,6 @@ CupertinoListSection.insetGrouped(
                     }
                   },
                 ),
-                CupertinoListTile(
               ],
             ),
             if (_sectionVisible(['Синхронизация']))

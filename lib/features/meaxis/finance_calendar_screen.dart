@@ -7,6 +7,8 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
+import '../focus/tasks/task_detail_screen.dart';
+import '../recurring/recurring_screen.dart';
 
 class FinanceCalendarScreen extends StatefulWidget {
   const FinanceCalendarScreen({super.key});
@@ -42,6 +44,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
             icon: CupertinoIcons.arrow_2_circlepath,
             color: context.colors.orange,
             isMoney: true,
+            recurringPaymentId: payment.id,
           ));
     }
     for (final task in focus.tasks) {
@@ -55,6 +58,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
             icon: CupertinoIcons.checkmark_square,
             color: context.colors.accent,
             isMoney: false,
+            taskId: task.id,
           ));
     }
 
@@ -189,7 +193,15 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                         for (final e in _eventsForDay(_selectedDay!, events))
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
-                            child: AppCard(
+                            child: GestureDetector(
+                              onTap: () {
+                                if (e.taskId != null) {
+                                  Navigator.of(context).push(CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: e.taskId!)));
+                                } else if (e.recurringPaymentId != null) {
+                                  Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const RecurringScreen()));
+                                }
+                              },
+                              child: AppCard(
                               padding: const EdgeInsets.all(12),
                               child: Row(
                                 children: [
@@ -216,6 +228,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                               ),
                             ),
                           ),
+                        ),
                       ],
                     ),
           ],
@@ -322,6 +335,8 @@ class _CalendarEvent {
     required this.color,
     required this.isMoney,
     this.amountMinor = 0,
+    this.taskId,
+    this.recurringPaymentId,
   });
   final String title;
   final String subtitle;
@@ -329,4 +344,6 @@ class _CalendarEvent {
   final Color color;
   final bool isMoney;
   final int amountMinor;
+  final String? taskId;
+  final String? recurringPaymentId;
 }
