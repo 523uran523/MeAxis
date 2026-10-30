@@ -873,6 +873,40 @@ class FocusStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> renameSubtask(String id, String title) async {
+    final idx = _subtasks.indexWhere((s) => s.id == id);
+    if (idx == -1) return;
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    final updated = _subtasks[idx].copyWith(title: trimmed);
+    await _subtaskRepository.save(updated);
+    _subtasks[idx] = updated;
+    _rebuildTaskSearchText(updated.taskId);
+    await _syncFtsTask(updated.taskId);
+    notifyListeners();
+  }
+
+  Future<void> moveSubtask(String id, int delta) async {
+    final idx = _subtasks.indexWhere((s) => s.id == id);
+    if (idx == -1) return;
+    final subtask = _subtasks[idx];
+    final siblings = subtasksForTask(subtask.taskId);
+    final pos = siblings.indexWhere((s) => s.id == id);
+    if (pos == -1) return;
+    final newPos = pos + delta;
+    if (newPos < 0 || newPos >= siblings.length) return;
+    final neighbor = siblings[newPos];
+    final updatedCurrent = subtask.copyWith(sortOrder: neighbor.sortOrder);
+    final updatedNeighbor = neighbor.copyWith(sortOrder: subtask.sortOrder);
+    await _subtaskRepository.save(updatedCurrent);
+    await _subtaskRepository.save(updatedNeighbor);
+    final ci = _subtasks.indexWhere((s) => s.id == updatedCurrent.id);
+    if (ci != -1) _subtasks[ci] = updatedCurrent;
+    final ni = _subtasks.indexWhere((s) => s.id == updatedNeighbor.id);
+    if (ni != -1) _subtasks[ni] = updatedNeighbor;
+    notifyListeners();
+  }
+
   // --- tags ---
   Future<Tag> createTag(String name, {String colorHex = '#007AFF'}) async {
     final normalized = name.trim();

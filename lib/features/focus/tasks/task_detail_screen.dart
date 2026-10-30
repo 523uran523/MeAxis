@@ -8,6 +8,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../data/models/task.dart';
+import '../../../data/models/subtask.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
 
@@ -537,6 +538,36 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _renameSubtask(Subtask subtask) async {
+    final controller = TextEditingController(text: subtask.title);
+    final result = await showCupertinoDialog<String?>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Переименовать подзадачу'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: CupertinoTextField(controller: controller, placeholder: 'Название'),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Отмена'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('Сохранить'),
+          ),
+        ],
+      ),
+    );
+    if (result == null || result.isEmpty || result == subtask.title) return;
+    if (!mounted) return;
+    await context.read<FocusStore>().renameSubtask(subtask.id, result);
+    if (mounted) setState(() {});
+  }
+
+
   Future<void> _createTag() async {
     final store = context.read<FocusStore>();
     final controller = TextEditingController();
@@ -1010,7 +1041,33 @@ SectionLabel('Подзадачи ($doneCount/$total)'),
                               color: s.done ? colors.green : colors.tertiaryLabel,
                             ),
                           ),
-                          Expanded(child: Text(s.title)),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => _renameSubtask(s),
+                              child: Text(
+                                s.title,
+                                style: TextStyle(
+                                  decoration: s.done ? TextDecoration.lineThrough : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () async {
+                              await store.moveSubtask(s.id, -1);
+                              if (mounted) setState(() {});
+                            },
+                            child: const Icon(CupertinoIcons.chevron_up, size: 18),
+                          ),
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () async {
+                              await store.moveSubtask(s.id, 1);
+                              if (mounted) setState(() {});
+                            },
+                            child: const Icon(CupertinoIcons.chevron_down, size: 18),
+                          ),
                           CupertinoButton(
                             padding: EdgeInsets.zero,
                             onPressed: () async {
