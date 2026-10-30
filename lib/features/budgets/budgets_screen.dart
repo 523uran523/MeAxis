@@ -26,11 +26,36 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     final store = context.watch<FinanceStore>();
     final colors = context.colors;
     final key = '${_month.year}-${_month.month.toString().padLeft(2, '0')}';
-    final yearKey = '${_month.year}';
 
     final bs = store.budgets.where((b) {
-      if (b.period == 'year') return b.periodKey == yearKey;
-      // month or week: periodKey year-month == selected month
+      final period = const {'month', 'week', 'year'}.contains(b.period)
+          ? b.period
+          : 'month';
+      if (period == 'year') {
+        final year = int.tryParse(b.periodKey.trim());
+        return year == _month.year;
+      }
+      if (period == 'week') {
+        final parts = b.periodKey.split('-');
+        if (parts.length >= 3) {
+          final y = int.tryParse(parts[0]);
+          final m = int.tryParse(parts[1]);
+          final d = int.tryParse(parts[2]);
+          if (y != null && m != null && d != null) {
+            final date = DateTime(y, m, d);
+            if (date.year == y && date.month == m && date.day == d) {
+              final monday = DateTime(date.year, date.month, date.day)
+                  .subtract(Duration(days: date.weekday - DateTime.monday));
+              final weekEnd = monday.add(const Duration(days: 7));
+              final monthStart = DateTime(_month.year, _month.month, 1);
+              final monthEnd = DateTime(_month.year, _month.month + 1, 1);
+              return monday.isBefore(monthEnd) && weekEnd.isAfter(monthStart);
+            }
+          }
+        }
+        return false;
+      }
+      // month
       if (b.periodKey.length < 7) return false;
       return b.periodKey.substring(0, 7) == key;
     }).toList();

@@ -303,11 +303,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       }
       if (_monthFilter != null &&
           (t.date.year != _monthFilter!.year ||
-              t.date.month != _monthFilter!.month))
+              t.date.month != _monthFilter!.month)) {
         return false;
-      if (_tagFilter != null && !t.tags.contains(_tagFilter)) return false;
-      if (_typeFilter != null && t.type != _typeFilter) return false;
-      if (_memberFilter != null && t.memberId != _memberFilter) return false;
+      }
+      if (_tagFilter != null && !t.tags.contains(_tagFilter)) {
+        return false;
+      }
+      if (_typeFilter != null && t.type != _typeFilter) {
+        return false;
+      }
+      if (_memberFilter != null && t.memberId != _memberFilter) {
+        return false;
+      }
       if (query.isNotEmpty) {
         final note = (t.note ?? '').toLowerCase();
         final cat = (store.categoryById(t.categoryId ?? '')?.name ?? '')
@@ -610,7 +617,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             child: Container(
               decoration: isSelected && wide
                   ? BoxDecoration(
-                      color: context.colors.accent.withOpacity(0.08),
+                      color: context.colors.accent.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
                     )
                   : null,

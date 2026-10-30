@@ -1736,44 +1736,80 @@ class FinanceStore extends ChangeNotifier {
   // Budget progress for period
   int spentForBudget(Budget b) {
     final cat = b.categoryId;
-    switch (b.period) {
+    final period = _normalizeBudgetPeriod(b.period);
+    switch (period) {
       case 'year':
-        final year = int.tryParse(b.periodKey) ?? DateTime.now().year;
+        final year = _parseBudgetYear(b.periodKey);
         return expensesForRange(
           DateTime(year, 1, 1),
           DateTime(year + 1, 1, 1),
           categoryId: cat,
         );
       case 'week':
-        final parts = b.periodKey.split('-');
-        int y = DateTime.now().year;
-        int m = DateTime.now().month;
-        int d = DateTime.now().day;
-        if (parts.length >= 3) {
-          y = int.tryParse(parts[0]) ?? y;
-          m = int.tryParse(parts[1]) ?? m;
-          d = int.tryParse(parts[2]) ?? d;
-        }
-        final start = DateTime(y, m, d);
+        final start = _mondayFromPeriodKey(b.periodKey);
         return expensesForRange(
           start,
           start.add(const Duration(days: 7)),
           categoryId: cat,
         );
       default: // month
-        DateTime month;
-        try {
-          final mparts = b.periodKey.split('-');
-          month = DateTime(int.parse(mparts[0]), int.parse(mparts[1]), 1);
-        } catch (_) {
-          final now = DateTime.now();
-          month = DateTime(now.year, now.month, 1);
-        }
+        final month = _parseBudgetMonth(b.periodKey);
         if (cat == null) {
           return expensesForMonth(month);
         }
         return expensesForMonth(month, categoryId: cat);
     }
+  }
+
+  String _normalizeBudgetPeriod(String period) {
+    return const {'month', 'week', 'year'}.contains(period) ? period : 'month';
+  }
+
+  int _parseBudgetYear(String periodKey) {
+    final year = int.tryParse(periodKey.trim());
+    if (year == null || year < 1) return DateTime.now().year;
+    return year;
+  }
+
+  DateTime _parseBudgetMonth(String periodKey) {
+    final parts = periodKey.split('-');
+    try {
+      if (parts.length < 2) throw const FormatException('month');
+      final year = int.parse(parts[0]);
+      final month = int.parse(parts[1]);
+      if (month < 1 || month > 12) throw const FormatException('month');
+      return DateTime(year, month, 1);
+    } catch (_) {
+      final now = DateTime.now();
+      return DateTime(now.year, now.month, 1);
+    }
+  }
+
+  DateTime _mondayFromPeriodKey(String periodKey) {
+    final parts = periodKey.split('-');
+    if (parts.length >= 3) {
+      final year = int.tryParse(parts[0]);
+      final month = int.tryParse(parts[1]);
+      final day = int.tryParse(parts[2]);
+      if (year != null &&
+          month != null &&
+          day != null &&
+          month >= 1 &&
+          month <= 12 &&
+          day >= 1 &&
+          day <= 31) {
+        final date = DateTime(year, month, day);
+        if (date.year == year &&
+            date.month == month &&
+            date.day == day) {
+          return DateTime(date.year, date.month, date.day)
+              .subtract(Duration(days: date.weekday - DateTime.monday));
+        }
+      }
+    }
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return today.subtract(Duration(days: today.weekday - DateTime.monday));
   }
 }
 

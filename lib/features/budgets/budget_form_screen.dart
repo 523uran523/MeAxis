@@ -44,12 +44,62 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
   String _dateKey(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  String _normalizePeriodKey(String period, String key) {
+    final trimmed = key.trim();
+    switch (period) {
+      case 'week':
+        final parts = trimmed.split('-');
+        if (parts.length == 3) {
+          final y = int.tryParse(parts[0]);
+          final m = int.tryParse(parts[1]);
+          final d = int.tryParse(parts[2]);
+          if (y != null &&
+              m != null &&
+              d != null &&
+              m >= 1 &&
+              m <= 12 &&
+              d >= 1 &&
+              d <= 31) {
+            final date = DateTime(y, m, d);
+            if (date.year == y && date.month == m && date.day == d) {
+              final monday = DateTime(date.year, date.month, date.day)
+                  .subtract(Duration(days: date.weekday - DateTime.monday));
+              return _dateKey(monday);
+            }
+          }
+        }
+        return _defaultPeriodKey(period);
+      case 'year':
+        final y = int.tryParse(trimmed);
+        if (y != null && y > 0 && trimmed.length == 4) return trimmed;
+        return _defaultPeriodKey(period);
+      default: // month
+        final parts = trimmed.split('-');
+        if (parts.length >= 2) {
+          final y = int.tryParse(parts[0]);
+          final m = int.tryParse(parts[1]);
+          if (y != null &&
+              m != null &&
+              m >= 1 &&
+              m <= 12 &&
+              parts[0].length == 4 &&
+              parts[1].length == 2) {
+            return '${parts[0]}-${parts[1]}';
+          }
+        }
+        return _defaultPeriodKey(period);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _period = widget.budget?.period ?? 'month';
-    _periodKey = widget.budget?.periodKey ?? _defaultPeriodKey(_period);
+    final rawPeriod = widget.budget?.period ?? 'month';
+    _period = const {'month', 'week', 'year'}.contains(rawPeriod)
+        ? rawPeriod
+        : 'month';
+    final rawKey = widget.budget?.periodKey ?? '';
+    _periodKey = _normalizePeriodKey(_period, rawKey);
     if (_periodKey.isEmpty) _periodKey = _defaultPeriodKey(_period);
     _limitController = TextEditingController(
       text: widget.budget == null
@@ -137,7 +187,8 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                   if (v == null) return;
                   setState(() {
                     _period = v;
-                    _periodKey = _defaultPeriodKey(v);
+                    _periodKey = _normalizePeriodKey(v, _periodKey);
+                    if (_periodKey.isEmpty) _periodKey = _defaultPeriodKey(v);
                   });
                 },
                 children: const {
@@ -203,11 +254,13 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
   }
 
   void _pickMonth() {
+    final now = DateTime.now();
     final parts = _periodKey.split('-');
     var year =
-        int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? DateTime.now().year;
+        int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? now.year;
     var month =
-        int.tryParse(parts.length > 1 ? parts[1] : '') ?? DateTime.now().month;
+        int.tryParse(parts.length > 1 ? parts[1] : '') ?? now.month;
+    if (month < 1 || month > 12) month = now.month;
     showCupertinoModalPopup<void>(
       context: context,
       builder: (mc) => Container(
@@ -328,11 +381,13 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
       return;
     }
     final now = DateTime.now();
+    final periodKey = _normalizePeriodKey(_period, _periodKey);
+    if (periodKey.isEmpty) return;
     final b = Budget(
       id: widget.budget?.id ?? newId(),
       categoryId: _categoryId,
       period: _period,
-      periodKey: _periodKey,
+      periodKey: periodKey,
       limitAmountMinor: limit,
       createdAt: widget.budget?.createdAt ?? now,
       updatedAt: now,
