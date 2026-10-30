@@ -38,7 +38,8 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     final p = widget.payment;
     _titleController = TextEditingController(text: p?.title ?? '');
     _amountController = TextEditingController(
-        text: p == null ? '' : (p.amountMinor / 100.0).toStringAsFixed(2));
+      text: p == null ? '' : (p.amountMinor / 100.0).toStringAsFixed(2),
+    );
     _noteController = TextEditingController(text: p?.note ?? '');
     _type = p?.type ?? TransactionType.expense;
     _frequency = p?.frequency ?? PaymentFrequency.monthly;
@@ -77,9 +78,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.payment == null
-            ? 'Новый платёж'
-            : 'Редактировать платёж'),
+        middle: const Text('Регулярные платежи'),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -100,7 +99,10 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
               child: CupertinoTextField(
                 controller: _titleController,
                 placeholder: 'Название (ЗП, Ипотека, ...)',
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 decoration: const BoxDecoration(),
               ),
             ),
@@ -119,11 +121,13 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                 },
                 children: const {
                   TransactionType.income: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      child: Text('Доход')),
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Text('Доход'),
+                  ),
                   TransactionType.expense: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      child: Text('Расход')),
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Text('Расход'),
+                  ),
                 },
               ),
             ),
@@ -132,9 +136,13 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
               child: CupertinoTextField(
                 controller: _amountController,
                 placeholder: 'Сумма',
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 decoration: const BoxDecoration(),
               ),
             ),
@@ -149,45 +157,59 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                   padding: EdgeInsets.zero,
                   onPressed: () => setState(() => _frequency = f),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: sel
                           ? context.colors.accent
                           : context.colors.cardElevated,
                       borderRadius: BorderRadius.circular(99),
                     ),
-                    child: Text(f.label,
-                        style: TextStyle(
-                          color: sel
-                              ? const Color(0xFFFFFFFF)
-                              : context.colors.label,
-                          fontSize: 13,
-                        )),
+                    child: Text(
+                      f.label,
+                      style: TextStyle(
+                        color: sel
+                            ? const Color(0xFFFFFFFF)
+                            : context.colors.label,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 );
               }).toList(),
             ),
             const SizedBox(height: 12),
             SectionLabel('Счёт'),
-            _chipRow(store.activeAccounts, _accountId,
-                (a) => a.name, (id) => setState(() => _accountId = id)),
+            _chipRow(
+              store.activeAccounts,
+              _accountId,
+              (a) => a.name,
+              (id) => setState(() => _accountId = id),
+            ),
             const SizedBox(height: 12),
             SectionLabel('Категория'),
-            _chipRow(cats, _categoryId, (c) => c.name,
-                (id) => setState(() => _categoryId = id)),
+            _chipRow(
+              cats,
+              _categoryId,
+              (c) => c.name,
+              (id) => setState(() => _categoryId = id),
+            ),
             const SizedBox(height: 12),
             AppCard(
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
+                onPressed: _pickDate,
                 child: Row(
                   children: [
                     const Icon(CupertinoIcons.calendar, size: 18),
                     const SizedBox(width: 8),
-                    Text('Следующее списание: ${formatFullDate(_nextDue)}'),
+                    Text(
+                      'Дата следующего списания: ${formatFullDate(_nextDue)}',
+                    ),
                   ],
                 ),
-                onPressed: _pickDate,
               ),
             ),
             const SizedBox(height: 12),
@@ -221,7 +243,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Активен'),
+                  const Text('Оплата включена'),
                   CupertinoSwitch(
                     value: _isActive,
                     onChanged: (v) => setState(() => _isActive = v),
@@ -234,7 +256,10 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
               child: CupertinoTextField(
                 controller: _noteController,
                 placeholder: 'Заметка',
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 decoration: const BoxDecoration(),
               ),
             ),
@@ -244,8 +269,12 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     );
   }
 
-  Widget _chipRow<T>(List<T> items, String? selectedId,
-      String Function(T) labelOf, void Function(String) onSelect) {
+  Widget _chipRow<T>(
+    List<T> items,
+    String? selectedId,
+    String Function(T) labelOf,
+    void Function(String) onSelect,
+  ) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -263,11 +292,15 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                   : context.colors.cardElevated,
               borderRadius: BorderRadius.circular(99),
             ),
-            child: Text(labelOf(item),
-                style: TextStyle(
-                  color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
-                  fontSize: 13,
-                )),
+            child: Text(
+              labelOf(item),
+              style: TextStyle(
+                color: selected
+                    ? const Color(0xFFFFFFFF)
+                    : context.colors.label,
+                fontSize: 13,
+              ),
+            ),
           ),
         );
       }).toList(),
