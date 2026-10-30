@@ -20,6 +20,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   String? _accountFilter;
   String? _categoryFilter;
   DateTime? _monthFilter; // null => all
+  String? _tagFilter; // null => all
   String? _selectedId;
 
   @override
@@ -41,11 +42,17 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               child: CupertinoPicker(
                 itemExtent: 32,
                 scrollController: FixedExtentScrollController(
-                    initialItem: options.indexOf(_accountFilter).clamp(0, options.length - 1)),
-                onSelectedItemChanged: (i) => setState(() => _accountFilter = options[i]),
+                  initialItem: options
+                      .indexOf(_accountFilter)
+                      .clamp(0, options.length - 1),
+                ),
+                onSelectedItemChanged: (i) =>
+                    setState(() => _accountFilter = options[i]),
                 children: [
                   const Center(child: Text('Все счета')),
-                  ...store.activeAccounts.map((a) => Center(child: Text(a.name))),
+                  ...store.activeAccounts.map(
+                    (a) => Center(child: Text(a.name)),
+                  ),
                 ],
               ),
             ),
@@ -75,7 +82,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               child: CupertinoPicker(
                 itemExtent: 32,
                 onSelectedItemChanged: (i) {
-                  setState(() => _categoryFilter = i == 0 ? null : cats[i - 1].id);
+                  setState(
+                    () => _categoryFilter = i == 0 ? null : cats[i - 1].id,
+                  );
                 },
                 children: [
                   const Center(child: Text('Все категории')),
@@ -117,7 +126,55 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 },
                 children: [
                   const Center(child: Text('Все месяцы')),
-                  ...sorted.map((m) => Center(child: Text('${m.month}.${m.year}'))),
+                  ...sorted.map(
+                    (m) => Center(child: Text('${m.month}.${m.year}')),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () => Navigator.of(mc).pop(),
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickTagFilter(FinanceStore store) {
+    final tags =
+        store.transactions
+            .map((t) => t.tags)
+            .expand((tagList) => tagList)
+            .where((tag) => tag.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+    final options = <String?>[null, ...tags];
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 32,
+                scrollController: FixedExtentScrollController(
+                  initialItem: options
+                      .indexOf(_tagFilter)
+                      .clamp(0, options.length - 1),
+                ),
+                onSelectedItemChanged: (i) =>
+                    setState(() => _tagFilter = options[i]),
+                children: [
+                  const Center(child: Text('Все теги')),
+                  ...tags.map((tag) => Center(child: Text(tag))),
                 ],
               ),
             ),
@@ -143,21 +200,24 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final query = _searchController.text.trim().toLowerCase();
     final filtered = store.transactions.where((t) {
       if (_accountFilter != null && t.accountId != _accountFilter) return false;
-      if (_categoryFilter != null && t.categoryId != _categoryFilter) return false;
+      if (_categoryFilter != null && t.categoryId != _categoryFilter)
+        return false;
       if (_monthFilter != null &&
           (t.date.year != _monthFilter!.year ||
-              t.date.month != _monthFilter!.month)) return false;
+              t.date.month != _monthFilter!.month))
+        return false;
+      if (_tagFilter != null && !t.tags.contains(_tagFilter)) return false;
       if (query.isNotEmpty) {
         final note = (t.note ?? '').toLowerCase();
-        final cat = (store.categoryById(t.categoryId ?? '')?.name ?? '').toLowerCase();
+        final cat = (store.categoryById(t.categoryId ?? '')?.name ?? '')
+            .toLowerCase();
         if (!note.contains(query) && !cat.contains(query)) return false;
       }
       return true;
     }).toList();
 
     if (filtered.isNotEmpty &&
-        (_selectedId == null ||
-            !filtered.any((t) => t.id == _selectedId))) {
+        (_selectedId == null || !filtered.any((t) => t.id == _selectedId))) {
       _selectedId = filtered.first.id;
     }
     if (filtered.isEmpty) _selectedId = null;
@@ -197,13 +257,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-                    Padding(
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
                 Expanded(
                   child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     color: colors.cardElevated,
                     borderRadius: BorderRadius.circular(12),
                     onPressed: () => _pickAccountFilter(store),
@@ -219,14 +282,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     color: colors.cardElevated,
                     borderRadius: BorderRadius.circular(12),
                     onPressed: () => _pickCategoryFilter(store),
                     child: Text(
                       _categoryFilter == null
                           ? 'Все категории'
-                          : store.categoryById(_categoryFilter!)?.name ?? 'Категория',
+                          : store.categoryById(_categoryFilter!)?.name ??
+                                'Категория',
                       style: TextStyle(fontSize: 12, color: colors.label),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -235,7 +302,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     color: colors.cardElevated,
                     borderRadius: BorderRadius.circular(12),
                     onPressed: () => _pickMonthFilter(),
@@ -243,6 +313,23 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       _monthFilter == null
                           ? 'Все месяцы'
                           : '${_monthFilter!.month}.${_monthFilter!.year}',
+                      style: TextStyle(fontSize: 12, color: colors.label),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    color: colors.cardElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    onPressed: () => _pickTagFilter(store),
+                    child: Text(
+                      _tagFilter == null ? 'Все теги' : _tagFilter!,
                       style: TextStyle(fontSize: 12, color: colors.label),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -349,10 +436,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   ),
                   Text(
                     '${isExpense ? '-' : (isIncome ? '+' : '')}${formatMoney(t.amountMinor)}',
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(color: color, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
@@ -372,11 +456,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   PrimaryButton(
                     label: 'Добавить операцию',
                     onPressed: () => Navigator.of(context).push(
-                    CupertinoPageRoute(
-                      builder: (_) => const TransactionFormScreen(),
-                      fullscreenDialog: true,
+                      CupertinoPageRoute(
+                        builder: (_) => const TransactionFormScreen(),
+                        fullscreenDialog: true,
+                      ),
                     ),
-                  ),
                   ),
                 ],
               ),
@@ -388,10 +472,17 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             );
     }
 
-    FinanceTransaction? selected =
-        _selectedId == null ? null : store.transactions.where((t) => t.id == _selectedId).cast<FinanceTransaction?>().firstOrNull;
+    FinanceTransaction? selected = _selectedId == null
+        ? null
+        : store.transactions
+              .where((t) => t.id == _selectedId)
+              .cast<FinanceTransaction?>()
+              .firstOrNull;
     // fallback if not in full store list but in filtered
-    selected ??= filtered.where((t) => t.id == _selectedId).cast<FinanceTransaction?>().firstOrNull;
+    selected ??= filtered
+        .where((t) => t.id == _selectedId)
+        .cast<FinanceTransaction?>()
+        .firstOrNull;
 
     Widget detail() {
       if (selected == null) {
@@ -413,10 +504,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             const SizedBox(height: 8),
             Text('${acc?.name ?? ''} · ${formatFullDate(t.date)}'),
-            if (t.note != null) ...[
-              const SizedBox(height: 8),
-              Text(t.note!),
-            ],
+            if (t.note != null) ...[const SizedBox(height: 8), Text(t.note!)],
             const SizedBox(height: 16),
             Text(
               '${isExpense ? '-' : (isIncome ? '+' : '')}${formatMoney(t.amountMinor)}',
