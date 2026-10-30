@@ -32,17 +32,35 @@ class CategoriesScreen extends StatelessWidget {
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            SectionLabel('Расходы'),
-            ...store.categoriesByType(CategoryType.expense).map((c) => _row(
-                context, store, c)),
-            SectionLabel('Доходы'),
-            ...store.categoriesByType(CategoryType.income).map((c) => _row(
-                context, store, c)),
-          ],
-        ),
+        child: store.categories.isEmpty
+            ? Center(
+                child: EmptyState(
+                  title: 'Нет категорий',
+                  message: 'Добавьте первую категорию',
+                  actions: [
+                    PrimaryButton(
+                      label: 'Добавить категорию',
+                      onPressed: () => Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) => const CategoryFormScreen(),
+                          fullscreenDialog: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  SectionLabel('Расходы'),
+                  ...store.categoriesByType(CategoryType.expense).map((c) => _row(
+                      context, store, c)),
+                  SectionLabel('Доходы'),
+                  ...store.categoriesByType(CategoryType.income).map((c) => _row(
+                      context, store, c)),
+                ],
+              ),
       ),
     );
   }
@@ -71,7 +89,7 @@ class CategoriesScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: Text(c.name)),
             if (c.isDefault)
-              Text('по умолч.',
+              Text('по умолчанию',
                   style: TextStyle(
                       color: colors.tertiaryLabel, fontSize: 11)),
           ],
