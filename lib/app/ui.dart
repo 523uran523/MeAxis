@@ -445,24 +445,31 @@ class EmptyState extends StatelessWidget {
             art!,
             const SizedBox(height: 28),
           ],
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-              color: colors.label,
+          Semantics(
+            header: true,
+            label: title,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
+                color: colors.label,
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.35,
-              color: colors.secondaryLabel,
+          Semantics(
+            label: message,
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.35,
+                color: colors.secondaryLabel,
+              ),
             ),
           ),
           if (actions.isNotEmpty) ...[

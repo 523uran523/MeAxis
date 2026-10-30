@@ -169,10 +169,15 @@ class _SidebarDestination extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              destination.icon,
-              size: 24,
-              color: selected ? colors.accent : colors.secondaryLabel,
+            Semantics(
+              label: destination.label,
+              button: true,
+              selected: selected,
+              child: Icon(
+                destination.icon,
+                size: 24,
+                color: selected ? colors.accent : colors.secondaryLabel,
+              ),
             ),
             if (expanded) ...[
               const SizedBox(height: 4),
