@@ -18,6 +18,7 @@ import 'missed_reminders_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tasks/task_detail_screen.dart';
 import '../tasks/tasks_screen.dart';
+import '../../meaxis/unified_search_screen.dart';
 import 'today_timeline.dart';
 
 class TodayScreen extends StatefulWidget {
@@ -333,6 +334,13 @@ class _TodayScreenState extends State<TodayScreen> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => Navigator.of(context, rootNavigator: true).push(
+                CupertinoPageRoute(builder: (_) => const UnifiedSearchScreen()),
+              ),
+              child: const Icon(CupertinoIcons.search, size: 20),
+            ),
             CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: _quickAddTask,

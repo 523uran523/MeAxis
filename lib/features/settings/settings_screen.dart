@@ -102,29 +102,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             if (_settingsQuery.isEmpty || _sectionVisible(['внешний вид', 'тема', 'интерфейс', 'theme', 'interface']))
             if (_sectionVisible(['Внешний вид']))
-if (_sectionVisible(['Внешний вид']))
 CupertinoListSection.insetGrouped(
               header: const Text('Внешний вид'),
               children: [
                 CupertinoListTile(
                   title: const Text('Тема'),
-                  additionalInfo: SizedBox(
-                    width: 220,
-                    child: CupertinoSlidingSegmentedControl<AppThemeMode>(
-                      groupValue: settings.themeMode,
-                      onValueChanged: (v) {
-                        if (v != null) settings.setThemeMode(v);
-                      },
-                      children: const {
-                        AppThemeMode.system:
-                            Padding(padding: EdgeInsets.all(4), child: Text('Система')),
-                        AppThemeMode.light:
-                            Padding(padding: EdgeInsets.all(4), child: Text('Светлая')),
-                        AppThemeMode.dark:
-                            Padding(padding: EdgeInsets.all(4), child: Text('Тёмная')),
-                      },
-                    ),
-                  ),
+                  additionalInfo: Text(settings.themeMode.label),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => _pickThemeMode(context, settings),
                 ),
                 CupertinoListTile(
                   title: const Text('Валюта по умолчанию'),
@@ -134,7 +119,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Категории и счета']))
-if (_sectionVisible(['Категории и счета']))
 CupertinoListSection.insetGrouped(
               header: const Text('Категории и счета'),
               children: [
@@ -202,7 +186,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Напоминания']))
-if (_sectionVisible(['Напоминания']))
 CupertinoListSection.insetGrouped(
               header: const Text('Напоминания'),
               children: [
@@ -232,7 +215,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Безопасность']))
-if (_sectionVisible(['Безопасность']))
 CupertinoListSection.insetGrouped(
               header: const Text('Безопасность'),
               children: [
@@ -261,7 +243,6 @@ CupertinoListSection.insetGrouped(
             ),
             if (_yandex != null) ...[
               if (_sectionVisible(['Яндекс ID']))
-if (_sectionVisible(['Яндекс ID']))
 CupertinoListSection.insetGrouped(
                 header: const Text('Яндекс ID'),
                 children: [
@@ -407,7 +388,6 @@ CupertinoListSection.insetGrouped(
               ),
             ],
             if (_sectionVisible(['Данные']))
-if (_sectionVisible(['Данные']))
 CupertinoListSection.insetGrouped(
               header: const Text('Данные'),
               children: [
@@ -520,7 +500,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Синхронизация']))
-if (_sectionVisible(['Синхронизация']))
 CupertinoListSection.insetGrouped(
               header: const Text('Синхронизация'),
               children: [
@@ -567,7 +546,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Семейная синхронизация']))
-if (_sectionVisible(['Семейная синхронизация']))
 CupertinoListSection.insetGrouped(
               header: const Text('Семейная синхронизация'),
               children: [
@@ -588,7 +566,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Валюты']))
-if (_sectionVisible(['Валюты']))
 CupertinoListSection.insetGrouped(
               header: const Text('Валюты'),
               children: [
@@ -637,7 +614,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Правила категорий для импорта']))
-if (_sectionVisible(['Правила категорий для импорта']))
 CupertinoListSection.insetGrouped(
               header: const Text('Правила категорий для импорта'),
               children: [
@@ -665,7 +641,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Автобэкап']))
-if (_sectionVisible(['Автобэкап']))
 CupertinoListSection.insetGrouped(
               header: const Text('Автобэкап'),
               children: [
@@ -704,7 +679,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Онбординг']))
-if (_sectionVisible(['Онбординг']))
 CupertinoListSection.insetGrouped(
               header: const Text('Онбординг'),
               children: [
@@ -718,22 +692,24 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Интерфейс']))
-if (_sectionVisible(['Интерфейс']))
 CupertinoListSection.insetGrouped(
               header: const Text('Интерфейс'),
               children: [
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: CupertinoSlidingSegmentedControl<AppInterfaceMode>(
-                    groupValue: settings.interfaceMode,
-                    onValueChanged: (v) { if (v != null) settings.setInterfaceMode(v); },
-                    children: {
-                      for (final mode in AppInterfaceMode.values)
-                        mode: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                          child: Text(mode.label, style: const TextStyle(fontSize: 13)),
-                        ),
-                    },
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    color: colors.cardElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    onPressed: () => _pickInterfaceMode(context, settings),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(settings.interfaceMode.label, style: TextStyle(color: colors.label)),
+                        const SizedBox(width: 6),
+                        const Icon(CupertinoIcons.chevron_down, size: 12),
+                      ],
+                    ),
                   ),
                 ),
                 Padding(
@@ -750,7 +726,6 @@ CupertinoListSection.insetGrouped(
               ],
             ),
             if (_sectionVisible(['Лицензия']))
-if (_sectionVisible(['Лицензия']))
 CupertinoListSection.insetGrouped(
               header: const Text('Лицензия'),
               children: [
@@ -799,9 +774,7 @@ CupertinoListSection.insetGrouped(
                   default:
                     statusText = 'Не проверялось';
                 }
-                return if (_sectionVisible(['Обновления']))
-if (_sectionVisible(['Обновления']))
-CupertinoListSection.insetGrouped(
+                return CupertinoListSection.insetGrouped(
                   header: const Text('Обновления'),
                   children: [
                     CupertinoListTile(
@@ -872,7 +845,6 @@ CupertinoListSection.insetGrouped(
               },
             ),
             if (_sectionVisible(['О приложении']))
-if (_sectionVisible(['О приложении']))
 CupertinoListSection.insetGrouped(
               header: const Text('О приложении'),
               children: [
@@ -889,6 +861,78 @@ CupertinoListSection.insetGrouped(
                   ),
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickThemeMode(BuildContext context, SettingsController settings) async {
+    var temp = settings.themeMode;
+    await showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 260,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            const SizedBox(height: 6),
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 30,
+                scrollController: FixedExtentScrollController(initialItem: AppThemeMode.values.indexOf(temp)),
+                onSelectedItemChanged: (i) => temp = AppThemeMode.values[i],
+                children: AppThemeMode.values
+                    .map((m) => Center(child: Text(m.label, style: const TextStyle(fontSize: 15))))
+                    .toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () async {
+                  await settings.setThemeMode(temp);
+                  if (context.mounted) Navigator.of(mc).pop();
+                },
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickInterfaceMode(BuildContext context, SettingsController settings) async {
+    var temp = settings.interfaceMode;
+    await showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 260,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            const SizedBox(height: 6),
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 30,
+                scrollController: FixedExtentScrollController(initialItem: AppInterfaceMode.values.indexOf(temp)),
+                onSelectedItemChanged: (i) => temp = AppInterfaceMode.values[i],
+                children: AppInterfaceMode.values
+                    .map((m) => Center(child: Text(m.label, style: const TextStyle(fontSize: 15))))
+                    .toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () async {
+                  await settings.setInterfaceMode(temp);
+                  if (context.mounted) Navigator.of(mc).pop();
+                },
+                child: const Text('Готово'),
+              ),
             ),
           ],
         ),

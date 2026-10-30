@@ -121,6 +121,43 @@ class _TasksScreenState extends State<TasksScreen> {
     return i >= 0 && i < labels.length ? labels[i] : 'Фильтр';
   }
 
+  Future<void> _showQuickFilterPicker() async {
+    var temp = _quickFilterIndex;
+    const labels = ['Все', 'Сегодня', 'Завтра', 'Неделя', 'Просроч.', 'Без даты', 'Важное'];
+    await showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 260,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            const SizedBox(height: 6),
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 30,
+                scrollController: FixedExtentScrollController(initialItem: temp),
+                onSelectedItemChanged: (i) => temp = i,
+                children: labels
+                    .map((l) => Center(child: Text(l, style: const TextStyle(fontSize: 15))))
+                    .toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () {
+                  setState(() => _quickFilterIndex = temp);
+                  Navigator.of(mc).pop();
+                },
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _statusLabel(TaskStatus s) => switch (s) {
         TaskStatus.queue => 'Новые',
         TaskStatus.inProgress => 'В работе',
@@ -611,31 +648,24 @@ class _TasksScreenState extends State<TasksScreen> {
                 ],
               ),
             ),
-            SizedBox(
-              height: 36,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                itemCount: 7,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  const labels = ['Все', 'Сегодня', 'Завтра', 'Неделя', 'Просроч.', 'Без даты', 'Важное'];
-                  final selected = _quickFilterIndex == index;
-                  return CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    color: selected ? context.colors.accent : context.colors.cardElevated,
-                    borderRadius: BorderRadius.circular(16),
-                    onPressed: () => setState(() => _quickFilterIndex = index),
-                    child: Text(
-                      labels[index],
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                      ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: CupertinoButton(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                color: context.colors.cardElevated,
+                borderRadius: BorderRadius.circular(16),
+                onPressed: _showQuickFilterPicker,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _quickFilterLabel(_quickFilterIndex),
+                      style: TextStyle(fontSize: 12, color: context.colors.label),
                     ),
-                  );
-                },
+                    const SizedBox(width: 6),
+                    const Icon(CupertinoIcons.chevron_down, size: 12),
+                  ],
+                ),
               ),
             ),
             if (_searchVisible)

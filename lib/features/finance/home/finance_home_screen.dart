@@ -23,6 +23,7 @@ import '../../reports/reports_screen.dart';
 import '../../transactions/transactions_screen.dart';
 import '../../meaxis/financial_tasks_screen.dart';
 import '../../meaxis/unified_goals_screen.dart';
+import '../../meaxis/unified_search_screen.dart';
 
 class FinanceHomeScreen extends StatelessWidget {
   const FinanceHomeScreen({super.key});
@@ -56,7 +57,14 @@ class FinanceHomeScreen extends StatelessWidget {
     final simple = settings.interfaceMode == AppInterfaceMode.simple;
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Финансы')),
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Финансы'),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => _push(context, const UnifiedSearchScreen()),
+          child: const Icon(CupertinoIcons.search, size: 20),
+        ),
+      ),
       child: SafeArea(
         bottom: false,
         child: ListView(
