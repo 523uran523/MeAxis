@@ -534,6 +534,64 @@ class _TasksScreenState extends State<TasksScreen> {
     }
   }
 
+  Future<void> _mergeSelected() async {
+    final controller = TextEditingController();
+    final title = await showCupertinoDialog<String?>(
+      context: context,
+      builder: (dc) => CupertinoAlertDialog(
+        title: const Text('Объединить задачи'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: CupertinoTextField(
+            controller: controller,
+            placeholder: 'Название',
+            autofocus: true,
+          ),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dc).pop(),
+            child: const Text('Отмена'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    if (title == null || title.isEmpty) {
+      controller.dispose();
+      return;
+    }
+    controller.dispose();
+    if (!mounted) return;
+    final store = context.read<FocusStore>();
+    final selectedTasks = _selectedTaskIds
+        .map((id) => store.taskById(id))
+        .whereType<Task>()
+        .toList();
+    final parent = await store.createTask(
+      title: title,
+      priority: TaskPriority.medium,
+      deadlineAt: null,
+    );
+    if (!mounted) return;
+    for (final task in selectedTasks) {
+      await store.addSubtask(parent.id, task.title);
+    }
+    for (final task in selectedTasks) {
+      await store.archiveTask(task.id, true);
+    }
+    if (mounted) {
+      setState(() {
+        _selectedTaskIds.clear();
+        _selectionMode = false;
+      });
+    }
+  }
+
   void _showDeleteUndo(List<String> ids) {
     _undoTimer?.cancel();
     setState(() {
@@ -1055,6 +1113,13 @@ class _TasksScreenState extends State<TasksScreen> {
                     label: 'Завтра',
                     onTap: () => _runMassAction('tomorrow'),
                   ),
+                  if (_selectedTaskIds.length >= 2) ...[
+                    const SizedBox(width: 8),
+                    _MassChip(
+                      label: 'Объединить',
+                      onTap: _mergeSelected,
+                    ),
+                  ],
                   const SizedBox(width: 8),
                   _MassChip(
                     label: 'Удалить',
