@@ -7,32 +7,57 @@ import '../../core/utils/app_utils.dart';
 import '../budgets/budget_form_screen.dart';
 import '../../state/finance_store.dart';
 
-class BudgetsScreen extends StatelessWidget {
+class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});
+
+  @override
+  State<BudgetsScreen> createState() => _BudgetsScreenState();
+}
+
+class _BudgetsScreenState extends State<BudgetsScreen> {
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+
+  void _shift(int delta) {
+    setState(() => _month = DateTime(_month.year, _month.month + delta));
+  }
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FinanceStore>();
     final colors = context.colors;
-    final now = DateTime.now();
-    final key = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final key = '${_month.year}-${_month.month.toString().padLeft(2, '0')}';
 
     final bs = store.budgets.where((b) => b.periodKey == key).toList();
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Бюджеты'),
+        middle: Text('Бюджеты · ${_month.month}.${_month.year}'),
         backgroundColor: colors.bar,
-        trailing: CupertinoButton(
+        leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
-          onPressed: () => Navigator.of(context).push(
-            CupertinoPageRoute(
-              builder: (_) => const BudgetFormScreen(),
-              fullscreenDialog: true,
+          child: const Icon(CupertinoIcons.chevron_left),
+          onPressed: () => _shift(-1),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Icon(CupertinoIcons.chevron_right),
+              onPressed: () => _shift(1),
             ),
-          ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Icon(CupertinoIcons.add),
+              onPressed: () => Navigator.of(context).push(
+                CupertinoPageRoute(
+                  builder: (_) => const BudgetFormScreen(),
+                  fullscreenDialog: true,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
       child: SafeArea(

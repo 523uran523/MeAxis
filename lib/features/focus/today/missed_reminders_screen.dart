@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
+import '../../../core/task_reminder_service.dart';
 import '../../../data/models/task.dart';
 import '../../../data/models/task_reminder.dart';
 import '../../../state/focus_store.dart';
@@ -45,6 +46,7 @@ class MissedRemindersScreen extends StatelessWidget {
                       onPressed: () async {
                         for (final item in missed) {
                           await store.snoozeReminder(item.reminder.id, const Duration(minutes: 10));
+                          await TaskReminderService.scheduleAll(store);
                         }
                       },
                     ),
@@ -114,18 +116,20 @@ class MissedRemindersScreen extends StatelessWidget {
                               _SmallAction(
                                 label: 'Отложить 10 мин',
                                 icon: CupertinoIcons.time,
-                                onPressed: () => store.snoozeReminder(
-                                  item.reminder.id,
-                                  const Duration(minutes: 10),
-                                ),
+                                onPressed: () async {
+                                  await store.snoozeReminder(
+                                      item.reminder.id, const Duration(minutes: 10));
+                                  await TaskReminderService.scheduleAll(store);
+                                },
                               ),
                               _SmallAction(
                                 label: 'Отложить 30 мин',
                                 icon: CupertinoIcons.time,
-                                onPressed: () => store.snoozeReminder(
-                                  item.reminder.id,
-                                  const Duration(minutes: 30),
-                                ),
+                                onPressed: () async {
+                                  await store.snoozeReminder(
+                                      item.reminder.id, const Duration(minutes: 30));
+                                  await TaskReminderService.scheduleAll(store);
+                                },
                               ),
                               _SmallAction(
                                 label: 'Удалить',
