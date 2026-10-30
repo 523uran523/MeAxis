@@ -131,6 +131,16 @@ class RecurringScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            CupertinoButton(
+                              padding: const EdgeInsets.only(left: 8),
+                              onPressed: () async {
+                                await store.payRecurring(p.id);
+                                if (context.mounted) {
+                                  await showAppAlert(context, title: 'Готово', message: 'Платёж отмечен как выполненный');
+                                }
+                              },
+                              child: const Icon(CupertinoIcons.checkmark_circle, size: 20),
+                            ),
                           ],
                         ),
                       ),
