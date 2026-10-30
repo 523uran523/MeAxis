@@ -9,19 +9,28 @@ import '../transactions/transaction_form_screen.dart';
 import '../../state/finance_store.dart';
 
 class TransactionsScreen extends StatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({super.key, this.initialCategoryFilter});
+  final String? initialCategoryFilter;
 
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
+  static const String _uncategorizedFilter = 'uncategorized';
   final TextEditingController _searchController = TextEditingController();
   String? _accountFilter;
   String? _categoryFilter;
   DateTime? _monthFilter; // null => all
   String? _tagFilter; // null => all
   String? _selectedId;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialCategoryFilter;
+    if (initial != null && initial.isNotEmpty) _categoryFilter = initial;
+  }
 
   @override
   void dispose() {
@@ -200,8 +209,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final query = _searchController.text.trim().toLowerCase();
     final filtered = store.transactions.where((t) {
       if (_accountFilter != null && t.accountId != _accountFilter) return false;
-      if (_categoryFilter != null && t.categoryId != _categoryFilter)
+      if (_categoryFilter == _uncategorizedFilter) {
+        if (t.categoryId != null && t.categoryId != _uncategorizedFilter) {
+          return false;
+        }
+      } else if (_categoryFilter != null && t.categoryId != _categoryFilter) {
         return false;
+      }
       if (_monthFilter != null &&
           (t.date.year != _monthFilter!.year ||
               t.date.month != _monthFilter!.month))
@@ -292,8 +306,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     child: Text(
                       _categoryFilter == null
                           ? 'Все категории'
-                          : store.categoryById(_categoryFilter!)?.name ??
-                                'Категория',
+                          : _categoryFilter == _uncategorizedFilter
+                          ? 'Без категории'
+                          : (store.categoryById(_categoryFilter!)?.name ??
+                                'Категория'),
                       style: TextStyle(fontSize: 12, color: colors.label),
                       overflow: TextOverflow.ellipsis,
                     ),

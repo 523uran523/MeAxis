@@ -8,6 +8,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../state/finance_store.dart';
 import '../budgets/budgets_screen.dart';
+import '../transactions/transactions_screen.dart';
 import '../licensing/premium_gate.dart';
 import '../reports/yearly_overview_screen.dart';
 
@@ -21,7 +22,8 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
 
-  void _shift(int d) => setState(() => _month = DateTime(_month.year, _month.month + d));
+  void _shift(int d) =>
+      setState(() => _month = DateTime(_month.year, _month.month + d));
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
       StatTile(
         label: 'Баланс за месяц',
         value: formatMoney(
-            store.incomeForMonth(now) - store.expensesForMonth(now)),
+          store.incomeForMonth(now) - store.expensesForMonth(now),
+        ),
         icon: CupertinoIcons.chart_pie,
         tint: colors.accent,
       ),
@@ -110,7 +113,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       Text(
                         formatMonthShort(e.key.month),
                         style: TextStyle(
-                            color: colors.secondaryLabel, fontSize: 10),
+                          color: colors.secondaryLabel,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
@@ -151,6 +156,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: AppCard(
+              onTap: () => Navigator.of(context).push(
+                CupertinoPageRoute(
+                  builder: (_) =>
+                      TransactionsScreen(initialCategoryFilter: e.key),
+                ),
+              ),
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,12 +169,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(cat?.name ?? 'Без категории',
-                          style: TextStyle(color: colors.label)),
+                      Text(
+                        cat?.name ?? 'Без категории',
+                        style: TextStyle(color: colors.label),
+                      ),
                       Text(
                         '${formatMoney(e.value)} · ${(pct * 100).toStringAsFixed(0)}%',
                         style: TextStyle(
-                            color: colors.secondaryLabel, fontSize: 12),
+                          color: colors.secondaryLabel,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -183,18 +198,22 @@ class _ReportsScreenState extends State<ReportsScreen> {
         SectionLabel('По участникам'),
         ...store.members.map((m) {
           final memExp = store.transactions
-              .where((t) =>
-                  t.type == TransactionType.expense &&
-                  t.date.year == now.year &&
-                  t.date.month == now.month &&
-                  t.memberId == m.id)
+              .where(
+                (t) =>
+                    t.type == TransactionType.expense &&
+                    t.date.year == now.year &&
+                    t.date.month == now.month &&
+                    t.memberId == m.id,
+              )
               .fold<int>(0, (s, t) => s + t.amountMinor);
           final memInc = store.transactions
-              .where((t) =>
-                  t.type == TransactionType.income &&
-                  t.date.year == now.year &&
-                  t.date.month == now.month &&
-                  t.memberId == m.id)
+              .where(
+                (t) =>
+                    t.type == TransactionType.income &&
+                    t.date.year == now.year &&
+                    t.date.month == now.month &&
+                    t.memberId == m.id,
+              )
               .fold<int>(0, (s, t) => s + t.amountMinor);
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -214,7 +233,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   Text(
                     '-${formatMoney(memExp)}  +${formatMoney(memInc)}',
                     style: TextStyle(
-                        color: colors.secondaryLabel, fontSize: 12),
+                      color: colors.secondaryLabel,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -271,9 +292,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
               child: const Text('Экспорт CSV (месяц)'),
               onPressed: () async {
                 final filtered = store.transactions
-                    .where((t) =>
-                        t.date.year == _month.year &&
-                        t.date.month == _month.month)
+                    .where(
+                      (t) =>
+                          t.date.year == _month.year &&
+                          t.date.month == _month.month,
+                    )
                     .toList();
                 try {
                   final ok = await BackupService.saveTransactionsCsv(
@@ -351,8 +374,13 @@ class _PiePainter extends CustomPainter {
     for (final s in slices) {
       final sweep = (s.value / total) * 2 * 3.14159265;
       final paint = Paint()..color = s.color;
-      canvas.drawArc(Rect.fromCircle(center: center, radius: radius), start,
-          sweep, true, paint);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        start,
+        sweep,
+        true,
+        paint,
+      );
       start += sweep;
     }
   }
