@@ -69,6 +69,7 @@ class FinanceStore extends ChangeNotifier {
   List<Goal> goals = const [];
   List<Debt> debts = const [];
   List<Member> members = const [];
+  List<Member> archivedMembers = const [];
   List<PlanItem> planItems = const [];
   String selectedMonthKey = '';
 
@@ -120,6 +121,7 @@ class FinanceStore extends ChangeNotifier {
     transactions = await _transactions.getAll();
     budgets = await _budgets.getAll();
     members = await _members.getAll();
+    archivedMembers = await _members.allDeleted();
     loans = await _loans.getAll();
     debts = await _debts.getAll();
     goals = await _goals.getAll();
@@ -304,6 +306,27 @@ class FinanceStore extends ChangeNotifier {
     await _members.delete(id);
     await _enqueueSync(entityType: 'member', entityId: id, operation: 'delete');
     members = members.where((m) => m.id != id).toList();
+    archivedMembers = await _members.allDeleted();
+    notifyListeners();
+  }
+
+  Future<void> restoreMember(String id) async {
+    final deletedRow = archivedMembers.where((m) => m.id == id).firstOrNull;
+    await _members.restore(id);
+    if (deletedRow != null) {
+      final restored = deletedRow.copyWith(
+        deletedAt: null,
+        updatedAt: DateTime.now(),
+      );
+      await _enqueueSync(
+        entityType: 'member',
+        entityId: id,
+        operation: 'upsert',
+        payload: restored.toJson(),
+      );
+    }
+    members = await _members.getAll();
+    archivedMembers = await _members.allDeleted();
     notifyListeners();
   }
 
@@ -1799,11 +1822,12 @@ class FinanceStore extends ChangeNotifier {
           day >= 1 &&
           day <= 31) {
         final date = DateTime(year, month, day);
-        if (date.year == year &&
-            date.month == month &&
-            date.day == day) {
-          return DateTime(date.year, date.month, date.day)
-              .subtract(Duration(days: date.weekday - DateTime.monday));
+        if (date.year == year && date.month == month && date.day == day) {
+          return DateTime(
+            date.year,
+            date.month,
+            date.day,
+          ).subtract(Duration(days: date.weekday - DateTime.monday));
         }
       }
     }
