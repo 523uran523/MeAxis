@@ -63,8 +63,13 @@ Future<void> importTransactionsFromCsv(
 
       int amount = 0;
       bool creditSide = false;
+      bool amountNegative = false;
       if (ai >= 0) {
         amount = parseMoneyToMinor(r[ai].toString());
+        if (amount < 0) {
+          amount = -amount;
+          amountNegative = true;
+        }
       } else {
         final debit = debitIdx >= 0
             ? parseMoneyToMinor(r[debitIdx].toString())
@@ -93,6 +98,8 @@ Future<void> importTransactionsFromCsv(
         typeStr = 'income';
       } else if (debitIdx >= 0 && creditIdx < 0) {
         typeStr = 'expense';
+      } else if (amountNegative) {
+        typeStr = 'income';
       } else {
         typeStr = 'expense';
       }

@@ -214,6 +214,12 @@ class _TodayScreenState extends State<TodayScreen> {
       taskId: _selectedTaskId,
     );
     await store.saveSession(session);
+    if (_selectedTaskId != null) {
+      final linkedTask = store.taskById(_selectedTaskId!);
+      if (linkedTask != null && linkedTask.status == TaskStatus.queue && completed) {
+        await store.moveTaskStatus(_selectedTaskId!, TaskStatus.inProgress);
+      }
+    }
     if (context.mounted) {
       setState(() {
         _elapsedSeconds = 0;

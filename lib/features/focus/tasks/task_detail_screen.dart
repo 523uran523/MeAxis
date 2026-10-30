@@ -1109,6 +1109,19 @@ SectionLabel('Подзадачи ($doneCount/$total)'),
                 deadlineAt: task.deadlineAt,
                 description: task.description,
               );
+              await store.updateTask(newTask.copyWith(
+                durationMinutes: task.durationMinutes,
+                repeat: task.repeat,
+              ));
+              final oldSubtasks =
+                  store.subtasks.where((s) => s.taskId == task.id).toList();
+              for (final s in oldSubtasks) {
+                await store.addSubtask(newTask.id, s.title);
+              }
+              final oldTagIds = store.taskTagIdsForTask(task.id);
+              if (oldTagIds.isNotEmpty) {
+                await store.setTaskTags(newTask.id, List<String>.from(oldTagIds));
+              }
               if (context.mounted) {
                 Navigator.of(context).pushReplacement(
                   CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: newTask.id)),
