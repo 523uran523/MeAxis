@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:local_auth/local_auth.dart';
 import '../focus/management/management_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -224,22 +225,58 @@ CupertinoListSection.insetGrouped(
                   additionalInfo: Text(settings.hasPin ? 'Включён' : 'Выключен'),
                   onTap: () async {
                     if (settings.hasPin) {
-                      await settings.disableLock();
+                      final ok = await showAppConfirm(
+                        context,
+                        title: 'Отключить PIN-код?',
+                        message: 'После отключения приложение будет открываться без пароля.',
+                        destructive: true,
+                        confirmLabel: 'Отключить',
+                      );
+                      if (ok) await settings.disableLock();
                     } else {
                       _showSetPin(context, settings);
                     }
                   },
                 ),
-                if (settings.hasPin)
+                if (settings.hasPin) ...[
+                  CupertinoListTile(
+                    title: const Text('Сменить PIN-код'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () => _showSetPin(context, settings),
+                  ),
                   CupertinoListTile(
                     title: const Text('Биометрия'),
                     trailing: CupertinoSwitch(
                       value: settings.biometricEnabled,
                       onChanged: (value) async {
+                        if (value) {
+                          try {
+                            final auth = LocalAuthentication();
+                            final can = await auth.canCheckBiometrics || await auth.isDeviceSupported();
+                            if (!can) {
+                              if (context.mounted) {
+                                await showAppAlert(context, title: 'Недоступно', message: 'На устройстве нет доступной биометрии.');
+                              }
+                              return;
+                            }
+                            final ok = await auth.authenticate(
+                              localizedReason: 'Подтвердите биометрию для MeAxis',
+                              biometricOnly: false,
+                              persistAcrossBackgrounding: true,
+                            );
+                            if (!ok) return;
+                          } catch (e) {
+                            if (context.mounted) {
+                              await showAppAlert(context, title: 'Ошибка', message: 'Не удалось проверить биометрию: $e');
+                            }
+                            return;
+                          }
+                        }
                         await settings.setBiometricEnabled(value);
                       },
                     ),
                   ),
+                ],
               ],
             ),
             if (_yandex != null) ...[

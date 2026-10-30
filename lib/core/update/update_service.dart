@@ -65,6 +65,8 @@ class UpdateService extends ChangeNotifier {
   static const _cacheBodyKey = 'update_check_cache_body';
   static const _cacheTimeKey = 'update_check_cache_time';
   static const _cacheTtl = Duration(minutes: 15);
+  static const _downloadedPathKey = 'update_downloaded_path';
+  static const _downloadedVersionKey = 'update_downloaded_version';
 
   int? _currentVersionCode;
   UpdateStatus _status = UpdateStatus.idle;
@@ -117,7 +119,7 @@ class UpdateService extends ChangeNotifier {
       if (cachedBody != null && cachedTime != null) {
         final cachedAt = DateTime.fromMillisecondsSinceEpoch(cachedTime);
         if (now.difference(cachedAt) < _cacheTtl) {
-          _applyBody(cachedBody, _currentVersionCode ?? 0);
+          await _applyBody(cachedBody, _currentVersionCode ?? 0);
           _lastCheckedAt = cachedAt;
           notifyListeners();
           return;
@@ -139,7 +141,7 @@ class UpdateService extends ChangeNotifier {
       await prefs.setString(_cacheBodyKey, body);
       await prefs.setInt(_cacheTimeKey, DateTime.now().millisecondsSinceEpoch);
       _lastCheckedAt = DateTime.now();
-      _applyBody(body, _currentVersionCode ?? 0);
+      await _applyBody(body, _currentVersionCode ?? 0);
     } catch (e) {
       _status = UpdateStatus.error;
       _error = 'Не удалось проверить обновления';
@@ -152,7 +154,7 @@ class UpdateService extends ChangeNotifier {
     return info.packageName;
   }
 
-  void _applyBody(String body, int currentCode) {
+  Future<void> _applyBody(String body, int currentCode) async {
     try {
       final data = jsonDecode(body) as Map<String, dynamic>;
       _info = UpdateInfo.fromJson(data);
@@ -172,6 +174,7 @@ class UpdateService extends ChangeNotifier {
         minSupportedVersionCode: minSupported,
       );
       _status = (_info!.updateAvailable) ? UpdateStatus.available : UpdateStatus.upToDate;
+      await _restoreDownloaded();
     } catch (e) {
       _status = UpdateStatus.error;
       _error = 'Не удалось обработать ответ сервера';
@@ -179,11 +182,52 @@ class UpdateService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _restoreDownloaded() async {
+    final info = _info;
+    if (info == null || info.apkUrl.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final path = prefs.getString(_downloadedPathKey);
+      final version = prefs.getInt(_downloadedVersionKey);
+      if (path == null || version != info.latestVersionCode) return;
+      final file = File(path);
+      if (!await file.exists()) return;
+      final bytes = await file.readAsBytes();
+      final digest = sha256.convert(bytes).toString();
+      if (digest.toLowerCase() != info.sha256.toLowerCase()) return;
+      _downloadedPath = path;
+      _status = UpdateStatus.readyToInstall;
+      notifyListeners();
+    } catch (_) {}
+  }
+
   Future<void> downloadAndInstall() async {
     final info = _info;
     if (info == null || info.apkUrl.isEmpty) return;
     if (_status == UpdateStatus.downloading || _status == UpdateStatus.verifying) {
       return;
+    }
+    if (_downloadedPath != null) {
+      final cachedFile = File(_downloadedPath!);
+      if (await cachedFile.exists()) {
+        try {
+          final bytes = await cachedFile.readAsBytes();
+          final digest = sha256.convert(bytes).toString();
+          if (digest.toLowerCase() == info.sha256.toLowerCase()) {
+            _status = UpdateStatus.readyToInstall;
+            notifyListeners();
+            final result = await _install(cachedFile.path);
+            if (result == 'permission') _status = UpdateStatus.permissionRequired;
+            else if (result == 'ok') _status = UpdateStatus.readyToInstall;
+            else {
+              _status = UpdateStatus.error;
+              _error = 'Не удалось установить обновление';
+            }
+            notifyListeners();
+            return;
+          }
+        } catch (_) {}
+      }
     }
     _status = UpdateStatus.downloading;
     _downloadProgress = 0;
@@ -222,12 +266,23 @@ class UpdateService extends ChangeNotifier {
       final digest = sha256.convert(bytes).toString();
       if (digest.toLowerCase() != info.sha256.toLowerCase()) {
         await file.delete();
+        _downloadedPath = null;
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.remove(_downloadedPathKey);
+          await prefs.remove(_downloadedVersionKey);
+        } catch (_) {}
         _status = UpdateStatus.error;
         _error = 'Контрольная сумма не совпала, файл удалён';
         notifyListeners();
         return;
       }
       _downloadedPath = file.path;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_downloadedPathKey, file.path);
+        await prefs.setInt(_downloadedVersionKey, info.latestVersionCode);
+      } catch (_) {}
       final result = await _install(file.path);
       if (result == 'permission') {
         _status = UpdateStatus.permissionRequired;
