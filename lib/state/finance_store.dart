@@ -1668,6 +1668,18 @@ class FinanceStore extends ChangeNotifier {
     }).toList();
   }
 
+  int expensesForRange(DateTime from, DateTime to, {String? categoryId}) {
+    return transactions
+        .where(
+          (t) =>
+              t.type == TransactionType.expense &&
+              !t.date.isBefore(from) &&
+              t.date.isBefore(to) &&
+              (categoryId == null || t.categoryId == categoryId),
+        )
+        .fold(0, (s, t) => s + t.amountMinor);
+  }
+
   int expensesForMonth(DateTime month, {String? categoryId}) {
     return transactions
         .where(
@@ -1721,21 +1733,47 @@ class FinanceStore extends ChangeNotifier {
     return result;
   }
 
-  // Budget progress for month
+  // Budget progress for period
   int spentForBudget(Budget b) {
-    final key = b.periodKey; // YYYY-MM
-    DateTime month;
-    try {
-      final parts = key.split('-');
-      month = DateTime(int.parse(parts[0]), int.parse(parts[1]), 1);
-    } catch (_) {
-      final now = DateTime.now();
-      month = DateTime(now.year, now.month, 1);
+    final cat = b.categoryId;
+    switch (b.period) {
+      case 'year':
+        final year = int.tryParse(b.periodKey) ?? DateTime.now().year;
+        return expensesForRange(
+          DateTime(year, 1, 1),
+          DateTime(year + 1, 1, 1),
+          categoryId: cat,
+        );
+      case 'week':
+        final parts = b.periodKey.split('-');
+        int y = DateTime.now().year;
+        int m = DateTime.now().month;
+        int d = DateTime.now().day;
+        if (parts.length >= 3) {
+          y = int.tryParse(parts[0]) ?? y;
+          m = int.tryParse(parts[1]) ?? m;
+          d = int.tryParse(parts[2]) ?? d;
+        }
+        final start = DateTime(y, m, d);
+        return expensesForRange(
+          start,
+          start.add(const Duration(days: 7)),
+          categoryId: cat,
+        );
+      default: // month
+        DateTime month;
+        try {
+          final mparts = b.periodKey.split('-');
+          month = DateTime(int.parse(mparts[0]), int.parse(mparts[1]), 1);
+        } catch (_) {
+          final now = DateTime.now();
+          month = DateTime(now.year, now.month, 1);
+        }
+        if (cat == null) {
+          return expensesForMonth(month);
+        }
+        return expensesForMonth(month, categoryId: cat);
     }
-    if (b.categoryId == null) {
-      return expensesForMonth(month);
-    }
-    return expensesForMonth(month, categoryId: b.categoryId);
   }
 }
 

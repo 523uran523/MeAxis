@@ -26,8 +26,14 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     final store = context.watch<FinanceStore>();
     final colors = context.colors;
     final key = '${_month.year}-${_month.month.toString().padLeft(2, '0')}';
+    final yearKey = '${_month.year}';
 
-    final bs = store.budgets.where((b) => b.periodKey == key).toList();
+    final bs = store.budgets.where((b) {
+      if (b.period == 'year') return b.periodKey == yearKey;
+      // month or week: periodKey year-month == selected month
+      if (b.periodKey.length < 7) return false;
+      return b.periodKey.substring(0, 7) == key;
+    }).toList();
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
@@ -105,19 +111,22 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 cat?.name ?? 'Общий бюджет',
                                 style: TextStyle(
-                                    color: colors.label,
-                                    fontWeight: FontWeight.w600),
+                                  color: colors.label,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                               CupertinoButton(
                                 padding: EdgeInsets.zero,
-                                child: Icon(CupertinoIcons.delete,
-                                    size: 18, color: colors.red),
+                                child: Icon(
+                                  CupertinoIcons.delete,
+                                  size: 18,
+                                  color: colors.red,
+                                ),
                                 onPressed: () async {
                                   final ok = await showAppConfirm(
                                     context,
@@ -134,7 +143,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           Text(
                             '${formatMoney(spent)} / ${formatMoney(b.limitAmountMinor)}',
                             style: TextStyle(
-                                color: colors.secondaryLabel, fontSize: 13),
+                              color: colors.secondaryLabel,
+                              fontSize: 13,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           ProgressBar(
@@ -147,7 +158,9 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                               child: Text(
                                 'Перерасход: ${formatMoney(spent - b.limitAmountMinor)}',
                                 style: TextStyle(
-                                    color: colors.red, fontSize: 12),
+                                  color: colors.red,
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                         ],

@@ -20,18 +20,42 @@ class BudgetFormScreen extends StatefulWidget {
 class _BudgetFormScreenState extends State<BudgetFormScreen> {
   late final TextEditingController _limitController;
   String? _categoryId; // null = overall
+  late String _period;
   late String _periodKey;
+
+  String _defaultPeriodKey(String period) {
+    final now = DateTime.now();
+    switch (period) {
+      case 'week':
+        final mon = _mondayOf(now);
+        return _dateKey(mon);
+      case 'year':
+        return '${now.year}';
+      default:
+        return '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    }
+  }
+
+  DateTime _mondayOf(DateTime d) {
+    final date = DateTime(d.year, d.month, d.day);
+    return date.subtract(Duration(days: date.weekday - DateTime.monday));
+  }
+
+  String _dateKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
-    _periodKey = widget.budget?.periodKey ??
-        '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    _period = widget.budget?.period ?? 'month';
+    _periodKey = widget.budget?.periodKey ?? _defaultPeriodKey(_period);
+    if (_periodKey.isEmpty) _periodKey = _defaultPeriodKey(_period);
     _limitController = TextEditingController(
-        text: widget.budget == null
-            ? ''
-            : (widget.budget!.limitAmountMinor / 100.0).toStringAsFixed(2));
+      text: widget.budget == null
+          ? ''
+          : (widget.budget!.limitAmountMinor / 100.0).toStringAsFixed(2),
+    );
     _categoryId = widget.budget?.categoryId;
   }
 
@@ -94,17 +118,52 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
               child: CupertinoTextField(
                 controller: _limitController,
                 placeholder: 'Лимит',
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 decoration: const BoxDecoration(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AppCard(
+              padding: const EdgeInsets.all(8),
+              child: CupertinoSlidingSegmentedControl<String>(
+                groupValue: _period,
+                onValueChanged: (v) {
+                  if (v == null) return;
+                  setState(() {
+                    _period = v;
+                    _periodKey = _defaultPeriodKey(v);
+                  });
+                },
+                children: const {
+                  'month': Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Text('Месяц'),
+                  ),
+                  'week': Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Text('Неделя'),
+                  ),
+                  'year': Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Text('Год'),
+                  ),
+                },
               ),
             ),
             const SizedBox(height: 8),
             CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: _pickPeriod,
-              child: Text('Период: $_periodKey', style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+              child: Text(
+                'Период: $_periodKey',
+                style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
+              ),
             ),
           ],
         ),
@@ -122,18 +181,33 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
           color: selected ? context.colors.accent : context.colors.cardElevated,
           borderRadius: BorderRadius.circular(99),
         ),
-        child: Text(label,
-            style: TextStyle(
-                color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
-                fontSize: 13)),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
+            fontSize: 13,
+          ),
+        ),
       ),
     );
   }
 
   void _pickPeriod() {
+    if (_period == 'month') {
+      _pickMonth();
+    } else if (_period == 'year') {
+      _pickYear();
+    } else {
+      _pickWeek();
+    }
+  }
+
+  void _pickMonth() {
     final parts = _periodKey.split('-');
-    var year = int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? DateTime.now().year;
-    var month = int.tryParse(parts.length > 1 ? parts[1] : '') ?? DateTime.now().month;
+    var year =
+        int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? DateTime.now().year;
+    var month =
+        int.tryParse(parts.length > 1 ? parts[1] : '') ?? DateTime.now().month;
     showCupertinoModalPopup<void>(
       context: context,
       builder: (mc) => Container(
@@ -144,19 +218,101 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
             Expanded(
               child: CupertinoPicker(
                 itemExtent: 32,
-                scrollController: FixedExtentScrollController(initialItem: month - 1),
+                scrollController: FixedExtentScrollController(
+                  initialItem: month - 1,
+                ),
                 onSelectedItemChanged: (i) => month = i + 1,
-                children: List.generate(12, (i) => Center(child: Text('${i + 1}'))),
+                children: List.generate(
+                  12,
+                  (i) => Center(child: Text('${i + 1}')),
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
               child: CupertinoButton(
                 onPressed: () {
-                  setState(() => _periodKey = '$year-${month.toString().padLeft(2, '0')}');
+                  setState(
+                    () => _periodKey =
+                        '$year-${month.toString().padLeft(2, '0')}',
+                  );
                   Navigator.of(mc).pop();
                 },
                 child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickYear() {
+    final now = DateTime.now();
+    final current = int.tryParse(_periodKey) ?? now.year;
+    final years = List.generate(11, (i) => now.year - 5 + i);
+    int selected = current;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 32,
+                scrollController: FixedExtentScrollController(
+                  initialItem: years
+                      .indexOf(selected)
+                      .clamp(0, years.length - 1),
+                ),
+                onSelectedItemChanged: (i) => selected = years[i],
+                children: years.map((y) => Center(child: Text('$y'))).toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () {
+                  setState(() => _periodKey = '$selected');
+                  Navigator.of(mc).pop();
+                },
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickWeek() {
+    final now = DateTime.now();
+    final currentMonday = _mondayOf(now);
+    final weeks = List.generate(11, (i) {
+      return currentMonday.subtract(Duration(days: (5 - i) * 7));
+    });
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 320,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: weeks.length,
+                itemBuilder: (_, i) {
+                  final w = weeks[i];
+                  return CupertinoButton(
+                    onPressed: () {
+                      setState(() => _periodKey = _dateKey(w));
+                      Navigator.of(mc).pop();
+                    },
+                    child: Text(_dateKey(w)),
+                  );
+                },
               ),
             ),
           ],
@@ -175,7 +331,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
     final b = Budget(
       id: widget.budget?.id ?? newId(),
       categoryId: _categoryId,
-      period: 'month',
+      period: _period,
       periodKey: _periodKey,
       limitAmountMinor: limit,
       createdAt: widget.budget?.createdAt ?? now,
