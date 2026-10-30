@@ -5,7 +5,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../core/loan_calculator.dart';
-import '../../data/models/loan.dart';
+import 'loan_form_screen.dart';
 import '../../data/models/loan_payment.dart';
 import '../../state/finance_store.dart';
 
@@ -58,6 +58,37 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
       navigationBar: CupertinoNavigationBar(
         middle: Text(loan.title),
         backgroundColor: colors.bar,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Icon(CupertinoIcons.pencil, size: 18),
+              onPressed: () => Navigator.of(context).push(
+                CupertinoPageRoute(
+                  builder: (_) => LoanFormScreen(loan: loan),
+                  fullscreenDialog: true,
+                ),
+              ),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Icon(CupertinoIcons.delete, size: 18, color: CupertinoColors.destructiveRed),
+              onPressed: () async {
+                final ok = await showAppConfirm(
+                  context,
+                  title: 'Удалить кредит?',
+                  message: 'Действие нельзя отменить.',
+                  destructive: true,
+                  confirmLabel: 'Удалить',
+                );
+                if (!ok) return;
+                await store.deleteLoan(loan.id);
+                if (context.mounted) Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
       ),
       child: SafeArea(
         child: Center(

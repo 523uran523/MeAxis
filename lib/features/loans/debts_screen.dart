@@ -63,6 +63,12 @@ class DebtsScreen extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: AppCard(
+                          onTap: () => Navigator.of(context).push(
+                            CupertinoPageRoute(
+                              builder: (_) => DebtFormScreen(debt: d),
+                              fullscreenDialog: true,
+                            ),
+                          ),
                           child: Row(
                             children: [
                               Expanded(
