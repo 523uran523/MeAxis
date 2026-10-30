@@ -41,6 +41,7 @@ class GoalsScreen extends StatelessWidget {
                     child: EmptyState(
                       title: 'Нет целей',
                       message: 'Добавьте цель накопления',
+                      tip: 'Цель помогает откладывать деньги под задачу',
                       actions: [
                         PrimaryButton(
                           label: 'Создать',
@@ -75,52 +76,63 @@ class GoalsScreen extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(g.title,
-                                      style: TextStyle(
-                                          color: colors.label,
-                                          fontWeight: FontWeight.w600)),
+                                  Text(
+                                    g.title,
+                                    style: TextStyle(
+                                      color: colors.label,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                   Text(
                                     '${formatMoney(g.currentMinor)} / ${formatMoney(g.targetMinor)}',
                                     style: TextStyle(
-                                        color: colors.secondaryLabel,
-                                        fontSize: 12),
+                                      color: colors.secondaryLabel,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              Builder(builder: (_) {
-                                 final parts = <String>[];
-                                 if (g.accountId != null) {
-                                   final accs = store.accounts
-                                       .where((a) => a.id == g.accountId)
-                                       .toList();
-                                   if (accs.isNotEmpty) parts.add(accs.first.name);
-                                 }
-                                 if (g.note != null && g.note!.trim().isNotEmpty) {
-                                   parts.add(g.note!.trim());
-                                 }
-                                 if (parts.isEmpty) return const SizedBox.shrink();
-                                 return Padding(
-                                   padding: const EdgeInsets.only(bottom: 4),
-                                   child: Text(
-                                     parts.join(' · '),
-                                     style: TextStyle(
-                                         color: colors.secondaryLabel,
-                                         fontSize: 11),
-                                     maxLines: 2,
-                                     overflow: TextOverflow.ellipsis,
-                                   ),
-                                 );
-                               }),
-                               ProgressBar(value: g.progress),
+                              Builder(
+                                builder: (_) {
+                                  final parts = <String>[];
+                                  if (g.accountId != null) {
+                                    final accs = store.accounts
+                                        .where((a) => a.id == g.accountId)
+                                        .toList();
+                                    if (accs.isNotEmpty)
+                                      parts.add(accs.first.name);
+                                  }
+                                  if (g.note != null &&
+                                      g.note!.trim().isNotEmpty) {
+                                    parts.add(g.note!.trim());
+                                  }
+                                  if (parts.isEmpty)
+                                    return const SizedBox.shrink();
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Text(
+                                      parts.join(' · '),
+                                      style: TextStyle(
+                                        color: colors.secondaryLabel,
+                                        fontSize: 11,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                },
+                              ),
+                              ProgressBar(value: g.progress),
                               if (g.monthlyContributionMinor > 0) ...[
                                 Padding(
                                   padding: const EdgeInsets.only(top: 6),
                                   child: Text(
                                     'Взнос в месяц: ${formatMoney(g.monthlyContributionMinor)}',
                                     style: TextStyle(
-                                        color: colors.secondaryLabel,
-                                        fontSize: 12),
+                                      color: colors.secondaryLabel,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
                                 if (!g.isDone)
@@ -129,8 +141,9 @@ class GoalsScreen extends StatelessWidget {
                                     child: Text(
                                       'Прогноз: ${_forecastMonths(g)} мес.',
                                       style: TextStyle(
-                                          color: colors.secondaryLabel,
-                                          fontSize: 11),
+                                        color: colors.secondaryLabel,
+                                        fontSize: 11,
+                                      ),
                                     ),
                                   ),
                               ],
@@ -151,5 +164,6 @@ int _forecastMonths(Goal g) {
   final remaining = g.targetMinor - g.currentMinor;
   if (remaining <= 0) return 0;
   if (g.monthlyContributionMinor <= 0) return 0;
-  return (remaining + g.monthlyContributionMinor - 1) ~/ g.monthlyContributionMinor;
+  return (remaining + g.monthlyContributionMinor - 1) ~/
+      g.monthlyContributionMinor;
 }

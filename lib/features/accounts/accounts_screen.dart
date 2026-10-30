@@ -35,6 +35,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
             child: EmptyState(
               title: 'Нет счетов',
               message: 'Добавьте первый счёт для учета денег',
+              tip: 'Счёт хранит баланс и участвует в операциях',
               actions: [
                 PrimaryButton(
                   label: 'Добавить счёт',

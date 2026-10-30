@@ -41,6 +41,7 @@ class DebtsScreen extends StatelessWidget {
                     child: EmptyState(
                       title: 'Нет долгов',
                       message: 'Добавьте «я должен» или «мне должны»',
+                      tip: 'Долг учитывает частичные погашения',
                       actions: [
                         PrimaryButton(
                           label: 'Создать',
@@ -73,40 +74,49 @@ class DebtsScreen extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(d.title,
-                                        style: TextStyle(
-                                            color: colors.label,
-                                            fontWeight: FontWeight.w600)),
+                                    Text(
+                                      d.title,
+                                      style: TextStyle(
+                                        color: colors.label,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                     Text(
                                       '${d.counterparty} · ${isIOwe ? "я должен" : "мне должны"}',
                                       style: TextStyle(
-                                          color: colors.secondaryLabel,
-                                          fontSize: 12),
+                                        color: colors.secondaryLabel,
+                                        fontSize: 12,
+                                      ),
                                     ),
-                                    Builder(builder: (ctx) {
-                                      final parts = <String>[];
-                                      if (d.accountId != null) {
-                                        final accs = store.accounts
-                                            .where((a) => a.id == d.accountId)
-                                            .toList();
-                                        if (accs.isNotEmpty) parts.add(accs.first.name);
-                                      }
-                                      if (d.note != null && d.note!.trim().isNotEmpty) {
-                                        parts.add(d.note!.trim());
-                                      }
-                                      if (parts.isEmpty) return const SizedBox.shrink();
-                                      return Text(
-                                        parts.join(' · '),
-                                        style: TextStyle(
+                                    Builder(
+                                      builder: (ctx) {
+                                        final parts = <String>[];
+                                        if (d.accountId != null) {
+                                          final accs = store.accounts
+                                              .where((a) => a.id == d.accountId)
+                                              .toList();
+                                          if (accs.isNotEmpty)
+                                            parts.add(accs.first.name);
+                                        }
+                                        if (d.note != null &&
+                                            d.note!.trim().isNotEmpty) {
+                                          parts.add(d.note!.trim());
+                                        }
+                                        if (parts.isEmpty)
+                                          return const SizedBox.shrink();
+                                        return Text(
+                                          parts.join(' · '),
+                                          style: TextStyle(
                                             color: colors.secondaryLabel,
-                                            fontSize: 11),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      );
-                                    }),
+                                            fontSize: 11,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        );
+                                      },
+                                    ),
                                   ],
                                 ),
                               ),
@@ -121,13 +131,18 @@ class DebtsScreen extends StatelessWidget {
                               if (!d.isClosed)
                                 CupertinoButton(
                                   padding: EdgeInsets.zero,
-                                  child: const Icon(CupertinoIcons.money_dollar,
-                                      size: 18),
+                                  child: const Icon(
+                                    CupertinoIcons.money_dollar,
+                                    size: 18,
+                                  ),
                                   onPressed: () => _payDebt(context, store, d),
                                 ),
                               if (d.isClosed)
-                                Icon(CupertinoIcons.check_mark_circled,
-                                    color: colors.green, size: 18),
+                                Icon(
+                                  CupertinoIcons.check_mark_circled,
+                                  color: colors.green,
+                                  size: 18,
+                                ),
                             ],
                           ),
                         ),
@@ -142,7 +157,10 @@ class DebtsScreen extends StatelessWidget {
 }
 
 Future<void> _payDebt(
-    BuildContext context, FinanceStore store, Debt debt) async {
+  BuildContext context,
+  FinanceStore store,
+  Debt debt,
+) async {
   final controller = TextEditingController();
   final text = await showCupertinoDialog<String>(
     context: context,
@@ -172,7 +190,10 @@ Future<void> _payDebt(
   if (amount <= 0) return;
   await store.payDebt(debt, amount);
   if (context.mounted) {
-    await showAppAlert(context,
-        title: 'Готово', message: 'Долг уменьшен на ${formatMoney(amount)}');
+    await showAppAlert(
+      context,
+      title: 'Готово',
+      message: 'Долг уменьшен на ${formatMoney(amount)}',
+    );
   }
 }

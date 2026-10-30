@@ -44,8 +44,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           if (y != null && m != null && d != null) {
             final date = DateTime(y, m, d);
             if (date.year == y && date.month == m && date.day == d) {
-              final monday = DateTime(date.year, date.month, date.day)
-                  .subtract(Duration(days: date.weekday - DateTime.monday));
+              final monday = DateTime(
+                date.year,
+                date.month,
+                date.day,
+              ).subtract(Duration(days: date.weekday - DateTime.monday));
               final weekEnd = monday.add(const Duration(days: 7));
               final monthStart = DateTime(_month.year, _month.month, 1);
               final monthEnd = DateTime(_month.year, _month.month + 1, 1);
@@ -97,6 +100,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 child: EmptyState(
                   title: 'Нет бюджетов',
                   message: 'Добавьте лимит на месяц',
+                  tip: 'Бюджет поможет не превышать расходы за период',
                   actions: [
                     PrimaryButton(
                       label: 'Создать бюджет',

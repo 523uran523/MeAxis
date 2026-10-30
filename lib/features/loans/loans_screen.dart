@@ -42,6 +42,7 @@ class LoansScreen extends StatelessWidget {
                     child: EmptyState(
                       title: 'Нет кредитов',
                       message: 'Добавьте кредит или ипотеку',
+                      tip: 'Кредит рассчитает график платежей',
                       actions: [
                         PrimaryButton(
                           label: 'Создать',
@@ -67,39 +68,45 @@ class LoansScreen extends StatelessWidget {
                         startDate: l.startDate,
                         type: l.loanType,
                       );
-                      final monthly = sched.isNotEmpty ? sched.first.paymentMinor : 0;
+                      final monthly = sched.isNotEmpty
+                          ? sched.first.paymentMinor
+                          : 0;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: AppCard(
                           onTap: () => Navigator.of(context).push(
                             CupertinoPageRoute(
-                              builder: (_) =>
-                                  LoanDetailScreen(loanId: l.id),
+                              builder: (_) => LoanDetailScreen(loanId: l.id),
                             ),
                           ),
                           child: Row(
                             children: [
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(l.title,
-                                        style: TextStyle(
-                                            color: colors.label,
-                                            fontWeight: FontWeight.w600)),
+                                    Text(
+                                      l.title,
+                                      style: TextStyle(
+                                        color: colors.label,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                     Text(
                                       'Остаток: ${formatMoney(l.remainingMinor)}  платёж: ${formatMoney(monthly)}',
                                       style: TextStyle(
-                                          color: colors.secondaryLabel,
-                                          fontSize: 12),
+                                        color: colors.secondaryLabel,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                               if (l.isClosed)
-                                Icon(CupertinoIcons.check_mark_circled,
-                                    color: colors.green),
+                                Icon(
+                                  CupertinoIcons.check_mark_circled,
+                                  color: colors.green,
+                                ),
                             ],
                           ),
                         ),

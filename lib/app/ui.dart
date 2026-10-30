@@ -100,42 +100,46 @@ class PrimaryButton extends StatelessWidget {
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         pressedOpacity: 0.82,
-      onPressed: active ? onPressed : null,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
-        decoration: BoxDecoration(
-          color: active ? colors.accent : colors.cardElevated,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(
-                icon,
-                size: 19,
-                color: active ? const Color(0xFFFFFFFF) : colors.tertiaryLabel,
+        onPressed: active ? onPressed : null,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
+          decoration: BoxDecoration(
+            color: active ? colors.accent : colors.cardElevated,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 19,
+                  color: active
+                      ? const Color(0xFFFFFFFF)
+                      : colors.tertiaryLabel,
+                ),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
+                  color: active
+                      ? const Color(0xFFFFFFFF)
+                      : colors.tertiaryLabel,
+                ),
               ),
-              const SizedBox(width: 8),
             ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.2,
-                color:
-                    active ? const Color(0xFFFFFFFF) : colors.tertiaryLabel,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
     );
   }
 }
+
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,
@@ -160,30 +164,30 @@ class SecondaryButton extends StatelessWidget {
         pressedOpacity: 0.7,
         onPressed: onPressed,
         child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
-        decoration: BoxDecoration(
-          color: colors.cardElevated,
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 18, color: colors.accent),
-              const SizedBox(width: 7),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: colors.accent,
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
+          decoration: BoxDecoration(
+            color: colors.cardElevated,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 18, color: colors.accent),
+                const SizedBox(width: 7),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: colors.accent,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -236,12 +240,7 @@ class ProgressBar extends StatelessWidget {
 }
 
 class Pill extends StatelessWidget {
-  const Pill(
-    this.label, {
-    super.key,
-    this.color,
-    this.icon,
-  });
+  const Pill(this.label, {super.key, this.color, this.icon});
 
   final String label;
   final Color? color;
@@ -281,11 +280,7 @@ class Pill extends StatelessWidget {
 }
 
 class Hairline extends StatelessWidget {
-  const Hairline({
-    super.key,
-    this.indent = 0,
-    this.color,
-  });
+  const Hairline({super.key, this.indent = 0, this.color});
 
   final double indent;
   final Color? color;
@@ -294,10 +289,7 @@ class Hairline extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(left: indent),
-      child: Container(
-        height: 0.5,
-        color: color ?? context.colors.separator,
-      ),
+      child: Container(height: 0.5, color: color ?? context.colors.separator),
     );
   }
 }
@@ -326,51 +318,48 @@ class StatTile extends StatelessWidget {
     return Semantics(
       label: '$label, $value${unit == null ? '' : ' $unit'}',
       child: AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 15),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 15, color: accent),
-            const SizedBox(height: 10),
-          ],
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 25,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.6,
-              color: colors.label,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          if (unit != null) ...[
-            const SizedBox(height: 1),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 15, color: accent),
+              const SizedBox(height: 10),
+            ],
             Text(
-              unit!,
+              value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.5,
-                color: colors.secondaryLabel,
+                fontSize: 25,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.6,
+                color: colors.label,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            if (unit != null) ...[
+              const SizedBox(height: 1),
+              Text(
+                unit!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12.5, color: colors.secondaryLabel),
+              ),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: colors.tertiaryLabel,
               ),
             ),
           ],
-          const SizedBox(height: 6),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: colors.tertiaryLabel,
-            ),
-          ),
-        ],
-      ),
+        ),
       ),
     );
   }
@@ -425,12 +414,14 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.art,
     this.actions = const [],
+    this.tip,
   });
 
   final String title;
   final String message;
   final Widget? art;
   final List<Widget> actions;
+  final String? tip;
 
   @override
   Widget build(BuildContext context) {
@@ -441,10 +432,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (art != null) ...[
-            art!,
-            const SizedBox(height: 28),
-          ],
+          if (art != null) ...[art!, const SizedBox(height: 28)],
           Semantics(
             header: true,
             label: title,
@@ -472,10 +460,22 @@ class EmptyState extends StatelessWidget {
               ),
             ),
           ),
-          if (actions.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            ...actions,
+          if (tip != null && tip!.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Semantics(
+              label: tip!,
+              child: Text(
+                tip!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.3,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ),
           ],
+          if (actions.isNotEmpty) ...[const SizedBox(height: 24), ...actions],
         ],
       ),
     );

@@ -80,6 +80,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                   title: 'Нет регулярных платежей',
                   message:
                       'Добавьте зарплату, подписки, кредиты или коммунальные',
+                  tip: 'Регулярные платежи будут создавать операции автоматически',
                   actions: [
                     PrimaryButton(
                       label: 'Создать',
@@ -99,8 +100,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                     child: CupertinoSearchTextField(
                       controller: _search,
-                      onChanged: (v) =>
-                    setState(() => _query = v),
+                      onChanged: (v) => setState(() => _query = v),
                     ),
                   ),
                   Padding(
@@ -122,17 +122,23 @@ class _RecurringScreenState extends State<RecurringScreen> {
                       children: const {
                         0: Padding(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 8),
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
                           child: Text('Все'),
                         ),
                         1: Padding(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 8),
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
                           child: Text('Доход'),
                         ),
                         2: Padding(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 8),
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
                           child: Text('Расход'),
                         ),
                       },
@@ -153,7 +159,9 @@ class _RecurringScreenState extends State<RecurringScreen> {
                             itemBuilder: (context, i) {
                               final p = filtered[i];
                               final acc = store.accountById(p.accountId);
-                              final cat = store.categoryById(p.categoryId ?? '');
+                              final cat = store.categoryById(
+                                p.categoryId ?? '',
+                              );
                               final color = p.type == TransactionType.income
                                   ? colors.green
                                   : colors.red;
@@ -164,11 +172,12 @@ class _RecurringScreenState extends State<RecurringScreen> {
                                   direction: DismissDirection.endToStart,
                                   background: Container(
                                     alignment: Alignment.centerRight,
-                                    padding:
-                                        const EdgeInsets.only(right: 20),
+                                    padding: const EdgeInsets.only(right: 20),
                                     color: colors.red,
-                                    child: const Icon(CupertinoIcons.delete,
-                                        color: Color(0xFFFFFFFF)),
+                                    child: const Icon(
+                                      CupertinoIcons.delete,
+                                      color: Color(0xFFFFFFFF),
+                                    ),
                                   ),
                                   confirmDismiss: (_) async {
                                     return await showAppConfirm(
@@ -195,32 +204,37 @@ class _RecurringScreenState extends State<RecurringScreen> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Text(p.title,
-                                                  style: TextStyle(
-                                                      color: colors.label,
-                                                      fontWeight:
-                                                          FontWeight.w600)),
+                                              Text(
+                                                p.title,
+                                                style: TextStyle(
+                                                  color: colors.label,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
                                               const SizedBox(height: 2),
                                               Text(
                                                 '${p.frequency.label} · ${cat?.name ?? ''} · ${acc?.name ?? ''}',
                                                 style: TextStyle(
-                                                    color: colors
-                                                        .secondaryLabel,
-                                                    fontSize: 12),
+                                                  color: colors.secondaryLabel,
+                                                  fontSize: 12,
+                                                ),
                                               ),
                                               const SizedBox(height: 2),
                                               Text(
                                                 'Следующее: ${formatFullDate(p.nextDueDate)}',
                                                 style: TextStyle(
-                                                    color: colors
-                                                        .tertiaryLabel,
-                                                    fontSize: 12),
+                                                  color: colors.tertiaryLabel,
+                                                  fontSize: 12,
+                                                ),
                                               ),
                                               if (!p.isActive)
-                                                Text('Отключён',
-                                                    style: TextStyle(
-                                                        color: colors.red,
-                                                        fontSize: 12)),
+                                                Text(
+                                                  'Отключён',
+                                                  style: TextStyle(
+                                                    color: colors.red,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
                                             ],
                                           ),
                                         ),
@@ -233,20 +247,22 @@ class _RecurringScreenState extends State<RecurringScreen> {
                                         ),
                                         CupertinoButton(
                                           padding: const EdgeInsets.only(
-                                              left: 8),
+                                            left: 8,
+                                          ),
                                           onPressed: () async {
                                             await store.payRecurring(p.id);
                                             if (context.mounted) {
-                                              await showAppAlert(context,
-                                                  title: 'Готово',
-                                                  message:
-                                                      'Платёж отмечен как выполненный');
+                                              await showAppAlert(
+                                                context,
+                                                title: 'Готово',
+                                                message: 'Платёж отмечен как выполненный',
+                                              );
                                             }
                                           },
                                           child: const Icon(
-                                              CupertinoIcons
-                                                  .checkmark_circle,
-                                              size: 20),
+                                            CupertinoIcons.checkmark_circle,
+                                            size: 20,
+                                          ),
                                         ),
                                       ],
                                     ),

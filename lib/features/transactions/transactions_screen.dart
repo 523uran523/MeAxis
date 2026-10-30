@@ -684,6 +684,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               child: EmptyState(
                 title: 'Нет операций',
                 message: 'Добавьте первую операцию',
+                tip: 'Операции фиксируют доходы и расходы по счетам',
                 actions: [
                   PrimaryButton(
                     label: 'Добавить операцию',
