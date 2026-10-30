@@ -20,6 +20,18 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
   late final TextEditingController _nameController;
   late CategoryType _type;
   late int _color;
+  late int _icon;
+
+  static const _icons = <IconData>[
+    CupertinoIcons.creditcard,
+    CupertinoIcons.house_alt,
+    CupertinoIcons.tag,
+    CupertinoIcons.money_dollar,
+    CupertinoIcons.calendar,
+    CupertinoIcons.chart_pie,
+    CupertinoIcons.compass,
+    CupertinoIcons.ellipsis_circle,
+  ];
 
   static const _colors = [
     0xFFFF3B30,
@@ -40,6 +52,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
     _nameController = TextEditingController(text: c?.name ?? '');
     _type = c?.type ?? CategoryType.expense;
     _color = c?.color ?? _colors.first;
+    _icon = c?.icon ?? 0xf616;
   }
 
   @override
@@ -54,9 +67,9 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.category == null
-            ? 'Новая категория'
-            : 'Редактировать'),
+        middle: Text(
+          widget.category == null ? 'Новая категория' : 'Редактировать',
+        ),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -69,13 +82,18 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
             if (widget.category != null)
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: Text(widget.category!.isArchived ? 'Восстановить' : 'Архивировать', style: const TextStyle(color: CupertinoColors.destructiveRed)),
+                child: Text(
+                  widget.category!.isArchived ? 'Восстановить' : 'Архивировать',
+                  style: const TextStyle(color: CupertinoColors.destructiveRed),
+                ),
                 onPressed: () async {
                   final store = context.read<FinanceStore>();
                   final archiving = !widget.category!.isArchived;
                   final ok = await showAppConfirm(
                     context,
-                    title: archiving ? 'Архивировать категорию?' : 'Восстановить категорию?',
+                    title: archiving
+                        ? 'Архивировать категорию?'
+                        : 'Восстановить категорию?',
                     message: archiving
                         ? 'Она скроется из списков, но останется в истории.'
                         : 'Категория снова появится в списках.',
@@ -103,7 +121,10 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
               child: CupertinoTextField(
                 controller: _nameController,
                 placeholder: 'Название',
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 decoration: const BoxDecoration(),
               ),
             ),
@@ -116,11 +137,13 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                 },
                 children: const {
                   CategoryType.expense: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      child: Text('Расход')),
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Text('Расход'),
+                  ),
                   CategoryType.income: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      child: Text('Доход')),
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Text('Доход'),
+                  ),
                 },
               ),
             ),
@@ -130,24 +153,52 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
               spacing: 10,
               runSpacing: 10,
               children: _colors
-                  .map((c) => GestureDetector(
-                        onTap: () => setState(() => _color = c),
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: Color(c),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: _color == c
-                                  ? colors.label
-                                  : colors.separator,
-                              width: 2,
-                            ),
+                  .map(
+                    (c) => GestureDetector(
+                      onTap: () => setState(() => _color = c),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Color(c),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _color == c
+                                ? colors.label
+                                : colors.separator,
+                            width: 2,
                           ),
                         ),
-                      ))
+                      ),
+                    ),
+                  )
                   .toList(),
+            ),
+            const SizedBox(height: 12),
+            SectionLabel('Иконка'),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: _icons.map((ic) {
+                return GestureDetector(
+                  onTap: () => setState(() => _icon = ic.codePoint),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.card,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: _icon == ic.codePoint
+                            ? colors.label
+                            : colors.separator,
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(ic, size: 20, color: colors.label),
+                  ),
+                );
+              }).toList(),
             ),
           ],
         ),
@@ -168,6 +219,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
       name: name,
       type: _type,
       color: _color,
+      icon: _icon,
       isDefault: widget.category?.isDefault ?? false,
       isArchived: widget.category?.isArchived ?? false,
       createdAt: widget.category?.createdAt ?? now,

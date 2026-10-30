@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../data/models/account.dart';
+import '../data/models/category.dart';
 import '../data/models/transaction.dart';
 
 class BackupService {
@@ -45,23 +47,35 @@ class BackupService {
   }
 
   static Future<bool> saveTransactionsCsv(
-      List<FinanceTransaction> transactions) async {
+    List<FinanceTransaction> transactions, {
+    List<Account> accounts = const [],
+    List<Category> categories = const [],
+  }) async {
+    Account? accountById(String id) {
+      for (final a in accounts) {
+        if (a.id == id) return a;
+      }
+      return null;
+    }
+
+    Category? categoryById(String id) {
+      for (final c in categories) {
+        if (c.id == id) return c;
+      }
+      return null;
+    }
+
     final rows = <List<dynamic>>[
-      [
-        'Дата',
-        'Тип',
-        'Сумма',
-        'Счёт',
-        'Категория',
-        'Заметка',
-      ],
+      ['Дата', 'Тип', 'Сумма', 'Счёт', 'Категория', 'Заметка'],
       for (final t in transactions)
         [
           DateFormat('yyyy-MM-dd HH:mm').format(t.date),
           t.type.name,
           (t.amountMinor / 100.0).toStringAsFixed(2),
-          t.accountId,
-          t.categoryId ?? '',
+          accountById(t.accountId)?.name ?? t.accountId,
+          t.categoryId == null
+              ? ''
+              : (categoryById(t.categoryId!)?.name ?? t.categoryId!),
           t.note ?? '',
         ],
     ];

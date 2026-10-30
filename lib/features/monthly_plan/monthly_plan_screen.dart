@@ -46,8 +46,11 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     final summary = store.planSummary(store.selectedMonthKey);
 
     final now = DateTime.now();
-    final endOfMonth =
-        DateTime(year, month + 1, 1).subtract(const Duration(days: 1));
+    final endOfMonth = DateTime(
+      year,
+      month + 1,
+      1,
+    ).subtract(const Duration(days: 1));
     int daysLeft = endOfMonth.difference(now).inDays + 1;
     if (daysLeft < 1) daysLeft = 1;
     final canPerDay = BudgetCalculator.canSpendPerDay(
@@ -66,9 +69,13 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Свободно к трате',
-                style: TextStyle(
-                    color: colors.label, fontWeight: FontWeight.w600)),
+            Text(
+              'Свободно к трате',
+              style: TextStyle(
+                color: colors.label,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(
               formatMoney(summary.freeToSpend),
@@ -79,13 +86,25 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            _summaryRow('Ожидаемые доходы', summary.plannedIncome, colors.green),
+            _summaryRow(
+              'Ожидаемые доходы',
+              summary.plannedIncome,
+              colors.green,
+            ),
             _summaryRow('Обязательные', summary.mandatoryPlanned, colors.red),
-            _summaryRow('Лимиты категорий', summary.categoryPlanned, colors.orange),
+            _summaryRow(
+              'Лимиты категорий',
+              summary.categoryPlanned,
+              colors.orange,
+            ),
             _summaryRow('Накопления', summary.savingsPlanned, colors.accent),
             _summaryRow('Резервы', summary.reservePlanned, colors.purple),
             const SizedBox(height: 8),
-            _summaryRow('Осталось потратить', summary.remainingToSpend, colors.label),
+            _summaryRow(
+              'Осталось потратить',
+              summary.remainingToSpend,
+              colors.label,
+            ),
             _summaryRow('Можно в день', canPerDay, colors.accent),
             if (summary.overspent > 0)
               Text(
@@ -125,9 +144,24 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     ];
 
     final right = <Widget>[
-      _section('Ожидаемые доходы', itemsByKind['income'] ?? const [], store, colors),
-      _section('Обязательные платежи', itemsByKind['mandatory'] ?? const [], store, colors),
-      _section('Лимиты по категориям', itemsByKind['categoryLimit'] ?? const [], store, colors),
+      _section(
+        'Ожидаемые доходы',
+        itemsByKind['income'] ?? const [],
+        store,
+        colors,
+      ),
+      _section(
+        'Обязательные платежи',
+        itemsByKind['mandatory'] ?? const [],
+        store,
+        colors,
+      ),
+      _section(
+        'Лимиты по категориям',
+        itemsByKind['categoryLimit'] ?? const [],
+        store,
+        colors,
+      ),
       _section('Накопления', itemsByKind['saving'] ?? const [], store, colors),
       _section('Резервы', itemsByKind['reserve'] ?? const [], store, colors),
       const SizedBox(height: 12),
@@ -135,16 +169,37 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
       AppCard(
         child: Column(
           children: [
-            _rowFact('Доходы', summary.plannedIncome, summary.factIncome, colors),
-            _rowFact('Обязательные', summary.mandatoryPlanned, summary.mandatoryFact, colors),
-            _rowFact('Категории', summary.categoryPlanned, summary.categoryFact, colors),
-            _rowFact('Накопления', summary.savingsPlanned, summary.savingsFact, colors),
+            _rowFact(
+              'Доходы',
+              summary.plannedIncome,
+              summary.factIncome,
+              colors,
+            ),
+            _rowFact(
+              'Обязательные',
+              summary.mandatoryPlanned,
+              summary.mandatoryFact,
+              colors,
+            ),
+            _rowFact(
+              'Категории',
+              summary.categoryPlanned,
+              summary.categoryFact,
+              colors,
+            ),
+            _rowFact(
+              'Накопления',
+              summary.savingsPlanned,
+              summary.savingsFact,
+              colors,
+            ),
           ],
         ),
       ),
     ];
 
-    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final landscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
@@ -154,7 +209,8 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           child: const Icon(CupertinoIcons.chevron_left),
-          onPressed: () => _changeMonth(store, context.read<SettingsController>(), -1),
+          onPressed: () =>
+              _changeMonth(store, context.read<SettingsController>(), -1),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -170,7 +226,8 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
               child: const Icon(CupertinoIcons.add),
               onPressed: () => Navigator.of(context).push(
                 CupertinoPageRoute(
-                  builder: (_) => PlanItemFormScreen(monthKey: store.selectedMonthKey),
+                  builder: (_) =>
+                      PlanItemFormScreen(monthKey: store.selectedMonthKey),
                   fullscreenDialog: true,
                 ),
               ),
@@ -182,8 +239,20 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         child: landscape
             ? Row(
                 children: [
-                  Expanded(flex: 4, child: ListView(padding: const EdgeInsets.all(16), children: left)),
-                  Expanded(flex: 6, child: ListView(padding: const EdgeInsets.all(16), children: right)),
+                  Expanded(
+                    flex: 4,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: left,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 6,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: right,
+                    ),
+                  ),
                 ],
               )
             : Center(
@@ -200,18 +269,28 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
   }
 
   // helpers same as before
-  Widget _section(String title, List<PlanItem> items, FinanceStore store, AppColors colors) {
+  Widget _section(
+    String title,
+    List<PlanItem> items,
+    FinanceStore store,
+    AppColors colors,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionLabel(title),
         if (items.isEmpty)
           AppCard(
-            child: Text('Нет строк', style: TextStyle(color: colors.secondaryLabel)),
+            child: Text(
+              'Нет строк',
+              style: TextStyle(color: colors.secondaryLabel),
+            ),
           )
         else
           ...items.map((i) {
-            final cat = i.categoryId == null ? null : store.categoryById(i.categoryId!);
+            final cat = i.categoryId == null
+                ? null
+                : store.categoryById(i.categoryId!);
             final remain = i.plannedMinor - (i.actualMinor ?? 0);
             final over = remain < 0;
             return Padding(
@@ -219,7 +298,10 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
               child: AppCard(
                 onTap: () => Navigator.of(context).push(
                   CupertinoPageRoute(
-                    builder: (_) => PlanItemFormScreen(monthKey: store.selectedMonthKey, item: i),
+                    builder: (_) => PlanItemFormScreen(
+                      monthKey: store.selectedMonthKey,
+                      item: i,
+                    ),
                     fullscreenDialog: true,
                   ),
                 ),
@@ -229,18 +311,49 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(i.title ?? cat?.name ?? i.kind,
-                              style: TextStyle(color: colors.label, fontWeight: FontWeight.w600)),
+                          Text(
+                            i.title ?? cat?.name ?? i.kind,
+                            style: TextStyle(
+                              color: colors.label,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           Text(
                             'План: ${formatMoney(i.plannedMinor)} · Факт: ${formatMoney(i.actualMinor ?? 0)}',
-                            style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
+                            style: TextStyle(
+                              color: colors.secondaryLabel,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     Text(
                       formatMoney(remain.abs()),
-                      style: TextStyle(color: over ? colors.red : colors.green, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        color: over ? colors.red : colors.green,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      child: Icon(
+                        CupertinoIcons.trash,
+                        size: 16,
+                        color: colors.secondaryLabel,
+                      ),
+                      onPressed: () async {
+                        final ok = await showAppConfirm(
+                          context,
+                          title: 'Удалить строку плана?',
+                          message: 'Строка плана будет удалена.',
+                          destructive: true,
+                          confirmLabel: 'Удалить',
+                        );
+                        if (!ok) return;
+                        await store.deletePlanItem(i.id);
+                      },
                     ),
                   ],
                 ),
@@ -259,7 +372,10 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label),
-          Text(formatMoney(value), style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          Text(
+            formatMoney(value),
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -273,12 +389,18 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
       child: Row(
         children: [
           Expanded(child: Text(label)),
-          Text('${formatMoney(planned)} → ${formatMoney(fact)}',
-              style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+          Text(
+            '${formatMoney(planned)} → ${formatMoney(fact)}',
+            style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
+          ),
           const SizedBox(width: 8),
           Text(
             formatMoney(remain.abs()),
-            style: TextStyle(color: over ? colors.red : colors.green, fontWeight: FontWeight.w700, fontSize: 13),
+            style: TextStyle(
+              color: over ? colors.red : colors.green,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
           ),
         ],
       ),
@@ -303,7 +425,11 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
             onPressed: () async {
               await store.rolloverRemaining();
               if (context.mounted) {
-                await showAppAlert(context, title: 'Готово', message: 'Остаток перенесён в следующий месяц');
+                await showAppAlert(
+                  context,
+                  title: 'Готово',
+                  message: 'Остаток перенесён в следующий месяц',
+                );
               }
             },
           ),
@@ -313,10 +439,14 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
   }
 
   Future<void> _fillAverageLimits(
-      BuildContext context, FinanceStore store) async {
+    BuildContext context,
+    FinanceStore store,
+  ) async {
     final averages = store.averageExpenseByCategory(monthsBack: 6);
     final existing = store.planItems
-        .where((item) => item.kind == 'categoryLimit' && item.categoryId != null)
+        .where(
+          (item) => item.kind == 'categoryLimit' && item.categoryId != null,
+        )
         .map((item) => item.categoryId!)
         .toSet();
     int added = 0;
@@ -326,16 +456,18 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
       if (existing.contains(entry.key)) continue;
       final cat = store.categoryById(entry.key);
       if (cat == null) continue;
-      await store.addPlanItem(PlanItem(
-        id: newId(),
-        monthKey: store.selectedMonthKey,
-        kind: 'categoryLimit',
-        categoryId: entry.key,
-        title: cat.name,
-        plannedMinor: entry.value,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ));
+      await store.addPlanItem(
+        PlanItem(
+          id: newId(),
+          monthKey: store.selectedMonthKey,
+          kind: 'categoryLimit',
+          categoryId: entry.key,
+          title: cat.name,
+          plannedMinor: entry.value,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
       added++;
     }
     if (context.mounted) {
@@ -354,7 +486,8 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     final ok = await showAppConfirm(
       context,
       title: 'Закрыть месяц?',
-      message: 'Свободно: ${formatMoney(summary.freeToSpend)}, '
+      message:
+          'Свободно: ${formatMoney(summary.freeToSpend)}, '
           'остаток: ${formatMoney(summary.remainingToSpend)}. '
           'Остаток будет перенесён в следующий месяц.',
     );
@@ -413,7 +546,11 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     }
   }
 
-  void _changeMonth(FinanceStore store, SettingsController settings, int delta) {
+  void _changeMonth(
+    FinanceStore store,
+    SettingsController settings,
+    int delta,
+  ) {
     final parts = store.selectedMonthKey.split('-');
     var y = int.parse(parts[0]);
     var m = int.parse(parts[1]) + delta;

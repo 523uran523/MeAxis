@@ -18,6 +18,7 @@ class AccountsScreen extends StatefulWidget {
 
 class _AccountsScreenState extends State<AccountsScreen> {
   String? _selectedId;
+  bool _showArchive = false;
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +29,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
     if (store.accounts.isEmpty) {
       return CupertinoPageScaffold(
         backgroundColor: colors.background,
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Счета'),
-        ),
+        navigationBar: const CupertinoNavigationBar(middle: Text('Счета')),
         child: SafeArea(
           child: Center(
             child: EmptyState(
@@ -59,58 +58,101 @@ class _AccountsScreenState extends State<AccountsScreen> {
     }
     final selected = store.accounts.firstWhere((a) => a.id == _selectedId);
 
+    final archivedCount = store.accounts.where((a) => a.isArchived).length;
+    final visibleAccounts = _showArchive
+        ? store.accounts
+        : store.activeAccounts;
+
     Widget list() {
-      return ListView.builder(
+      return ListView(
         padding: const EdgeInsets.all(16),
-        itemCount: store.accounts.length,
-        itemBuilder: (context, i) {
-          final a = store.accounts[i];
-          final isSelected = a.id == _selectedId;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: AppCard(
-              onTap: () {
-                if (wide) {
-                  setState(() => _selectedId = a.id);
-                } else {
-                  Navigator.of(context).push(
-                    CupertinoPageRoute(
-                      builder: (_) => AccountFormScreen(account: a),
-                      fullscreenDialog: true,
-                    ),
-                  );
-                }
-              },
-              child: Container(
-                decoration: isSelected && wide
-                    ? BoxDecoration(
-                        color: colors.accent.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(12),
-                      )
-                    : null,
-                padding: const EdgeInsets.all(0),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(a.name)),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      child: const Icon(CupertinoIcons.checkmark_circle, size: 18),
-                      onPressed: () => _reconcile(context, store, a),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      formatMoney(a.balanceMinor, currency: a.currency),
-                      style: TextStyle(
-                        color: colors.label,
-                        fontWeight: FontWeight.w600,
+        children: [
+          for (final a in visibleAccounts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AppCard(
+                onTap: () {
+                  if (wide) {
+                    setState(() => _selectedId = a.id);
+                  } else {
+                    Navigator.of(context).push(
+                      CupertinoPageRoute(
+                        builder: (_) => AccountFormScreen(account: a),
+                        fullscreenDialog: true,
                       ),
-                    ),
-                  ],
+                    );
+                  }
+                },
+                child: Container(
+                  decoration: a.id == _selectedId && wide
+                      ? BoxDecoration(
+                          color: colors.accent.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(12),
+                        )
+                      : null,
+                  padding: const EdgeInsets.all(0),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _accountIcon(a.icon),
+                        size: 18,
+                        color: Color(a.color),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(a.name)),
+                      if (a.isArchived)
+                        Container(
+                          margin: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.separator,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'Архив',
+                            style: TextStyle(
+                              color: colors.secondaryLabel,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        child: const Icon(
+                          CupertinoIcons.checkmark_circle,
+                          size: 18,
+                        ),
+                        onPressed: () => _reconcile(context, store, a),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        formatMoney(a.balanceMinor, currency: a.currency),
+                        style: TextStyle(
+                          color: colors.label,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          );
-        },
+          if (archivedCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: CupertinoButton(
+                onPressed: () => setState(() => _showArchive = !_showArchive),
+                child: Text(
+                  _showArchive
+                      ? 'Скрыть архив'
+                      : 'Показать архив ($archivedCount)',
+                ),
+              ),
+            ),
+        ],
       );
     }
 
@@ -163,14 +205,8 @@ class _AccountsScreenState extends State<AccountsScreen> {
       child: SafeArea(
         child: Row(
           children: [
-            SizedBox(
-              width: 360,
-              child: list(),
-            ),
-            Container(
-              width: 0.5,
-              color: colors.separator,
-            ),
+            SizedBox(width: 360, child: list()),
+            Container(width: 0.5, color: colors.separator),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -189,8 +225,10 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     const SizedBox(height: 16),
                     StatCardLike(
                       title: 'Баланс',
-                      value: formatMoney(selected.balanceMinor,
-                          currency: selected.currency),
+                      value: formatMoney(
+                        selected.balanceMinor,
+                        currency: selected.currency,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     Row(
@@ -218,9 +256,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
 }
 
 Future<void> _reconcile(
-    BuildContext context, FinanceStore store, Account account) async {
+  BuildContext context,
+  FinanceStore store,
+  Account account,
+) async {
   final controller = TextEditingController(
-      text: (account.balanceMinor / 100.0).toStringAsFixed(2));
+    text: (account.balanceMinor / 100.0).toStringAsFixed(2),
+  );
   final actualText = await showCupertinoDialog<String>(
     context: context,
     builder: (dialogContext) => CupertinoAlertDialog(
@@ -238,8 +280,7 @@ Future<void> _reconcile(
         CupertinoDialogAction(
           isDefaultAction: true,
           child: const Text('Применить'),
-          onPressed: () =>
-              Navigator.of(dialogContext).pop(controller.text),
+          onPressed: () => Navigator.of(dialogContext).pop(controller.text),
         ),
       ],
     ),
@@ -286,9 +327,33 @@ class StatCardLike extends StatelessWidget {
         children: [
           Text(title, style: TextStyle(color: colors.secondaryLabel)),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
+  }
+}
+
+IconData _accountIcon(int code) {
+  switch (code) {
+    case 0xf8e3:
+      return CupertinoIcons.house_alt;
+    case 0xf48c:
+      return CupertinoIcons.tag;
+    case 0xf8e9:
+      return CupertinoIcons.money_dollar;
+    case 0xf5b0:
+      return CupertinoIcons.calendar;
+    case 0xf5c7:
+      return CupertinoIcons.chart_pie;
+    case 0xf8ca:
+      return CupertinoIcons.compass;
+    case 0xf647:
+      return CupertinoIcons.ellipsis_circle;
+    default:
+      return CupertinoIcons.creditcard;
   }
 }
