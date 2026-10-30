@@ -433,7 +433,8 @@ CupertinoListSection.insetGrouped(
                   title: const Text('Резервная копия (JSON)'),
                   onTap: () async {
                     try {
-                      final ok = await BackupService.saveJson(store.backupData());
+                      final data = await store.backupData();
+                      final ok = await BackupService.saveJson(data);
                       if (ok && context.mounted) {
                         await showAppAlert(context,
                             title: 'Сохранено', message: 'Резервная копия создана');
@@ -731,8 +732,9 @@ CupertinoListSection.insetGrouped(
                   title: const Text('Сделать автобэкап сейчас'),
                   trailing: const CupertinoListTileChevron(),
                   onTap: () async {
+                    final data = await store.backupData();
                     final path =
-                        await BackupService.saveAutoJson(store.backupData());
+                        await BackupService.saveAutoJson(data);
                     if (path != null) {
                       await settings.markAutoBackupNow();
                       if (context.mounted) {

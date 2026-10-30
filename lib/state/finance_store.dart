@@ -1458,7 +1458,13 @@ class FinanceStore extends ChangeNotifier {
     await load();
   }
 
-  Map<String, dynamic> backupData() => {
+  Future<Map<String, dynamic>> backupData() async {
+    final loanPaymentMaps = <Map<String, dynamic>>[];
+    for (final loan in loans) {
+      final payments = await loanPayments(loan.id);
+      loanPaymentMaps.addAll(payments.map((p) => p.toJson()));
+    }
+    return {
         'schemaVersion': 3,
         'app': 'finance',
         'exportedAt': DateTime.now().toIso8601String(),
@@ -1471,10 +1477,11 @@ class FinanceStore extends ChangeNotifier {
         'planItems': planItems.map((p) => p.toJson()).toList(),
         'members': members.map((m) => m.toJson()).toList(),
         'loans': loans.map((l) => l.toJson()).toList(),
-        'loanPayments': [], // populated by loanPayments() only when requested
+        'loanPayments': loanPaymentMaps,
         'debts': debts.map((d) => d.toJson()).toList(),
         'goals': goals.map((g) => g.toJson()).toList(),
       };
+  }
 
   Future<void> restoreFromBackup(Map<String, dynamic> data) async {
     final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
