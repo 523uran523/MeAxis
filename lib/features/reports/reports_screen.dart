@@ -10,17 +10,26 @@ import '../budgets/budgets_screen.dart';
 import '../licensing/premium_gate.dart';
 import '../reports/yearly_overview_screen.dart';
 
-class ReportsScreen extends StatelessWidget {
+class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
+
+  @override
+  State<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends State<ReportsScreen> {
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+
+  void _shift(int d) => setState(() => _month = DateTime(_month.year, _month.month + d));
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FinanceStore>();
     final colors = context.colors;
-    final now = DateTime.now();
+    final now = _month;
     final wide = MediaQuery.of(context).size.width >= 900;
 
-    final monthly = store.monthlyTotals(6);
+    final monthly = store.monthlyTotals(6, endMonth: _month);
     double maxVal = 1;
     for (final e in monthly) {
       if (e.value.income > maxVal) maxVal = e.value.income.toDouble();
@@ -223,11 +232,21 @@ class ReportsScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Отчёты'),
+        middle: Text('Отчёты · ${_month.month}.${_month.year}'),
         backgroundColor: colors.bar,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          child: const Icon(CupertinoIcons.chevron_left),
+          onPressed: () => _shift(-1),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Icon(CupertinoIcons.chevron_right),
+              onPressed: () => _shift(1),
+            ),
             CupertinoButton(
               padding: EdgeInsets.zero,
               child: const Text('Бюджеты'),

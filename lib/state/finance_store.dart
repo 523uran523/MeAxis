@@ -1610,8 +1610,8 @@ class FinanceStore extends ChangeNotifier {
   }
 
   List<MapEntry<DateTime, ({int income, int expense})>> monthlyTotals(
-      int monthsBack) {
-    final now = DateTime.now();
+      int monthsBack, {DateTime? endMonth}) {
+    final now = endMonth ?? DateTime.now();
     final result = <MapEntry<DateTime, ({int income, int expense})>>[];
     for (var i = monthsBack - 1; i >= 0; i--) {
       final d = DateTime(now.year, now.month - i, 1);
