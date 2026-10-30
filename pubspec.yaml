@@ -1,7 +1,7 @@
 name: meaxis
 description: "MeAxis — задачи, время и деньги в одном приложении."
 publish_to: 'none'
-version: 0.2.5+6
+version: 0.2.6+7
 
 environment:
   sdk: ^3.13.5
