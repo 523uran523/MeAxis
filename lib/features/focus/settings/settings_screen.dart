@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:workmanager/workmanager.dart';
@@ -5,6 +7,8 @@ import 'package:workmanager/workmanager.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/auto_backup_service.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:csv/csv.dart';
 import '../../../core/backup_service.dart';
 import '../../../core/dnd_service.dart';
 import '../../../core/exact_alarm_service.dart';
@@ -156,12 +160,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _exportCsv() async {
     setState(() => _busy = true);
     try {
-      if (!mounted) return;
-      await showAppAlert(
-        context,
-        title: 'Экспорт CSV',
-        message: 'Экспорт сессий доступен в разделе «Настройки» → «Данные».',
+      final store = context.read<FocusStore>();
+      final rows = <List<dynamic>>[
+        ['id', 'title', 'project', 'status', 'priority', 'deadline', 'duration_minutes', 'created_at'],
+        for (final t in store.tasks)
+          [
+            t.id,
+            t.title,
+            t.projectId ?? '',
+            t.status.name,
+            t.priority.name,
+            t.deadlineAt?.toIso8601String() ?? '',
+            t.durationMinutes ?? 0,
+            t.createdAt.toIso8601String(),
+          ],
+      ];
+      final bytes = Uint8List.fromList(utf8.encode(const CsvEncoder().convert(rows)));
+      final uri = await FilePicker.saveFile(
+        fileName: 'focus-tasks-${DateTime.now().toIso8601String().substring(0, 10)}.csv',
+        bytes: bytes,
+        mimeType: 'text/csv',
       );
+      if (mounted && uri != null) {
+        await showAppAlert(context, title: 'Готово', message: 'CSV сохранён');
+      }
+    } catch (e) {
+      if (mounted) await showAppAlert(context, title: 'Ошибка', message: e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
