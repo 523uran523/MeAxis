@@ -922,7 +922,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: _pickDeadline,
-                  child: const Text('РР·РјРµРЅРёС‚СЊ'),
+                  child: const Text('Изменить'),
                 ),
                 if (task.deadlineAt != null)
                   CupertinoButton(

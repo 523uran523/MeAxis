@@ -844,10 +844,10 @@ class _TasksScreenState extends State<TasksScreen> {
                                 ),
                                 confirmDismiss: (_) => showAppConfirm(
                                   context,
-                                  title: '������� ������?',
-                                  message: '��������� � ����� ����� �������.',
+                                  title: 'Удалить задачу?',
+                                  message: 'Подзадачи и связи будут удалены.',
                                   destructive: true,
-                                  confirmLabel: '�������',
+                                  confirmLabel: 'Удалить',
                                 ),
                                 onDismissed: (_) {
                                   context.read<FocusStore>().deleteTask(task.id);
