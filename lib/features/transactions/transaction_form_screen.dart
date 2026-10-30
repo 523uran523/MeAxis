@@ -25,6 +25,7 @@ class TransactionFormScreen extends StatefulWidget {
 class _TransactionFormScreenState extends State<TransactionFormScreen> {
   late final TextEditingController _amountController;
   late final TextEditingController _noteController;
+  late final TextEditingController _tagsController;
   late TransactionType _type;
   late DateTime _date;
   String? _accountId;
@@ -40,6 +41,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     _amountController = TextEditingController(
         text: t == null ? '' : (t.amountMinor / 100.0).toStringAsFixed(2));
     _noteController = TextEditingController(text: t?.note ?? '');
+    _tagsController = TextEditingController(text: t == null ? '' : t.tags.join(', '));
     _type = t?.type ?? TransactionType.expense;
     _date = t?.date ?? DateTime.now();
     _accountId = t?.accountId;
@@ -53,6 +55,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
   void dispose() {
     _amountController.dispose();
     _noteController.dispose();
+    _tagsController.dispose();
     super.dispose();
   }
 
@@ -207,6 +210,15 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                   child: CupertinoTextField(
                     controller: _noteController,
                     placeholder: 'Заметка',
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    decoration: const BoxDecoration(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AppCard(
+                  child: CupertinoTextField(
+                    controller: _tagsController,
+                    placeholder: 'Теги через запятую',
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                     decoration: const BoxDecoration(),
                   ),
@@ -530,6 +542,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       return;
     }
     final now = DateTime.now();
+    final tags = _tagsController.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
     final tx = FinanceTransaction(
       id: widget.transaction?.id ?? newId(),
       type: _type,
@@ -543,7 +556,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
           ? null
           : _noteController.text.trim(),
       receiptPath: _receiptPath,
-      tags: const [],
+      tags: tags.isEmpty ? (widget.transaction?.tags ?? const []) : tags,
       createdAt: widget.transaction?.createdAt ?? now,
       updatedAt: now,
     );
