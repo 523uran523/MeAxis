@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../core/backup_service.dart';
 import '../../data/models/transaction.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
@@ -264,6 +265,39 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 context,
                 (_) => const YearlyOverviewScreen(),
               ),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Text('Экспорт CSV (месяц)'),
+              onPressed: () async {
+                final filtered = store.transactions
+                    .where((t) =>
+                        t.date.year == _month.year &&
+                        t.date.month == _month.month)
+                    .toList();
+                try {
+                  final ok = await BackupService.saveTransactionsCsv(
+                    filtered,
+                    accounts: store.accounts,
+                    categories: store.categories,
+                  );
+                  if (ok && context.mounted) {
+                    await showAppAlert(
+                      context,
+                      title: 'Сохранено',
+                      message: 'CSV файл создан',
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    await showAppAlert(
+                      context,
+                      title: 'Ошибка',
+                      message: e.toString(),
+                    );
+                  }
+                }
+              },
             ),
           ],
         ),
