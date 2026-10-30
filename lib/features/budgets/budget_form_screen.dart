@@ -20,7 +20,7 @@ class BudgetFormScreen extends StatefulWidget {
 class _BudgetFormScreenState extends State<BudgetFormScreen> {
   late final TextEditingController _limitController;
   String? _categoryId; // null = overall
-  late final String _periodKey;
+  late String _periodKey;
 
   @override
   void initState() {
