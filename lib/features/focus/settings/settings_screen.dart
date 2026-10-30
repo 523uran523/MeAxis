@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../data/models/task.dart';
 import '../../../app/ui.dart';
 import '../../../core/auto_backup_service.dart';
 import 'package:file_picker/file_picker.dart';
@@ -186,6 +188,125 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } catch (e) {
       if (mounted) await showAppAlert(context, title: 'Ошибка', message: e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _importCsv() async {
+    setState(() => _busy = true);
+    try {
+      final result = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['csv'],
+        dialogTitle: 'Импорт задач',
+      );
+      if (result == null) return;
+
+      final bytes = await result.readAsBytes();
+      final text = utf8.decode(bytes, allowMalformed: true);
+      var rows = const CsvDecoder().convert(text);
+      if (rows.isNotEmpty && rows.first.length <= 1) {
+        rows = const CsvDecoder(fieldDelimiter: ';').convert(text);
+      }
+      if (rows.isEmpty) {
+        if (mounted) {
+          await showAppAlert(
+            context,
+            title: 'Импорт CSV',
+            message: 'Нечего импортировать',
+          );
+        }
+        return;
+      }
+
+      final first = rows.first
+          .map((e) => e.toString().toLowerCase().trim())
+          .toList();
+      final hasHeader = first.any(
+        (h) => h.contains('title') || h.contains('id'),
+      );
+
+      int titleIndex;
+      int priorityIndex;
+      int deadlineIndex;
+      int dataStart;
+
+      if (hasHeader) {
+        int findColumn(String name, int fallback) {
+          final i = first.indexWhere((h) => h == name || h.contains(name));
+          return i >= 0 ? i : fallback;
+        }
+
+        titleIndex = findColumn('title', 1);
+        priorityIndex = findColumn('priority', 4);
+        deadlineIndex = findColumn('deadline', 5);
+        dataStart = 1;
+      } else {
+        titleIndex = 0;
+        priorityIndex = -1;
+        deadlineIndex = -1;
+        dataStart = 0;
+      }
+
+      final store = context.read<FocusStore>();
+      int count = 0;
+      for (var i = dataStart; i < rows.length; i++) {
+        final row = rows[i];
+        if (row.isEmpty || row.every((e) => e.toString().trim().isEmpty)) {
+          continue;
+        }
+
+        String title = '';
+        if (titleIndex >= 0 && titleIndex < row.length) {
+          title = row[titleIndex].toString().trim();
+        }
+        if (title.isEmpty) continue;
+
+        TaskPriority priority = TaskPriority.medium;
+        if (priorityIndex >= 0 && priorityIndex < row.length) {
+          final raw = row[priorityIndex].toString().trim().toLowerCase();
+          priority = TaskPriority.values.firstWhere(
+            (p) => p.name == raw,
+            orElse: () => TaskPriority.medium,
+          );
+        }
+
+        DateTime? deadline;
+        if (deadlineIndex >= 0 && deadlineIndex < row.length) {
+          final raw = row[deadlineIndex].toString().trim();
+          if (raw.isNotEmpty) {
+            deadline = DateTime.tryParse(raw);
+          }
+        }
+
+        await store.createTask(
+          title: title,
+          priority: priority,
+          deadlineAt: deadline,
+        );
+        count++;
+      }
+
+      if (mounted) {
+        if (count == 0) {
+          await showAppAlert(
+            context,
+            title: 'Импорт CSV',
+            message: 'Нечего импортировать',
+          );
+        } else {
+          await showAppAlert(
+            context,
+            title: 'Импорт CSV',
+            message: 'Импортировано $count',
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -505,6 +626,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         icon: CupertinoIcons.table,
                         label: 'Экспорт CSV',
                         onTap: _exportCsv,
+                      ),
+                      Hairline(indent: 0),
+                      _ActionTile(
+                        icon: CupertinoIcons.table,
+                        label: 'Импорт CSV',
+                        onTap: _importCsv,
                       ),
                       Hairline(indent: 0),
                       _ActionTile(
