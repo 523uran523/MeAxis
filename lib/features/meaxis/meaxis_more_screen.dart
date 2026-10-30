@@ -5,35 +5,25 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/licensing/license_service.dart';
 import '../../state/settings_controller.dart';
-import '../categories/categories_screen.dart';
 import '../focus/history/history_screen.dart';
-import '../focus/inbox/inbox_screen.dart';
 import '../focus/management/management_screen.dart';
 import '../focus/review/review_screen.dart';
 import '../focus/settings/settings_screen.dart' as focus_settings;
 import '../focus/stats/stats_screen.dart';
-import '../goals/goals_screen.dart';
-import '../loans/debts_screen.dart';
-import '../loans/loans_screen.dart';
 import '../licensing/license_screen.dart';
 import '../licensing/legal_screen.dart';
 import '../licensing/paywall_screen.dart';
-import '../members/members_screen.dart';
-import '../recurring/recurring_screen.dart';
 import '../settings/settings_screen.dart' as app_settings;
-import '../focus/tasks/tasks_screen.dart';
-import 'financial_tasks_screen.dart';
-import 'unified_goals_screen.dart';
 import 'unified_search_screen.dart';
-import 'finance_calendar_screen.dart';
 
 class MeAxisMoreScreen extends StatelessWidget {
   const MeAxisMoreScreen({super.key});
 
   void _push(BuildContext context, Widget screen) {
-    Navigator.of(context, rootNavigator: true).push(
-      CupertinoPageRoute(builder: (_) => screen),
-    );
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(CupertinoPageRoute(builder: (_) => screen));
   }
 
   @override
@@ -121,8 +111,8 @@ class MeAxisMoreScreen extends StatelessWidget {
                         license.isPremium
                             ? 'Premium'
                             : license.state == LicenseState.demo
-                                ? 'Демо · ${license.demoDaysLeft} дн.'
-                                : 'Активировать',
+                            ? 'Демо · ${license.demoDaysLeft} дн.'
+                            : 'Активировать',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -147,18 +137,6 @@ class MeAxisMoreScreen extends StatelessWidget {
                     title: 'Поиск',
                     subtitle: 'Задачи, операции и цели',
                     onTap: () => _push(context, const UnifiedSearchScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.tray,
-                    title: 'Инбокс',
-                    subtitle: 'Быстрый сбор задач',
-                    onTap: () => _push(context, const InboxScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.square_grid_2x2,
-                    title: 'Канбан-доска',
-                    subtitle: 'Задачи по статусам',
-                    onTap: () => _push(context, const TasksScreen()),
                   ),
                   if (advanced) ...[
                     _Tile(
@@ -190,7 +168,8 @@ class MeAxisMoreScreen extends StatelessWidget {
                     icon: CupertinoIcons.gear,
                     title: 'Настройки фокуса',
                     subtitle: 'Таймер и напоминания',
-                    onTap: () => _push(context, const focus_settings.SettingsScreen()),
+                    onTap: () =>
+                        _push(context, const focus_settings.SettingsScreen()),
                     last: true,
                   ),
                 ],
@@ -231,8 +210,7 @@ class MeAxisMoreScreen extends StatelessWidget {
                     icon: CupertinoIcons.doc_text,
                     title: 'Документы',
                     subtitle: 'Политика и соглашение',
-                    onTap: () =>
-                        _push(context, const LegalScreen()),
+                    onTap: () => _push(context, const LegalScreen()),
                     last: true,
                   ),
                 ],
@@ -251,12 +229,12 @@ class MeAxisMoreScreen extends StatelessWidget {
   }
 
   String _licenseSubtitle(LicenseService license) => switch (license.state) {
-        LicenseState.premium => 'Premium активен',
-        LicenseState.premiumExpired => 'Срок действия истёк',
-        LicenseState.demoExpired => 'Требуется активация',
-        LicenseState.demo =>
-          'Пробный период · осталось ${license.demoDaysLeft} дн.',
-      };
+    LicenseState.premium => 'Premium активен',
+    LicenseState.premiumExpired => 'Срок действия истёк',
+    LicenseState.demoExpired => 'Требуется активация',
+    LicenseState.demo =>
+      'Пробный период · осталось ${license.demoDaysLeft} дн.',
+  };
 
   void _showAbout(BuildContext context) {
     showCupertinoDialog<void>(
@@ -299,12 +277,12 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Column(
-        children: [
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            pressedOpacity: 0.65,
-            onPressed: onTap,
-              child: Padding(
+      children: [
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          pressedOpacity: 0.65,
+          onPressed: onTap,
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
@@ -314,15 +292,25 @@ class _Tile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+                      Text(
+                        title,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       Text(
                         subtitle,
-                        style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: colors.secondaryLabel,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Icon(CupertinoIcons.chevron_forward, size: 15, color: colors.tertiaryLabel),
+                Icon(
+                  CupertinoIcons.chevron_forward,
+                  size: 15,
+                  color: colors.tertiaryLabel,
+                ),
               ],
             ),
           ),
