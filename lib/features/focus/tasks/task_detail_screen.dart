@@ -26,6 +26,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   final _descriptionController = TextEditingController();
   final _subtaskController = TextEditingController();
   final _tagInputController = TextEditingController();
+  final _durationController = TextEditingController();
   Timer? _titleDebounce;
   Timer? _descriptionDebounce;
   List<String> _tagIds = [];
@@ -43,6 +44,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (task == null) return;
     _titleController.text = task.title;
     _descriptionController.text = task.description;
+    _durationController.text = task.durationMinutes?.toString() ?? '';
     _tagIds = await store.tagIdsForTask(task.id);
     if (mounted) setState(() => _loaded = true);
   }
@@ -55,6 +57,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     _descriptionController.dispose();
     _subtaskController.dispose();
     _tagInputController.dispose();
+    _durationController.dispose();
     super.dispose();
   }
 
@@ -140,6 +143,67 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     );
     if (result == null) return;
     await store.updateTask(task.copyWith(deadlineAt: result));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleAllDay(bool v) async {
+    final store = context.read<FocusStore>();
+    final task = store.taskById(widget.taskId);
+    if (task == null) return;
+    await store.updateTask(task.copyWith(allDay: v));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _togglePinned(bool v) async {
+    final store = context.read<FocusStore>();
+    final task = store.taskById(widget.taskId);
+    if (task == null) return;
+    await store.updateTask(task.copyWith(pinned: v));
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _editDuration() async {
+    final store = context.read<FocusStore>();
+    final task = store.taskById(widget.taskId);
+    if (task == null) return;
+    _durationController.text = task.durationMinutes?.toString() ?? '';
+    final result = await showCupertinoDialog<String?>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Длительность (мин)'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: CupertinoTextField(
+            controller: _durationController,
+            placeholder: 'Минуты',
+            keyboardType: TextInputType.number,
+          ),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Отмена'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(dialogContext).pop(_durationController.text.trim()),
+            child: const Text('Сохранить'),
+          ),
+        ],
+      ),
+    );
+    if (result == null) return; // cancel
+    final store2 = context.read<FocusStore>();
+    final task2 = store2.taskById(widget.taskId);
+    if (task2 == null) return;
+    int? value;
+    if (result.isEmpty) {
+      value = null;
+    } else {
+      value = int.tryParse(result);
+      if (value == null) return;
+    }
+    await store2.updateTask(task2.copyWith(durationMinutes: value));
     if (mounted) setState(() {});
   }
 
@@ -866,6 +930,48 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     onPressed: _clearDeadline,
                     child: const Text('Очистить'),
                   ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SectionLabel('Параметры'),
+          AppCard(
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Весь день'),
+                    CupertinoSwitch(
+                      value: task.allDay,
+                      onChanged: (v) => _toggleAllDay(v),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: _editDuration,
+                  child: Row(
+                    children: [
+                      const Text('Длительность'),
+                      const Spacer(),
+                      Text(task.durationMinutes == null ? 'Не задана' : '${task.durationMinutes} мин'),
+                      const SizedBox(width: 6),
+                      Icon(CupertinoIcons.chevron_forward, size: 16, color: colors.tertiaryLabel),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Закреплено'),
+                    CupertinoSwitch(
+                      value: task.pinned,
+                      onChanged: (v) => _togglePinned(v),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
