@@ -69,18 +69,21 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
             if (widget.category != null)
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text('Архивировать', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                child: Text(widget.category!.isArchived ? 'Восстановить' : 'Архивировать', style: const TextStyle(color: CupertinoColors.destructiveRed)),
                 onPressed: () async {
                   final store = context.read<FinanceStore>();
+                  final archiving = !widget.category!.isArchived;
                   final ok = await showAppConfirm(
                     context,
-                    title: 'Архивировать категорию?',
-                    message: 'Она скроется из списков, но останется в истории.',
-                    destructive: true,
-                    confirmLabel: 'Архивировать',
+                    title: archiving ? 'Архивировать категорию?' : 'Восстановить категорию?',
+                    message: archiving
+                        ? 'Она скроется из списков, но останется в истории.'
+                        : 'Категория снова появится в списках.',
+                    destructive: archiving,
+                    confirmLabel: archiving ? 'Архивировать' : 'Восстановить',
                   );
                   if (!ok) return;
-                  await store.archiveCategory(widget.category!.id, true);
+                  await store.archiveCategory(widget.category!.id, archiving);
                   if (mounted) Navigator.of(context).pop();
                 },
               ),

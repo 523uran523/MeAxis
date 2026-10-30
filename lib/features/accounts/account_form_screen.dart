@@ -23,6 +23,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
   late final TextEditingController _balanceController;
   late AccountType _type;
   late String _currency;
+  bool _archived = false;
 
   @override
   void initState() {
@@ -33,6 +34,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
         text: a == null ? '' : (a.balanceMinor / 100.0).toStringAsFixed(2));
     _type = a?.type ?? AccountType.cash;
     _currency = a?.currency ?? context.read<SettingsController>().defaultCurrency;
+    _archived = a?.isArchived ?? false;
   }
 
   @override
@@ -96,18 +98,20 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
             if (widget.account != null)
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text('Архивировать', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                child: Text(_archived ? 'Восстановить' : 'Архивировать', style: TextStyle(color: CupertinoColors.destructiveRed)),
                 onPressed: () async {
                   final store = context.read<FinanceStore>();
                   final ok = await showAppConfirm(
                     context,
-                    title: 'Архивировать счёт?',
-                    message: 'Он скроется из списков, но останется в истории.',
-                    destructive: true,
-                    confirmLabel: 'Архивировать',
+                    title: _archived ? 'Восстановить счёт?' : 'Архивировать счёт?',
+                    message: _archived
+                        ? 'Счёт вернётся в списки.'
+                        : 'Он скроется из списков, но останется в истории.',
+                    destructive: !_archived,
+                    confirmLabel: _archived ? 'Восстановить' : 'Архивировать',
                   );
                   if (!ok) return;
-                  await store.archiveAccount(widget.account!.id, true);
+                  await store.archiveAccount(widget.account!.id, !_archived);
                   if (mounted) Navigator.of(context).pop();
                 },
               ),

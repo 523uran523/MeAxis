@@ -507,6 +507,39 @@ CupertinoListSection.insetGrouped(
                     }
                   },
                 ),
+                if (store.canUndoTransactionDelete)
+                CupertinoListTile(
+                  title: const Text('Отменить удаление транзакции'),
+                  onTap: () async {
+                    await store.undoLastTransactionDelete();
+                    if (context.mounted) {
+                      setState(() => _syncTick++);
+                      await showAppAlert(context, title: 'Готово', message: 'Последняя транзакция восстановлена');
+                    }
+                  },
+                ),
+                if (store.canUndoDebtDelete)
+                CupertinoListTile(
+                  title: const Text('Отменить удаление долга'),
+                  onTap: () async {
+                    await store.undoLastDebtDelete();
+                    if (context.mounted) {
+                      setState(() => _syncTick++);
+                      await showAppAlert(context, title: 'Готово', message: 'Последний долг восстановлен');
+                    }
+                  },
+                ),
+                if (store.canUndoGoalDelete)
+                CupertinoListTile(
+                  title: const Text('Отменить удаление цели'),
+                  onTap: () async {
+                    await store.undoLastGoalDelete();
+                    if (context.mounted) {
+                      setState(() => _syncTick++);
+                      await showAppAlert(context, title: 'Готово', message: 'Последняя цель восстановлена');
+                    }
+                  },
+                ),
                 CupertinoListTile(
                   title: const Text('Экспорт операций (CSV)'),
                   onTap: () async {
