@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../core/loan_calculator.dart';
 import 'loan_form_screen.dart';
+import '../../data/models/loan.dart';
 import '../../data/models/loan_payment.dart';
 import '../../state/finance_store.dart';
 
@@ -249,13 +250,13 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
       amountMinor: actualAmount,
       principalMinor: principal,
       interestMinor: interest,
-      remainingMinor: (loan.remainingMinor - principal).clamp(0, loan.remainingMinor),
+      remainingMinor: (loan.remainingMinor - principal).clamp(0, loan.remainingMinor).toInt(),
       createdAt: now,
     );
     await store.addLoanPayment(
       payment,
       loan.copyWith(
-        remainingMinor: (loan.remainingMinor - principal).clamp(0, loan.remainingMinor),
+        remainingMinor: (loan.remainingMinor - principal).clamp(0, loan.remainingMinor).toInt(),
         updatedAt: DateTime.now(),
       ),
     );

@@ -132,7 +132,7 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
       confirmLabel: 'Удалить',
     );
     if (!ok) return;
-    await repository.delete(goal.id);
+    await repository.softDelete(goal.id);
     await _load();
   }
 
@@ -196,7 +196,7 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
                         );
                         return ok;
                       },
-                      onDismissed: (_) => repository.delete(goal.id),
+                      onDismissed: (_) => repository.softDelete(goal.id),
                       child: GestureDetector(
                         onTap: () => _editGoal(goal),
                         child: AppCard(
