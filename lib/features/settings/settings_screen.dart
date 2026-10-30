@@ -1114,96 +1114,78 @@ class _SettingsScreenState extends State<SettingsScreen> {
     BuildContext context,
     SettingsController settings,
   ) async {
-    var temp = settings.themeMode;
-    await showCupertinoModalPopup<void>(
+    final result = await showCupertinoModalPopup<AppThemeMode>(
       context: context,
-      builder: (mc) => Container(
-        height: 260,
-        color: context.colors.card,
-        child: Column(
-          children: [
-            const SizedBox(height: 6),
-            Expanded(
-              child: CupertinoPicker(
-                itemExtent: 30,
-                scrollController: FixedExtentScrollController(
-                  initialItem: AppThemeMode.values.indexOf(temp),
-                ),
-                onSelectedItemChanged: (i) => temp = AppThemeMode.values[i],
-                children: AppThemeMode.values
-                    .map(
-                      (m) => Center(
-                        child: Text(
-                          m.label,
-                          style: const TextStyle(fontSize: 15),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Тема'),
+        actions: AppThemeMode.values.map((m) {
+          final selected = m == settings.themeMode;
+          return CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(ctx).pop(m),
+            isDefaultAction: selected,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (selected) ...[
+                  Icon(
+                    CupertinoIcons.checkmark,
+                    size: 16,
+                    color: context.colors.accent,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(m.label),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: CupertinoButton(
-                onPressed: () async {
-                  await settings.setThemeMode(temp);
-                  if (context.mounted) Navigator.of(mc).pop();
-                },
-                child: const Text('Готово'),
-              ),
-            ),
-          ],
+          );
+        }).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.of(ctx).pop(),
         ),
       ),
     );
+    if (result != null) await settings.setThemeMode(result);
   }
 
   Future<void> _pickInterfaceMode(
     BuildContext context,
     SettingsController settings,
   ) async {
-    var temp = settings.interfaceMode;
-    await showCupertinoModalPopup<void>(
+    final result = await showCupertinoModalPopup<AppInterfaceMode>(
       context: context,
-      builder: (mc) => Container(
-        height: 260,
-        color: context.colors.card,
-        child: Column(
-          children: [
-            const SizedBox(height: 6),
-            Expanded(
-              child: CupertinoPicker(
-                itemExtent: 30,
-                scrollController: FixedExtentScrollController(
-                  initialItem: AppInterfaceMode.values.indexOf(temp),
-                ),
-                onSelectedItemChanged: (i) => temp = AppInterfaceMode.values[i],
-                children: AppInterfaceMode.values
-                    .map(
-                      (m) => Center(
-                        child: Text(
-                          m.label,
-                          style: const TextStyle(fontSize: 15),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Интерфейс'),
+        actions: AppInterfaceMode.values.map((m) {
+          final selected = m == settings.interfaceMode;
+          return CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(ctx).pop(m),
+            isDefaultAction: selected,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (selected) ...[
+                  Icon(
+                    CupertinoIcons.checkmark,
+                    size: 16,
+                    color: context.colors.accent,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(m.label),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: CupertinoButton(
-                onPressed: () async {
-                  await settings.setInterfaceMode(temp);
-                  if (context.mounted) Navigator.of(mc).pop();
-                },
-                child: const Text('Готово'),
-              ),
-            ),
-          ],
+          );
+        }).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          child: const Text('Отмена'),
+          onPressed: () => Navigator.of(ctx).pop(),
         ),
       ),
     );
+    if (result != null) await settings.setInterfaceMode(result);
   }
 
   bool _sectionVisible(List<String> keywords) {
