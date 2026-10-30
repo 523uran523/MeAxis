@@ -107,3 +107,7 @@ adb logcat -d | Select-String "flutter|measis|Fatal|Exception" | Select-Object -
 
 ## 12. Режим работы
 Слияние считается завершённым ценностью. Пользователь просит "закрывать план" — т.е. делать все код-улучшения и до релиза (tests later, just close the main plan step-by-step), затем deploy packaging. Следующий конкретный high-value шаг, по моей оценке: а11y sweep, full repeats/endi UX, interface-mode wiring, лимит-гейтинг. Пользователь сказал: "делай что считаешь нужным", так что эволюционно closing linear.
+
+
+## Workflow note
+- Do not run flutter analyze or flutter test automatically; run tests only on explicit user request to save time.
