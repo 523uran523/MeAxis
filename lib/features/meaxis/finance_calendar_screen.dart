@@ -9,6 +9,8 @@ import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../focus/tasks/task_detail_screen.dart';
 import '../recurring/recurring_screen.dart';
+import '../loans/debts_screen.dart';
+import '../goals/goals_screen.dart';
 
 class FinanceCalendarScreen extends StatefulWidget {
   const FinanceCalendarScreen({super.key});
@@ -37,52 +39,101 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
     final events = <DateTime, List<_CalendarEvent>>{};
     for (final payment in finance.recurringPayments) {
       final day = _dayKey(payment.nextDueDate);
-      events.putIfAbsent(day, () => []).add(_CalendarEvent(
-            title: payment.title,
-            subtitle: '+${formatMoney(payment.amountMinor)}',
-            amountMinor: payment.amountMinor,
-            icon: CupertinoIcons.arrow_2_circlepath,
-            color: context.colors.orange,
-            isMoney: true,
-            recurringPaymentId: payment.id,
-          ));
+      events
+          .putIfAbsent(day, () => [])
+          .add(
+            _CalendarEvent(
+              title: payment.title,
+              subtitle: '+${formatMoney(payment.amountMinor)}',
+              amountMinor: payment.amountMinor,
+              icon: CupertinoIcons.arrow_2_circlepath,
+              color: context.colors.orange,
+              isMoney: true,
+              recurringPaymentId: payment.id,
+            ),
+          );
     }
     for (final task in focus.tasks) {
       final deadline = task.deadlineAt;
       if (deadline == null) continue;
       final day = _dayKey(deadline);
-      events.putIfAbsent(day, () => []).add(_CalendarEvent(
-            title: task.title,
-            subtitle: 'Задача',
-            amountMinor: 0,
-            icon: CupertinoIcons.checkmark_square,
-            color: context.colors.accent,
-            isMoney: false,
-            taskId: task.id,
-          ));
+      events
+          .putIfAbsent(day, () => [])
+          .add(
+            _CalendarEvent(
+              title: task.title,
+              subtitle: 'Задача',
+              amountMinor: 0,
+              icon: CupertinoIcons.checkmark_square,
+              color: context.colors.accent,
+              isMoney: false,
+              taskId: task.id,
+            ),
+          );
+    }
+
+    for (final debt in finance.debts) {
+      if (debt.remainingMinor <= 0 || debt.dueDate == null) continue;
+      final day = _dayKey(debt.dueDate!);
+      events
+          .putIfAbsent(day, () => [])
+          .add(
+            _CalendarEvent(
+              title: debt.title,
+              subtitle: formatMoney(debt.remainingMinor),
+              amountMinor: debt.remainingMinor,
+              icon: CupertinoIcons.money_dollar,
+              color: context.colors.red,
+              isMoney: true,
+              debtId: debt.id,
+            ),
+          );
+    }
+    for (final goal in finance.goals) {
+      if (goal.dueDate == null) continue;
+      final day = _dayKey(goal.dueDate!);
+      events
+          .putIfAbsent(day, () => [])
+          .add(
+            _CalendarEvent(
+              title: goal.title,
+              subtitle: 'Цель',
+              amountMinor: 0,
+              icon: CupertinoIcons.flag,
+              color: context.colors.accent,
+              isMoney: false,
+              goalId: goal.id,
+            ),
+          );
     }
 
     final firstWeekday = _firstWeekday(_month);
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
     final cells = <Widget>[];
     // leading empties
-    for (var i = 0; i < firstWeekday; i++) { cells.add(const SizedBox()); }
+    for (var i = 0; i < firstWeekday; i++) {
+      cells.add(const SizedBox());
+    }
     for (var d = 1; d <= daysInMonth; d++) {
       final day = DateTime(_month.year, _month.month, d);
       final key = _dayKey(day);
       final hasEvents = events.containsKey(key);
       final isToday = _isToday(day);
       final isSelected = _selectedDay == day;
-      cells.add(_DayCell(
-        day: d,
-        hasEvents: hasEvents,
-        isToday: isToday,
-        isSelected: isSelected,
-        onTap: () => setState(() => _selectedDay = day),
-      ));
+      cells.add(
+        _DayCell(
+          day: d,
+          hasEvents: hasEvents,
+          isToday: isToday,
+          isSelected: isSelected,
+          onTap: () => setState(() => _selectedDay = day),
+        ),
+      );
     }
     // fill trailing up to multiple of 7 (max 42)
-    while (cells.length < 42) { cells.add(const SizedBox()); }
+    while (cells.length < 42) {
+      cells.add(const SizedBox());
+    }
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
@@ -124,8 +175,10 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                 CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => _shiftMonth(1),
-                  child: Icon(CupertinoIcons.chevron_right,
-                      color: context.colors.label),
+                  child: Icon(
+                    CupertinoIcons.chevron_right,
+                    color: context.colors.label,
+                  ),
                 ),
               ],
             ),
@@ -133,15 +186,20 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
             // weekday headers
             Row(
               children: const ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']
-                  .map((s) => Expanded(
-                        child: Center(
-                          child: Text(s,
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: null,
-                                  fontWeight: FontWeight.w600)),
+                  .map(
+                    (s) => Expanded(
+                      child: Center(
+                        child: Text(
+                          s,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: null,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ))
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
             const SizedBox(height: 8),
@@ -164,10 +222,13 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
             else
               (_eventsForDay(_selectedDay!, events).isEmpty)
                   ? AppCard(
-                      child: Text('Нет событий',
-                          style: TextStyle(
-                              color: context.colors.secondaryLabel,
-                              fontSize: 13.5)),
+                      child: Text(
+                        'Нет событий',
+                        style: TextStyle(
+                          color: context.colors.secondaryLabel,
+                          fontSize: 13.5,
+                        ),
+                      ),
                     )
                   : Column(
                       children: [
@@ -178,13 +239,25 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                               Expanded(
                                 child: Text(
                                   'Событий: ${_eventsForDay(_selectedDay!, events).length}',
-                                  style: const TextStyle(fontWeight: FontWeight.w500),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
                               Text(
-                                formatMoney(_eventsForDay(_selectedDay!, events)
-                                    .fold<int>(0, (sum, e) => sum + e.amountMinor)),
-                                style: TextStyle(color: context.colors.orange, fontWeight: FontWeight.w600),
+                                formatMoney(
+                                  _eventsForDay(
+                                    _selectedDay!,
+                                    events,
+                                  ).fold<int>(
+                                    0,
+                                    (sum, e) => sum + e.amountMinor,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  color: context.colors.orange,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ],
                           ),
@@ -196,39 +269,68 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                             child: GestureDetector(
                               onTap: () {
                                 if (e.taskId != null) {
-                                  Navigator.of(context).push(CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: e.taskId!)));
+                                  Navigator.of(context).push(
+                                    CupertinoPageRoute(
+                                      builder: (_) =>
+                                          TaskDetailScreen(taskId: e.taskId!),
+                                    ),
+                                  );
                                 } else if (e.recurringPaymentId != null) {
-                                  Navigator.of(context).push(CupertinoPageRoute(builder: (_) => const RecurringScreen()));
+                                  Navigator.of(context).push(
+                                    CupertinoPageRoute(
+                                      builder: (_) => const RecurringScreen(),
+                                    ),
+                                  );
+                                } else if (e.debtId != null) {
+                                  Navigator.of(context).push(
+                                    CupertinoPageRoute(
+                                      builder: (_) => const DebtsScreen(),
+                                    ),
+                                  );
+                                } else if (e.goalId != null) {
+                                  Navigator.of(context).push(
+                                    CupertinoPageRoute(
+                                      builder: (_) => const GoalsScreen(),
+                                    ),
+                                  );
                                 }
                               },
                               child: AppCard(
-                              padding: const EdgeInsets.all(12),
-                              child: Row(
-                                children: [
-                                  Icon(e.icon, color: e.color, size: 20),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(e.title,
+                                padding: const EdgeInsets.all(12),
+                                child: Row(
+                                  children: [
+                                    Icon(e.icon, color: e.color, size: 20),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            e.title,
                                             style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w500)),
-                                        if (e.subtitle.isNotEmpty)
-                                          Text(e.subtitle,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          if (e.subtitle.isNotEmpty)
+                                            Text(
+                                              e.subtitle,
                                               style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: context.colors.secondaryLabel)),
-                                      ],
+                                                fontSize: 12,
+                                                color: context
+                                                    .colors
+                                                    .secondaryLabel,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
                       ],
                     ),
           ],
@@ -241,9 +343,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
 
   bool _isToday(DateTime day) {
     final now = DateTime.now();
-    return day.year == now.year &&
-        day.month == now.month &&
-        day.day == now.day;
+    return day.year == now.year && day.month == now.month && day.day == now.day;
   }
 
   int _firstWeekday(DateTime month) {
@@ -255,8 +355,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
   List<_CalendarEvent> _eventsForDay(
     DateTime day,
     Map<DateTime, List<_CalendarEvent>> events,
-  ) =>
-      events[_dayKey(day)] ?? const [];
+  ) => events[_dayKey(day)] ?? const [];
 
   void _shiftMonth(int delta) {
     setState(() {
@@ -337,6 +436,8 @@ class _CalendarEvent {
     this.amountMinor = 0,
     this.taskId,
     this.recurringPaymentId,
+    this.debtId,
+    this.goalId,
   });
   final String title;
   final String subtitle;
@@ -346,4 +447,6 @@ class _CalendarEvent {
   final int amountMinor;
   final String? taskId;
   final String? recurringPaymentId;
+  final String? debtId;
+  final String? goalId;
 }
