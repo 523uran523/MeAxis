@@ -148,6 +148,9 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
                 : widget.license.isLocked
                     ? LicenseScreen(service: widget.license, gate: true)
                     : const RootShell(),
+            builder: (context, child) => SafeArea(
+              child: child ?? const SizedBox.shrink(),
+            ),
           );
         },
       ),
