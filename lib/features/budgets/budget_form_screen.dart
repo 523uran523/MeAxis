@@ -101,8 +101,11 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Text('Период: $_periodKey',
-                style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: _pickPeriod,
+              child: Text('Период: $_periodKey', style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+            ),
           ],
         ),
       ),
@@ -123,6 +126,41 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
             style: TextStyle(
                 color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
                 fontSize: 13)),
+      ),
+    );
+  }
+
+  void _pickPeriod() {
+    final parts = _periodKey.split('-');
+    var year = int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? DateTime.now().year;
+    var month = int.tryParse(parts.length > 1 ? parts[1] : '') ?? DateTime.now().month;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (mc) => Container(
+        height: 300,
+        color: context.colors.card,
+        child: Column(
+          children: [
+            Expanded(
+              child: CupertinoPicker(
+                itemExtent: 32,
+                scrollController: FixedExtentScrollController(initialItem: month - 1),
+                onSelectedItemChanged: (i) => month = i + 1,
+                children: List.generate(12, (i) => Center(child: Text('${i + 1}'))),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: CupertinoButton(
+                onPressed: () {
+                  setState(() => _periodKey = '$year-${month.toString().padLeft(2, '0')}');
+                  Navigator.of(mc).pop();
+                },
+                child: const Text('Готово'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
