@@ -525,16 +525,6 @@ CupertinoListSection.insetGrouped(
                   },
                 ),
                 CupertinoListTile(
-                  title: const Text('Пересчитать балансы по операциям'),
-                  onTap: () async {
-                    await store.rebuildBalances();
-                    if (context.mounted) {
-                      await showAppAlert(context,
-                          title: 'Готово',
-                          message: 'Балансы пересчитаны');
-                    }
-                  },
-                ),
               ],
             ),
             if (_sectionVisible(['Синхронизация']))

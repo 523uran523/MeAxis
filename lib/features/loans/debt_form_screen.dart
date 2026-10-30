@@ -177,7 +177,9 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
       counterparty: _counterpartyController.text.trim(),
       type: _type,
       amountMinor: amount,
-      remainingMinor: amount,
+      remainingMinor: widget.debt == null
+          ? amount
+          : widget.debt!.remainingMinor.clamp(0, amount),
       dueDate: _dueDate,
       isClosed: widget.debt?.isClosed ?? false,
       createdAt: widget.debt?.createdAt ?? now,

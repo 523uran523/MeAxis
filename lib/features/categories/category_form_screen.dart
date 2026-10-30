@@ -166,7 +166,9 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
       type: _type,
       color: _color,
       isDefault: widget.category?.isDefault ?? false,
+      isArchived: widget.category?.isArchived ?? false,
       createdAt: widget.category?.createdAt ?? now,
+      updatedAt: now,
     );
     if (widget.category == null) {
       await store.addCategory(cat);
