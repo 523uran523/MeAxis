@@ -168,6 +168,44 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
     await _load();
   }
 
+  Future<void> _editFinancialTask(FinancialTask task) async {
+    if (task.isPaid) {
+      if (!mounted) return;
+      await showCupertinoDialog<void>(
+        context: context,
+        builder: (context) => CupertinoAlertDialog(
+          title: const Text('Нельзя редактировать оплаченную'),
+          actions: [
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Понятно'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    final result = await Navigator.of(context).push<_AddResult>(
+      CupertinoPageRoute(
+        builder: (_) => _AddFinancialTaskPage(initial: task),
+      ),
+    );
+    if (result == null || !mounted) return;
+    final now = DateTime.now();
+    await _ensureRepository();
+    await _repository!.save(
+      task.copyWith(
+        amountMinor: result.amountMinor,
+        accountId: result.accountId,
+        categoryId: result.categoryId,
+        taskId: result.taskId ?? task.taskId,
+        updatedAt: now,
+      ),
+    );
+    await _load();
+  }
+
   Future<void> _delete(FinancialTask task) async {
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
@@ -355,7 +393,17 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                                   ),
                                 ),
                               ),
-                              CupertinoButton(
+                                                            CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                onPressed: () => _editFinancialTask(task),
+                                child: Icon(
+                                  CupertinoIcons.pencil,
+                                  size: 19,
+                                  color: colors.accent,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+CupertinoButton(
                                 padding: EdgeInsets.zero,
                                 onPressed: () => _delete(task),
                                 child: Icon(
@@ -394,8 +442,8 @@ class _AddResult {
 }
 
 class _AddFinancialTaskPage extends StatefulWidget {
-  const _AddFinancialTaskPage();
-
+  const _AddFinancialTaskPage({this.initial});
+  final FinancialTask? initial;
   @override
   State<_AddFinancialTaskPage> createState() => _AddFinancialTaskPageState();
 }
@@ -415,12 +463,26 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
     super.initState();
     final focus = context.read<FocusStore>();
     final finance = context.read<FinanceStore>();
-    _selectedTaskId = focus.tasks.firstOrNull?.id;
-    _selectedAccountId = finance.activeAccounts.firstOrNull?.id;
-    _selectedCategoryId = finance.categories
-        .where((c) => c.type == CategoryType.expense)
-        .firstOrNull
-        ?.id;
+    final initial = widget.initial;
+    final expenseCategories =
+        finance.categories.where((c) => c.type == CategoryType.expense).toList();
+    if (initial == null) {
+      _selectedTaskId = focus.tasks.firstOrNull?.id;
+      _selectedAccountId = finance.activeAccounts.firstOrNull?.id;
+      _selectedCategoryId = expenseCategories.firstOrNull?.id;
+      _linkTask = true;
+      _createNewTask = false;
+    } else {
+      _selectedTaskId = initial.taskId ?? focus.tasks.firstOrNull?.id;
+      _selectedAccountId =
+          initial.accountId ?? finance.activeAccounts.firstOrNull?.id;
+      _selectedCategoryId =
+          initial.categoryId ?? expenseCategories.firstOrNull?.id;
+      _linkTask = initial.taskId != null;
+      _createNewTask = false;
+      _amountController.text =
+          (initial.amountMinor / 100.0).toStringAsFixed(2);
+    }
   }
 
   @override
@@ -476,7 +538,9 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Новая бюджетная задача'),
+        middle: Text(widget.initial == null
+            ? 'Бюджетная задача'
+            : 'Редактировать бюджет'),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _save,
