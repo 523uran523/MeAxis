@@ -573,6 +573,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       }
                     },
                   ),
+                  CupertinoListTile(
+                    title: const Text(
+                      'Очистить транзакции (оставить счета/категории)',
+                    ),
+                    onTap: () async {
+                      final ok = await showAppConfirm(
+                        context,
+                        title: 'Очистить транзакции?',
+                        message: 'Все операции будут удалены. Счета и категории останутся.',
+                        destructive: true,
+                        confirmLabel: 'Очистить',
+                      );
+                      if (!ok || !context.mounted) return;
+                      await store.clearTransactions();
+                      if (context.mounted) {
+                        setState(() => _syncTick++);
+                        await showAppAlert(
+                          context,
+                          title: 'Готово',
+                          message: 'Транзакции очищены',
+                        );
+                      }
+                    },
+                  ),
                   if (store.canUndoTransactionDelete)
                     CupertinoListTile(
                       title: const Text('Отменить удаление транзакции'),

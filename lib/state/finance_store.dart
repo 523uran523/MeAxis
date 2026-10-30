@@ -36,17 +36,17 @@ import '../data/repositories/transaction_repository.dart';
 
 class FinanceStore extends ChangeNotifier {
   FinanceStore(AppDatabase database, {this._syncRepository, this.settings})
-      : _db = database.database,
-        _accounts = AccountRepository(database.database),
-        _categories = CategoryRepository(database.database),
-        _transactions = TransactionRepository(database.database),
-        _budgets = BudgetRepository(database.database),
-        _recurring = RecurringRepository(database.database),
-        _members = MemberRepository(database.database),
-        _loans = LoanRepository(database.database),
-        _debts = DebtRepository(database.database),
-        _goals = GoalRepository(database.database),
-        _planItems = PlanItemRepository(database.database);
+    : _db = database.database,
+      _accounts = AccountRepository(database.database),
+      _categories = CategoryRepository(database.database),
+      _transactions = TransactionRepository(database.database),
+      _budgets = BudgetRepository(database.database),
+      _recurring = RecurringRepository(database.database),
+      _members = MemberRepository(database.database),
+      _loans = LoanRepository(database.database),
+      _debts = DebtRepository(database.database),
+      _goals = GoalRepository(database.database),
+      _planItems = PlanItemRepository(database.database);
 
   final Database _db;
   final SyncRepository? _syncRepository;
@@ -81,14 +81,17 @@ class FinanceStore extends ChangeNotifier {
   bool _loaded = false;
   bool get isLoaded => _loaded;
 
-  int get totalBalanceMinor =>
-      accounts.where((a) => !a.isArchived).fold(0, (s, a) => s + a.balanceMinor);
+  int get totalBalanceMinor => accounts
+      .where((a) => !a.isArchived)
+      .fold(0, (s, a) => s + a.balanceMinor);
 
   int totalBalanceInBaseMinor(Map<String, double> rates) => accounts
       .where((a) => !a.isArchived)
       .fold<int>(
         0,
-        (s, a) => s + convertMinorToBase(
+        (s, a) =>
+            s +
+            convertMinorToBase(
               amountMinor: a.balanceMinor,
               fromCurrency: a.currency,
               ratesToBase: rates,
@@ -99,11 +102,13 @@ class FinanceStore extends ChangeNotifier {
       accounts.where((a) => !a.isArchived).toList();
 
   List<RecurringPayment> get dueRecurringPayments => recurringPayments
-      .where((p) =>
-          p.isActive &&
-          !p.autoPost &&
-          p.remind &&
-          !p.nextDueDate.isAfter(DateTime.now()))
+      .where(
+        (p) =>
+            p.isActive &&
+            !p.autoPost &&
+            p.remind &&
+            !p.nextDueDate.isAfter(DateTime.now()),
+      )
       .toList();
 
   List<Category> categoriesByType(CategoryType type) =>
@@ -230,7 +235,9 @@ class FinanceStore extends ChangeNotifier {
   Future<void> archiveAccount(String id, bool archived) async {
     final acc = accountById(id);
     if (acc == null) return;
-    await updateAccount(acc.copyWith(isArchived: archived, updatedAt: DateTime.now()));
+    await updateAccount(
+      acc.copyWith(isArchived: archived, updatedAt: DateTime.now()),
+    );
   }
 
   // Categories
@@ -287,17 +294,15 @@ class FinanceStore extends ChangeNotifier {
       operation: 'upsert',
       payload: member.toJson(),
     );
-    members = members.map((m) => m.id == member.id ? member : m).toList(growable: false);
+    members = members
+        .map((m) => m.id == member.id ? member : m)
+        .toList(growable: false);
     notifyListeners();
   }
 
   Future<void> deleteMember(String id) async {
     await _members.delete(id);
-    await _enqueueSync(
-      entityType: 'member',
-      entityId: id,
-      operation: 'delete',
-    );
+    await _enqueueSync(entityType: 'member', entityId: id, operation: 'delete');
     members = members.where((m) => m.id != id).toList();
     notifyListeners();
   }
@@ -323,29 +328,42 @@ class FinanceStore extends ChangeNotifier {
     final effectiveTx = (tx.categoryId != null && tx.categoryId!.isNotEmpty)
         ? tx
         : _applyCategoryRules(tx);
-  // Apply balance effects
-  final acc = accountById(effectiveTx.accountId);
+    // Apply balance effects
+    final acc = accountById(effectiveTx.accountId);
     if (acc != null) {
       if (effectiveTx.type == TransactionType.income) {
-        await updateAccount(acc.copyWith(
+        await updateAccount(
+          acc.copyWith(
             balanceMinor: acc.balanceMinor + effectiveTx.amountMinor,
-            updatedAt: DateTime.now()));
+            updatedAt: DateTime.now(),
+          ),
+        );
       } else if (effectiveTx.type == TransactionType.expense) {
-        await updateAccount(acc.copyWith(
+        await updateAccount(
+          acc.copyWith(
             balanceMinor: acc.balanceMinor - effectiveTx.amountMinor,
-            updatedAt: DateTime.now()));
-      } else if (effectiveTx.type == TransactionType.transfer && effectiveTx.toAccountId != null) {
+            updatedAt: DateTime.now(),
+          ),
+        );
+      } else if (effectiveTx.type == TransactionType.transfer &&
+          effectiveTx.toAccountId != null) {
         final from = accountById(effectiveTx.accountId);
         final to = accountById(effectiveTx.toAccountId!);
         if (from != null) {
-          await updateAccount(from.copyWith(
+          await updateAccount(
+            from.copyWith(
               balanceMinor: from.balanceMinor - effectiveTx.amountMinor,
-              updatedAt: DateTime.now()));
+              updatedAt: DateTime.now(),
+            ),
+          );
         }
         if (to != null) {
-          await updateAccount(to.copyWith(
+          await updateAccount(
+            to.copyWith(
               balanceMinor: to.balanceMinor + effectiveTx.amountMinor,
-              updatedAt: DateTime.now()));
+              updatedAt: DateTime.now(),
+            ),
+          );
         }
       }
     }
@@ -367,28 +385,40 @@ class FinanceStore extends ChangeNotifier {
     final acc = accountById(tx.accountId);
     if (tx.type == TransactionType.income) {
       if (acc != null) {
-        await updateAccount(acc.copyWith(
+        await updateAccount(
+          acc.copyWith(
             balanceMinor: acc.balanceMinor - tx.amountMinor,
-            updatedAt: DateTime.now()));
+            updatedAt: DateTime.now(),
+          ),
+        );
       }
     } else if (tx.type == TransactionType.expense) {
       if (acc != null) {
-        await updateAccount(acc.copyWith(
+        await updateAccount(
+          acc.copyWith(
             balanceMinor: acc.balanceMinor + tx.amountMinor,
-            updatedAt: DateTime.now()));
+            updatedAt: DateTime.now(),
+          ),
+        );
       }
     } else if (tx.type == TransactionType.transfer && tx.toAccountId != null) {
       final from = accountById(tx.accountId);
       final to = accountById(tx.toAccountId!);
       if (from != null) {
-        await updateAccount(from.copyWith(
+        await updateAccount(
+          from.copyWith(
             balanceMinor: from.balanceMinor + tx.amountMinor,
-            updatedAt: DateTime.now()));
+            updatedAt: DateTime.now(),
+          ),
+        );
       }
       if (to != null) {
-        await updateAccount(to.copyWith(
+        await updateAccount(
+          to.copyWith(
             balanceMinor: to.balanceMinor - tx.amountMinor,
-            updatedAt: DateTime.now()));
+            updatedAt: DateTime.now(),
+          ),
+        );
       }
     }
   }
@@ -449,11 +479,7 @@ class FinanceStore extends ChangeNotifier {
 
   Future<void> deleteBudget(String id) async {
     await _budgets.delete(id);
-    await _enqueueSync(
-      entityType: 'budget',
-      entityId: id,
-      operation: 'delete',
-    );
+    await _enqueueSync(entityType: 'budget', entityId: id, operation: 'delete');
     budgets = budgets.where((b) => b.id != id).toList();
     notifyListeners();
   }
@@ -481,10 +507,11 @@ class FinanceStore extends ChangeNotifier {
       operation: 'upsert',
       payload: p.toJson(),
     );
-    recurringPayments = recurringPayments
-        .map((e) => e.id == p.id ? p : e)
-        .toList(growable: false)
-      ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+    recurringPayments =
+        recurringPayments
+            .map((e) => e.id == p.id ? p : e)
+            .toList(growable: false)
+          ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
     await ReminderService.schedulePaymentReminder(p);
     notifyListeners();
   }
@@ -526,7 +553,9 @@ class FinanceStore extends ChangeNotifier {
           await addTransaction(tx);
           current = current.copyWith(
             nextDueDate: shiftRecurringDate(
-                current.nextDueDate, current.frequency),
+              current.nextDueDate,
+              current.frequency,
+            ),
             updatedAt: now,
           );
           await _recurring.save(current);
@@ -592,25 +621,31 @@ class FinanceStore extends ChangeNotifier {
     // Automatically keep one reserve item for irregular expenses.
     if (reserveAnnualMinor != null && reserveAnnualMinor > 0) {
       final monthly = (reserveAnnualMinor / 12).round();
-      final existing = planItems.where((item) => item.kind == 'reserve').toList();
+      final existing = planItems
+          .where((item) => item.kind == 'reserve')
+          .toList();
       final now = DateTime.now();
       if (existing.isEmpty) {
-        await _planItems.save(PlanItem(
-          id: newId(),
-          monthKey: monthKey,
-          kind: 'reserve',
-          title: 'Резерв на нерегулярные расходы',
-          plannedMinor: monthly,
-          note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
-          createdAt: now,
-          updatedAt: now,
-        ));
+        await _planItems.save(
+          PlanItem(
+            id: newId(),
+            monthKey: monthKey,
+            kind: 'reserve',
+            title: 'Резерв на нерегулярные расходы',
+            plannedMinor: monthly,
+            note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
       } else {
-        await _planItems.save(existing.first.copyWith(
-          plannedMinor: monthly,
-          note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
-          updatedAt: now,
-        ));
+        await _planItems.save(
+          existing.first.copyWith(
+            plannedMinor: monthly,
+            note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
+            updatedAt: now,
+          ),
+        );
       }
       planItems = await _planItems.getForMonth(monthKey);
     }
@@ -624,15 +659,17 @@ class FinanceStore extends ChangeNotifier {
     for (final goal in goals) {
       if (goal.monthlyContributionMinor <= 0) continue;
       if (savingTitles.contains(goal.title)) continue;
-      await _planItems.save(PlanItem(
-        id: newId(),
-        monthKey: monthKey,
-        kind: 'saving',
-        title: goal.title,
-        plannedMinor: goal.monthlyContributionMinor,
-        createdAt: now,
-        updatedAt: now,
-      ));
+      await _planItems.save(
+        PlanItem(
+          id: newId(),
+          monthKey: monthKey,
+          kind: 'saving',
+          title: goal.title,
+          plannedMinor: goal.monthlyContributionMinor,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
       savingTitles.add(goal.title);
     }
     if (goals.any((g) => g.monthlyContributionMinor > 0)) {
@@ -690,7 +727,8 @@ class FinanceStore extends ChangeNotifier {
       }
     }
     return {
-      for (final entry in sums.entries) entry.key: (entry.value / monthsBack).round(),
+      for (final entry in sums.entries)
+        entry.key: (entry.value / monthsBack).round(),
     };
   }
 
@@ -700,24 +738,30 @@ class FinanceStore extends ChangeNotifier {
     final y = int.parse(monthParts[0]);
     final m = int.parse(monthParts[1]);
     final factIncome = transactions
-        .where((t) =>
-            t.type == TransactionType.income &&
-            t.date.year == y &&
-            t.date.month == m)
+        .where(
+          (t) =>
+              t.type == TransactionType.income &&
+              t.date.year == y &&
+              t.date.month == m,
+        )
         .fold<int>(0, (s, t) => s + t.amountMinor);
     final mandatoryFact = transactions
-        .where((t) =>
-            t.type == TransactionType.expense &&
-            t.date.year == y &&
-            t.date.month == m &&
-            (t.tags.contains('recurring')))
+        .where(
+          (t) =>
+              t.type == TransactionType.expense &&
+              t.date.year == y &&
+              t.date.month == m &&
+              (t.tags.contains('recurring')),
+        )
         .fold<int>(0, (s, t) => s + t.amountMinor);
     final categoryFact = transactions
-        .where((t) =>
-            t.type == TransactionType.expense &&
-            t.date.year == y &&
-            t.date.month == m &&
-            !t.tags.contains('recurring'))
+        .where(
+          (t) =>
+              t.type == TransactionType.expense &&
+              t.date.year == y &&
+              t.date.month == m &&
+              !t.tags.contains('recurring'),
+        )
         .fold<int>(0, (s, t) => s + t.amountMinor);
     final List<PlanItem> items = monthKey == selectedMonthKey
         ? planItems
@@ -745,19 +789,21 @@ class FinanceStore extends ChangeNotifier {
     final prevKey = '$py-${pm.toString().padLeft(2, '0')}';
     final prevItems = await _planItems.getForMonth(prevKey);
     for (final item in prevItems) {
-      await _planItems.save(PlanItem(
-        id: newId(),
-        monthKey: selectedMonthKey,
-        kind: item.kind,
-        categoryId: item.categoryId,
-        memberId: item.memberId,
-        plannedMinor: item.plannedMinor,
-        title: item.title,
-        note: item.note,
-        sortOrder: item.sortOrder,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ));
+      await _planItems.save(
+        PlanItem(
+          id: newId(),
+          monthKey: selectedMonthKey,
+          kind: item.kind,
+          categoryId: item.categoryId,
+          memberId: item.memberId,
+          plannedMinor: item.plannedMinor,
+          title: item.title,
+          note: item.note,
+          sortOrder: item.sortOrder,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
     }
     planItems = await _planItems.getForMonth(selectedMonthKey);
     notifyListeners();
@@ -777,15 +823,17 @@ class FinanceStore extends ChangeNotifier {
     }
     final nextKey = '$ny-${nm.toString().padLeft(2, '0')}';
     await loadPlanForMonth(nextKey);
-    await addPlanItem(PlanItem(
-      id: newId(),
-      monthKey: nextKey,
-      kind: 'income',
-      title: 'Перенос остатка',
-      plannedMinor: remaining,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    ));
+    await addPlanItem(
+      PlanItem(
+        id: newId(),
+        monthKey: nextKey,
+        kind: 'income',
+        title: 'Перенос остатка',
+        plannedMinor: remaining,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+    );
     await loadPlanForMonth(selectedMonthKey);
   }
 
@@ -810,17 +858,15 @@ class FinanceStore extends ChangeNotifier {
       operation: 'upsert',
       payload: loan.toJson(),
     );
-    loans = loans.map((l) => l.id == loan.id ? loan : l).toList(growable: false);
+    loans = loans
+        .map((l) => l.id == loan.id ? loan : l)
+        .toList(growable: false);
     notifyListeners();
   }
 
   Future<void> deleteLoan(String id) async {
     await _loans.delete(id);
-    await _enqueueSync(
-      entityType: 'loan',
-      entityId: id,
-      operation: 'delete',
-    );
+    await _enqueueSync(entityType: 'loan', entityId: id, operation: 'delete');
     loans = loans.where((l) => l.id != id).toList();
     notifyListeners();
   }
@@ -869,7 +915,9 @@ class FinanceStore extends ChangeNotifier {
       operation: 'upsert',
       payload: debt.toJson(),
     );
-    debts = debts.map((d) => d.id == debt.id ? debt : d).toList(growable: false);
+    debts = debts
+        .map((d) => d.id == debt.id ? debt : d)
+        .toList(growable: false);
     notifyListeners();
   }
 
@@ -897,16 +945,18 @@ class FinanceStore extends ChangeNotifier {
       }
     }
 
-    final updated = (debt.accountId == null && accountId != null
-            ? debt.copyWith(accountId: accountId)
-            : debt)
-        .copyWith(
-      remainingMinor: (debt.remainingMinor - amountMinor)
-          .clamp(0, debt.remainingMinor),
-      isClosed:
-          (debt.remainingMinor - amountMinor) <= 0,
-      updatedAt: now,
-    );
+    final updated =
+        (debt.accountId == null && accountId != null
+                ? debt.copyWith(accountId: accountId)
+                : debt)
+            .copyWith(
+              remainingMinor: (debt.remainingMinor - amountMinor).clamp(
+                0,
+                debt.remainingMinor,
+              ),
+              isClosed: (debt.remainingMinor - amountMinor) <= 0,
+              updatedAt: now,
+            );
     await updateDebt(updated);
   }
 
@@ -915,11 +965,7 @@ class FinanceStore extends ChangeNotifier {
     if (debt != null) _deletedDebts.add(debt);
     await ReminderService.cancelDebtReminder(id);
     await _debts.delete(id);
-    await _enqueueSync(
-      entityType: 'debt',
-      entityId: id,
-      operation: 'delete',
-    );
+    await _enqueueSync(entityType: 'debt', entityId: id, operation: 'delete');
     debts = debts.where((d) => d.id != id).toList();
     notifyListeners();
   }
@@ -945,7 +991,9 @@ class FinanceStore extends ChangeNotifier {
       operation: 'upsert',
       payload: goal.toJson(),
     );
-    goals = goals.map((g) => g.id == goal.id ? goal : g).toList(growable: false);
+    goals = goals
+        .map((g) => g.id == goal.id ? goal : g)
+        .toList(growable: false);
     notifyListeners();
   }
 
@@ -953,11 +1001,7 @@ class FinanceStore extends ChangeNotifier {
     final goal = goals.where((g) => g.id == id).cast<Goal?>().firstOrNull;
     if (goal != null) _deletedGoals.add(goal);
     await _goals.delete(id);
-    await _enqueueSync(
-      entityType: 'goal',
-      entityId: id,
-      operation: 'delete',
-    );
+    await _enqueueSync(entityType: 'goal', entityId: id, operation: 'delete');
     goals = goals.where((g) => g.id != id).toList();
     notifyListeners();
   }
@@ -981,8 +1025,7 @@ class FinanceStore extends ChangeNotifier {
     for (final a in accounts) {
       balances[a.id] = 0;
     }
-    final sorted = [...transactions]
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final sorted = [...transactions]..sort((a, b) => a.date.compareTo(b.date));
     for (final tx in sorted) {
       if (tx.type == TransactionType.income) {
         balances[tx.accountId] = (balances[tx.accountId] ?? 0) + tx.amountMinor;
@@ -998,12 +1041,19 @@ class FinanceStore extends ChangeNotifier {
     }
     for (final a in accounts) {
       await _accounts.save(
-          a.copyWith(balanceMinor: balances[a.id] ?? 0, updatedAt: DateTime.now()));
+        a.copyWith(
+          balanceMinor: balances[a.id] ?? 0,
+          updatedAt: DateTime.now(),
+        ),
+      );
     }
     accounts = accounts
-        .map((a) => a.copyWith(
+        .map(
+          (a) => a.copyWith(
             balanceMinor: balances[a.id] ?? a.balanceMinor,
-            updatedAt: DateTime.now()))
+            updatedAt: DateTime.now(),
+          ),
+        )
         .toList(growable: false);
     notifyListeners();
   }
@@ -1011,11 +1061,12 @@ class FinanceStore extends ChangeNotifier {
   Future<void> applyRemoteRows(List<Map<String, Object?>> rows) async {
     final groups = <String, List<Map<String, Object?>>>{};
     for (final row in rows) {
-      final key = (row['table'] ??
-              row['entity_type'] ??
-              row['entityType'] ??
-              row['entity'])
-          ?.toString();
+      final key =
+          (row['table'] ??
+                  row['entity_type'] ??
+                  row['entityType'] ??
+                  row['entity'])
+              ?.toString();
       if (key == null || key.isEmpty) continue;
       groups.putIfAbsent(key, () => <Map<String, Object?>>[]).add(row);
     }
@@ -1024,22 +1075,47 @@ class FinanceStore extends ChangeNotifier {
     final baseSnapshotRaw = await _syncRepository?.getState('base_snapshot');
     final baseGroups = <String, Map<String, Map<String, Object?>>>{};
     if (baseSnapshotRaw != null && baseSnapshotRaw.isNotEmpty) {
-      final baseData =
-          Map<String, dynamic>.from(jsonDecode(baseSnapshotRaw) as Map);
+      final baseData = Map<String, dynamic>.from(
+        jsonDecode(baseSnapshotRaw) as Map,
+      );
       _backupGroups(baseData, baseGroups);
     }
 
-    await _applyAccountRows(groups['accounts'] ?? const [], baseGroups['accounts']);
-    await _applyCategoryRows(groups['categories'] ?? const [], baseGroups['categories']);
-    await _applyBudgetRows(groups['budgets'] ?? const [], baseGroups['budgets']);
-    await _applyRecurringRows(groups['recurring_payments'] ?? const [], baseGroups['recurring_payments']);
-    await _applyMemberRows(groups['members'] ?? const [], baseGroups['members']);
-    await _applyPlanItemRows(groups['plan_items'] ?? const [], baseGroups['plan_items']);
+    await _applyAccountRows(
+      groups['accounts'] ?? const [],
+      baseGroups['accounts'],
+    );
+    await _applyCategoryRows(
+      groups['categories'] ?? const [],
+      baseGroups['categories'],
+    );
+    await _applyBudgetRows(
+      groups['budgets'] ?? const [],
+      baseGroups['budgets'],
+    );
+    await _applyRecurringRows(
+      groups['recurring_payments'] ?? const [],
+      baseGroups['recurring_payments'],
+    );
+    await _applyMemberRows(
+      groups['members'] ?? const [],
+      baseGroups['members'],
+    );
+    await _applyPlanItemRows(
+      groups['plan_items'] ?? const [],
+      baseGroups['plan_items'],
+    );
     await _applyLoanRows(groups['loans'] ?? const [], baseGroups['loans']);
-    await _applyLoanPaymentRows(groups['loan_payments'] ?? const [], baseGroups['loan_payments']);
+    await _applyLoanPaymentRows(
+      groups['loan_payments'] ?? const [],
+      baseGroups['loan_payments'],
+    );
     await _applyDebtRows(groups['debts'] ?? const [], baseGroups['debts']);
     await _applyGoalRows(groups['goals'] ?? const [], baseGroups['goals']);
-    await _applyTransactionRows(groups['transactions'] ?? const [], baseGroups['transactions']);
+    await _applyTransactionRows(
+      groups['transactions'] ?? const [],
+      baseGroups['transactions'],
+    );
 
     await rebuildBalances();
     notifyListeners();
@@ -1073,8 +1149,6 @@ class FinanceStore extends ChangeNotifier {
     collect('goals', data['goals']);
   }
 
-
-
   Future<void> _applyAccountRows(
     List<Map<String, Object?>> rows, [
     Map<String, Map<String, Object?>>? baseById,
@@ -1092,10 +1166,7 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = Account.fromMap(merged);
       await _accounts.save(model);
-      accounts = [
-        ...accounts.where((a) => a.id != model.id),
-        model,
-      ];
+      accounts = [...accounts.where((a) => a.id != model.id), model];
       localById[model.id] = model;
     }
   }
@@ -1117,10 +1188,7 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = Category.fromMap(merged);
       await _categories.save(model);
-      categories = [
-        ...categories.where((c) => c.id != model.id),
-        model,
-      ];
+      categories = [...categories.where((c) => c.id != model.id), model];
       localById[model.id] = model;
     }
   }
@@ -1142,10 +1210,7 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = Budget.fromMap(merged);
       await _budgets.save(model);
-      budgets = [
-        ...budgets.where((b) => b.id != model.id),
-        model,
-      ];
+      budgets = [...budgets.where((b) => b.id != model.id), model];
       localById[model.id] = model;
     }
   }
@@ -1192,10 +1257,7 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = Member.fromMap(merged);
       await _members.save(model);
-      members = [
-        ...members.where((m) => m.id != model.id),
-        model,
-      ];
+      members = [...members.where((m) => m.id != model.id), model];
       localById[model.id] = model;
     }
   }
@@ -1242,10 +1304,7 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = Loan.fromMap(merged);
       await _loans.save(model);
-      loans = [
-        ...loans.where((l) => l.id != model.id),
-        model,
-      ];
+      loans = [...loans.where((l) => l.id != model.id), model];
       localById[model.id] = model;
     }
   }
@@ -1267,10 +1326,7 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = Debt.fromMap(merged);
       await _debts.save(model);
-      debts = [
-        ...debts.where((d) => d.id != model.id),
-        model,
-      ];
+      debts = [...debts.where((d) => d.id != model.id), model];
       localById[model.id] = model;
     }
   }
@@ -1292,10 +1348,7 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = Goal.fromMap(merged);
       await _goals.save(model);
-      goals = [
-        ...goals.where((g) => g.id != model.id),
-        model,
-      ];
+      goals = [...goals.where((g) => g.id != model.id), model];
       localById[model.id] = model;
     }
   }
@@ -1336,14 +1389,19 @@ class FinanceStore extends ChangeNotifier {
       );
       final model = FinanceTransaction.fromMap(merged);
       await _transactions.save(model);
-      transactions = [
-        ...transactions.where((t) => t.id != model.id),
-        model,
-      ]
+      transactions = [...transactions.where((t) => t.id != model.id), model]
         ..sort((a, b) => b.date.compareTo(a.date));
       localById[model.id] = model;
     }
     await rebuildBalances();
+  }
+
+  Future<void> clearTransactions() async {
+    await _transactions.deleteAll();
+    _deletedTransactions.clear();
+    transactions = const [];
+    await rebuildBalances();
+    notifyListeners();
   }
 
   bool get canUndoTransactionDelete => _deletedTransactions.isNotEmpty;
@@ -1402,8 +1460,9 @@ class FinanceStore extends ChangeNotifier {
       }
     }
     for (final raw in (data['transactions'] as List? ?? const [])) {
-      final item =
-          FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map));
+      final item = FinanceTransaction.fromJson(
+        Map<String, dynamic>.from(raw as Map),
+      );
       toUpsert.add(_BackupWrite('fin_transactions', item.toMap()));
     }
     for (final raw in (data['budgets'] as List? ?? const [])) {
@@ -1411,12 +1470,14 @@ class FinanceStore extends ChangeNotifier {
       toUpsert.add(_BackupWrite('fin_budgets', item.toMap()));
     }
     for (final raw in (data['recurringPayments'] as List? ?? const [])) {
-      final item =
-          RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map));
+      final item = RecurringPayment.fromJson(
+        Map<String, dynamic>.from(raw as Map),
+      );
       toUpsert.add(_BackupWrite('fin_recurring_payments', item.toMap()));
     }
-    for (final raw in (data['planItems'] as List? ??
-        (data['plan_items'] as List? ?? const []))) {
+    for (final raw
+        in (data['planItems'] as List? ??
+            (data['plan_items'] as List? ?? const []))) {
       final item = PlanItem.fromJson(Map<String, dynamic>.from(raw as Map));
       toUpsert.add(_BackupWrite('fin_plan_items', item.toMap()));
     }
@@ -1428,10 +1489,10 @@ class FinanceStore extends ChangeNotifier {
       final item = Loan.fromJson(Map<String, dynamic>.from(raw as Map));
       toUpsert.add(_BackupWrite('fin_loans', item.toMap()));
     }
-    for (final raw in (data['loanPayments'] as List? ??
-        (data['loan_payments'] as List? ?? const []))) {
-      final item =
-          LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map));
+    for (final raw
+        in (data['loanPayments'] as List? ??
+            (data['loan_payments'] as List? ?? const []))) {
+      final item = LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map));
       toUpsert.add(_BackupWrite('fin_loan_payments', item.toMap()));
     }
     for (final raw in (data['debts'] as List? ?? const [])) {
@@ -1465,22 +1526,21 @@ class FinanceStore extends ChangeNotifier {
       loanPaymentMaps.addAll(payments.map((p) => p.toJson()));
     }
     return {
-        'schemaVersion': 3,
-        'app': 'finance',
-        'exportedAt': DateTime.now().toIso8601String(),
-        'accounts': accounts.map((a) => a.toJson()).toList(),
-        'categories': categories.map((c) => c.toJson()).toList(),
-        'transactions': transactions.map((t) => t.toJson()).toList(),
-        'budgets': budgets.map((b) => b.toJson()).toList(),
-        'recurringPayments':
-            recurringPayments.map((r) => r.toJson()).toList(),
-        'planItems': planItems.map((p) => p.toJson()).toList(),
-        'members': members.map((m) => m.toJson()).toList(),
-        'loans': loans.map((l) => l.toJson()).toList(),
-        'loanPayments': loanPaymentMaps,
-        'debts': debts.map((d) => d.toJson()).toList(),
-        'goals': goals.map((g) => g.toJson()).toList(),
-      };
+      'schemaVersion': 3,
+      'app': 'finance',
+      'exportedAt': DateTime.now().toIso8601String(),
+      'accounts': accounts.map((a) => a.toJson()).toList(),
+      'categories': categories.map((c) => c.toJson()).toList(),
+      'transactions': transactions.map((t) => t.toJson()).toList(),
+      'budgets': budgets.map((b) => b.toJson()).toList(),
+      'recurringPayments': recurringPayments.map((r) => r.toJson()).toList(),
+      'planItems': planItems.map((p) => p.toJson()).toList(),
+      'members': members.map((m) => m.toJson()).toList(),
+      'loans': loans.map((l) => l.toJson()).toList(),
+      'loanPayments': loanPaymentMaps,
+      'debts': debts.map((d) => d.toJson()).toList(),
+      'goals': goals.map((g) => g.toJson()).toList(),
+    };
   }
 
   Future<void> restoreFromBackup(Map<String, dynamic> data) async {
@@ -1491,55 +1551,79 @@ class FinanceStore extends ChangeNotifier {
 
     // Flatten models now; perform writes in one transaction.
     final writes = <_BackupWrite>[
-      ...((data['accounts'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_accounts',
-                Account.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
-      ...((data['categories'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_categories',
-                Category.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
-      ...((data['members'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_members',
-                Member.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
-      ...((data['transactions'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_transactions',
-                FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map))
-                    .toMap(),
-              ))),
-      ...((data['budgets'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_budgets',
-                Budget.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
-      ...((data['recurringPayments'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_recurring_payments',
-                RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map))
-                    .toMap(),
-              ))),
+      ...((data['accounts'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_accounts',
+          Account.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+        ),
+      )),
+      ...((data['categories'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_categories',
+          Category.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+        ),
+      )),
+      ...((data['members'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_members',
+          Member.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+        ),
+      )),
+      ...((data['transactions'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_transactions',
+          FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map))
+              .toMap(),
+        ),
+      )),
+      ...((data['budgets'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_budgets',
+          Budget.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+        ),
+      )),
+      ...((data['recurringPayments'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_recurring_payments',
+          RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map))
+              .toMap(),
+        ),
+      )),
       ...((data['planItems'] as List? ??
               (data['plan_items'] as List? ?? const []))
-          .map((raw) => _BackupWrite('fin_plan_items',
-                PlanItem.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
-      ...((data['loans'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_loans',
-                Loan.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
+          .map(
+            (raw) => _BackupWrite(
+              'fin_plan_items',
+              PlanItem.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+            ),
+          )),
+      ...((data['loans'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_loans',
+          Loan.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+        ),
+      )),
       ...((data['loanPayments'] as List? ??
               (data['loan_payments'] as List? ?? const []))
-          .map((raw) => _BackupWrite('fin_loan_payments',
-                LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map))
-                    .toMap(),
-              ))),
-      ...((data['debts'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_debts',
-                Debt.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
-      ...((data['goals'] as List? ?? const [])
-          .map((raw) => _BackupWrite('fin_goals',
-                Goal.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-              ))),
+          .map(
+            (raw) => _BackupWrite(
+              'fin_loan_payments',
+              LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map))
+                  .toMap(),
+            ),
+          )),
+      ...((data['debts'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_debts',
+          Debt.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+        ),
+      )),
+      ...((data['goals'] as List? ?? const []).map(
+        (raw) => _BackupWrite(
+          'fin_goals',
+          Goal.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+        ),
+      )),
     ];
 
     try {
@@ -1586,30 +1670,36 @@ class FinanceStore extends ChangeNotifier {
 
   int expensesForMonth(DateTime month, {String? categoryId}) {
     return transactions
-        .where((t) =>
-            t.type == TransactionType.expense &&
-            t.date.year == month.year &&
-            t.date.month == month.month &&
-            (categoryId == null || t.categoryId == categoryId))
+        .where(
+          (t) =>
+              t.type == TransactionType.expense &&
+              t.date.year == month.year &&
+              t.date.month == month.month &&
+              (categoryId == null || t.categoryId == categoryId),
+        )
         .fold(0, (s, t) => s + t.amountMinor);
   }
 
   int incomeForMonth(DateTime month, {String? categoryId}) {
     return transactions
-        .where((t) =>
-            t.type == TransactionType.income &&
-            t.date.year == month.year &&
-            t.date.month == month.month &&
-            (categoryId == null || t.categoryId == categoryId))
+        .where(
+          (t) =>
+              t.type == TransactionType.income &&
+              t.date.year == month.year &&
+              t.date.month == month.month &&
+              (categoryId == null || t.categoryId == categoryId),
+        )
         .fold(0, (s, t) => s + t.amountMinor);
   }
 
   Map<String, int> expenseByCategory(DateTime month) {
     final map = <String, int>{};
-    for (final t in transactions.where((t) =>
-        t.type == TransactionType.expense &&
-        t.date.year == month.year &&
-        t.date.month == month.month)) {
+    for (final t in transactions.where(
+      (t) =>
+          t.type == TransactionType.expense &&
+          t.date.year == month.year &&
+          t.date.month == month.month,
+    )) {
       final key = t.categoryId ?? 'uncategorized';
       map[key] = (map[key] ?? 0) + t.amountMinor;
     }
@@ -1617,15 +1707,16 @@ class FinanceStore extends ChangeNotifier {
   }
 
   List<MapEntry<DateTime, ({int income, int expense})>> monthlyTotals(
-      int monthsBack, {DateTime? endMonth}) {
+    int monthsBack, {
+    DateTime? endMonth,
+  }) {
     final now = endMonth ?? DateTime.now();
     final result = <MapEntry<DateTime, ({int income, int expense})>>[];
     for (var i = monthsBack - 1; i >= 0; i--) {
       final d = DateTime(now.year, now.month - i, 1);
-      result.add(MapEntry(d, (
-        income: incomeForMonth(d),
-        expense: expensesForMonth(d),
-      )));
+      result.add(
+        MapEntry(d, (income: incomeForMonth(d), expense: expensesForMonth(d))),
+      );
     }
     return result;
   }
@@ -1647,7 +1738,6 @@ class FinanceStore extends ChangeNotifier {
     return expensesForMonth(month, categoryId: b.categoryId);
   }
 }
-
 
 class _BackupWrite {
   const _BackupWrite(this.table, this.values);
