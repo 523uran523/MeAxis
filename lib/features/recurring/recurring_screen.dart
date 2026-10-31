@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -261,9 +262,10 @@ class _RecurringTile extends StatelessWidget {
     final p = payment;
     final colors = context.colors;
     final store = this.store;
-    final acc = store.accountById(p.accountId);
     final cat = store.categoryById(p.categoryId ?? '');
     final color = p.type == TransactionType.income ? colors.green : colors.red;
+    final typeLabel = p.type == TransactionType.income ? 'Доход' : 'Расход';
+    final next = DateFormat('dd.MM', 'ru').format(p.nextDueDate);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -298,54 +300,134 @@ class _RecurringTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      p.title,
-                      style: TextStyle(
-                        color: colors.label,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${p.type == TransactionType.expense ? '-' : '+'}${formatMoney(p.amountMinor)}',
+                          style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 17,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          typeLabel,
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 6),
                     Text(
-                      '${p.frequency.label} · ${cat?.name ?? ''} · ${acc?.name ?? ''}',
+                      '${cat?.name ?? 'Без категории'} · ${p.frequency.label}',
                       style: TextStyle(
                         color: colors.secondaryLabel,
-                        fontSize: 12,
+                        fontSize: 13,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Следующее: ${formatFullDate(p.nextDueDate)}',
-                      style: TextStyle(
-                        color: colors.tertiaryLabel,
-                        fontSize: 12,
-                      ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'след. $next',
+                          style: TextStyle(
+                            color: colors.tertiaryLabel,
+                            fontSize: 12,
+                          ),
+                        ),
+                        if (!p.isActive) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.tertiaryLabel.withValues(
+                                alpha: 0.15,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'Пауза',
+                              style: TextStyle(
+                                color: colors.tertiaryLabel,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ] else if (p.remind) ...[
+                          const SizedBox(width: 8),
+                          Icon(
+                            CupertinoIcons.bell,
+                            size: 16,
+                            color: colors.accent,
+                          ),
+                        ],
+                      ],
                     ),
-                    if (!p.isActive)
-                      Text(
-                        'Отключён',
-                        style: TextStyle(color: colors.red, fontSize: 12),
-                      ),
                   ],
                 ),
               ),
-              Text(
-                '${p.type == TransactionType.expense ? '-' : '+'}${formatMoney(p.amountMinor)}',
-                style: TextStyle(color: color, fontWeight: FontWeight.w700),
-              ),
-              CupertinoButton(
-                padding: const EdgeInsets.only(left: 8),
-                onPressed: () async {
-                  await store.payRecurring(p.id);
-                  if (context.mounted) {
-                    await showAppAlert(
-                      context,
-                      title: 'Готово',
-                      message: 'Платёж отмечен как выполненный',
-                    );
-                  }
-                },
-                child: const Icon(CupertinoIcons.checkmark_circle, size: 20),
+              const SizedBox(width: 10),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (!p.isActive)
+                    CupertinoButton(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      onPressed: () async {
+                        await store.updateRecurring(p.copyWith(isActive: true));
+                      },
+                      child: const Text(
+                        'Возобновить',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    if (p.remind) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Icon(
+                          CupertinoIcons.bell,
+                          size: 18,
+                          color: colors.accent,
+                        ),
+                      ),
+                    ],
+                    CupertinoButton(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      onPressed: () async {
+                        await store.payRecurring(p.id);
+                        if (context.mounted) {
+                          await showAppAlert(
+                            context,
+                            title: 'Готово',
+                            message: 'Платёж отмечен как выполненный',
+                          );
+                        }
+                      },
+                      child: const Icon(
+                        CupertinoIcons.checkmark_circle,
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),

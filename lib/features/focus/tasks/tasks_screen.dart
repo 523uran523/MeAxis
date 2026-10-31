@@ -14,14 +14,9 @@ import '../../licensing/limit_checks.dart';
 import 'task_detail_screen.dart';
 
 class TasksScreen extends StatefulWidget {
-  const TasksScreen({
-    super.key,
-    this.initialView = 'process',
-    this.initialInboxOnly = false,
-  });
+  const TasksScreen({super.key, this.initialView = 'process'});
 
   final String initialView;
-  final bool initialInboxOnly;
 
   @override
   State<TasksScreen> createState() => _TasksScreenState();
@@ -30,7 +25,6 @@ class TasksScreen extends StatefulWidget {
 class _TasksScreenState extends State<TasksScreen> {
   String _view = 'process';
   int _statusIndex = 0;
-  bool _inboxOnly = false;
   bool _selectionMode = false;
   final Set<String> _selectedTaskIds = <String>{};
   final Set<TaskPriority> _filterPriorities = <TaskPriority>{};
@@ -50,7 +44,6 @@ class _TasksScreenState extends State<TasksScreen> {
   void initState() {
     super.initState();
     _view = widget.initialView;
-    _inboxOnly = widget.initialInboxOnly;
   }
 
   @override
@@ -648,16 +641,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   List<Task> _filteredTasks(FocusStore store) {
     var list = store.tasks.where((t) => !t.archived).toList();
-    if (_inboxOnly) {
-      list = list
-          .where(
-            (t) =>
-                t.deadlineAt == null &&
-                t.projectId == null &&
-                t.status != TaskStatus.done,
-          )
-          .toList();
-    } else if (_quickFilterIndex > 0) {
+    if (_quickFilterIndex > 0) {
       final now = DateTime.now();
       final start = DateTime(now.year, now.month, now.day);
       final weekEnd = start.add(const Duration(days: 7));

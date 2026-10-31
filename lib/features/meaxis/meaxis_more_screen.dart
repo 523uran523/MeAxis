@@ -5,10 +5,8 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/licensing/license_service.dart';
 import '../../state/settings_controller.dart';
-import '../focus/history/history_screen.dart';
 import '../focus/management/management_screen.dart';
 import '../focus/review/review_screen.dart';
-import '../focus/settings/settings_screen.dart' as focus_settings;
 import '../focus/stats/stats_screen.dart';
 import '../licensing/license_screen.dart';
 import '../licensing/legal_screen.dart';
@@ -146,15 +144,9 @@ class MeAxisMoreScreen extends StatelessWidget {
                       onTap: () => _push(context, const ReviewScreen()),
                     ),
                     _Tile(
-                      icon: CupertinoIcons.clock,
-                      title: 'История сессий',
-                      subtitle: 'Что было сделано',
-                      onTap: () => _push(context, const HistoryScreen()),
-                    ),
-                    _Tile(
                       icon: CupertinoIcons.chart_bar,
-                      title: 'Статистика фокуса',
-                      subtitle: 'Минуты, серии, теги',
+                      title: 'Статистика и история',
+                      subtitle: 'Минуты, серии, сессии',
                       onTap: () => _push(context, const StatsScreen()),
                     ),
                   ],
@@ -163,13 +155,6 @@ class MeAxisMoreScreen extends StatelessWidget {
                     title: 'Управление',
                     subtitle: 'Проекты, теги, привычки',
                     onTap: () => _push(context, const ManagementScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.gear,
-                    title: 'Настройки фокуса',
-                    subtitle: 'Таймер и напоминания',
-                    onTap: () =>
-                        _push(context, const focus_settings.SettingsScreen()),
                     last: true,
                   ),
                 ],
