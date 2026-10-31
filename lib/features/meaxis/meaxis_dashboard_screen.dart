@@ -329,7 +329,6 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
             SectionLabel('Цели'),
             _GoalsCard(
               goals: snapshot.goals.take(3).toList(),
-              onTap: _openGoals,
             ),
             const SizedBox(height: 20),
           ],
@@ -1002,10 +1001,10 @@ class _PaymentsCard extends StatelessWidget {
 }
 
 class _GoalsCard extends StatelessWidget {
-  const _GoalsCard({required this.goals, required this.onTap});
+  const _GoalsCard({required this.goals, this.onTap});
 
   final List<DashboardGoalItem> goals;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
