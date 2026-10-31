@@ -93,6 +93,34 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _showPriorityPicker() async {
+    final store = context.read<FocusStore>();
+    final task = store.taskById(widget.taskId);
+    if (task == null) return;
+
+    final result = await showCupertinoModalPopup<TaskPriority?>(
+      context: context,
+      builder: (mc) => CupertinoActionSheet(
+        title: const Text('Приоритет'),
+        actions: TaskPriority.values.map((p) {
+          return CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(mc).pop(p),
+            child: Text(p.label),
+          );
+        }).toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(mc).pop(),
+          isDestructiveAction: true,
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+
+    if (result != null) {
+      await _changePriority(result);
+    }
+  }
+
   Future<void> _changeProject(String? projectId) async {
     final store = context.read<FocusStore>();
     final task = store.taskById(widget.taskId);
@@ -940,19 +968,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           const SizedBox(height: 12),
           SectionLabel('Приоритет'),
           AppCard(
-            child: CupertinoSegmentedControl<TaskPriority>(
-              groupValue: task.priority,
-              onValueChanged: (v) => _changePriority(v),
-              children: {
-                for (final p in TaskPriority.values)
-                  p: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    child: Text(p.label),
-                  ),
-              },
+            child: GestureDetector(
+              onTap: _showPriorityPicker,
+              child: Row(
+                children: [
+                  Expanded(child: Text(task.priority.label)),
+                  Icon(CupertinoIcons.chevron_forward, size: 16, color: colors.tertiaryLabel),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),

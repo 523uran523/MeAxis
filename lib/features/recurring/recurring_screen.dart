@@ -70,7 +70,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Регулярные платежи'),
+        middle: const Text('Регулярные'),
         backgroundColor: colors.bar,
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,

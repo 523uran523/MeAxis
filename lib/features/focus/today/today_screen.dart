@@ -13,12 +13,8 @@ import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
 import '../../../state/settings_controller.dart';
 import '../../licensing/limit_checks.dart';
-import '../settings/reminder_diagnostics_screen.dart';
 import 'missed_reminders_screen.dart';
-import '../settings/settings_screen.dart';
 import '../tasks/task_detail_screen.dart';
-import '../tasks/tasks_screen.dart';
-import '../../meaxis/unified_search_screen.dart';
 import 'today_timeline.dart';
 
 class TodayScreen extends StatefulWidget {
@@ -82,7 +78,6 @@ class _TodayScreenState extends State<TodayScreen> {
     final store = context.read<FocusStore>();
     final settings = context.read<SettingsController>();
     final initialText = settings.pendingQuickAddText ?? '';
-    final navigator = Navigator.of(context);
     final controller = TextEditingController(text: initialText);
     final title = await showCupertinoDialog<String?>(
       context: context,
@@ -112,12 +107,8 @@ class _TodayScreenState extends State<TodayScreen> {
     if (title == null || title.isEmpty) return;
     if (!await Limits.task(context)) return;
     if (!mounted) return;
-    final task = await store.createTask(title: title);
-    if (context.mounted) {
-      navigator.push(
-        CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: task.id)),
-      );
-    }
+    await store.createTask(title: title);
+    // Don't navigate to detail - just create with title (P.20)
   }
 
   Future<void> _start() async {
@@ -342,29 +333,8 @@ class _TodayScreenState extends State<TodayScreen> {
           children: [
             CupertinoButton(
               padding: EdgeInsets.zero,
-              onPressed: () => Navigator.of(context, rootNavigator: true).push(
-                CupertinoPageRoute(builder: (_) => const UnifiedSearchScreen()),
-              ),
-              child: const Icon(CupertinoIcons.search, size: 20),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
               onPressed: _quickAddTask,
               child: const Icon(CupertinoIcons.plus_circle_fill),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () => Navigator.of(context).push(
-                CupertinoPageRoute(builder: (_) => const TasksScreen()),
-              ),
-              child: const Icon(CupertinoIcons.square_grid_2x2),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () => Navigator.of(context, rootNavigator: true).push(
-                CupertinoPageRoute(builder: (_) => const SettingsScreen()),
-              ),
-              child: const Icon(CupertinoIcons.gear),
             ),
           ],
         ),
