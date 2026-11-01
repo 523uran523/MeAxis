@@ -1,4 +1,3 @@
-
 class LoanPayment {
   const LoanPayment({
     required this.id,
@@ -23,30 +22,32 @@ class LoanPayment {
   final DateTime createdAt;
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'loan_id': loanId,
-        'payment_date': date.millisecondsSinceEpoch,
-        'amount_minor': amountMinor,
-        'principal_minor': principalMinor,
-        'interest_minor': interestMinor,
-        'remaining_minor': remainingMinor,
-        'note': note,
-        'created_at': createdAt.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'loan_id': loanId,
+    'payment_date': date.millisecondsSinceEpoch,
+    'amount_minor': amountMinor,
+    'principal_minor': principalMinor,
+    'interest_minor': interestMinor,
+    'remaining_minor': remainingMinor,
+    'note': note,
+    'created_at': createdAt.millisecondsSinceEpoch,
+  };
 
   static LoanPayment fromMap(Map<String, dynamic> map) => LoanPayment(
-        id: map['id'] as String,
-        loanId: map['loan_id'] as String,
-        date: DateTime.fromMillisecondsSinceEpoch(
-            (map['payment_date'] as num).toInt()),
-        amountMinor: (map['amount_minor'] as num?)?.toInt() ?? 0,
-        principalMinor: (map['principal_minor'] as num?)?.toInt() ?? 0,
-        interestMinor: (map['interest_minor'] as num?)?.toInt() ?? 0,
-        remainingMinor: (map['remaining_minor'] as num?)?.toInt() ?? 0,
-        note: map['note'] as String?,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
-      );
+    id: map['id'] as String,
+    loanId: map['loan_id'] as String,
+    date: DateTime.fromMillisecondsSinceEpoch(
+      (map['payment_date'] as num).toInt(),
+    ),
+    amountMinor: (map['amount_minor'] as num?)?.toInt() ?? 0,
+    principalMinor: (map['principal_minor'] as num?)?.toInt() ?? 0,
+    interestMinor: (map['interest_minor'] as num?)?.toInt() ?? 0,
+    remainingMinor: (map['remaining_minor'] as num?)?.toInt() ?? 0,
+    note: map['note'] as String?,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['created_at'] as num).toInt(),
+    ),
+  );
 
   Map<String, dynamic> toJson() => toMap();
   static LoanPayment fromJson(Map<String, dynamic> json) => fromMap(json);

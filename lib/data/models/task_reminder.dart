@@ -34,31 +34,35 @@ class TaskReminder {
   }
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'task_id': taskId,
-        'trigger_at': _civilEpoch(triggerAt),
-        'kind': kind,
-        'snoozed_until':
-            snoozedUntil == null ? null : _civilEpoch(snoozedUntil!),
-        'created_at': _civilEpoch(createdAt),
-      };
+    'id': id,
+    'task_id': taskId,
+    'trigger_at': _civilEpoch(triggerAt),
+    'kind': kind,
+    'snoozed_until': snoozedUntil == null ? null : _civilEpoch(snoozedUntil!),
+    'created_at': _civilEpoch(createdAt),
+  };
 
   factory TaskReminder.fromMap(Map<String, Object?> m) => TaskReminder(
-        id: m['id'] as String,
-        taskId: m['task_id'] as String,
-        triggerAt: _fromCivil(m['trigger_at'] as int? ?? 0),
-        kind: m['kind'] as String? ?? 'exact',
-        snoozedUntil: m['snoozed_until'] == null
-            ? null
-            : _fromCivil(m['snoozed_until'] as int),
-        createdAt: _fromCivil(m['created_at'] as int? ?? 0),
-      );
+    id: m['id'] as String,
+    taskId: m['task_id'] as String,
+    triggerAt: _fromCivil(m['trigger_at'] as int? ?? 0),
+    kind: m['kind'] as String? ?? 'exact',
+    snoozedUntil: m['snoozed_until'] == null
+        ? null
+        : _fromCivil(m['snoozed_until'] as int),
+    createdAt: _fromCivil(m['created_at'] as int? ?? 0),
+  );
 }
 
-int _civilEpoch(DateTime value) =>
-    DateTime.utc(value.year, value.month, value.day, value.hour, value.minute,
-            value.second, value.millisecond)
-        .millisecondsSinceEpoch;
+int _civilEpoch(DateTime value) => DateTime.utc(
+  value.year,
+  value.month,
+  value.day,
+  value.hour,
+  value.minute,
+  value.second,
+  value.millisecond,
+).millisecondsSinceEpoch;
 
 DateTime _fromCivil(int value) =>
     DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);

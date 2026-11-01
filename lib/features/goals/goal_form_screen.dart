@@ -32,11 +32,16 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final g = widget.goal;
     _titleController = TextEditingController(text: g?.title ?? '');
     _targetController = TextEditingController(
-        text: g == null ? '' : (g.targetMinor / 100.0).toStringAsFixed(2));
+      text: g == null ? '' : (g.targetMinor / 100.0).toStringAsFixed(2),
+    );
     _contributionController = TextEditingController(
-        text: g == null ? '' : (g.monthlyContributionMinor / 100.0).toStringAsFixed(2));
+      text: g == null
+          ? ''
+          : (g.monthlyContributionMinor / 100.0).toStringAsFixed(2),
+    );
     _currentController = TextEditingController(
-        text: g == null ? '0' : (g.currentMinor / 100.0).toStringAsFixed(2));
+      text: g == null ? '0' : (g.currentMinor / 100.0).toStringAsFixed(2),
+    );
     _noteController = TextEditingController(text: g?.note ?? '');
     _dueDate = g?.dueDate;
     _accountId = g?.accountId;
@@ -71,7 +76,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
             if (widget.goal != null)
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text('Удалить', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                child: const Text(
+                  'Удалить',
+                  style: TextStyle(color: CupertinoColors.destructiveRed),
+                ),
                 onPressed: () async {
                   final store = context.read<FinanceStore>();
                   final ok = await showAppConfirm(
@@ -86,10 +94,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   if (mounted) Navigator.of(context).pop();
                 },
               ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Text('Сохранить'),
-              onPressed: () => _save(context),
+            Semantics(
+              label: 'Сохранить',
+              button: true,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: const Text('Сохранить'),
+                onPressed: () => _save(context),
+              ),
             ),
           ],
         ),
@@ -105,7 +117,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   child: CupertinoTextField(
                     controller: _titleController,
                     placeholder: 'Название цели',
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    autofocus: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -114,9 +131,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   child: CupertinoTextField(
                     controller: _targetController,
                     placeholder: 'Целевая сумма',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -125,9 +147,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   child: CupertinoTextField(
                     controller: _currentController,
                     placeholder: 'Уже накоплено',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -136,9 +163,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   child: CupertinoTextField(
                     controller: _contributionController,
                     placeholder: 'Ежемесячный взнос',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -146,17 +178,15 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 AppCard(
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
+                    onPressed: _pickAccount,
                     child: Row(
                       children: [
                         const Icon(CupertinoIcons.creditcard, size: 18),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(_accountLabel(context)),
-                        ),
+                        Expanded(child: Text(_accountLabel(context))),
                         const Icon(CupertinoIcons.chevron_right, size: 16),
                       ],
                     ),
-                    onPressed: _pickAccount,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -164,7 +194,11 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   child: CupertinoTextField(
                     controller: _noteController,
                     placeholder: 'Заметка',
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -172,16 +206,18 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 AppCard(
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
+                    onPressed: _pickDate,
                     child: Row(
                       children: [
                         const Icon(CupertinoIcons.calendar, size: 18),
                         const SizedBox(width: 8),
-                        Text(_dueDate == null
-                            ? 'Срок (не указан)'
-                            : 'Срок: ${formatFullDate(_dueDate!)}'),
+                        Text(
+                          _dueDate == null
+                              ? 'Срок (не указан)'
+                              : 'Срок: ${formatFullDate(_dueDate!)}',
+                        ),
                       ],
                     ),
-                    onPressed: _pickDate,
                   ),
                 ),
               ],
@@ -195,6 +231,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   void _pickDate() {
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (_) => Container(
         height: 300,
         color: context.colors.card,
@@ -219,6 +256,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final store = context.read<FinanceStore>();
     final result = await showCupertinoModalPopup<String?>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (ctx) => CupertinoActionSheet(
         title: const Text('Счёт'),
         actions: [
@@ -226,10 +264,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
             child: const Text('Не привязывать'),
             onPressed: () => Navigator.pop(ctx, '__none__'),
           ),
-          ...store.activeAccounts.map((a) => CupertinoActionSheetAction(
-                child: Text(a.name),
-                onPressed: () => Navigator.pop(ctx, a.id),
-              )),
+          ...store.activeAccounts.map(
+            (a) => CupertinoActionSheetAction(
+              child: Text(a.name),
+              onPressed: () => Navigator.pop(ctx, a.id),
+            ),
+          ),
         ],
         cancelButton: CupertinoActionSheetAction(
           child: const Text('Отмена'),
@@ -242,6 +282,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   }
 
   Future<void> _save(BuildContext context) async {
+    FocusScope.of(context).unfocus();
     final store = context.read<FinanceStore>();
     final title = _titleController.text.trim();
     if (title.isEmpty) {

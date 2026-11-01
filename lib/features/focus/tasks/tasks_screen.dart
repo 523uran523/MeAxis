@@ -10,6 +10,7 @@ import '../../../app/ui.dart';
 
 import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
+import '../../../state/finance_store.dart';
 import '../../licensing/limit_checks.dart';
 import 'task_detail_screen.dart';
 
@@ -25,21 +26,15 @@ class TasksScreen extends StatefulWidget {
 class _TasksScreenState extends State<TasksScreen> {
   String _view = 'process';
   int _statusIndex = 0;
+  int _sortIndex = 0;
   bool _selectionMode = false;
   final Set<String> _selectedTaskIds = <String>{};
   final Set<TaskPriority> _filterPriorities = <TaskPriority>{};
   final Set<String> _filterProjectIds = <String>{};
   final Set<String> _filterTagIds = <String>{};
+  String? _assigneeFilterId;
+  String? _assigneeRoleFilter;
   int _dueFilterIndex = 0;
-  final List<String> _dueFilterLabels = [
-    'Все',
-    'Сегодня',
-    'Завтра',
-    'Неделя',
-    'Просрочено',
-    'Без даты',
-  ];
-  int _quickFilterIndex = 0;
   DateTime? _calendarMonth;
   Set<String> _undoDeleteIds = const <String>{};
   Map<String, Task> _undoPreviousTasks = const <String, Task>{};
@@ -77,70 +72,6 @@ class _TasksScreenState extends State<TasksScreen> {
     'calendar' => 'Календарь',
     _ => 'Список',
   };
-
-  String _quickFilterLabel(int i) {
-    const labels = [
-      'Все',
-      'Сегодня',
-      'Завтра',
-      'Неделя',
-      'Просроч.',
-      'Без даты',
-      'Важное',
-    ];
-    return i >= 0 && i < labels.length ? labels[i] : 'Фильтр';
-  }
-
-  Future<void> _showQuickFilterPicker() async {
-    var temp = _quickFilterIndex;
-    const labels = [
-      'Все',
-      'Сегодня',
-      'Завтра',
-      'Неделя',
-      'Просроч.',
-      'Без даты',
-      'Важное',
-    ];
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (mc) => Container(
-        height: 260,
-        color: context.colors.card,
-        child: Column(
-          children: [
-            const SizedBox(height: 6),
-            Expanded(
-              child: CupertinoPicker(
-                itemExtent: 30,
-                scrollController: FixedExtentScrollController(
-                  initialItem: temp,
-                ),
-                onSelectedItemChanged: (i) => temp = i,
-                children: labels
-                    .map(
-                      (l) => Center(
-                        child: Text(l, style: const TextStyle(fontSize: 15)),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: CupertinoButton(
-                onPressed: () {
-                  setState(() => _quickFilterIndex = temp);
-                  Navigator.of(mc).pop();
-                },
-                child: const Text('Готово'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   String _statusLabel(TaskStatus s) => switch (s) {
     TaskStatus.queue => 'Новые',
@@ -199,6 +130,10 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Future<void> _openFilters() async {
     int due = _dueFilterIndex;
+    int status = _statusIndex;
+    int sort = _sortIndex;
+    String? assignee = _assigneeFilterId;
+    String? assigneeRole = _assigneeRoleFilter;
     final priorities = Set<TaskPriority>.from(_filterPriorities);
     final projects = Set<String>.from(_filterProjectIds);
     final tags = Set<String>.from(_filterTagIds);
@@ -225,45 +160,122 @@ class _TasksScreenState extends State<TasksScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    CupertinoSlidingSegmentedControl<int>(
-                      groupValue: due,
-                      onValueChanged: (v) => setModalState(() => due = v ?? 0),
-                      children: const {
-                        0: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
+                    _FilterDropdownRow(
+                      label: '\u0421\u0442\u0430\u0442\u0443\u0441',
+                      value: status == 0
+                          ? '\u0412\u0441\u0435'
+                          : TaskStatus.values[status - 1].label,
+                      onTap: () async {
+                        final picked = await showCupertinoModalPopup<int>(
+                          context: context,
+                          barrierColor: context.colors.background,
+                          builder: (mc) => CupertinoActionSheet(
+                            title: Text('\u0421\u0442\u0430\u0442\u0443\u0441'),
+                            actions: [
+                              CupertinoActionSheetAction(
+                                onPressed: () => Navigator.of(mc).pop(0),
+                                child: Text('\u0412\u0441\u0435'),
+                              ),
+                              ...TaskStatus.values.asMap().entries.map(
+                                (e) => CupertinoActionSheetAction(
+                                  onPressed: () =>
+                                      Navigator.of(mc).pop(e.key + 1),
+                                  child: Text(e.value.label),
+                                ),
+                              ),
+                            ],
+                            cancelButton: CupertinoActionSheetAction(
+                              onPressed: () => Navigator.of(mc).pop(),
+                              isDestructiveAction: true,
+                              child: Text(
+                                '\u041e\u0442\u043c\u0435\u043d\u0430',
+                              ),
+                            ),
                           ),
-                          child: Text('Все'),
-                        ),
-                        1: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
+                        );
+                        if (picked != null)
+                          setModalState(() => status = picked);
+                      },
+                    ),
+                    _FilterDropdownRow(
+                      label: '\u0421\u0440\u043e\u043a',
+                      value: const [
+                        '\u0412\u0441\u0435',
+                        '\u0421\u0435\u0433\u043e\u0434\u043d\u044f',
+                        '7 \u0434\u043d\u0435\u0439',
+                        '\u041f\u0440\u043e\u0441\u0440\u043e\u0447\u0435\u043d\u043d\u044b\u0435',
+                        '\u0411\u0435\u0437 \u0434\u0430\u0442\u044b',
+                      ][due],
+                      onTap: () async {
+                        final picked = await showCupertinoModalPopup<int>(
+                          context: context,
+                          barrierColor: context.colors.background,
+                          builder: (mc) => CupertinoActionSheet(
+                            title: Text('\u0421\u0440\u043e\u043a'),
+                            actions: List.generate(5, (i) {
+                              const labels = [
+                                '\u0412\u0441\u0435',
+                                '\u0421\u0435\u0433\u043e\u0434\u043d\u044f',
+                                '7 \u0434\u043d\u0435\u0439',
+                                '\u041f\u0440\u043e\u0441\u0440\u043e\u0447\u0435\u043d\u043d\u044b\u0435',
+                                '\u0411\u0435\u0437 \u0434\u0430\u0442\u044b',
+                              ];
+                              return CupertinoActionSheetAction(
+                                onPressed: () => Navigator.of(mc).pop(i),
+                                child: Text(labels[i]),
+                              );
+                            }),
+                            cancelButton: CupertinoActionSheetAction(
+                              onPressed: () => Navigator.of(mc).pop(),
+                              isDestructiveAction: true,
+                              child: Text(
+                                '\u041e\u0442\u043c\u0435\u043d\u0430',
+                              ),
+                            ),
                           ),
-                          child: Text('Сегодня'),
-                        ),
-                        2: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
+                        );
+                        if (picked != null) setModalState(() => due = picked);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _FilterDropdownRow(
+                      label: '\u0421\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u043a\u0430',
+                      value: const [
+                        '\u041a\u0430\u043a \u0435\u0441\u0442\u044c',
+                        '\u041f\u043e \u0434\u0435\u0434\u043b\u0430\u0439\u043d\u0443',
+                        '\u041f\u043e \u043f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442\u0443',
+                        '\u041f\u043e \u043f\u0440\u043e\u0435\u043a\u0442\u0443',
+                      ][sort],
+                      onTap: () async {
+                        final picked = await showCupertinoModalPopup<int>(
+                          context: context,
+                          barrierColor: context.colors.background,
+                          builder: (mc) => CupertinoActionSheet(
+                            title: Text(
+                              '\u0421\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u043a\u0430',
+                            ),
+                            actions: List.generate(4, (i) {
+                              const labels = [
+                                '\u041a\u0430\u043a \u0435\u0441\u0442\u044c',
+                                '\u041f\u043e \u0434\u0435\u0434\u043b\u0430\u0439\u043d\u0443',
+                                '\u041f\u043e \u043f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442\u0443',
+                                '\u041f\u043e \u043f\u0440\u043e\u0435\u043a\u0442\u0443',
+                              ];
+                              return CupertinoActionSheetAction(
+                                onPressed: () => Navigator.of(mc).pop(i),
+                                child: Text(labels[i]),
+                              );
+                            }),
+                            cancelButton: CupertinoActionSheetAction(
+                              onPressed: () => Navigator.of(mc).pop(),
+                              isDestructiveAction: true,
+                              child: Text(
+                                '\u041e\u0442\u043c\u0435\u043d\u0430',
+                              ),
+                            ),
                           ),
-                          child: Text('7 дней'),
-                        ),
-                        3: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
-                          ),
-                          child: Text('Просроч.'),
-                        ),
-                        4: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
-                          ),
-                          child: Text('Без даты'),
-                        ),
+                        );
+                        if (picked != null) setModalState(() => sort = picked);
                       },
                     ),
                     const SizedBox(height: 12),
@@ -288,6 +300,114 @@ class _TasksScreenState extends State<TasksScreen> {
                                 }),
                               ),
                             ),
+                          ),
+                          const SizedBox(height: 12),
+                          _FilterDropdownRow(
+                            label: '\u041e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439',
+                            value: (assignee == null
+                                ? '\u0412\u0441\u0435'
+                                : (context
+                                          .read<FinanceStore>()
+                                          .members
+                                          .where((m) => m.id == assignee)
+                                          .firstOrNull
+                                          ?.name ??
+                                      assignee!)),
+                            onTap: () async {
+                              final picked =
+                                  await showCupertinoModalPopup<String?>(
+                                    context: context,
+                                    barrierColor: context.colors.background,
+                                    builder: (mc) {
+                                      final members = context
+                                          .read<FinanceStore>()
+                                          .members;
+                                      return CupertinoActionSheet(
+                                        title: const Text(
+                                          '\u041e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439',
+                                        ),
+                                        actions: [
+                                          CupertinoActionSheetAction(
+                                            onPressed: () =>
+                                                Navigator.of(mc).pop('__all__'),
+                                            child: const Text(
+                                              '\u0412\u0441\u0435',
+                                            ),
+                                          ),
+                                          ...members.map(
+                                            (m) => CupertinoActionSheetAction(
+                                              onPressed: () =>
+                                                  Navigator.of(mc).pop(m.id),
+                                              child: Text(m.name),
+                                            ),
+                                          ),
+                                        ],
+                                        cancelButton:
+                                            CupertinoActionSheetAction(
+                                              onPressed: () =>
+                                                  Navigator.of(mc).pop(),
+                                              isDestructiveAction: true,
+                                              child: const Text(
+                                                '\u041e\u0442\u043c\u0435\u043d\u0430',
+                                              ),
+                                            ),
+                                      );
+                                    },
+                                  );
+                              if (picked == null) return;
+                              setModalState(
+                                () => assignee = picked == '__all__'
+                                    ? null
+                                    : picked,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          _FilterDropdownRow(
+                            label: 'Роль участника',
+                            value: assigneeRole == null
+                                ? 'Все'
+                                : (assigneeRole == 'child'
+                                      ? 'Дети'
+                                      : 'Взрослые'),
+                            onTap: () async {
+                              final picked =
+                                  await showCupertinoModalPopup<String?>(
+                                    context: context,
+                                    barrierColor: context.colors.background,
+                                    builder: (mc) => CupertinoActionSheet(
+                                      title: const Text('Роль участника'),
+                                      actions: [
+                                        CupertinoActionSheetAction(
+                                          onPressed: () =>
+                                              Navigator.of(mc).pop('__all__'),
+                                          child: const Text('Все'),
+                                        ),
+                                        CupertinoActionSheetAction(
+                                          onPressed: () =>
+                                              Navigator.of(mc).pop('child'),
+                                          child: const Text('Дети'),
+                                        ),
+                                        CupertinoActionSheetAction(
+                                          onPressed: () =>
+                                              Navigator.of(mc).pop('adult'),
+                                          child: const Text('Взрослые'),
+                                        ),
+                                      ],
+                                      cancelButton: CupertinoActionSheetAction(
+                                        onPressed: () => Navigator.of(mc).pop(),
+                                        isDestructiveAction: true,
+                                        child: const Text('Отмена'),
+                                      ),
+                                    ),
+                                  );
+                              if (picked == null) return;
+                              setModalState(() {
+                                assigneeRole = picked == '__all__'
+                                    ? null
+                                    : picked;
+                              });
+                            },
                           ),
                           const SizedBox(height: 12),
                           const Text(
@@ -342,9 +462,13 @@ class _TasksScreenState extends State<TasksScreen> {
                             onPressed: () {
                               setState(() {
                                 _dueFilterIndex = 0;
+                                _statusIndex = 0;
+                                _sortIndex = 0;
                                 _filterPriorities.clear();
                                 _filterProjectIds.clear();
                                 _filterTagIds.clear();
+                                _assigneeFilterId = null;
+                                _assigneeRoleFilter = null;
                               });
                               Navigator.of(mc).pop();
                             },
@@ -357,6 +481,8 @@ class _TasksScreenState extends State<TasksScreen> {
                             onPressed: () {
                               setState(() {
                                 _dueFilterIndex = due;
+                                _statusIndex = status;
+                                _sortIndex = sort;
                                 _filterPriorities
                                   ..clear()
                                   ..addAll(priorities);
@@ -366,6 +492,8 @@ class _TasksScreenState extends State<TasksScreen> {
                                 _filterTagIds
                                   ..clear()
                                   ..addAll(tags);
+                                _assigneeFilterId = assignee;
+                                _assigneeRoleFilter = assigneeRole;
                               });
                               Navigator.of(mc).pop();
                             },
@@ -598,67 +726,40 @@ class _TasksScreenState extends State<TasksScreen> {
     });
   }
 
+  bool get _hasActiveTaskFilters =>
+      _statusIndex != 0 ||
+      _dueFilterIndex != 0 ||
+      _sortIndex != 0 ||
+      _filterPriorities.isNotEmpty ||
+      _filterProjectIds.isNotEmpty ||
+      _filterTagIds.isNotEmpty ||
+      _assigneeFilterId != null ||
+      _assigneeRoleFilter != null;
+
+  bool _memberHasRole(String? memberId, String role) {
+    if (memberId == null) return false;
+    final financeStore = context.read<FinanceStore>();
+    final member = [
+      ...financeStore.members,
+      ...financeStore.archivedMembers,
+    ].where((m) => m.id == memberId).firstOrNull;
+    if (member == null) return false;
+    return member.role == role;
+  }
+
   List<Task> _filteredTasks(FocusStore store) {
     var list = store.tasks.where((t) => !t.archived).toList();
-    if (_quickFilterIndex > 0) {
-      final now = DateTime.now();
-      final start = DateTime(now.year, now.month, now.day);
-      final weekEnd = start.add(const Duration(days: 7));
-      switch (_quickFilterIndex) {
-        case 1:
-          list = list
-              .where(
-                (t) =>
-                    t.deadlineAt != null &&
-                    t.deadlineAt!.year == now.year &&
-                    t.deadlineAt!.month == now.month &&
-                    t.deadlineAt!.day == now.day,
-              )
-              .toList();
-          break;
-        case 2:
-          final next = start.add(const Duration(days: 1));
-          list = list
-              .where(
-                (t) =>
-                    t.deadlineAt != null &&
-                    t.deadlineAt!.year == next.year &&
-                    t.deadlineAt!.month == next.month &&
-                    t.deadlineAt!.day == next.day,
-              )
-              .toList();
-          break;
-        case 3:
-          list = list
-              .where(
-                (t) => t.deadlineAt != null && t.deadlineAt!.isBefore(weekEnd),
-              )
-              .toList();
-          break;
-        case 4:
-          list = list
-              .where(
-                (t) => t.deadlineAt != null && t.deadlineAt!.isBefore(start),
-              )
-              .toList();
-          break;
-        case 5:
-          list = list.where((t) => t.deadlineAt == null).toList();
-          break;
-        case 6:
-          list = list
-              .where(
-                (t) =>
-                    t.priority == TaskPriority.high ||
-                    t.priority == TaskPriority.urgent,
-              )
-              .toList();
-          break;
-      }
-    }
     if (_statusIndex > 0) {
       list = list
           .where((t) => t.status == TaskStatus.values[_statusIndex - 1])
+          .toList();
+    }
+    if (_assigneeFilterId != null) {
+      list = list.where((t) => t.memberId == _assigneeFilterId).toList();
+    }
+    if (_assigneeRoleFilter != null) {
+      list = list
+          .where((t) => _memberHasRole(t.memberId, _assigneeRoleFilter!))
           .toList();
     }
     final now = DateTime.now();
@@ -707,10 +808,42 @@ class _TasksScreenState extends State<TasksScreen> {
     if (q.isNotEmpty) {
       list = list.where((t) => _taskMatchesSearch(t, store)).toList();
     }
-    list.sort((a, b) {
-      if (a.status != b.status) return a.status.index.compareTo(b.status.index);
-      return a.sortOrder.compareTo(b.sortOrder);
-    });
+    switch (_sortIndex) {
+      case 1:
+        list.sort((a, b) {
+          final ad = a.deadlineAt;
+          final bd = b.deadlineAt;
+          if (ad == null && bd == null)
+            return a.sortOrder.compareTo(b.sortOrder);
+          if (ad == null) return 1;
+          if (bd == null) return -1;
+          return ad.compareTo(bd);
+        });
+        break;
+      case 2:
+        list.sort((a, b) {
+          final c = b.priority.index.compareTo(a.priority.index);
+          if (c != 0) return c;
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        });
+        break;
+      case 3:
+        list.sort((a, b) {
+          final an = store.projectById(a.projectId)?.name ?? '';
+          final bn = store.projectById(b.projectId)?.name ?? '';
+          final c = an.toLowerCase().compareTo(bn.toLowerCase());
+          if (c != 0) return c;
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        });
+        break;
+      default:
+        list.sort((a, b) {
+          if (a.status != b.status) {
+            return a.status.index.compareTo(b.status.index);
+          }
+          return a.sortOrder.compareTo(b.sortOrder);
+        });
+    }
     return list;
   }
 
@@ -718,6 +851,9 @@ class _TasksScreenState extends State<TasksScreen> {
     final q = _searchQuery.trim().toLowerCase();
     if (q.isEmpty) return true;
     if (task.title.toLowerCase().contains(q)) return true;
+    if ((task.description ?? '').toLowerCase().contains(q)) return true;
+    final project = store.projectById(task.projectId);
+    if (project != null && project.name.toLowerCase().contains(q)) return true;
     final tagIds = store.taskTagIdsForTask(task.id);
     return store.tags.any(
       (tag) => tagIds.contains(tag.id) && tag.name.toLowerCase().contains(q),
@@ -753,8 +889,26 @@ class _TasksScreenState extends State<TasksScreen> {
             ),
             CupertinoButton(
               padding: EdgeInsets.zero,
-              onPressed: _showFilterPicker,
-              child: const Icon(CupertinoIcons.slider_horizontal_3),
+              onPressed: _openFilters,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(CupertinoIcons.slider_horizontal_3),
+                  if (_hasActiveTaskFilters)
+                    Positioned(
+                      right: -2,
+                      top: -2,
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFF3B30),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             CupertinoButton(
               padding: EdgeInsets.zero,
@@ -785,31 +939,29 @@ class _TasksScreenState extends State<TasksScreen> {
         child: Column(
           children: [
             if (_undoVisible)
-            if (_undoVisible)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: AppCard(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _undoKind == 'delete'
-                              ? 'Удалено: ${_undoDeleteIds.length}'
-                              : 'Завершено: ${_undoDeleteIds.length}',
+              if (_undoVisible)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: AppCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _undoKind == 'delete'
+                                ? 'Удалено: ${_undoDeleteIds.length}'
+                                : 'Завершено: ${_undoDeleteIds.length}',
+                          ),
                         ),
-                      ),
-                      CupertinoButton(
-                        padding: EdgeInsets.zero,
-                        onPressed: _performUndo,
-                        child: const Text('Отменить'),
-                      ),
-                    ],
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: _performUndo,
+                          child: const Text('Отменить'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            Expanded(
-              child: _buildVerticalKanban(store),
-            ),
+            Expanded(child: _buildVerticalKanban(store)),
           ],
         ),
       ),
@@ -897,13 +1049,16 @@ class _TasksScreenState extends State<TasksScreen> {
                             }),
                             onSwipeDone: () =>
                                 store.moveTaskStatus(task.id, TaskStatus.done),
-                            onSwipeProgress: () =>
-                                store.moveTaskStatus(task.id, TaskStatus.inProgress),
+                            onSwipeProgress: () => store.moveTaskStatus(
+                              task.id,
+                              TaskStatus.inProgress,
+                            ),
                           )
                         : GestureDetector(
                             onTap: () => Navigator.of(context).push(
                               CupertinoPageRoute(
-                                builder: (_) => TaskDetailScreen(taskId: task.id),
+                                builder: (_) =>
+                                    TaskDetailScreen(taskId: task.id),
                               ),
                             ),
                             onLongPress: () => setState(() {
@@ -915,17 +1070,21 @@ class _TasksScreenState extends State<TasksScreen> {
                               store: store,
                               hexColor: _hexColor,
                               onTap: () {},
-                              onSwipeDone: () =>
-                                  store.moveTaskStatus(task.id, TaskStatus.done),
-                              onSwipeProgress: () =>
-                                  store.moveTaskStatus(task.id, TaskStatus.inProgress),
+                              onSwipeDone: () => store.moveTaskStatus(
+                                task.id,
+                                TaskStatus.done,
+                              ),
+                              onSwipeProgress: () => store.moveTaskStatus(
+                                task.id,
+                                TaskStatus.inProgress,
+                              ),
                             ),
                           ),
                   ),
                 ],
               ),
             );
-          }).toList(),
+          }),
         ],
       ],
     );
@@ -937,10 +1096,15 @@ class _TasksScreenState extends State<TasksScreen> {
 
   List<Task> _tasksByStatus(FocusStore store, TaskStatus status) {
     return store.tasks
-        .where((t) =>
-            !t.archived &&
-            t.status == status &&
-            _taskMatchesSearch(t, store))
+        .where(
+          (t) =>
+              !t.archived &&
+              t.status == status &&
+              _taskMatchesSearch(t, store) &&
+              (_assigneeFilterId == null || t.memberId == _assigneeFilterId) &&
+              (_assigneeRoleFilter == null ||
+                  _memberHasRole(t.memberId, _assigneeRoleFilter!)),
+        )
         .toList()
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   }
@@ -949,27 +1113,6 @@ class _TasksScreenState extends State<TasksScreen> {
     final colors = context.colors;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: CupertinoSlidingSegmentedControl<int>(
-            groupValue: _statusIndex,
-            onValueChanged: (v) => setState(() => _statusIndex = v ?? 0),
-            children: {
-              0: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: Text('Все'),
-              ),
-              for (var i = 0; i < TaskStatus.values.length; i++)
-                i + 1: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  child: Text(TaskStatus.values[i].label),
-                ),
-            },
-          ),
-        ),
         Expanded(
           child: Builder(
             builder: (context) {
@@ -986,6 +1129,12 @@ class _TasksScreenState extends State<TasksScreen> {
                     size: 48,
                     color: colors.tertiaryLabel,
                   ),
+                  actions: [
+                    PrimaryButton(
+                      label: '\\u0421\\u043e\\u0437\\u0434\\u0430\\u0442\\u044c \\u0437\\u0430\\u0434\\u0430\\u0447\\u0443',
+                      onPressed: _quickAdd,
+                    ),
+                  ],
                 );
               }
               return ListView.builder(
@@ -1052,7 +1201,20 @@ class _TasksScreenState extends State<TasksScreen> {
                                   }),
                                   child: Dismissible(
                                     key: ValueKey(task.id),
-                                    direction: DismissDirection.endToStart,
+                                    direction:
+                                        (_isChildRestricted(context) ||
+                                            (context
+                                                    .read<FinanceStore>()
+                                                    .members
+                                                    .where(
+                                                      (m) =>
+                                                          m.id == task.memberId,
+                                                    )
+                                                    .firstOrNull
+                                                    ?.isChild ??
+                                                false))
+                                        ? DismissDirection.none
+                                        : DismissDirection.endToStart,
                                     background: Container(
                                       alignment: Alignment.centerRight,
                                       padding: const EdgeInsets.only(right: 16),
@@ -1123,7 +1285,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     const SizedBox(width: 8),
                     _MassChip(label: 'Объединить', onTap: _mergeSelectedTasks),
                   ],
-                  const SizedBox(width: 8),
+                  if (!_isChildRestricted(context)) const SizedBox(width: 8),
                   _MassChip(
                     label: 'Удалить',
                     onTap: () => _runMassAction('delete'),
@@ -1343,10 +1505,17 @@ class _TasksScreenState extends State<TasksScreen> {
                   .map(
                     (t) => Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: LongPressDraggable<Task>(
-                        data: t,
-                        feedback: _CalendarTaskChip(task: t, dragging: true),
-                        child: _CalendarTaskChip(task: t),
+                      child: GestureDetector(
+                        onTap: () => Navigator.of(context).push(
+                          CupertinoPageRoute(
+                            builder: (_) => TaskDetailScreen(taskId: t.id),
+                          ),
+                        ),
+                        child: LongPressDraggable<Task>(
+                          data: t,
+                          feedback: _CalendarTaskChip(task: t, dragging: true),
+                          child: _CalendarTaskChip(task: t),
+                        ),
                       ),
                     ),
                   )
@@ -1432,13 +1601,27 @@ class _TasksScreenState extends State<TasksScreen> {
                             .map(
                               (t) => Padding(
                                 padding: const EdgeInsets.only(bottom: 2),
-                                child: LongPressDraggable<Task>(
-                                  data: t,
-                                  feedback: _CalendarTaskChip(
-                                    task: t,
-                                    dragging: true,
+                                child: GestureDetector(
+                                  onTap: () => Navigator.of(context).push(
+                                    CupertinoPageRoute(
+                                      builder: (_) => TaskDetailScreen(taskId: t.id),
+                                    ),
                                   ),
-                                  child: _CalendarTaskChip(task: t),
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.of(context).push(
+                                      CupertinoPageRoute(
+                                        builder: (_) => TaskDetailScreen(taskId: t.id),
+                                      ),
+                                    ),
+                                    child: LongPressDraggable<Task>(
+                                      data: t,
+                                      feedback: _CalendarTaskChip(
+                                        task: t,
+                                        dragging: true,
+                                      ),
+                                      child: _CalendarTaskChip(task: t),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1473,15 +1656,21 @@ class _TasksScreenState extends State<TasksScreen> {
         actions: [
           CupertinoActionSheetAction(
             onPressed: () => Navigator.of(mc).pop('process'),
-            child: Text('Канбан (процессы)',
-                style: TextStyle(
-                    color: _view == 'process' ? colors.accent : colors.label)),
+            child: Text(
+              'Канбан (процессы)',
+              style: TextStyle(
+                color: _view == 'process' ? colors.accent : colors.label,
+              ),
+            ),
           ),
           CupertinoActionSheetAction(
             onPressed: () => Navigator.of(mc).pop('list'),
-            child: Text('Простой список',
-                style: TextStyle(
-                    color: _view == 'list' ? colors.accent : colors.label)),
+            child: Text(
+              'Простой список',
+              style: TextStyle(
+                color: _view == 'list' ? colors.accent : colors.label,
+              ),
+            ),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -1492,30 +1681,6 @@ class _TasksScreenState extends State<TasksScreen> {
       ),
     );
     if (result != null) setState(() => _view = result);
-  }
-
-  Future<void> _showFilterPicker() async {
-    final colors = context.colors;
-    final result = await showCupertinoModalPopup<int?>(
-      context: context,
-      builder: (mc) => CupertinoActionSheet(
-        title: const Text('Фильтр по дате'),
-        actions: List.generate(_dueFilterLabels.length, (i) {
-          return CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop(i),
-            child: Text(_dueFilterLabels[i],
-                style: TextStyle(
-                    color: _dueFilterIndex == i ? colors.accent : colors.label)),
-          );
-        }),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(mc).pop(),
-          isDestructiveAction: true,
-          child: const Text('Отмена'),
-        ),
-      ),
-    );
-    if (result != null) setState(() => _dueFilterIndex = result);
   }
 
   // --- Search Logic (P.6) ---
@@ -1595,9 +1760,7 @@ class _TasksScreenState extends State<TasksScreen> {
     if (name == null || name.isEmpty) return;
 
     final store = context.read<FocusStore>();
-    final parentTask = await store.createTask(
-      title: name,
-    );
+    final parentTask = await store.createTask(title: name);
 
     for (final id in _selectedTaskIds) {
       final task = store.taskById(id);
@@ -1723,7 +1886,9 @@ class _TaskRow extends StatelessWidget {
                   height: 18,
                   margin: const EdgeInsets.only(right: 10),
                   decoration: BoxDecoration(
-                    color: (overdue ? colors.red : colors.accent).withValues(alpha: 0.2),
+                    color: (overdue ? colors.red : colors.accent).withValues(
+                      alpha: 0.2,
+                    ),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: overdue ? colors.red : colors.accent,
@@ -1832,7 +1997,9 @@ class _TaskRow extends StatelessWidget {
                 onPressed: () =>
                     store.updateTask(task.copyWith(pinned: !task.pinned)),
                 child: Icon(
-                  task.pinned ? CupertinoIcons.paperclip : CupertinoIcons.paperclip,
+                  task.pinned
+                      ? CupertinoIcons.paperclip
+                      : CupertinoIcons.paperclip,
                   size: 16,
                   color: task.pinned ? colors.accent : colors.tertiaryLabel,
                 ),
@@ -1929,6 +2096,14 @@ class _TaskCard extends StatelessWidget {
         task.deadlineAt!.isBefore(DateTime.now()) &&
         task.status != TaskStatus.done;
 
+    final member = (task.memberId == null)
+        ? null
+        : (context
+              .read<FinanceStore>()
+              .members
+              .where((m) => m.id == task.memberId)
+              .firstOrNull);
+
     return AppCard(
       onTap: onTap,
       child: Column(
@@ -1963,12 +2138,58 @@ class _TaskCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (member != null)
+                Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsets.only(right: 6),
+                  decoration: BoxDecoration(
+                    color: Color(member.color),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      member.name.isNotEmpty
+                          ? member.name.substring(0, 1).toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              if (member != null)
+                Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: member.isChild
+                        ? colors.orange.withValues(alpha: 0.15)
+                        : colors.accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    member.isChild ? 'Ребёнок' : 'Взрослый',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      color: member.isChild ? colors.orange : colors.accent,
+                    ),
+                  ),
+                ),
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () =>
                     store.updateTask(task.copyWith(pinned: !task.pinned)),
                 child: Icon(
-                  task.pinned ? CupertinoIcons.paperclip : CupertinoIcons.paperclip,
+                  task.pinned
+                      ? CupertinoIcons.paperclip
+                      : CupertinoIcons.paperclip,
                   size: 14,
                   color: task.pinned ? colors.accent : colors.tertiaryLabel,
                 ),
@@ -2055,5 +2276,72 @@ class _TaskCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _FilterDropdownRow extends StatelessWidget {
+  const _FilterDropdownRow({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 88,
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(
+            child: CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              color: colors.cardElevated,
+              borderRadius: BorderRadius.circular(10),
+              onPressed: onTap,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      value,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: colors.label),
+                    ),
+                  ),
+                  Icon(
+                    CupertinoIcons.chevron_down,
+                    size: 14,
+                    color: colors.secondaryLabel,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+bool _isChildRestricted(BuildContext context) {
+  try {
+    final store = context.read<FinanceStore>();
+    final active = store.members.where((m) => m.deletedAt == null).toList();
+    if (active.isEmpty) return false;
+    return active.every((m) => m.isChild);
+  } catch (_) {
+    return false;
   }
 }

@@ -11,7 +11,10 @@ class TaskReminderService {
       FlutterLocalNotificationsPlugin();
 
   static Future<bool> areNotificationsEnabled() async {
-    final impl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final impl = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (impl == null) return true;
     return await impl.areNotificationsEnabled() ?? true;
   }
@@ -21,7 +24,8 @@ class TaskReminderService {
     int missed = 0;
     for (final reminder in store.taskReminders) {
       final task = store.taskById(reminder.taskId);
-      if (task == null || task.isDeleted || task.status == TaskStatus.done) continue;
+      if (task == null || task.isDeleted || task.status == TaskStatus.done)
+        continue;
       final at = reminder.snoozedUntil ?? reminder.triggerAt;
       if (at.isBefore(now)) missed += 1;
     }
@@ -44,10 +48,18 @@ class TaskReminderService {
       999999,
       'Focus: тест напоминания',
       'Если вы видите это через минуту, напоминания работают.',
-      tz.TZDateTime(tz.local, now.year, now.month, now.day, now.hour, now.minute),
+      tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day,
+        now.hour,
+        now.minute,
+      ),
       details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -63,7 +75,8 @@ class TaskReminderService {
 
     await _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.requestNotificationsPermission();
   }
 
@@ -87,7 +100,15 @@ class TaskReminderService {
         continue;
       }
       final at = reminder.snoozedUntil ?? reminder.triggerAt;
-      final scheduled = tz.TZDateTime(tz.local, at.year, at.month, at.day, at.hour, at.minute, at.second);
+      final scheduled = tz.TZDateTime(
+        tz.local,
+        at.year,
+        at.month,
+        at.day,
+        at.hour,
+        at.minute,
+        at.second,
+      );
       if (scheduled.isBefore(now)) continue;
 
       await _plugin.zonedSchedule(
@@ -114,17 +135,24 @@ class TaskReminderService {
             UILocalNotificationDateInterpretation.absoluteTime,
         payload: 'reminder:${reminder.id}|task:${task.id}',
       );
-      await store.logReminderScheduled(reminder.id, reminder.taskId, scheduled.toLocal());
+      await store.logReminderScheduled(
+        reminder.id,
+        reminder.taskId,
+        scheduled.toLocal(),
+      );
 
       // Persistent mode for urgent tasks: repeat every 5 minutes three times.
-      if (task.priority == TaskPriority.urgent || task.priority == TaskPriority.high) {
+      if (task.priority == TaskPriority.urgent ||
+          task.priority == TaskPriority.high) {
         for (var i = 1; i <= 3; i++) {
           final followup = scheduled.add(Duration(minutes: 5 * i));
           if (followup.isBefore(tz.TZDateTime.now(tz.local))) continue;
           await _plugin.zonedSchedule(
             _notificationId(reminder.id) + (i * 1000),
             'Focus: ${task.title}',
-            task.description.isNotEmpty ? task.description : 'Напоминание по задаче',
+            task.description.isNotEmpty
+                ? task.description
+                : 'Напоминание по задаче',
             followup,
             const NotificationDetails(
               android: AndroidNotificationDetails(
@@ -156,14 +184,16 @@ class TaskReminderService {
   }
 
   static Future<void> _handleNotificationAction(
-      NotificationResponse response) async {
+    NotificationResponse response,
+  ) async {
     final payload = response.payload;
     if (payload == null) return;
     final parts = payload.split('|');
     String? reminderId;
     String? taskId;
     for (final part in parts) {
-      if (part.startsWith('reminder:')) reminderId = part.substring('reminder:'.length);
+      if (part.startsWith('reminder:'))
+        reminderId = part.substring('reminder:'.length);
       if (part.startsWith('task:')) taskId = part.substring('task:'.length);
     }
     if (taskId == null) return;
@@ -198,8 +228,10 @@ class TaskReminderService {
           limit: 1,
         );
         if (rows.isNotEmpty) {
-          final current = rows.first['trigger_at'] as int? ?? now.millisecondsSinceEpoch;
-          final next = DateTime.fromMillisecondsSinceEpoch(current).add(const Duration(minutes: 10));
+          final current =
+              rows.first['trigger_at'] as int? ?? now.millisecondsSinceEpoch;
+          final next = DateTime.fromMillisecondsSinceEpoch(current)
+              .add(const Duration(minutes: 10));
           await db.database.update(
             'foc_task_reminders',
             {'trigger_at': next.millisecondsSinceEpoch},

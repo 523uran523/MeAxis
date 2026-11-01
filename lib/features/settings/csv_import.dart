@@ -14,7 +14,9 @@ import '../../state/finance_store.dart';
 import '../../state/settings_controller.dart';
 
 Future<void> importTransactionsFromCsv(
-    BuildContext context, FinanceStore store) async {
+  BuildContext context,
+  FinanceStore store,
+) async {
   try {
     final settings = context.read<SettingsController>();
     final file = await FilePicker.pickFile(
@@ -32,8 +34,9 @@ Future<void> importTransactionsFromCsv(
     }
     if (rows.isEmpty) return;
 
-    final header =
-        rows.first.map((e) => e.toString().toLowerCase().trim()).toList();
+    final header = rows.first
+        .map((e) => e.toString().toLowerCase().trim())
+        .toList();
     int idx(List<String> aliases) {
       for (final alias in aliases) {
         final i = header.indexWhere((h) => h == alias || h.contains(alias));
@@ -47,7 +50,14 @@ Future<void> importTransactionsFromCsv(
     final ai = idx(['сумма', 'amount', 'sum']);
     final acci = idx(['счёт', 'счет', 'account', 'карта', 'card']);
     final ci = idx(['категория', 'category', 'mcc']);
-    final ni = idx(['описание', 'description', 'note', 'comment', 'назначение', 'details']);
+    final ni = idx([
+      'описание',
+      'description',
+      'note',
+      'comment',
+      'назначение',
+      'details',
+    ]);
     final debitIdx = idx(['debit', 'списание', 'расход', 'withdrawal']);
     final creditIdx = idx(['credit', 'зачисление', 'приход', 'deposit']);
 
@@ -106,8 +116,8 @@ Future<void> importTransactionsFromCsv(
       final type = typeStr.contains('income')
           ? TransactionType.income
           : (typeStr.contains('transfer')
-              ? TransactionType.transfer
-              : TransactionType.expense);
+                ? TransactionType.transfer
+                : TransactionType.expense);
 
       Account? acc;
       if (acci >= 0 && store.activeAccounts.isNotEmpty) {
@@ -116,7 +126,9 @@ Future<void> importTransactionsFromCsv(
             .where((a) => a.name.toLowerCase() == name)
             .firstOrNull;
       }
-      acc ??= store.activeAccounts.isNotEmpty ? store.activeAccounts.first : null;
+      acc ??= store.activeAccounts.isNotEmpty
+          ? store.activeAccounts.first
+          : null;
       if (acc == null) continue;
 
       Category? cat;
@@ -162,12 +174,19 @@ Future<void> importTransactionsFromCsv(
     }
 
     if (context.mounted) {
-      await showAppAlert(context,
-          title: 'Импорт', message: 'Импортировано операций: $count');
+      await showAppAlert(
+        context,
+        title: 'Импорт',
+        message: 'Импортировано операций: $count',
+      );
     }
   } catch (e) {
     if (context.mounted) {
-      await showAppAlert(context, title: 'Ошибка импорта', message: e.toString());
+      await showAppAlert(
+        context,
+        title: 'Ошибка импорта',
+        message: e.toString(),
+      );
     }
   }
 }

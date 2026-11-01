@@ -99,7 +99,10 @@ class _StatsScreenState extends State<StatsScreen> {
             label: 'Старт фокуса',
             icon: CupertinoIcons.play_fill,
             onPressed: () {
-              Navigator.of(context, rootNavigator: true).pop(); // go back to today
+              Navigator.of(
+                context,
+                rootNavigator: true,
+              ).pop(); // go back to today
             },
           ),
           const SizedBox(height: 16),

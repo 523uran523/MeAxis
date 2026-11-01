@@ -10,44 +10,51 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
-  test('clearTransactions removes all transactions and resets balances', () async {
-    final db = await databaseFactory.openDatabase(inMemoryDatabasePath);
-    await AppDatabase.createSchemaForTest(db);
-    final appDb = AppDatabase.fromDatabase(db);
-    final store = FinanceStore(appDb);
-    await store.load();
+  test(
+    'clearTransactions removes all transactions and resets balances',
+    () async {
+      final db = await databaseFactory.openDatabase(inMemoryDatabasePath);
+      await AppDatabase.createSchemaForTest(db);
+      final appDb = AppDatabase.fromDatabase(db);
+      final store = FinanceStore(appDb);
+      await store.load();
 
-    final account = store.accounts.first;
-    final now = DateTime.now();
-    await store.addTransaction(FinanceTransaction(
-      id: 'tx-1',
-      type: TransactionType.income,
-      amountMinor: 10000,
-      accountId: account.id,
-      date: now,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await store.addTransaction(FinanceTransaction(
-      id: 'tx-2',
-      type: TransactionType.expense,
-      amountMinor: 3500,
-      accountId: account.id,
-      date: now,
-      createdAt: now,
-      updatedAt: now,
-    ));
+      final account = store.accounts.first;
+      final now = DateTime.now();
+      await store.addTransaction(
+        FinanceTransaction(
+          id: 'tx-1',
+          type: TransactionType.income,
+          amountMinor: 10000,
+          accountId: account.id,
+          date: now,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await store.addTransaction(
+        FinanceTransaction(
+          id: 'tx-2',
+          type: TransactionType.expense,
+          amountMinor: 3500,
+          accountId: account.id,
+          date: now,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
 
-    expect(store.transactions, hasLength(2));
-    expect(store.accountById(account.id)!.balanceMinor, 6500);
+      expect(store.transactions, hasLength(2));
+      expect(store.accountById(account.id)!.balanceMinor, 6500);
 
-    await store.clearTransactions();
+      await store.clearTransactions();
 
-    expect(store.transactions, isEmpty);
-    expect(store.accountById(account.id)!.balanceMinor, 0);
-    expect(store.accounts, isNotEmpty);
-    expect(store.categories, isNotEmpty);
+      expect(store.transactions, isEmpty);
+      expect(store.accountById(account.id)!.balanceMinor, 0);
+      expect(store.accounts, isNotEmpty);
+      expect(store.categories, isNotEmpty);
 
-    await db.close();
-  });
+      await db.close();
+    },
+  );
 }

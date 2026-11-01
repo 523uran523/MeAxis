@@ -100,15 +100,17 @@ class GoalsScreen extends StatelessWidget {
                                     final accs = store.accounts
                                         .where((a) => a.id == g.accountId)
                                         .toList();
-                                    if (accs.isNotEmpty)
+                                    if (accs.isNotEmpty) {
                                       parts.add(accs.first.name);
+                                    }
                                   }
                                   if (g.note != null &&
                                       g.note!.trim().isNotEmpty) {
                                     parts.add(g.note!.trim());
                                   }
-                                  if (parts.isEmpty)
+                                  if (parts.isEmpty) {
                                     return const SizedBox.shrink();
+                                  }
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Text(

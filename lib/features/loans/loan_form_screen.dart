@@ -31,11 +31,14 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
     final l = widget.loan;
     _titleController = TextEditingController(text: l?.title ?? '');
     _principalController = TextEditingController(
-        text: l == null ? '' : (l.principalMinor / 100.0).toStringAsFixed(2));
+      text: l == null ? '' : (l.principalMinor / 100.0).toStringAsFixed(2),
+    );
     _rateController = TextEditingController(
-        text: l == null ? '' : l.annualRatePercent.toStringAsFixed(2));
-    _termController =
-        TextEditingController(text: l == null ? '12' : l.termMonths.toString());
+      text: l == null ? '' : l.annualRatePercent.toStringAsFixed(2),
+    );
+    _termController = TextEditingController(
+      text: l == null ? '12' : l.termMonths.toString(),
+    );
     _type = l?.loanType ?? 'annuity';
     _startDate = l?.startDate ?? DateTime.now();
     _accountId = l?.accountId;
@@ -69,10 +72,14 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(store),
+        trailing: Semantics(
+          label: 'Сохранить',
+          button: true,
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            child: const Text('Сохранить'),
+            onPressed: () => _save(store),
+          ),
         ),
       ),
       child: SafeArea(
@@ -86,7 +93,12 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                   child: CupertinoTextField(
                     controller: _titleController,
                     placeholder: 'Название кредита',
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    autofocus: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -100,11 +112,19 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                     },
                     children: const {
                       'annuity': Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          child: Text('Аннуитет')),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        child: Text('Аннуитет'),
+                      ),
                       'differentiated': Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          child: Text('Дифф.')),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        child: Text('Дифф.'),
+                      ),
                     },
                   ),
                 ),
@@ -113,10 +133,14 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                   child: CupertinoTextField(
                     controller: _principalController,
                     placeholder: 'Сумма кредита',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -125,10 +149,14 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                   child: CupertinoTextField(
                     controller: _rateController,
                     placeholder: 'Ставка % годовых',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -138,8 +166,11 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                     controller: _termController,
                     placeholder: 'Срок (мес.)',
                     keyboardType: TextInputType.number,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -147,6 +178,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                 AppCard(
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
+                    onPressed: _pickDate,
                     child: Row(
                       children: [
                         const Icon(CupertinoIcons.calendar, size: 18),
@@ -154,13 +186,16 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                         Text('Начало: ${formatFullDate(_startDate)}'),
                       ],
                     ),
-                    onPressed: _pickDate,
                   ),
                 ),
                 const SizedBox(height: 12),
                 SectionLabel('Счёт (опционально)'),
-                _chipRow(store.activeAccounts, _accountId, (a) => a.name,
-                    (id) => setState(() => _accountId = id)),
+                _chipRow(
+                  store.activeAccounts,
+                  _accountId,
+                  (a) => a.name,
+                  (id) => setState(() => _accountId = id),
+                ),
               ],
             ),
           ),
@@ -169,8 +204,12 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
     );
   }
 
-  Widget _chipRow<T>(List<T> items, String? selectedId,
-      String Function(T) labelOf, void Function(String) onSelect) {
+  Widget _chipRow<T>(
+    List<T> items,
+    String? selectedId,
+    String Function(T) labelOf,
+    void Function(String) onSelect,
+  ) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -183,14 +222,20 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? context.colors.accent : context.colors.cardElevated,
+              color: selected
+                  ? context.colors.accent
+                  : context.colors.cardElevated,
               borderRadius: BorderRadius.circular(99),
             ),
-            child: Text(labelOf(item),
-                style: TextStyle(
-                  color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
-                  fontSize: 13,
-                )),
+            child: Text(
+              labelOf(item),
+              style: TextStyle(
+                color: selected
+                    ? const Color(0xFFFFFFFF)
+                    : context.colors.label,
+                fontSize: 13,
+              ),
+            ),
           ),
         );
       }).toList(),
@@ -200,6 +245,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
   void _pickDate() {
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (_) => Container(
         height: 300,
         color: context.colors.card,
@@ -213,6 +259,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
   }
 
   Future<void> _save(FinanceStore store) async {
+    FocusScope.of(context).unfocus();
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       await showAppAlert(context, title: 'Введите название');
@@ -223,7 +270,8 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
       await showAppAlert(context, title: 'Введите сумму');
       return;
     }
-    final rate = double.tryParse(_rateController.text.replaceAll(',', '.')) ?? 0;
+    final rate =
+        double.tryParse(_rateController.text.replaceAll(',', '.')) ?? 0;
     final term = int.tryParse(_termController.text) ?? 0;
     if (term <= 0) {
       await showAppAlert(context, title: 'Введите срок');

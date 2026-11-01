@@ -28,43 +28,47 @@ void main() {
     await db.close();
   });
 
-  test('clearTransactions removes transactions but keeps accounts and categories',
-      () async {
-    final now = DateTime(2026, 10, 15);
-    await store.addAccount(Account(
-      id: 'acc-1',
-      name: 'Карта',
-      balanceMinor: 100000,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await store.addCategory(Category(
-      id: 'cat-1',
-      name: 'Продукты',
-      createdAt: now,
-    ));
-    await store.addTransaction(FinanceTransaction(
-      id: 'tx-1',
-      type: TransactionType.expense,
-      amountMinor: 25000,
-      accountId: 'acc-1',
-      categoryId: 'cat-1',
-      date: now,
-      createdAt: now,
-      updatedAt: now,
-    ));
+  test(
+    'clearTransactions removes transactions but keeps accounts and categories',
+    () async {
+      final now = DateTime(2026, 10, 15);
+      await store.addAccount(
+        Account(
+          id: 'acc-1',
+          name: 'Карта',
+          balanceMinor: 100000,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await store.addCategory(
+        Category(id: 'cat-1', name: 'Продукты', createdAt: now),
+      );
+      await store.addTransaction(
+        FinanceTransaction(
+          id: 'tx-1',
+          type: TransactionType.expense,
+          amountMinor: 25000,
+          accountId: 'acc-1',
+          categoryId: 'cat-1',
+          date: now,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
 
-    expect(store.transactions, hasLength(1));
-    expect(store.accounts, hasLength(2));
-    expect(store.categories, isNotEmpty);
+      expect(store.transactions, hasLength(1));
+      expect(store.accounts, hasLength(2));
+      expect(store.categories, isNotEmpty);
 
-    await store.clearTransactions();
+      await store.clearTransactions();
 
-    expect(store.transactions, isEmpty);
-    final rows = await db.query('fin_transactions');
-    expect(rows, isEmpty);
-    expect(store.accounts, hasLength(2));
-    expect(store.categories, isNotEmpty);
-    expect(store.canUndoTransactionDelete, isFalse);
-  });
+      expect(store.transactions, isEmpty);
+      final rows = await db.query('fin_transactions');
+      expect(rows, isEmpty);
+      expect(store.accounts, hasLength(2));
+      expect(store.categories, isNotEmpty);
+      expect(store.canUndoTransactionDelete, isFalse);
+    },
+  );
 }

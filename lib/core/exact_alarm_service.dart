@@ -5,7 +5,8 @@ class ExactAlarmService {
 
   static Future<bool> canScheduleExactAlarms() async {
     try {
-      return await _channel.invokeMethod<bool>('exactAlarm.canSchedule') ?? true;
+      return await _channel.invokeMethod<bool>('exactAlarm.canSchedule') ??
+          true;
     } on PlatformException {
       return true;
     }

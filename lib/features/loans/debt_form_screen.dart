@@ -32,10 +32,12 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     super.initState();
     final d = widget.debt;
     _titleController = TextEditingController(text: d?.title ?? '');
-    _counterpartyController =
-        TextEditingController(text: d?.counterparty ?? '');
+    _counterpartyController = TextEditingController(
+      text: d?.counterparty ?? '',
+    );
     _amountController = TextEditingController(
-        text: d == null ? '' : (d.remainingMinor / 100.0).toStringAsFixed(2));
+      text: d == null ? '' : (d.remainingMinor / 100.0).toStringAsFixed(2),
+    );
     _noteController = TextEditingController(text: d?.note ?? '');
     _type = d?.type ?? 'iOwe';
     _dueDate = d?.dueDate;
@@ -64,10 +66,14 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(context),
+        trailing: Semantics(
+          label: 'Сохранить',
+          button: true,
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            child: const Text('Сохранить'),
+            onPressed: () => _save(context),
+          ),
         ),
       ),
       child: SafeArea(
@@ -81,7 +87,12 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                   child: CupertinoTextField(
                     controller: _titleController,
                     placeholder: 'Название',
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    autofocus: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -90,7 +101,11 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                   child: CupertinoTextField(
                     controller: _counterpartyController,
                     placeholder: 'Контрагент',
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -104,11 +119,19 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                     },
                     children: const {
                       'iOwe': Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          child: Text('Я должен')),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        child: Text('Я должен'),
+                      ),
                       'owedToMe': Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          child: Text('Мне должны')),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        child: Text('Мне должны'),
+                      ),
                     },
                   ),
                 ),
@@ -117,9 +140,14 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                   child: CupertinoTextField(
                     controller: _amountController,
                     placeholder: 'Сумма',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -127,17 +155,15 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 AppCard(
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
+                    onPressed: _pickAccount,
                     child: Row(
                       children: [
                         const Icon(CupertinoIcons.creditcard, size: 18),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(_accountLabel(context)),
-                        ),
+                        Expanded(child: Text(_accountLabel(context))),
                         const Icon(CupertinoIcons.chevron_right, size: 16),
                       ],
                     ),
-                    onPressed: _pickAccount,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -145,7 +171,11 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                   child: CupertinoTextField(
                     controller: _noteController,
                     placeholder: 'Заметка',
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -153,16 +183,18 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 AppCard(
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
+                    onPressed: _pickDate,
                     child: Row(
                       children: [
                         const Icon(CupertinoIcons.calendar, size: 18),
                         const SizedBox(width: 8),
-                        Text(_dueDate == null
-                            ? 'Срок (не указан)'
-                            : 'Срок: ${formatFullDate(_dueDate!)}'),
+                        Text(
+                          _dueDate == null
+                              ? 'Срок (не указан)'
+                              : 'Срок: ${formatFullDate(_dueDate!)}',
+                        ),
                       ],
                     ),
-                    onPressed: _pickDate,
                   ),
                 ),
               ],
@@ -176,6 +208,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
   void _pickDate() {
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (_) => Container(
         height: 300,
         color: context.colors.card,
@@ -210,6 +243,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     final store = context.read<FinanceStore>();
     final result = await showCupertinoModalPopup<String?>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (ctx) => CupertinoActionSheet(
         title: const Text('Счёт'),
         actions: [
@@ -217,10 +251,12 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
             child: const Text('Не привязывать'),
             onPressed: () => Navigator.pop(ctx, '__none__'),
           ),
-          ...store.activeAccounts.map((a) => CupertinoActionSheetAction(
-                child: Text(a.name),
-                onPressed: () => Navigator.pop(ctx, a.id),
-              )),
+          ...store.activeAccounts.map(
+            (a) => CupertinoActionSheetAction(
+              child: Text(a.name),
+              onPressed: () => Navigator.pop(ctx, a.id),
+            ),
+          ),
         ],
         cancelButton: CupertinoActionSheetAction(
           child: const Text('Отмена'),
@@ -233,6 +269,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
   }
 
   Future<void> _save(BuildContext context) async {
+    FocusScope.of(context).unfocus();
     final store = context.read<FinanceStore>();
     final title = _titleController.text.trim();
     if (title.isEmpty) {

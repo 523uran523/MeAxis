@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
+
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/licensing/license_service.dart';
 import 'license_screen.dart';
 
@@ -73,7 +75,7 @@ class PaywallScreen extends StatelessWidget {
                     isPremium
                         ? 'Лицензия активна — все ограничения сняты.'
                         : 'Снимите ограничения и работайте с полным набором '
-                            'инструментов для задач, времени и денег.',
+                              'инструментов для задач, времени и денег.',
                     style: const TextStyle(
                       fontSize: 13,
                       height: 1.4,
@@ -174,10 +176,7 @@ class PaywallScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'Просмотр, экспорт и резервные копии доступны всегда.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.tertiaryLabel,
-                    ),
+                    style: TextStyle(fontSize: 12, color: colors.tertiaryLabel),
                   ),
                 ],
               ),
@@ -243,7 +242,11 @@ class _PriceHint extends StatelessWidget {
     return Text(
       text,
       textAlign: TextAlign.center,
-      style: TextStyle(fontSize: 12.5, height: 1.4, color: colors.secondaryLabel),
+      style: TextStyle(
+        fontSize: 12.5,
+        height: 1.4,
+        color: colors.secondaryLabel,
+      ),
     );
   }
 }

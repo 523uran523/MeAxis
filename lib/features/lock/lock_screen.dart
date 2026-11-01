@@ -103,7 +103,9 @@ class _LockScreenState extends State<LockScreen> {
                     height: 16,
                     margin: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
-                      color: i < _pin.length ? colors.accent : colors.cardElevated,
+                      color: i < _pin.length
+                          ? colors.accent
+                          : colors.cardElevated,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -111,14 +113,11 @@ class _LockScreenState extends State<LockScreen> {
             ),
             const SizedBox(height: 12),
             if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(fontSize: 13, color: colors.red),
-              ),
+              Text(_error!, style: TextStyle(fontSize: 13, color: colors.red)),
             const SizedBox(height: 32),
             CupertinoButton(
-              child: const Text('Войти по биометрии'),
               onPressed: _tryBiometrics,
+              child: const Text('Войти по биометрии'),
             ),
             for (var row = 0; row < 4; row++)
               Padding(
@@ -132,8 +131,8 @@ class _LockScreenState extends State<LockScreen> {
                         row == 3 && col == 0
                             ? null
                             : (row == 3 && col == 2
-                                ? '⌫'
-                                : '${row * 3 + col + 1}'),
+                                  ? '⌫'
+                                  : '${row * 3 + col + 1}'),
                       ),
                   ],
                 ),

@@ -12,8 +12,11 @@ class CategoryRepository {
   }
 
   Future<void> save(Category category) async {
-    await _db.insert('fin_categories', category.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.insert(
+      'fin_categories',
+      category.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> delete(String id) async {

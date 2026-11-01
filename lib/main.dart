@@ -56,7 +56,11 @@ Future<void> main() async {
   );
   await syncService.initialize();
 
-  final store = FinanceStore(database, syncRepository: syncRepository, settings: settings);
+  final store = FinanceStore(
+    database,
+    syncRepository: syncRepository,
+    settings: settings,
+  );
   final focusStore = FocusStore(database, settings);
   transport.backupProvider = () async => store.backupData();
   syncService.onRemoteRows = store.applyRemoteRows;

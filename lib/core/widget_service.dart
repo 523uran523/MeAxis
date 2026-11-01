@@ -8,10 +8,7 @@ import '../state/focus_store.dart';
 /// The native provider is [MeAxisWidgetProvider] (see
 /// `android/app/src/main/kotlin/.../MeAxisWidgetProvider.kt`).
 class WidgetService {
-  static Future<void> update(
-    FinanceStore store, {
-    FocusStore? focus,
-  }) async {
+  static Future<void> update(FinanceStore store, {FocusStore? focus}) async {
     await HomeWidget.saveWidgetData<String>('widget_title', 'MeAxis');
     await HomeWidget.saveWidgetData<String>(
       'widget_progress',
@@ -24,7 +21,9 @@ class WidgetService {
 
     if (focus != null) {
       final tasks = focus.todaysTasks().length;
-      parts.add('$tasks ${_plural(tasks, 'задача', 'задачи', 'задач')} сегодня');
+      parts.add(
+        '$tasks ${_plural(tasks, 'задача', 'задачи', 'задач')} сегодня',
+      );
       final minutes = focus.minutesForDay(DateTime.now());
       if (minutes > 0) parts.add('$minutes мин фокуса');
     }

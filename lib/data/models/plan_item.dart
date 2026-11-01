@@ -1,4 +1,3 @@
-
 class PlanItem {
   const PlanItem({
     required this.id,
@@ -71,41 +70,44 @@ class PlanItem {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'month_key': monthKey,
-        'kind': kind,
-        'category_id': categoryId,
-        'member_id': memberId,
-        'planned_minor': plannedMinor,
-        'actual_minor': actualMinor,
-        'title': title,
-        'note': note,
-        'sort_order': sortOrder,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-        'deleted_at': deletedAt?.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'month_key': monthKey,
+    'kind': kind,
+    'category_id': categoryId,
+    'member_id': memberId,
+    'planned_minor': plannedMinor,
+    'actual_minor': actualMinor,
+    'title': title,
+    'note': note,
+    'sort_order': sortOrder,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+    'deleted_at': deletedAt?.millisecondsSinceEpoch,
+  };
 
   static PlanItem fromMap(Map<String, dynamic> map) => PlanItem(
-        id: map['id'] as String,
-        monthKey: map['month_key'] as String,
-        kind: map['kind'] as String,
-        categoryId: map['category_id'] as String?,
-        memberId: map['member_id'] as String?,
-        plannedMinor: (map['planned_minor'] as num?)?.toInt() ?? 0,
-        actualMinor: (map['actual_minor'] as num?)?.toInt(),
-        title: map['title'] as String?,
-        note: map['note'] as String?,
-        sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['updated_at'] as num).toInt()),
-        deletedAt: (map['deleted_at'] as num?) == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(
-                (map['deleted_at'] as num).toInt()),
-      );
+    id: map['id'] as String,
+    monthKey: map['month_key'] as String,
+    kind: map['kind'] as String,
+    categoryId: map['category_id'] as String?,
+    memberId: map['member_id'] as String?,
+    plannedMinor: (map['planned_minor'] as num?)?.toInt() ?? 0,
+    actualMinor: (map['actual_minor'] as num?)?.toInt(),
+    title: map['title'] as String?,
+    note: map['note'] as String?,
+    sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['created_at'] as num).toInt(),
+    ),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['updated_at'] as num).toInt(),
+    ),
+    deletedAt: (map['deleted_at'] as num?) == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(
+            (map['deleted_at'] as num).toInt(),
+          ),
+  );
 
   Map<String, dynamic> toJson() => toMap();
   static PlanItem fromJson(Map<String, dynamic> json) => fromMap(json);

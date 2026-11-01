@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../features/finance/home/finance_home_screen.dart';
-import '../features/focus/today/today_screen.dart';
+import '../features/focus/tasks/tasks_screen.dart';
 import '../features/meaxis/insights_screen.dart';
 import '../features/meaxis/meaxis_dashboard_screen.dart';
 import '../features/meaxis/meaxis_more_screen.dart';
@@ -27,7 +27,7 @@ class _RootShellState extends State<RootShell> {
     _RootDestination(
       icon: CupertinoIcons.checkmark_square,
       label: 'Задачи',
-      screen: TodayScreen(),
+      screen: TasksScreen(initialView: 'process'),
     ),
     _RootDestination(
       icon: CupertinoIcons.creditcard,
@@ -69,9 +69,7 @@ class _RootShellState extends State<RootShell> {
           backgroundColor: colors.bar,
           activeColor: colors.accent,
           inactiveColor: colors.secondaryLabel,
-          border: Border(
-            top: BorderSide(color: colors.separator, width: 0.5),
-          ),
+          border: Border(top: BorderSide(color: colors.separator, width: 0.5)),
           items: _destinations
               .map(
                 (destination) => BottomNavigationBarItem(
@@ -81,9 +79,8 @@ class _RootShellState extends State<RootShell> {
               )
               .toList(growable: false),
         ),
-        tabBuilder: (context, index) => CupertinoTabView(
-          builder: (context) => _destinations[index].screen,
-        ),
+        tabBuilder: (context, index) =>
+            CupertinoTabView(builder: (context) => _destinations[index].screen),
       );
     }
 
@@ -120,8 +117,9 @@ class _RootShellState extends State<RootShell> {
                   constraints: const BoxConstraints(maxWidth: 1200),
                   child: IndexedStack(
                     index: _index,
-                    children:
-                        _destinations.map((d) => d.screen).toList(growable: false),
+                    children: _destinations
+                        .map((d) => d.screen)
+                        .toList(growable: false),
                   ),
                 ),
               ),

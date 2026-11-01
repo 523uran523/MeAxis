@@ -15,8 +15,7 @@ class AppColors {
   Color get background =>
       isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
 
-  Color get card =>
-      isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+  Color get card => isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
 
   Color get cardElevated =>
       isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF7F7FA);
@@ -24,8 +23,7 @@ class AppColors {
   Color get separator =>
       isDark ? const Color(0xFF38383A) : const Color(0xFFE5E5EA);
 
-  Color get label =>
-      isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+  Color get label => isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
 
   Color get secondaryLabel =>
       isDark ? const Color(0xFF9A9AA0) : const Color(0xFF6C6C70);
@@ -36,8 +34,7 @@ class AppColors {
   Color get accent =>
       isDark ? const Color(0xFF0A84FF) : const Color(0xFF007AFF);
 
-  Color get green =>
-      isDark ? const Color(0xFF30D158) : const Color(0xFF34C759);
+  Color get green => isDark ? const Color(0xFF30D158) : const Color(0xFF34C759);
 
   Color get orange =>
       isDark ? const Color(0xFFFF9F0A) : const Color(0xFFFF9500);
@@ -50,8 +47,7 @@ class AppColors {
   Color get searchField =>
       isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE9E9EB);
 
-  Color get bar =>
-      isDark ? const Color(0xE6000000) : const Color(0xF2F9F9F9);
+  Color get bar => isDark ? const Color(0xE6000000) : const Color(0xF2F9F9F9);
 
   Color tint(Color color, [double alpha = 0.12]) =>
       color.withValues(alpha: alpha);

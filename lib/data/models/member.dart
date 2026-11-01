@@ -1,4 +1,3 @@
-
 class Member {
   const Member({
     required this.id,
@@ -41,29 +40,32 @@ class Member {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'role': role,
-        'color': color,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-        'deleted_at': deletedAt?.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'name': name,
+    'role': role,
+    'color': color,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+    'deleted_at': deletedAt?.millisecondsSinceEpoch,
+  };
 
   static Member fromMap(Map<String, dynamic> map) => Member(
-        id: map['id'] as String,
-        name: map['name'] as String,
-        role: (map['role'] as String?) ?? 'adult',
-        color: (map['color'] as num?)?.toInt() ?? 0xFF007AFF,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['updated_at'] as num).toInt()),
-        deletedAt: (map['deleted_at'] as num?) == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(
-                (map['deleted_at'] as num).toInt()),
-      );
+    id: map['id'] as String,
+    name: map['name'] as String,
+    role: (map['role'] as String?) ?? 'adult',
+    color: (map['color'] as num?)?.toInt() ?? 0xFF007AFF,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['created_at'] as num).toInt(),
+    ),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['updated_at'] as num).toInt(),
+    ),
+    deletedAt: (map['deleted_at'] as num?) == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(
+            (map['deleted_at'] as num).toInt(),
+          ),
+  );
 
   Map<String, dynamic> toJson() => toMap();
   static Member fromJson(Map<String, dynamic> json) => fromMap(json);

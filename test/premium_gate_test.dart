@@ -44,9 +44,7 @@ Widget _host(LicenseService license, Widget child) {
     value: license,
     child: CupertinoApp(
       theme: buildCupertinoTheme(Brightness.light),
-      home: CupertinoPageScaffold(
-        child: Center(child: child),
-      ),
+      home: CupertinoPageScaffold(child: Center(child: child)),
     ),
   );
 }
@@ -68,10 +66,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      _host(
-        license,
-        const PremiumGate(child: Text('PREMIUM-CONTENT')),
-      ),
+      _host(license, const PremiumGate(child: Text('PREMIUM-CONTENT'))),
     );
     await tester.pump();
 
@@ -82,8 +77,9 @@ void main() {
   testWidgets('expired demo hides the feature', (tester) async {
     final now = DateTime.now().toUtc();
     SharedPreferences.setMockInitialValues({
-      'license_demo_started_at':
-          now.subtract(const Duration(days: 40)).millisecondsSinceEpoch,
+      'license_demo_started_at': now
+          .subtract(const Duration(days: 40))
+          .millisecondsSinceEpoch,
       'license_last_seen_at': now.millisecondsSinceEpoch,
     });
     final license = await LicenseService.load(
@@ -93,10 +89,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      _host(
-        license,
-        const PremiumGate(child: Text('PREMIUM-CONTENT')),
-      ),
+      _host(license, const PremiumGate(child: Text('PREMIUM-CONTENT'))),
     );
     await tester.pump();
 
@@ -122,10 +115,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      _host(
-        license,
-        const PremiumGate(child: Text('PREMIUM-CONTENT')),
-      ),
+      _host(license, const PremiumGate(child: Text('PREMIUM-CONTENT'))),
     );
     await tester.pump();
 

@@ -72,7 +72,8 @@ String formatFullDate(DateTime date) =>
 String formatMonthShort(int month) =>
     DateFormat('LLL', 'ru').format(DateTime(2020, month)).replaceAll('.', '');
 
-String formatNumber(num value) => NumberFormat.decimalPattern('ru').format(value);
+String formatNumber(num value) =>
+    NumberFormat.decimalPattern('ru').format(value);
 
 String formatMoney(int minor, {String currency = 'RUB'}) {
   final symbol = switch (currency) {
@@ -81,8 +82,11 @@ String formatMoney(int minor, {String currency = 'RUB'}) {
     'EUR' => '€',
     _ => currency,
   };
-  return NumberFormat.currency(locale: 'ru', symbol: symbol, decimalDigits: 2)
-      .format(minor / 100.0);
+  return NumberFormat.currency(
+    locale: 'ru',
+    symbol: symbol,
+    decimalDigits: 2,
+  ).format(minor / 100.0);
 }
 
 String formatIsoDay(DateTime? date) =>
@@ -90,7 +94,8 @@ String formatIsoDay(DateTime? date) =>
 
 String dayKey(DateTime date) => '${date.year}-${date.month}-${date.day}';
 
-String pluralShelfCount(int count) => '${formatNumber(count)} ${booksWord(count)}';
+String pluralShelfCount(int count) =>
+    '${formatNumber(count)} ${booksWord(count)}';
 
 double clamp01(double value) => value.clamp(0.0, 1.0);
 
@@ -99,10 +104,8 @@ int clampInt(int value, int min, int max) =>
 
 String timerLabel(Duration duration) {
   final hours = duration.inHours;
-  final minutes =
-      duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-  final seconds =
-      duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
   return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
 }
 
@@ -205,4 +208,3 @@ class _ExprParser {
 
   bool _isDigit(String c) => c.codeUnitAt(0) >= 48 && c.codeUnitAt(0) <= 57;
 }
-

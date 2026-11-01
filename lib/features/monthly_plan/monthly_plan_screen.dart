@@ -280,11 +280,21 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
       children: [
         SectionLabel(title),
         if (items.isEmpty)
-          AppCard(
-            child: Text(
-              'Нет строк',
-              style: TextStyle(color: colors.secondaryLabel),
-            ),
+          EmptyState(
+            title: title,
+            message: 'Нет строк',
+            actions: [
+              PrimaryButton(
+                label: 'Добавить',
+                onPressed: () => Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) =>
+                        PlanItemFormScreen(monthKey: store.selectedMonthKey),
+                    fullscreenDialog: true,
+                  ),
+                ),
+              ),
+            ],
           )
         else
           ...items.map((i) {

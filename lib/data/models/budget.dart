@@ -1,4 +1,3 @@
-
 const Object _unset = Object();
 
 class Budget {
@@ -30,7 +29,9 @@ class Budget {
   }) {
     return Budget(
       id: id,
-      categoryId: categoryId == _unset ? this.categoryId : categoryId as String?,
+      categoryId: categoryId == _unset
+          ? this.categoryId
+          : categoryId as String?,
       period: period == _unset ? this.period : period as String,
       periodKey: periodKey == _unset ? this.periodKey : periodKey as String,
       limitAmountMinor: limitAmountMinor == _unset
@@ -42,26 +43,28 @@ class Budget {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'category_id': categoryId,
-        'period': period,
-        'period_key': periodKey,
-        'limit_minor': limitAmountMinor,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'category_id': categoryId,
+    'period': period,
+    'period_key': periodKey,
+    'limit_minor': limitAmountMinor,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+  };
 
   static Budget fromMap(Map<String, dynamic> map) => Budget(
-        id: map['id'] as String,
-        categoryId: map['category_id'] as String?,
-        period: (map['period'] as String?) ?? 'month',
-        periodKey: (map['period_key'] as String?) ?? '',
-        limitAmountMinor: (map['limit_minor'] as num?)?.toInt() ?? 0,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['updated_at'] as num).toInt()),
-      );
+    id: map['id'] as String,
+    categoryId: map['category_id'] as String?,
+    period: (map['period'] as String?) ?? 'month',
+    periodKey: (map['period_key'] as String?) ?? '',
+    limitAmountMinor: (map['limit_minor'] as num?)?.toInt() ?? 0,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['created_at'] as num).toInt(),
+    ),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['updated_at'] as num).toInt(),
+    ),
+  );
 
   Map<String, dynamic> toJson() => toMap();
   static Budget fromJson(Map<String, dynamic> json) => fromMap(json);

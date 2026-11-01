@@ -1,8 +1,8 @@
 # MeAxis — полное описание приложения
 
 **Репозиторий:** git@github.com:523uran523/MeAxis.git
-**Version:** 0.2.0+1
-**База данных:** Schema v7 (SQLite, локальная)
+**Version:** 0.4.25+40
+**База данных:** Schema v8 (SQLite, локальная)
 **Структура:** Flutter / Dart + Provider + Cupertino UI (Russian UI)
 
 ---
@@ -12,7 +12,7 @@
 MeAxis — offline-first мобильное/десктопное приложение, объединяющее
 модуль **Focus** (задачи, канбан, фокус-таймер, привычки, статистика)
 и модуль **Finance** (счета, операции, бюджеты, регулярные платежи,
-кредиты, долги, цели, отчёты). Оба модуля живут в **одной БД v7**
+кредиты, долги, цели, отчёты). Оба модуля живут в **одной БД v8**
 с namespace'ами: таблицы `fin_*` для финансов, `foc_*` для задач, общие
 `financial_task`, `unified_goal`, `sync_state`, `sync_outbox`.
 
@@ -54,7 +54,7 @@ lib/
 │   ├── auto_backup_service.dart, backup_service.dart
 │   └── utils/, currency.dart, ...
 ├── data/
-│   ├── app_database.dart           # Единая БД v7
+│   ├── app_database.dart           # Единая БД v8
 │   ├── schema/                     # finance_schema, focus_schema, shared_schema
 │   ├── migrations/                 # Rename/convert migrations, Focus import
 │   ├── models/                     # Все модели (17+)
@@ -79,7 +79,7 @@ lib/
 
 ---
 
-## 4. База данных Schema v7
+## 4. База данных Schema v8
 
 ### Namespaces
 | Prefix  | Модуль | Таблицы |
@@ -206,7 +206,7 @@ target_amount_minor, current_amount_minor, ...
 ## 11. Тесты
 
 - `finance_free_balance_test.dart` (4) — формула свободного баланса
-- `migrations_test.dart` (4) — Finance v6→v7, idempotency, Focus v3→v7 + goals collision, standalone focus.db import + FTS rebuild
+- `migrations_test.dart` (4) — Finance v6→v8, idempotency, Focus v3→v8 + goals collision, standalone focus.db import + FTS rebuild
 - `smart_reminder_dashboard_test.dart` (9) — linkage/idempotency/budget overload/goal risk/overdue tasks/dashboard/budget-only_ft
 - `license_service_test.dart` (17) — демо counter, expiry, clock rollback, unlock, activation, malformed/tampered/wrong/expired/future, persist, deactivate, refresh, payload parsing
 - `premium_gate_test.dart` (3) — demo/premium gating widget
@@ -218,7 +218,7 @@ target_amount_minor, current_amount_minor, ...
 
 - Полные source для Finance и Focus теперь под `MeAxis/OLD/Finance` и `MeAxis/OLD/Focus` (gitignored `OLD/`).
 - Внешние репозитории GitHub (Finance/Focus) можно архивировать/удалять после того, как вы скопировали db-backups ваших пользователей.
-- `docs/DB_SCHEMA_V7.md`, `docs/LICENSING.md`, `docs/RELEASE_CHECKLIST.md`, `docs/ROADMAP_REMAINING.md`.
+- `docs/DB_SCHEMA_V8.md`, `docs/LICENSING.md`, `docs/RELEASE_CHECKLIST.md`, `docs/ROADMAP_REMAINING.md`.
 
 ## 13. Что **ещё остаётся** (по plan/audit)
 

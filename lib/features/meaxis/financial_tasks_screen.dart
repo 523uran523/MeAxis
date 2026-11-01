@@ -47,17 +47,16 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       _items = rows;
       _focusTasks = focus.tasks;
       _accounts = finance.activeAccounts;
-      _categories =
-          finance.categories.where((c) => c.type == CategoryType.expense).toList();
+      _categories = finance.categories
+          .where((c) => c.type == CategoryType.expense)
+          .toList();
       _loading = false;
     });
   }
 
   Future<void> _addTask() async {
     final result = await Navigator.of(context).push<_AddResult>(
-      CupertinoPageRoute(
-        builder: (_) => const _AddFinancialTaskPage(),
-      ),
+      CupertinoPageRoute(builder: (_) => const _AddFinancialTaskPage()),
     );
     if (result == null || !mounted) return;
 
@@ -101,11 +100,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       }
       await _ensureRepository();
       await _repository!.save(
-        task.copyWith(
-          isPaid: false,
-          transactionId: null,
-          updatedAt: now,
-        ),
+        task.copyWith(isPaid: false, transactionId: null, updatedAt: now),
       );
       await _load();
       return;
@@ -187,9 +182,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       return;
     }
     final result = await Navigator.of(context).push<_AddResult>(
-      CupertinoPageRoute(
-        builder: (_) => _AddFinancialTaskPage(initial: task),
-      ),
+      CupertinoPageRoute(builder: (_) => _AddFinancialTaskPage(initial: task)),
     );
     if (result == null || !mounted) return;
     final now = DateTime.now();
@@ -288,18 +281,27 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(CupertinoIcons.money_dollar_circle,
-                          size: 44, color: colors.tertiaryLabel),
+                      Icon(
+                        CupertinoIcons.money_dollar_circle,
+                        size: 44,
+                        color: colors.tertiaryLabel,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         'Нет задач с бюджетом',
-                        style: TextStyle(fontSize: 17, color: colors.secondaryLabel),
+                        style: TextStyle(
+                          fontSize: 17,
+                          color: colors.secondaryLabel,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'Добавьте сумму к задаче — и она появится здесь и на главной.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: colors.tertiaryLabel),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colors.tertiaryLabel,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       PrimaryButton(
@@ -318,7 +320,9 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                   final task = _items[index];
                   final linked = task.taskId == null
                       ? null
-                      : _focusTasks.where((t) => t.id == task.taskId).firstOrNull;
+                      : _focusTasks
+                            .where((t) => t.id == task.taskId)
+                            .firstOrNull;
                   final done = linked?.status == TaskStatus.done;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
@@ -341,7 +345,9 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                               if (done)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: colors.green.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(7),
@@ -393,7 +399,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                                   ),
                                 ),
                               ),
-                                                            CupertinoButton(
+                              CupertinoButton(
                                 padding: EdgeInsets.zero,
                                 onPressed: () => _editFinancialTask(task),
                                 child: Icon(
@@ -403,7 +409,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                                 ),
                               ),
                               const SizedBox(width: 4),
-CupertinoButton(
+                              CupertinoButton(
                                 padding: EdgeInsets.zero,
                                 onPressed: () => _delete(task),
                                 child: Icon(
@@ -464,8 +470,9 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
     final focus = context.read<FocusStore>();
     final finance = context.read<FinanceStore>();
     final initial = widget.initial;
-    final expenseCategories =
-        finance.categories.where((c) => c.type == CategoryType.expense).toList();
+    final expenseCategories = finance.categories
+        .where((c) => c.type == CategoryType.expense)
+        .toList();
     if (initial == null) {
       _selectedTaskId = focus.tasks.firstOrNull?.id;
       _selectedAccountId = finance.activeAccounts.firstOrNull?.id;
@@ -480,8 +487,7 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
           initial.categoryId ?? expenseCategories.firstOrNull?.id;
       _linkTask = initial.taskId != null;
       _createNewTask = false;
-      _amountController.text =
-          (initial.amountMinor / 100.0).toStringAsFixed(2);
+      _amountController.text = (initial.amountMinor / 100.0).toStringAsFixed(2);
     }
   }
 
@@ -520,8 +526,9 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
         taskId: _linkTask && !_createNewTask ? _selectedTaskId : null,
         accountId: _selectedAccountId,
         categoryId: _selectedCategoryId,
-        newTaskTitle:
-            _linkTask && _createNewTask && newTitle.isNotEmpty ? newTitle : null,
+        newTaskTitle: _linkTask && _createNewTask && newTitle.isNotEmpty
+            ? newTitle
+            : null,
       ),
     );
   }
@@ -533,14 +540,15 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
     final finance = context.read<FinanceStore>();
     final tasks = focus.tasks;
     final accounts = finance.activeAccounts;
-    final categories =
-        finance.categories.where((c) => c.type == CategoryType.expense).toList();
+    final categories = finance.categories
+        .where((c) => c.type == CategoryType.expense)
+        .toList();
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.initial == null
-            ? 'Бюджетная задача'
-            : 'Редактировать бюджет'),
+        middle: Text(
+          widget.initial == null ? 'Бюджетная задача' : 'Редактировать бюджет',
+        ),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _save,
@@ -557,7 +565,9 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
                 CupertinoTextField(
                   controller: _amountController,
                   placeholder: 'Сумма, ₽',
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   padding: const EdgeInsets.all(12),
                 ),
               ],
@@ -588,15 +598,20 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
                     child: CupertinoPicker(
                       itemExtent: 34,
                       scrollController: FixedExtentScrollController(
-                        initialItem: tasks.indexWhere(
-                          (t) => t.id == _selectedTaskId,
-                        ).clamp(0, tasks.length - 1),
+                        initialItem: tasks
+                            .indexWhere((t) => t.id == _selectedTaskId)
+                            .clamp(0, tasks.length - 1),
                       ),
                       onSelectedItemChanged: (i) =>
                           _selectedTaskId = tasks[i].id,
                       children: [
                         for (final task in tasks)
-                          Center(child: Text(task.title, overflow: TextOverflow.ellipsis)),
+                          Center(
+                            child: Text(
+                              task.title,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -619,9 +634,9 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
                     child: CupertinoPicker(
                       itemExtent: 32,
                       scrollController: FixedExtentScrollController(
-                        initialItem: accounts.indexWhere(
-                          (a) => a.id == _selectedAccountId,
-                        ).clamp(0, accounts.length - 1),
+                        initialItem: accounts
+                            .indexWhere((a) => a.id == _selectedAccountId)
+                            .clamp(0, accounts.length - 1),
                       ),
                       onSelectedItemChanged: (i) =>
                           _selectedAccountId = accounts[i].id,
@@ -642,9 +657,9 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
                     child: CupertinoPicker(
                       itemExtent: 32,
                       scrollController: FixedExtentScrollController(
-                        initialItem: categories.indexWhere(
-                          (c) => c.id == _selectedCategoryId,
-                        ).clamp(0, categories.length - 1),
+                        initialItem: categories
+                            .indexWhere((c) => c.id == _selectedCategoryId)
+                            .clamp(0, categories.length - 1),
                       ),
                       onSelectedItemChanged: (i) =>
                           _selectedCategoryId = categories[i].id,

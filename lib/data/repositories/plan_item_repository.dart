@@ -17,8 +17,11 @@ class PlanItemRepository {
   }
 
   Future<void> save(PlanItem item) async {
-    await _db.insert('fin_plan_items', item.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.insert(
+      'fin_plan_items',
+      item.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> delete(String id) async {

@@ -12,28 +12,28 @@ enum AppInterfaceMode { simple, standard, advanced }
 
 extension AppInterfaceModeLabel on AppInterfaceMode {
   String get label => switch (this) {
-        AppInterfaceMode.simple => 'Простой',
-        AppInterfaceMode.standard => 'Стандартный',
-        AppInterfaceMode.advanced => 'Расширенный',
-      };
+    AppInterfaceMode.simple => 'Простой',
+    AppInterfaceMode.standard => 'Стандартный',
+    AppInterfaceMode.advanced => 'Расширенный',
+  };
 }
 
 enum AppThemeMode { system, light, dark }
 
 extension AppThemeModeLabel on AppThemeMode {
   String get label => switch (this) {
-        AppThemeMode.system => 'Системная',
-        AppThemeMode.light => 'Светлая',
-        AppThemeMode.dark => 'Тёмная',
-      };
+    AppThemeMode.system => 'Системная',
+    AppThemeMode.light => 'Светлая',
+    AppThemeMode.dark => 'Тёмная',
+  };
 }
 
 extension AppThemeModeShortLabel on AppThemeMode {
   String get shortLabel => switch (this) {
-        AppThemeMode.system => 'Системная',
-        AppThemeMode.light => 'Светлая',
-        AppThemeMode.dark => 'Тёмная',
-      };
+    AppThemeMode.system => 'Системная',
+    AppThemeMode.light => 'Светлая',
+    AppThemeMode.dark => 'Тёмная',
+  };
 }
 
 class SettingsController extends ChangeNotifier {
@@ -53,6 +53,10 @@ class SettingsController extends ChangeNotifier {
   static const _categoryRulesKey = 'category_rules';
   static const _familyPassphraseKey = 'family_passphrase';
   static const _lastAutoBackupKey = 'last_auto_backup_ms';
+  static const _lastBackupAtKey = 'last_backup_at_ms';
+  static const _lastImportAtKey = 'last_import_at_ms';
+  static const _lastSuccessfulBackupAtKey = 'last_successful_backup_at_ms';
+  static const _lastSuccessfulImportAtKey = 'last_successful_import_at_ms';
   static const _exchangeRatesKey = 'exchange_rates';
   static const _interfaceModeKey = 'interface_mode';
   static const _autoSyncRatesKey = 'auto_sync_exchange_rates';
@@ -114,8 +118,7 @@ class SettingsController extends ChangeNotifier {
 
   bool get pendingQuickAdd => _prefs.getBool(_pendingQuickAddKey) ?? false;
 
-  String? get pendingQuickAddText =>
-      _prefs.getString(_pendingQuickAddTextKey);
+  String? get pendingQuickAddText => _prefs.getString(_pendingQuickAddTextKey);
 
   Future<void> setPendingQuickAddText(String? value) async {
     if (value == null || value.isEmpty) {
@@ -253,16 +256,67 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> markAutoBackupNow() async {
-    await _prefs.setInt(_lastAutoBackupKey, DateTime.now().millisecondsSinceEpoch);
+    await _prefs.setInt(
+      _lastAutoBackupKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
     notifyListeners();
   }
 
+  DateTime? get lastBackupAt {
+    final raw =
+        _prefs.getInt(_lastBackupAtKey) ??
+        _prefs.getInt(_lastSuccessfulBackupAtKey);
+    if (raw == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(raw);
+  }
+
+  DateTime? get lastSuccessfulBackupAt => lastBackupAt;
+
+  Future<void> markBackupNow() async => markBackupAt(DateTime.now());
+
+  Future<void> markBackupAt(DateTime value) async {
+    await _prefs.setInt(_lastBackupAtKey, value.millisecondsSinceEpoch);
+    await _prefs.setInt(
+      _lastSuccessfulBackupAtKey,
+      value.millisecondsSinceEpoch,
+    );
+    notifyListeners();
+  }
+
+  Future<void> markLastBackup(DateTime value) async => markBackupAt(value);
+
+  Future<void> recordSuccessfulBackup([DateTime? value]) async =>
+      markBackupAt(value ?? DateTime.now());
+
+  DateTime? get lastImportAt {
+    final raw =
+        _prefs.getInt(_lastImportAtKey) ??
+        _prefs.getInt(_lastSuccessfulImportAtKey);
+    if (raw == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(raw);
+  }
+
+  DateTime? get lastSuccessfulImportAt => lastImportAt;
+
+  Future<void> markImportNow() async => markImportAt(DateTime.now());
+
+  Future<void> markImportAt(DateTime value) async {
+    await _prefs.setInt(_lastImportAtKey, value.millisecondsSinceEpoch);
+    await _prefs.setInt(
+      _lastSuccessfulImportAtKey,
+      value.millisecondsSinceEpoch,
+    );
+    notifyListeners();
+  }
+
+  Future<void> markLastImport(DateTime value) async => markImportAt(value);
+
+  Future<void> recordSuccessfulImport([DateTime? value]) async =>
+      markImportAt(value ?? DateTime.now());
+
   Map<String, double> get exchangeRates {
-    final defaults = <String, double>{
-      'RUB': 1.0,
-      'USD': 90.0,
-      'EUR': 98.0,
-    };
+    final defaults = <String, double>{'RUB': 1.0, 'USD': 90.0, 'EUR': 98.0};
     final raw = _prefs.getString(_exchangeRatesKey);
     if (raw == null || raw.trim().isEmpty) return defaults;
     try {
@@ -321,4 +375,5 @@ class SettingsController extends ChangeNotifier {
     } catch (_) {
       return false;
     }
-  }}
+  }
+}

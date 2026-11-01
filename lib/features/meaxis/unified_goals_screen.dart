@@ -4,7 +4,6 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
-import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/unified_goal.dart';
 import '../../data/repositories/unified_goal_repository.dart';
@@ -21,7 +20,8 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
   List<UnifiedGoal> _goals = const [];
 
   UnifiedGoalRepository? _repository;
-  UnifiedGoalRepository get repository => _repository ??= UnifiedGoalRepository(context.read<Database>());
+  UnifiedGoalRepository get repository =>
+      _repository ??= UnifiedGoalRepository(context.read<Database>());
 
   @override
   void initState() {
@@ -41,10 +41,18 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
   Future<void> _editGoal([UnifiedGoal? goal]) async {
     final titleController = TextEditingController(text: goal?.title ?? '');
     final targetController = TextEditingController(
-        text: goal == null || goal.targetAmountMinor == null ? '' : (goal.targetAmountMinor! / 100.0).toStringAsFixed(2));
+      text: goal == null || goal.targetAmountMinor == null
+          ? ''
+          : (goal.targetAmountMinor! / 100.0).toStringAsFixed(2),
+    );
     final currentController = TextEditingController(
-        text: goal == null ? '0' : (goal.currentAmountMinor / 100.0).toStringAsFixed(2));
-    final taskTargetController = TextEditingController(text: '${goal?.taskCountTarget ?? 0}');
+      text: goal == null
+          ? '0'
+          : (goal.currentAmountMinor / 100.0).toStringAsFixed(2),
+    );
+    final taskTargetController = TextEditingController(
+      text: '${goal?.taskCountTarget ?? 0}',
+    );
     final noteController = TextEditingController(text: goal?.notes ?? '');
     String type = goal?.type ?? 'financial';
     DateTime? deadline = goal?.deadline;
@@ -57,18 +65,25 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
           content: Column(
             children: [
               const SizedBox(height: 8),
-              CupertinoTextField(controller: titleController, placeholder: 'Название'),
+              CupertinoTextField(
+                controller: titleController,
+                placeholder: 'Название',
+              ),
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: targetController,
                 placeholder: 'Целевая сумма (0 — без суммы)',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
               ),
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: currentController,
                 placeholder: 'Текущая сумма',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
               ),
               const SizedBox(height: 8),
               CupertinoTextField(
@@ -77,7 +92,10 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
-              CupertinoTextField(controller: noteController, placeholder: 'Заметка'),
+              CupertinoTextField(
+                controller: noteController,
+                placeholder: 'Заметка',
+              ),
             ],
           ),
           actions: [
@@ -98,7 +116,9 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
     if (result != true) return;
     if (titleController.text.trim().isEmpty) return;
     final now = DateTime.now();
-    final target = targetController.text.trim().isEmpty ? null : parseMoneyToMinor(targetController.text);
+    final target = targetController.text.trim().isEmpty
+        ? null
+        : parseMoneyToMinor(targetController.text);
     final current = parseMoneyToMinor(currentController.text);
     final taskTarget = int.tryParse(taskTargetController.text.trim()) ?? 0;
 
@@ -112,7 +132,9 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
         taskCountTarget: taskTarget,
         taskCountCurrent: goal?.taskCountCurrent ?? 0,
         autoContributionMinor: goal?.autoContributionMinor ?? 0,
-        notes: noteController.text.trim().isEmpty ? null : noteController.text.trim(),
+        notes: noteController.text.trim().isEmpty
+            ? null
+            : noteController.text.trim(),
         deadline: deadline,
         createdAt: goal?.createdAt ?? now,
         updatedAt: now,
@@ -184,7 +206,10 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 20),
                         color: colors.red,
-                        child: const Icon(CupertinoIcons.delete, color: CupertinoColors.white),
+                        child: const Icon(
+                          CupertinoIcons.delete,
+                          color: CupertinoColors.white,
+                        ),
                       ),
                       confirmDismiss: (_) async {
                         final ok = await showAppConfirm(
@@ -203,20 +228,43 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(goal.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                              Text(
+                                goal.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                ),
+                              ),
                               const SizedBox(height: 4),
-                              Text('Тип: ${goal.type} · Задачи: ${goal.taskCountCurrent}/${goal.taskCountTarget ?? 0}',
-                                  style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+                              Text(
+                                'Тип: ${goal.type} · Задачи: ${goal.taskCountCurrent}/${goal.taskCountTarget ?? 0}',
+                                style: TextStyle(
+                                  color: colors.secondaryLabel,
+                                  fontSize: 12,
+                                ),
+                              ),
                               if (target != null) ...[
                                 const SizedBox(height: 8),
                                 ProgressBar(value: progress.toDouble()),
                                 const SizedBox(height: 4),
-                                Text('${formatMoney(goal.currentAmountMinor)} / ${formatMoney(target)}',
-                                    style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+                                Text(
+                                  '${formatMoney(goal.currentAmountMinor)} / ${formatMoney(target)}',
+                                  style: TextStyle(
+                                    color: colors.secondaryLabel,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
-                              if (goal.notes != null && goal.notes!.isNotEmpty) ...[
+                              if (goal.notes != null &&
+                                  goal.notes!.isNotEmpty) ...[
                                 const SizedBox(height: 4),
-                                Text(goal.notes!, style: TextStyle(color: colors.secondaryLabel, fontSize: 12)),
+                                Text(
+                                  goal.notes!,
+                                  style: TextStyle(
+                                    color: colors.secondaryLabel,
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ],
                           ),

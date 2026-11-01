@@ -1,4 +1,5 @@
 import 'package:meaxis/core/calculators/free_balance_calculator.dart';
+
 import 'finance_store.dart';
 
 extension FinanceStoreFreeBalance on FinanceStore {

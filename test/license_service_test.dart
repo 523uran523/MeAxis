@@ -68,9 +68,9 @@ void main() {
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('dexterous.com/flutter/local_notifications'),
-      (call) async => null,
-    );
+          const MethodChannel('dexterous.com/flutter/local_notifications'),
+          (call) async => null,
+        );
   });
 
   group('LicenseService demo', () {
@@ -193,7 +193,11 @@ void main() {
     test('lifetime license has no expiry', () async {
       final start = DateTime.utc(2026, 10, 29, 10);
       final issued = start.subtract(const Duration(days: 1));
-      final key = await _issueLicense(issued: issued, expires: null, type: 'lifetime');
+      final key = await _issueLicense(
+        issued: issued,
+        expires: null,
+        type: 'lifetime',
+      );
 
       SharedPreferences.setMockInitialValues({});
       final clock = _Clock(start);
@@ -216,10 +220,7 @@ void main() {
         publicKeyBase64: _testPublicKeyBase64,
       );
 
-      expect(
-        (await service.activate('garbageValue')).success,
-        isFalse,
-      );
+      expect((await service.activate('garbageValue')).success, isFalse);
       expect(service.lastError, isNotNull);
       expect(service.isPremium, isFalse);
     });
@@ -227,7 +228,10 @@ void main() {
     test('tampered payload is rejected', () async {
       final start = DateTime.utc(2026, 10, 29, 10);
       final issued = start.subtract(const Duration(days: 1));
-      final key = await _issueLicense(issued: issued, expires: start.add(const Duration(days: 1)));
+      final key = await _issueLicense(
+        issued: issued,
+        expires: start.add(const Duration(days: 1)),
+      );
 
       // Flip a character in the payload segment (re-encode not needed; this
       // produces base64 that either fails to decode or fails verification).
@@ -249,7 +253,10 @@ void main() {
     test('wrong public key rejects a valid-looking key', () async {
       final start = DateTime.utc(2026, 10, 29, 10);
       final issued = start.subtract(const Duration(days: 1));
-      final key = await _issueLicense(issued: issued, expires: start.add(const Duration(days: 1)));
+      final key = await _issueLicense(
+        issued: issued,
+        expires: start.add(const Duration(days: 1)),
+      );
 
       SharedPreferences.setMockInitialValues({});
       final clock = _Clock(start);

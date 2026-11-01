@@ -14,6 +14,7 @@ void showMeAxisOnboarding(BuildContext context) {
 
   showCupertinoModalPopup<void>(
     context: context,
+    barrierColor: context.colors.background,
     builder: (sheetContext) {
       return StatefulBuilder(
         builder: (context, setSheetState) {
@@ -22,7 +23,9 @@ void showMeAxisOnboarding(BuildContext context) {
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
             decoration: BoxDecoration(
               color: colors.card,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
             ),
             child: SafeArea(
               top: false,
@@ -34,33 +37,30 @@ void showMeAxisOnboarding(BuildContext context) {
                     height: 190,
                     child: PageView(
                       controller: pageController,
-                      onPageChanged: (value) => setSheetState(() => step = value),
+                      onPageChanged: (value) =>
+                          setSheetState(() => step = value),
                       children: const [
                         _OnboardingPage(
                           title: '1. Задачи и фокус',
-                          body:
-                              'Канбан, таймер, сессии и привычки — всё для того, чтобы делать важное.',
+                          body: 'Канбан, таймер, сессии и привычки — всё для того, чтобы делать важное.',
                           icon: CupertinoIcons.checkmark_square,
                           color: Color(0xFF7A5CFF),
                         ),
                         _OnboardingPage(
                           title: '2. Деньги',
-                          body:
-                              'Счета, операции, бюджеты и регулярные платежи в одной понятной картине.',
+                          body: 'Счета, операции, бюджеты и регулярные платежи в одной понятной картине.',
                           icon: CupertinoIcons.creditcard,
                           color: Color(0xFF007AFF),
                         ),
                         _OnboardingPage(
                           title: '3. Задачи + деньги',
-                          body:
-                              'Привязывайте суммы к задачам, оплачивайте в один тап и следите за целями.',
+                          body: 'Привязывайте суммы к задачам, оплачивайте в один тап и следите за целями.',
                           icon: CupertinoIcons.link,
                           color: Color(0xFF34C759),
                         ),
                         _OnboardingPage(
                           title: '4. Всё под контролем',
-                          body:
-                              'Главная, Задачи, Финансы, Итоги и Ещё. Данные хранятся локально.',
+                          body: 'Главная, Задачи, Финансы, Итоги и Ещё. Данные хранятся локально.',
                           icon: CupertinoIcons.compass,
                           color: Color(0xFFFF9500),
                         ),

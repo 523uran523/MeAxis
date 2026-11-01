@@ -1,13 +1,12 @@
-
 enum AccountType { cash, card, deposit, savings }
 
 extension AccountTypeLabel on AccountType {
   String get label => switch (this) {
-        AccountType.cash => 'Наличные',
-        AccountType.card => 'Карта',
-        AccountType.deposit => 'Вклад',
-        AccountType.savings => 'Накопления',
-      };
+    AccountType.cash => 'Наличные',
+    AccountType.card => 'Карта',
+    AccountType.deposit => 'Вклад',
+    AccountType.savings => 'Накопления',
+  };
 
   String get dbValue => name;
 
@@ -74,32 +73,34 @@ class Account {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'type': type.dbValue,
-        'currency': currency,
-        'balance_minor': balanceMinor,
-        'color': color,
-        'icon': icon,
-        'is_archived': isArchived ? 1 : 0,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'name': name,
+    'type': type.dbValue,
+    'currency': currency,
+    'balance_minor': balanceMinor,
+    'color': color,
+    'icon': icon,
+    'is_archived': isArchived ? 1 : 0,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+  };
 
   static Account fromMap(Map<String, dynamic> map) => Account(
-        id: map['id'] as String,
-        name: map['name'] as String,
-        type: AccountTypeLabel.fromDb(map['type'] as String?),
-        currency: (map['currency'] as String?) ?? 'RUB',
-        balanceMinor: (map['balance_minor'] as num?)?.toInt() ?? 0,
-        color: (map['color'] as num?)?.toInt() ?? 0xFF007AFF,
-        icon: (map['icon'] as num?)?.toInt() ?? 0,
-        isArchived: (map['is_archived'] as num?)?.toInt() == 1,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['updated_at'] as num).toInt()),
-      );
+    id: map['id'] as String,
+    name: map['name'] as String,
+    type: AccountTypeLabel.fromDb(map['type'] as String?),
+    currency: (map['currency'] as String?) ?? 'RUB',
+    balanceMinor: (map['balance_minor'] as num?)?.toInt() ?? 0,
+    color: (map['color'] as num?)?.toInt() ?? 0xFF007AFF,
+    icon: (map['icon'] as num?)?.toInt() ?? 0,
+    isArchived: (map['is_archived'] as num?)?.toInt() == 1,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['created_at'] as num).toInt(),
+    ),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['updated_at'] as num).toInt(),
+    ),
+  );
 
   Map<String, dynamic> toJson() => toMap();
   static Account fromJson(Map<String, dynamic> json) => fromMap(json);

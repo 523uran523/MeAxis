@@ -30,19 +30,20 @@ class Project {
   }
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'name': name,
-        'color': colorHex,
-        'archived': archived ? 1 : 0,
-        'created_at': createdAt.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'name': name,
+    'color': colorHex,
+    'archived': archived ? 1 : 0,
+    'created_at': createdAt.millisecondsSinceEpoch,
+  };
 
   factory Project.fromMap(Map<String, Object?> m) => Project(
-        id: m['id'] as String,
-        name: m['name'] as String,
-        colorHex: m['color'] as String? ?? '#007AFF',
-        archived: (m['archived'] as int? ?? 0) == 1,
-        createdAt:
-            DateTime.fromMillisecondsSinceEpoch(m['created_at'] as int? ?? 0),
-      );
+    id: m['id'] as String,
+    name: m['name'] as String,
+    colorHex: m['color'] as String? ?? '#007AFF',
+    archived: (m['archived'] as int? ?? 0) == 1,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      m['created_at'] as int? ?? 0,
+    ),
+  );
 }

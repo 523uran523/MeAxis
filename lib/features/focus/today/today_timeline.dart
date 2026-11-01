@@ -53,7 +53,8 @@ class TodayTimeline extends StatelessWidget {
     final colors = context.colors;
     final entries = _entries();
     final height = 17 * hourHeight;
-    final nowLine = (DateTime.now().hour.clamp(6, 22) - 6) * hourHeight +
+    final nowLine =
+        (DateTime.now().hour.clamp(6, 22) - 6) * hourHeight +
         ((DateTime.now().minute / 60) * hourHeight);
 
     return AppCard(
@@ -75,8 +76,7 @@ class TodayTimeline extends StatelessWidget {
               height: 260,
               child: SingleChildScrollView(
                 controller: ScrollController(
-                  initialScrollOffset:
-                      (nowLine - 80).clamp(0, height - 240),
+                  initialScrollOffset: (nowLine - 80).clamp(0, height - 240),
                 ),
                 child: SizedBox(
                   height: height,
@@ -114,7 +114,7 @@ class TodayTimeline extends StatelessWidget {
                       ...entries.map((entry) {
                         final blockTop =
                             (entry.time.hour - 6) * hourHeight +
-                                (entry.time.minute / 60) * hourHeight;
+                            (entry.time.minute / 60) * hourHeight;
                         final blockHeight = (entry.minutes / 60) * hourHeight;
                         return Positioned(
                           top: blockTop.clamp(0, height - 20),
@@ -126,9 +126,8 @@ class TodayTimeline extends StatelessWidget {
                               onTaskTap?.call(entry.task);
                               Navigator.of(context).push(
                                 CupertinoPageRoute(
-                                  builder: (_) => TaskDetailScreen(
-                                    taskId: entry.task.id,
-                                  ),
+                                  builder: (_) =>
+                                      TaskDetailScreen(taskId: entry.task.id),
                                 ),
                               );
                             },
@@ -158,8 +157,7 @@ class TodayTimeline extends StatelessWidget {
                                     ),
                                   ),
                                   GestureDetector(
-                                    onTap: () =>
-                                        onTaskTap?.call(entry.task),
+                                    onTap: () => onTaskTap?.call(entry.task),
                                     child: const Icon(
                                       CupertinoIcons.play_fill,
                                       size: 14,

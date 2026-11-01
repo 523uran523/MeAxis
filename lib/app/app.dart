@@ -59,23 +59,20 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
     if (_backupChecked || !mounted) return;
     _backupChecked = true;
     final last = widget.settings.lastAutoBackupAt;
-    final overdue = last == null ||
-        DateTime.now().difference(last).inDays >= 7;
+    final overdue = last == null || DateTime.now().difference(last).inDays >= 7;
     if (!overdue) return;
     final message = last == null
         ? 'Автобэкап ещё не создавался. Сделайте резервную копию в настройках.'
         : 'Последняя резервная копия была ${DateTime.now().difference(last).inDays} дн. назад.';
-    showAppAlert(
-      context,
-      title: 'Резервная копия',
-      message: message,
-    );
+    showAppAlert(context, title: 'Резервная копия', message: message);
   }
 
   void _updateWidget() {
     if (!mounted) return;
-    WidgetService.update(widget.store, focus: widget.focusStore)
-        .catchError((Object e, StackTrace st) {
+    WidgetService.update(widget.store, focus: widget.focusStore).catchError((
+      Object e,
+      StackTrace st,
+    ) {
       debugPrint('WidgetService.update failed: $e\n$st');
     });
   }
@@ -134,10 +131,7 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
             debugShowCheckedModeBanner: false,
             theme: buildCupertinoTheme(brightness),
             locale: const Locale('ru', 'RU'),
-            supportedLocales: const [
-              Locale('ru', 'RU'),
-              Locale('en', 'US'),
-            ],
+            supportedLocales: const [Locale('ru', 'RU'), Locale('en', 'US')],
             localizationsDelegates: const [
               GlobalCupertinoLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -146,11 +140,10 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
             home: widget.settings.lockEnabled && !_unlocked
                 ? LockScreen(onUnlocked: () => setState(() => _unlocked = true))
                 : widget.license.isLocked
-                    ? LicenseScreen(service: widget.license, gate: true)
-                    : const RootShell(),
-            builder: (context, child) => SafeArea(
-              child: child ?? const SizedBox.shrink(),
-            ),
+                ? LicenseScreen(service: widget.license, gate: true)
+                : const RootShell(),
+            builder: (context, child) =>
+                SafeArea(child: child ?? const SizedBox.shrink()),
           );
         },
       ),

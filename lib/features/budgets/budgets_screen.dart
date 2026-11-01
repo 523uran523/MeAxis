@@ -142,30 +142,46 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                cat?.name ?? 'Общий бюджет',
-                                style: TextStyle(
-                                  color: colors.label,
-                                  fontWeight: FontWeight.w600,
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        cat?.name ?? 'Общий бюджет',
+                                        style: TextStyle(
+                                          color: colors.label,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    if (over) ...[
+                                      const SizedBox(width: 8),
+                                      Pill(
+                                        '${(pct * 100).toStringAsFixed(0)}%',
+                                        color: colors.red,
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
-                              CupertinoButton(
-                                padding: EdgeInsets.zero,
-                                child: Icon(
-                                  CupertinoIcons.delete,
-                                  size: 18,
-                                  color: colors.red,
+                              if (!_isChildRestricted(context))
+                                CupertinoButton(
+                                  padding: EdgeInsets.zero,
+                                  child: Icon(
+                                    CupertinoIcons.delete,
+                                    size: 18,
+                                    color: colors.red,
+                                  ),
+                                  onPressed: () async {
+                                    final ok = await showAppConfirm(
+                                      context,
+                                      title: 'Удалить бюджет?',
+                                      message: 'Действие нельзя отменить.',
+                                      destructive: true,
+                                    );
+                                    if (ok) await store.deleteBudget(b.id);
+                                  },
                                 ),
-                                onPressed: () async {
-                                  final ok = await showAppConfirm(
-                                    context,
-                                    title: 'Удалить бюджет?',
-                                    message: 'Действие нельзя отменить.',
-                                    destructive: true,
-                                  );
-                                  if (ok) await store.deleteBudget(b.id);
-                                },
-                              ),
                             ],
                           ),
                           const SizedBox(height: 4),
@@ -200,5 +216,16 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               ),
       ),
     );
+  }
+}
+
+bool _isChildRestricted(BuildContext context) {
+  try {
+    final store = context.read<FinanceStore>();
+    final active = store.members.where((m) => m.deletedAt == null).toList();
+    if (active.isEmpty) return false;
+    return active.every((m) => m.isChild);
+  } catch (_) {
+    return false;
   }
 }

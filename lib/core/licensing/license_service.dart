@@ -62,7 +62,7 @@ class _LicenseVerification {
 ///   changing the system date backwards does not extend the demo.
 class LicenseService extends ChangeNotifier {
   LicenseService._(this._prefs, this._clock, String publicKeyBase64)
-      : _publicKeyBytes = _tryDecodeBase64(publicKeyBase64) ?? const <int>[];
+    : _publicKeyBytes = _tryDecodeBase64(publicKeyBase64) ?? const <int>[];
 
   static const String keyPrefix = 'MEAXIS1';
   static const Duration demoDuration = Duration(days: 30);
@@ -118,12 +118,10 @@ class LicenseService extends ChangeNotifier {
 
   bool get isPremium => _license != null && !_license!.isExpiredAt(_now);
 
-  bool get isDemoExpired =>
-      !_now.isBefore(_demoStartedAt.add(demoDuration));
+  bool get isDemoExpired => !_now.isBefore(_demoStartedAt.add(demoDuration));
 
   /// True when the app must be blocked behind the activation screen.
-  bool get isLocked =>
-      !isPremium && isDemoExpired && !_debugUnlocked;
+  bool get isLocked => !isPremium && isDemoExpired && !_debugUnlocked;
 
   /// Session-only bypass for development builds.
   ///
@@ -307,9 +305,7 @@ class LicenseService extends ChangeNotifier {
       return _LicenseVerification.invalid('Повреждённые данные лицензии.');
     }
     if (payload.version != LicensePayload.supportedVersion) {
-      return _LicenseVerification.invalid(
-        'Неподдерживаемая версия лицензии.',
-      );
+      return _LicenseVerification.invalid('Неподдерживаемая версия лицензии.');
     }
     if (payload.plan != LicensePayload.premiumPlan) {
       return _LicenseVerification.invalid('Неизвестный тариф лицензии.');

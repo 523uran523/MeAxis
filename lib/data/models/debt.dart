@@ -1,4 +1,3 @@
-
 const Object _unset = Object();
 
 class Debt {
@@ -49,14 +48,13 @@ class Debt {
           ? this.counterparty
           : counterparty as String,
       type: type == _unset ? this.type : type as String,
-      amountMinor:
-          amountMinor == _unset ? this.amountMinor : amountMinor as int,
+      amountMinor: amountMinor == _unset
+          ? this.amountMinor
+          : amountMinor as int,
       remainingMinor: remainingMinor == _unset
           ? this.remainingMinor
           : remainingMinor as int,
-      dueDate: dueDate == _unset
-          ? this.dueDate
-          : dueDate as DateTime?,
+      dueDate: dueDate == _unset ? this.dueDate : dueDate as DateTime?,
       accountId: accountId == _unset ? this.accountId : accountId as String?,
       isClosed: isClosed == _unset ? this.isClosed : isClosed as bool,
       note: note == _unset ? this.note : note as String?,
@@ -66,39 +64,40 @@ class Debt {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        'counterparty': counterparty,
-        'type': type,
-        'amount_minor': amountMinor,
-        'remaining_minor': remainingMinor,
-        'due_date': dueDate?.millisecondsSinceEpoch,
-        'account_id': accountId,
-        'is_closed': isClosed ? 1 : 0,
-        'note': note,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'title': title,
+    'counterparty': counterparty,
+    'type': type,
+    'amount_minor': amountMinor,
+    'remaining_minor': remainingMinor,
+    'due_date': dueDate?.millisecondsSinceEpoch,
+    'account_id': accountId,
+    'is_closed': isClosed ? 1 : 0,
+    'note': note,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+  };
 
   static Debt fromMap(Map<String, dynamic> map) => Debt(
-        id: map['id'] as String,
-        title: map['title'] as String,
-        counterparty: map['counterparty'] as String,
-        type: (map['type'] as String?) ?? 'iOwe',
-        amountMinor: (map['amount_minor'] as num?)?.toInt() ?? 0,
-        remainingMinor: (map['remaining_minor'] as num?)?.toInt() ?? 0,
-        dueDate: (map['due_date'] as num?) == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(
-                (map['due_date'] as num).toInt()),
-        accountId: map['account_id'] as String?,
-        isClosed: (map['is_closed'] as num?)?.toInt() == 1,
-        note: map['note'] as String?,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['updated_at'] as num).toInt()),
-      );
+    id: map['id'] as String,
+    title: map['title'] as String,
+    counterparty: map['counterparty'] as String,
+    type: (map['type'] as String?) ?? 'iOwe',
+    amountMinor: (map['amount_minor'] as num?)?.toInt() ?? 0,
+    remainingMinor: (map['remaining_minor'] as num?)?.toInt() ?? 0,
+    dueDate: (map['due_date'] as num?) == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch((map['due_date'] as num).toInt()),
+    accountId: map['account_id'] as String?,
+    isClosed: (map['is_closed'] as num?)?.toInt() == 1,
+    note: map['note'] as String?,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['created_at'] as num).toInt(),
+    ),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['updated_at'] as num).toInt(),
+    ),
+  );
 
   Map<String, dynamic> toJson() => toMap();
   static Debt fromJson(Map<String, dynamic> json) => fromMap(json);

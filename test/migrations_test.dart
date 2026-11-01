@@ -426,7 +426,10 @@ void main() {
     });
 
     test('copies Focus data into foc_* and rebuilds search index', () async {
-      final counts = await LegacyFocusImporter.importFromFile(target, sourcePath);
+      final counts = await LegacyFocusImporter.importFromFile(
+        target,
+        sourcePath,
+      );
 
       expect(counts, isNotNull);
       expect(counts!['foc_tasks'], 1);

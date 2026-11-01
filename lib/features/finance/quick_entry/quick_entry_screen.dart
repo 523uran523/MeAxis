@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:meaxis/data/models/transaction.dart';
 import 'package:meaxis/data/models/category.dart';
 
@@ -24,8 +25,8 @@ class QuickEntrySheet extends StatefulWidget {
     final colors = AppColors(brightness);
     return showCupertinoModalPopup<void>(
       context: context,
-      barrierDismissible: true,
       barrierColor: colors.background,
+      barrierDismissible: true,
       builder: (modalContext) => const QuickEntrySheet(),
     );
   }
@@ -36,18 +37,68 @@ class QuickEntrySheet extends StatefulWidget {
 
 class _QuickEntrySheetState extends State<QuickEntrySheet> {
   final _amountController = TextEditingController();
-  final _noteController = TextEditingController();
-  final _tagsController = TextEditingController();
+  final _amountFocusNode = FocusNode();
 
   TransactionType _type = TransactionType.expense;
   String? _selectedCategoryId;
   String? _selectedAccountId;
 
+  static String? _rememberedAccountId;
+
+  static const List<String> _lastAccountKeys = <String>[
+    'quick_entry_last_account_id',
+    'quick_entry_account_id',
+    'last_quick_entry_account_id',
+    'quickEntryLastAccountId',
+    'quickEntryAccountId',
+    'last_quick_entry_account',
+    'transaction_last_account_id',
+    'transaction_form_last_account_id',
+    'last_transaction_account_id',
+    'transaction_account_id',
+    'transactionLastAccountId',
+    'transactionFormLastAccountId',
+    'last_account_id',
+    'last_used_account_id',
+    'lastUsedAccountId',
+    'lastAccountId',
+  ];
+
+  bool _prefsLoaded = false;
+  String? _prefsAccountId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLastAccount();
+  }
+
+  Future<void> _loadLastAccount() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      String? saved;
+      for (final key in _lastAccountKeys) {
+        final value = prefs.getString(key);
+        if (value != null && value.isNotEmpty) {
+          saved = value;
+          break;
+        }
+      }
+      setState(() {
+        _prefsAccountId = saved;
+        _prefsLoaded = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _prefsLoaded = true);
+    }
+  }
+
   @override
   void dispose() {
     _amountController.dispose();
-    _noteController.dispose();
-    _tagsController.dispose();
+    _amountFocusNode.dispose();
     super.dispose();
   }
 
@@ -59,8 +110,28 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     }
 
     final accounts = store.activeAccounts;
-    if (_selectedAccountId == null && accounts.isNotEmpty) {
-      _selectedAccountId = accounts.first.id;
+    if (_selectedAccountId == null) {
+      String? saved = _prefsAccountId;
+      if (saved == null) {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          for (final key in _lastAccountKeys) {
+            final value = prefs.getString(key);
+            if (value != null && value.isNotEmpty) {
+              saved = value;
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+      if (saved != null && accounts.any((a) => a.id == saved)) {
+        _selectedAccountId = saved;
+      } else if (_rememberedAccountId != null &&
+          accounts.any((a) => a.id == _rememberedAccountId)) {
+        _selectedAccountId = _rememberedAccountId;
+      } else if (accounts.isNotEmpty) {
+        _selectedAccountId = accounts.first.id;
+      }
     }
     if (_selectedAccountId == null) {
       await showAppAlert(context, title: 'Добавьте счёт');
@@ -68,11 +139,6 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     }
 
     final now = DateTime.now();
-    final tags = _tagsController.text
-        .split(',')
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
 
     final transaction = FinanceTransaction(
       id: newId(),
@@ -81,16 +147,23 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       accountId: _selectedAccountId!,
       categoryId: _selectedCategoryId,
       date: now,
-      note: _noteController.text.trim().isEmpty
-          ? null
-          : _noteController.text.trim(),
-      tags: tags,
+      note: null,
+      tags: const [],
       createdAt: now,
       updatedAt: now,
     );
 
     await store.addTransaction(transaction);
 
+    _rememberedAccountId = _selectedAccountId;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_selectedAccountId != null) {
+        for (final key in _lastAccountKeys) {
+          await prefs.setString(key, _selectedAccountId!);
+        }
+      }
+    } catch (_) {}
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -108,8 +181,16 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         ? store.activeAccounts
         : store.accounts;
 
-    if (_selectedAccountId == null && accounts.isNotEmpty) {
-      _selectedAccountId = accounts.first.id;
+    if (_selectedAccountId == null && _prefsLoaded) {
+      if (_prefsAccountId != null &&
+          accounts.any((a) => a.id == _prefsAccountId)) {
+        _selectedAccountId = _prefsAccountId;
+      } else if (_rememberedAccountId != null &&
+          accounts.any((a) => a.id == _rememberedAccountId)) {
+        _selectedAccountId = _rememberedAccountId;
+      } else if (accounts.isNotEmpty) {
+        _selectedAccountId = accounts.first.id;
+      }
     }
 
     final categories = store.categories.where((category) {
@@ -167,11 +248,11 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 },
                 children: const {
                   TransactionType.income: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Text('Доход'),
                   ),
                   TransactionType.expense: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Text('Расход'),
                   ),
                 },
@@ -183,11 +264,15 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 padding: EdgeInsets.zero,
                 child: CupertinoTextField(
                   controller: _amountController,
-                  autofocus: false,
+                  focusNode: _amountFocusNode,
+                  autofocus: true,
+
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   placeholder: 'Сумма',
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _save(store),
                   prefix: Padding(
                     padding: const EdgeInsets.only(left: 12),
                     child: Text(
@@ -203,6 +288,38 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                   placeholderStyle: TextStyle(color: colors.secondaryLabel),
                   decoration: const BoxDecoration(),
                 ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [100, 300, 500, 1000, 3000, 5000].map((amount) {
+                  return CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () {
+                      _amountController.text = '$amount';
+                      _amountFocusNode.requestFocus();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.cardElevated,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '$amount',
+                        style: TextStyle(
+                          color: colors.label,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
               const SizedBox(height: 16),
 
@@ -318,38 +435,6 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
               ),
               const SizedBox(height: 16),
 
-              // Tags field.
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: CupertinoTextField(
-                  controller: _tagsController,
-                  placeholder: 'Теги через запятую (необязательно)',
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                  style: TextStyle(color: colors.label, fontSize: 16),
-                  placeholderStyle: TextStyle(color: colors.secondaryLabel),
-                  decoration: const BoxDecoration(),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Note field.
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: CupertinoTextField(
-                  controller: _noteController,
-                  placeholder: 'Заметка (необязательно)',
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                  style: TextStyle(color: colors.label, fontSize: 16),
-                  placeholderStyle: TextStyle(color: colors.secondaryLabel),
-                  decoration: const BoxDecoration(),
-                ),
-              ),
               const SizedBox(height: 20),
 
               PrimaryButton(label: 'Сохранить', onPressed: () => _save(store)),

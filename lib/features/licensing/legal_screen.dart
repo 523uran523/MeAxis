@@ -54,11 +54,7 @@ class _LegalScreenState extends State<LegalScreen> {
           children: [
             Text(
               _privacy,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.5,
-                color: colors.label,
-              ),
+              style: TextStyle(fontSize: 13, height: 1.5, color: colors.label),
             ),
             const SizedBox(height: 24),
             const SectionLabel('Пользовательское соглашение'),

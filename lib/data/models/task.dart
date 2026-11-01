@@ -7,11 +7,11 @@ enum TaskStatus {
   done;
 
   static TaskStatus fromDb(String? value) => switch (value) {
-        'in_progress' => TaskStatus.inProgress,
-        'review' => TaskStatus.review,
-        'done' => TaskStatus.done,
-        _ => TaskStatus.queue,
-      };
+    'in_progress' => TaskStatus.inProgress,
+    'review' => TaskStatus.review,
+    'done' => TaskStatus.done,
+    _ => TaskStatus.queue,
+  };
 }
 
 enum TaskPriority {
@@ -21,11 +21,11 @@ enum TaskPriority {
   urgent;
 
   static TaskPriority fromDb(String? value) => switch (value) {
-        'low' => TaskPriority.low,
-        'high' => TaskPriority.high,
-        'urgent' => TaskPriority.urgent,
-        _ => TaskPriority.medium,
-      };
+    'low' => TaskPriority.low,
+    'high' => TaskPriority.high,
+    'urgent' => TaskPriority.urgent,
+    _ => TaskPriority.medium,
+  };
 }
 
 enum RepeatTrigger { schedule, afterCompletion }
@@ -82,85 +82,86 @@ class RepeatRule {
   }
 
   Map<String, dynamic> toJson() => {
-        'type': type.name,
-        'interval': interval,
-        'weekdays': weekdays,
-        'endAt': endAt?.millisecondsSinceEpoch,
-        'endCount': endCount,
-        'trigger': trigger.name,
-        'occurrence': occurrence,
-      };
+    'type': type.name,
+    'interval': interval,
+    'weekdays': weekdays,
+    'endAt': endAt?.millisecondsSinceEpoch,
+    'endCount': endCount,
+    'trigger': trigger.name,
+    'occurrence': occurrence,
+  };
 
   factory RepeatRule.fromJson(Map<String, dynamic> json) => RepeatRule(
-        type: RepeatType.values.firstWhere(
-          (t) => t.name == json['type'],
-          orElse: () => RepeatType.daily,
-        ),
-        interval: (json['interval'] as int?) ?? 1,
-        weekdays: (json['weekdays'] as List?)?.cast<int>() ?? const <int>[],
-        endAt: json['endAt'] == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(json['endAt'] as int),
-        endCount: json['endCount'] as int?,
-        trigger: json['trigger'] == RepeatTrigger.afterCompletion.name
-            ? RepeatTrigger.afterCompletion
-            : RepeatTrigger.schedule,
-        occurrence: (json['occurrence'] as int?) ?? 1,
-      );
+    type: RepeatType.values.firstWhere(
+      (t) => t.name == json['type'],
+      orElse: () => RepeatType.daily,
+    ),
+    interval: (json['interval'] as int?) ?? 1,
+    weekdays: (json['weekdays'] as List?)?.cast<int>() ?? const <int>[],
+    endAt: json['endAt'] == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(json['endAt'] as int),
+    endCount: json['endCount'] as int?,
+    trigger: json['trigger'] == RepeatTrigger.afterCompletion.name
+        ? RepeatTrigger.afterCompletion
+        : RepeatTrigger.schedule,
+    occurrence: (json['occurrence'] as int?) ?? 1,
+  );
 
   bool get isEmpty => false;
 }
 
 extension TaskStatusLabel on TaskStatus {
   String get label => switch (this) {
-        TaskStatus.queue => 'Очередь',
-        TaskStatus.inProgress => 'В работе',
-        TaskStatus.review => 'Проверка',
-        TaskStatus.done => 'Закрыто',
-      };
+    TaskStatus.queue => 'Очередь',
+    TaskStatus.inProgress => 'В работе',
+    TaskStatus.review => 'Проверка',
+    TaskStatus.done => 'Закрыто',
+  };
 
   String get dbValue => switch (this) {
-        TaskStatus.queue => 'queue',
-        TaskStatus.inProgress => 'in_progress',
-        TaskStatus.review => 'review',
-        TaskStatus.done => 'done',
-      };
+    TaskStatus.queue => 'queue',
+    TaskStatus.inProgress => 'in_progress',
+    TaskStatus.review => 'review',
+    TaskStatus.done => 'done',
+  };
 }
 
 extension RepeatTypeLabel on RepeatType {
   String get label => switch (this) {
-        RepeatType.custom => 'Настраиваемое',
-        RepeatType.daily => 'Ежедневно',
-        RepeatType.everyNDays => 'Каждые N дней',
-        RepeatType.everyNMonths => 'Каждые N месяцев',
-        RepeatType.everyNWeeks => 'Каждые N недель',
-        RepeatType.monthly => 'Ежемесячно',
-        RepeatType.weekdays => 'По будням',
-        RepeatType.weekly => 'Еженедельно',
-        RepeatType.yearly => 'Ежегодно',
-      };
+    RepeatType.custom => 'Настраиваемое',
+    RepeatType.daily => 'Ежедневно',
+    RepeatType.everyNDays => 'Каждые N дней',
+    RepeatType.everyNMonths => 'Каждые N месяцев',
+    RepeatType.everyNWeeks => 'Каждые N недель',
+    RepeatType.monthly => 'Ежемесячно',
+    RepeatType.weekdays => 'По будням',
+    RepeatType.weekly => 'Еженедельно',
+    RepeatType.yearly => 'Ежегодно',
+  };
 }
 
 extension TaskPriorityLabel on TaskPriority {
   String get label => switch (this) {
-        TaskPriority.low => 'Низкий',
-        TaskPriority.medium => 'Средний',
-        TaskPriority.high => 'Высокий',
-        TaskPriority.urgent => 'Срочный',
-      };
+    TaskPriority.low => 'Низкий',
+    TaskPriority.medium => 'Средний',
+    TaskPriority.high => 'Высокий',
+    TaskPriority.urgent => 'Срочный',
+  };
 
   String get dbValue => switch (this) {
-        TaskPriority.low => 'low',
-        TaskPriority.medium => 'medium',
-        TaskPriority.high => 'high',
-        TaskPriority.urgent => 'urgent',
-      };
+    TaskPriority.low => 'low',
+    TaskPriority.medium => 'medium',
+    TaskPriority.high => 'high',
+    TaskPriority.urgent => 'urgent',
+  };
 }
 
 class Task {
   const Task({
     required this.id,
     this.projectId,
+    this.memberId,
     required this.title,
     this.description = '',
     this.status = TaskStatus.queue,
@@ -181,6 +182,7 @@ class Task {
 
   final String id;
   final String? projectId;
+  final String? memberId;
   final String title;
   final String description;
   final TaskStatus status;
@@ -201,6 +203,7 @@ class Task {
   Task copyWith({
     Object? id = _unset,
     Object? projectId = _unset,
+    Object? memberId = _unset,
     Object? title = _unset,
     Object? description = _unset,
     Object? status = _unset,
@@ -221,11 +224,16 @@ class Task {
     return Task(
       id: id == _unset ? this.id : id as String,
       projectId: projectId == _unset ? this.projectId : projectId as String?,
+      memberId: memberId == _unset ? this.memberId : memberId as String?,
       title: title == _unset ? this.title : title as String,
-      description: description == _unset ? this.description : description as String,
+      description: description == _unset
+          ? this.description
+          : description as String,
       status: status == _unset ? this.status : status as TaskStatus,
       priority: priority == _unset ? this.priority : priority as TaskPriority,
-      deadlineAt: deadlineAt == _unset ? this.deadlineAt : deadlineAt as DateTime?,
+      deadlineAt: deadlineAt == _unset
+          ? this.deadlineAt
+          : deadlineAt as DateTime?,
       startAt: startAt == _unset ? this.startAt : startAt as DateTime?,
       allDay: allDay == _unset ? this.allDay : allDay as bool,
       durationMinutes: durationMinutes == _unset
@@ -234,7 +242,9 @@ class Task {
       sortOrder: sortOrder == _unset ? this.sortOrder : sortOrder as double,
       createdAt: createdAt == _unset ? this.createdAt : createdAt as DateTime,
       updatedAt: updatedAt == _unset ? this.updatedAt : updatedAt as DateTime,
-      completedAt: completedAt == _unset ? this.completedAt : completedAt as DateTime?,
+      completedAt: completedAt == _unset
+          ? this.completedAt
+          : completedAt as DateTime?,
       deletedAt: deletedAt == _unset ? this.deletedAt : deletedAt as DateTime?,
       pinned: pinned == _unset ? this.pinned : pinned as bool,
       repeat: repeat == _unset ? this.repeat : repeat as RepeatRule?,
@@ -246,25 +256,26 @@ class Task {
   bool get isRepeated => repeat != null && !repeat!.isEmpty;
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'project_id': projectId,
-        'title': title,
-        'description': description,
-        'status': status.dbValue,
-        'priority': priority.dbValue,
-        'deadline_at': deadlineAt == null ? null : _civilEpoch(deadlineAt!),
-        'start_at': startAt == null ? null : _civilEpoch(startAt!),
-        'all_day': allDay ? 1 : 0,
-        'duration_minutes': durationMinutes,
-        'sort_order': sortOrder,
-        'created_at': _civilEpoch(createdAt),
-        'updated_at': _civilEpoch(updatedAt),
-        'completed_at': completedAt == null ? null : _civilEpoch(completedAt!),
-        'deleted_at': deletedAt == null ? null : _civilEpoch(deletedAt!),
-        'pinned': pinned ? 1 : 0,
-        'repeat_rule': repeat == null ? null : jsonEncode(repeat!.toJson()),
-        'archived': archived ? 1 : 0,
-      };
+    'id': id,
+    'project_id': projectId,
+    'member_id': memberId,
+    'title': title,
+    'description': description,
+    'status': status.dbValue,
+    'priority': priority.dbValue,
+    'deadline_at': deadlineAt == null ? null : _civilEpoch(deadlineAt!),
+    'start_at': startAt == null ? null : _civilEpoch(startAt!),
+    'all_day': allDay ? 1 : 0,
+    'duration_minutes': durationMinutes,
+    'sort_order': sortOrder,
+    'created_at': _civilEpoch(createdAt),
+    'updated_at': _civilEpoch(updatedAt),
+    'completed_at': completedAt == null ? null : _civilEpoch(completedAt!),
+    'deleted_at': deletedAt == null ? null : _civilEpoch(deletedAt!),
+    'pinned': pinned ? 1 : 0,
+    'repeat_rule': repeat == null ? null : jsonEncode(repeat!.toJson()),
+    'archived': archived ? 1 : 0,
+  };
 
   factory Task.fromMap(Map<String, Object?> m) {
     RepeatRule? repeat;
@@ -280,6 +291,7 @@ class Task {
     return Task(
       id: m['id'] as String,
       projectId: m['project_id'] as String?,
+      memberId: m['member_id'] as String?,
       title: m['title'] as String,
       description: m['description'] as String? ?? '',
       status: TaskStatus.fromDb(m['status'] as String?),
@@ -287,9 +299,7 @@ class Task {
       deadlineAt: m['deadline_at'] == null
           ? null
           : _fromCivil(m['deadline_at'] as int),
-      startAt: m['start_at'] == null
-          ? null
-          : _fromCivil(m['start_at'] as int),
+      startAt: m['start_at'] == null ? null : _fromCivil(m['start_at'] as int),
       allDay: (m['all_day'] as int? ?? 0) == 1,
       durationMinutes: m['duration_minutes'] as int?,
       sortOrder: (m['sort_order'] as num?)?.toDouble() ?? 0,
@@ -310,10 +320,15 @@ class Task {
   static const Object _unset = Object();
 }
 
-int _civilEpoch(DateTime value) =>
-    DateTime.utc(value.year, value.month, value.day, value.hour, value.minute,
-            value.second, value.millisecond)
-        .millisecondsSinceEpoch;
+int _civilEpoch(DateTime value) => DateTime.utc(
+  value.year,
+  value.month,
+  value.day,
+  value.hour,
+  value.minute,
+  value.second,
+  value.millisecond,
+).millisecondsSinceEpoch;
 
 DateTime _fromCivil(int value) =>
     DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);

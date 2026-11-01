@@ -32,8 +32,7 @@ class MonthlyPlanSummary {
   int get plannedOutflow =>
       mandatoryPlanned + categoryPlanned + savingsPlanned + reservePlanned;
 
-  int get factOutflow =>
-      mandatoryFact + categoryFact + savingsFact;
+  int get factOutflow => mandatoryFact + categoryFact + savingsFact;
 }
 
 class BudgetCalculator {
@@ -56,11 +55,12 @@ class BudgetCalculator {
     final savingsPlanned = sumKind('saving');
     final reservePlanned = sumKind('reserve');
 
-    final freeToSpend = plannedIncome -
+    final freeToSpend =
+        plannedIncome -
         (mandatoryPlanned + categoryPlanned + savingsPlanned + reservePlanned);
 
-    final remainingToSpend = plannedIncome -
-        (mandatoryFact + categoryFact + savingsFact);
+    final remainingToSpend =
+        plannedIncome - (mandatoryFact + categoryFact + savingsFact);
     final overspent = remainingToSpend < 0 ? -remainingToSpend : 0;
 
     return MonthlyPlanSummary(

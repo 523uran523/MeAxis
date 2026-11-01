@@ -86,7 +86,7 @@
 ## 12. Документы
 - `docs/APP_OVERVIEW.md` (merge summary)
 - `docs/UI_OVERVIEW.md` (этот файл)
-- `docs/DB_SCHEMA_V7.md`, `docs/LICENSING.md`, `docs/RELEASE_CHECKLIST.md`, `docs/ROADMAP_REMAINING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/PRIVACY.md`, `docs/TERMS.md`.
+- `docs/DB_SCHEMA_V8.md`, `docs/LICENSING.md`, `docs/RELEASE_CHECKLIST.md`, `docs/ROADMAP_REMAINING.md`, `docs/DEVELOPMENT_LOG.md`, `docs/PRIVACY.md`, `docs/TERMS.md`.
 
 ## 13. Ost Dynamics
 - **Done**: Core merge, integration, licensing, insights periods, FreeBalance, limits/guards, widget scaffold, web/android build, archived OLD projects.

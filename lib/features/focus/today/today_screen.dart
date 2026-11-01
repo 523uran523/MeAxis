@@ -67,8 +67,9 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Future<void> _refreshMissedReminders() async {
     if (!mounted) return;
-    final count =
-        await context.read<FocusStore>().countPotentiallyMissedReminders();
+    final count = await context
+        .read<FocusStore>()
+        .countPotentiallyMissedReminders();
     if (mounted) {
       setState(() => _missedReminders = count);
     }
@@ -109,6 +110,14 @@ class _TodayScreenState extends State<TodayScreen> {
     if (!mounted) return;
     await store.createTask(title: title);
     // Don't navigate to detail - just create with title (P.20)
+  }
+
+  Future<void> _quickStart25() async {
+    setState(() {
+      _selectedMinutes = 25;
+      _isFreeMode = false;
+    });
+    await _start();
   }
 
   Future<void> _start() async {
@@ -207,7 +216,9 @@ class _TodayScreenState extends State<TodayScreen> {
     await store.saveSession(session);
     if (_selectedTaskId != null) {
       final linkedTask = store.taskById(_selectedTaskId!);
-      if (linkedTask != null && linkedTask.status == TaskStatus.queue && completed) {
+      if (linkedTask != null &&
+          linkedTask.status == TaskStatus.queue &&
+          completed) {
         await store.moveTaskStatus(_selectedTaskId!, TaskStatus.inProgress);
       }
     }
@@ -260,8 +271,11 @@ class _TodayScreenState extends State<TodayScreen> {
           ...tasks.map(
             (t) => CupertinoActionSheetAction(
               onPressed: () => Navigator.of(mc).pop(t.id),
-              child:
-                  Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(
+                t.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         ],
@@ -308,22 +322,22 @@ class _TodayScreenState extends State<TodayScreen> {
           d.month == today.month &&
           d.day == today.day;
     }).toList();
-    final inProgress =
-        openTasks.where((t) => t.status == TaskStatus.inProgress).toList();
+    final inProgress = openTasks
+        .where((t) => t.status == TaskStatus.inProgress)
+        .toList();
     final withoutDate = openTasks.where((t) => t.deadlineAt == null).toList();
     final tomorrow = openTasks.where((t) {
       final d = t.deadlineAt;
       if (d == null) return false;
       final next = today.add(const Duration(days: 1));
-      return d.year == next.year &&
-          d.month == next.month &&
-          d.day == next.day;
+      return d.year == next.year && d.month == next.month && d.day == next.day;
     }).toList();
 
     final todayMinutes = store.minutesForDay(today);
     final dayGoal = store.goalFor('day');
-    final goalProgress =
-        dayGoal > 0 ? (todayMinutes / dayGoal).clamp(0.0, 1.0) : 0.0;
+    final goalProgress = dayGoal > 0
+        ? (todayMinutes / dayGoal).clamp(0.0, 1.0)
+        : 0.0;
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
@@ -331,6 +345,19 @@ class _TodayScreenState extends State<TodayScreen> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            AppCard(
+              child: Row(
+                children: [
+                  const Expanded(child: Text('Быстрая сессия 25м')),
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: _quickStart25,
+                    child: const Icon(CupertinoIcons.play_fill),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
             CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: _quickAddTask,
@@ -385,10 +412,10 @@ class _TodayScreenState extends State<TodayScreen> {
                       padding: EdgeInsets.zero,
                       onPressed: () =>
                           Navigator.of(context, rootNavigator: true).push(
-                        CupertinoPageRoute(
-                          builder: (_) => const MissedRemindersScreen(),
-                        ),
-                      ),
+                            CupertinoPageRoute(
+                              builder: (_) => const MissedRemindersScreen(),
+                            ),
+                          ),
                       child: const Text('Проверить'),
                     ),
                   ],
@@ -426,7 +453,10 @@ class _TodayScreenState extends State<TodayScreen> {
             _TaskSection(
               title: 'Сегодня (${dueToday.length})',
               color: colors.accent,
-              tasks: [...inProgress.where((t) => !dueToday.contains(t)), ...dueToday],
+              tasks: [
+                ...inProgress.where((t) => !dueToday.contains(t)),
+                ...dueToday,
+              ],
               store: store,
             ),
             _TaskSection(
@@ -479,79 +509,82 @@ class _TodayScreenState extends State<TodayScreen> {
                     child: Text(
                       '$m мин',
                       style: TextStyle(
-                        color:
-                            selected ? const Color(0xFFFFFFFF) : colors.label,
+                        color: selected
+                            ? const Color(0xFFFFFFFF)
+                            : colors.label,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   );
                 }).toList(),
               ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: Column(
-                children: [
-                  Text(
-                    _timerText(),
-                    style: TextStyle(
-                      fontSize: 44,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: colors.label,
+            if (_running || _paused) ...[
+              const SizedBox(height: 12),
+              AppCard(
+                child: Column(
+                  children: [
+                    Text(
+                      _timerText(),
+                      style: TextStyle(
+                        fontSize: 44,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: colors.label,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  ProgressBar(value: _progress(), height: 6),
-                  const SizedBox(height: 16),
-                  if (!_running && !_paused)
-                    PrimaryButton(
-                      label: 'Старт',
-                      icon: CupertinoIcons.play_fill,
-                      onPressed: _start,
-                    )
-                  else if (_running)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SecondaryButton(
-                            label: 'Пауза',
-                            icon: CupertinoIcons.pause_fill,
-                            onPressed: _pauseResume,
+                    const SizedBox(height: 8),
+                    ProgressBar(value: _progress(), height: 6),
+                    const SizedBox(height: 16),
+                    if (!_running && !_paused)
+                      PrimaryButton(
+                        label: 'Старт',
+                        icon: CupertinoIcons.play_fill,
+                        onPressed: _start,
+                      )
+                    else if (_running)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SecondaryButton(
+                              label: 'Пауза',
+                              icon: CupertinoIcons.pause_fill,
+                              onPressed: _pauseResume,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Стоп',
-                            icon: CupertinoIcons.stop_fill,
-                            onPressed: () => _finish(completed: true),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: PrimaryButton(
+                              label: 'Стоп',
+                              icon: CupertinoIcons.stop_fill,
+                              onPressed: () => _finish(completed: true),
+                            ),
                           ),
-                        ),
-                      ],
-                    )
-                  else
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Продолжить',
-                            icon: CupertinoIcons.play_fill,
-                            onPressed: _pauseResume,
+                        ],
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: PrimaryButton(
+                              label: 'Продолжить',
+                              icon: CupertinoIcons.play_fill,
+                              onPressed: _pauseResume,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: SecondaryButton(
-                            label: 'Отмена',
-                            icon: CupertinoIcons.xmark,
-                            onPressed: _cancelSession,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: SecondaryButton(
+                              label: 'Отмена',
+                              icon: CupertinoIcons.xmark,
+                              onPressed: _cancelSession,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                ],
+                        ],
+                      ),
+                  ],
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 12),
             AppCard(
               onTap: _pickTask,
@@ -567,7 +600,8 @@ class _TodayScreenState extends State<TodayScreen> {
                     child: Text(
                       _selectedTaskId == null
                           ? 'Без задачи'
-                          : (store.taskById(_selectedTaskId!)?.title ?? 'Задача'),
+                          : (store.taskById(_selectedTaskId!)?.title ??
+                                'Задача'),
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
@@ -654,7 +688,10 @@ class _TaskSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const Spacer(),
                 if (onMoveTomorrow != null)
                   CupertinoButton(
@@ -665,7 +702,9 @@ class _TaskSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            ...tasks.take(8).map(
+            ...tasks
+                .take(8)
+                .map(
                   (task) => Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: GestureDetector(

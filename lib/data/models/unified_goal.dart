@@ -35,7 +35,8 @@ class UnifiedGoal {
   final DateTime? deletedAt;
   final String? deviceId;
 
-  double? get targetProgress => (targetAmountMinor != null && targetAmountMinor! > 0)
+  double? get targetProgress =>
+      (targetAmountMinor != null && targetAmountMinor! > 0)
       ? currentAmountMinor / targetAmountMinor!
       : null;
 
@@ -65,7 +66,8 @@ class UnifiedGoal {
       type: type ?? this.type,
       targetAmountMinor: targetAmountMinor ?? this.targetAmountMinor,
       currentAmountMinor: currentAmountMinor ?? this.currentAmountMinor,
-      autoContributionMinor: autoContributionMinor ?? this.autoContributionMinor,
+      autoContributionMinor:
+          autoContributionMinor ?? this.autoContributionMinor,
       projectId: projectId ?? this.projectId,
       taskCountTarget: taskCountTarget ?? this.taskCountTarget,
       taskCountCurrent: taskCountCurrent ?? this.taskCountCurrent,
@@ -80,23 +82,23 @@ class UnifiedGoal {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'title': title,
-        'type': type,
-        'target_amount_minor': targetAmountMinor,
-        'current_amount_minor': currentAmountMinor,
-        'auto_contribution_minor': autoContributionMinor,
-        'project_id': projectId,
-        'task_count_target': taskCountTarget,
-        'task_count_current': taskCountCurrent,
-        'deadline': deadline?.toIso8601String(),
-        'notes': notes,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-        'completed_at': completedAt?.millisecondsSinceEpoch,
-        'deleted_at': deletedAt?.millisecondsSinceEpoch,
-        'device_id': deviceId,
-      };
+    'id': id,
+    'title': title,
+    'type': type,
+    'target_amount_minor': targetAmountMinor,
+    'current_amount_minor': currentAmountMinor,
+    'auto_contribution_minor': autoContributionMinor,
+    'project_id': projectId,
+    'task_count_target': taskCountTarget,
+    'task_count_current': taskCountCurrent,
+    'deadline': deadline?.toIso8601String(),
+    'notes': notes,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+    'completed_at': completedAt?.millisecondsSinceEpoch,
+    'deleted_at': deletedAt?.millisecondsSinceEpoch,
+    'device_id': deviceId,
+  };
 
   static UnifiedGoal fromMap(Map<String, dynamic> map) {
     return UnifiedGoal(
@@ -105,16 +107,31 @@ class UnifiedGoal {
       type: map['type'] as String,
       targetAmountMinor: (map['target_amount_minor'] as num?)?.toInt(),
       currentAmountMinor: (map['current_amount_minor'] as num?)?.toInt() ?? 0,
-      autoContributionMinor: (map['auto_contribution_minor'] as num?)?.toInt() ?? 0,
+      autoContributionMinor:
+          (map['auto_contribution_minor'] as num?)?.toInt() ?? 0,
       projectId: map['project_id'] as String?,
       taskCountTarget: (map['task_count_target'] as num?)?.toInt(),
       taskCountCurrent: (map['task_count_current'] as num?)?.toInt() ?? 0,
-      deadline: (map['deadline'] as String?) != null ? DateTime.parse(map['deadline'] as String) : null,
+      deadline: (map['deadline'] as String?) != null
+          ? DateTime.parse(map['deadline'] as String)
+          : null,
       notes: map['notes'] as String?,
-      createdAt: DateTime.fromMillisecondsSinceEpoch((map['created_at'] as num).toInt()),
-      updatedAt: DateTime.fromMillisecondsSinceEpoch((map['updated_at'] as num).toInt()),
-      completedAt: (map['completed_at'] as num?) == null ? null : DateTime.fromMillisecondsSinceEpoch((map['completed_at'] as num).toInt()),
-      deletedAt: (map['deleted_at'] as num?) == null ? null : DateTime.fromMillisecondsSinceEpoch((map['deleted_at'] as num).toInt()),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+        (map['created_at'] as num).toInt(),
+      ),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(
+        (map['updated_at'] as num).toInt(),
+      ),
+      completedAt: (map['completed_at'] as num?) == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(
+              (map['completed_at'] as num).toInt(),
+            ),
+      deletedAt: (map['deleted_at'] as num?) == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(
+              (map['deleted_at'] as num).toInt(),
+            ),
       deviceId: map['device_id'] as String?,
     );
   }

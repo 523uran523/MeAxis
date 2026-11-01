@@ -21,16 +21,15 @@ class YandexOAuthTokens {
   final DateTime? expiresAt;
   final String? scope;
 
-  bool get isExpired =>
-      expiresAt != null && DateTime.now().isAfter(expiresAt!);
+  bool get isExpired => expiresAt != null && DateTime.now().isAfter(expiresAt!);
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'access_token': accessToken,
-        'token_type': tokenType,
-        'refresh_token': refreshToken,
-        'expires_at': expiresAt?.toIso8601String(),
-        'scope': scope,
-      };
+    'access_token': accessToken,
+    'token_type': tokenType,
+    'refresh_token': refreshToken,
+    'expires_at': expiresAt?.toIso8601String(),
+    'scope': scope,
+  };
 
   static YandexOAuthTokens fromJson(Map<String, dynamic> json) {
     final expires = json['expires_at'] as String?;
@@ -60,20 +59,22 @@ class YandexProfile {
   final String? avatarId;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'id': id,
-        'login': login,
-        'display_name': displayName,
-        'email': email,
-        'avatar_id': avatarId,
-      };
+    'id': id,
+    'login': login,
+    'display_name': displayName,
+    'email': email,
+    'avatar_id': avatarId,
+  };
 
   static YandexProfile fromJson(Map<String, dynamic> json) => YandexProfile(
-        id: (json['id'] ?? json['uid'] ?? '').toString(),
-        login: json['login'] as String?,
-        displayName: json['display_name'] as String? ?? json['real_name'] as String?,
-        email: json['default_email'] as String? ?? json['email'] as String?,
-        avatarId: json['avatar_id'] as String? ?? json['default_avatar_id'] as String?,
-      );
+    id: (json['id'] ?? json['uid'] ?? '').toString(),
+    login: json['login'] as String?,
+    displayName:
+        json['display_name'] as String? ?? json['real_name'] as String?,
+    email: json['default_email'] as String? ?? json['email'] as String?,
+    avatarId:
+        json['avatar_id'] as String? ?? json['default_avatar_id'] as String?,
+  );
 }
 
 class YandexOAuthService {
@@ -202,9 +203,7 @@ class YandexOAuthService {
       );
     }
 
-    final json = Map<String, dynamic>.from(
-      jsonDecode(response.body) as Map,
-    );
+    final json = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
     final expiresIn = (json['expires_in'] as num?)?.toInt();
     final token = YandexOAuthTokens(
       accessToken: json['access_token'] as String,
@@ -239,9 +238,7 @@ class YandexOAuthService {
       return null;
     }
 
-    final json = Map<String, dynamic>.from(
-      jsonDecode(response.body) as Map,
-    );
+    final json = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
     final expiresIn = (json['expires_in'] as num?)?.toInt();
     final token = YandexOAuthTokens(
       accessToken: json['access_token'] as String,
@@ -301,7 +298,10 @@ class YandexOAuthService {
     await fetchProfile();
   }
 
-  Future<void> launchAuthorize(String codeChallenge, {String state = ''}) async {
+  Future<void> launchAuthorize(
+    String codeChallenge, {
+    String state = '',
+  }) async {
     if (clientId == null || redirectUri == null) {
       throw StateError('Yandex app is not configured');
     }

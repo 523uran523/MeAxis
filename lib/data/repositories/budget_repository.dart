@@ -12,8 +12,11 @@ class BudgetRepository {
   }
 
   Future<void> save(Budget budget) async {
-    await _db.insert('fin_budgets', budget.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.insert(
+      'fin_budgets',
+      budget.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> delete(String id) async {

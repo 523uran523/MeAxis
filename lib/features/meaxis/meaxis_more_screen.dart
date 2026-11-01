@@ -4,10 +4,11 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/licensing/license_service.dart';
-import '../../state/settings_controller.dart';
 import '../focus/management/management_screen.dart';
-import '../focus/review/review_screen.dart';
-import '../focus/stats/stats_screen.dart';
+import '../reports/month_closing_screen.dart';
+import '../focus/history/history_screen.dart';
+import '../focus/today/missed_reminders_screen.dart';
+import '../focus/today/today_screen.dart';
 import '../licensing/license_screen.dart';
 import '../licensing/legal_screen.dart';
 import '../licensing/paywall_screen.dart';
@@ -28,8 +29,6 @@ class MeAxisMoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final license = context.watch<LicenseService>();
-    final settings = context.watch<SettingsController>();
-    final advanced = settings.interfaceMode != AppInterfaceMode.simple;
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(middle: Text('Ещё')),
       child: SafeArea(
@@ -136,25 +135,36 @@ class MeAxisMoreScreen extends StatelessWidget {
                     subtitle: 'Задачи, операции и цели',
                     onTap: () => _push(context, const UnifiedSearchScreen()),
                   ),
-                  if (advanced) ...[
-                    _Tile(
-                      icon: CupertinoIcons.doc_text,
-                      title: 'Обзор недели',
-                      subtitle: 'Ревью задач и фокуса',
-                      onTap: () => _push(context, const ReviewScreen()),
-                    ),
-                    _Tile(
-                      icon: CupertinoIcons.chart_bar,
-                      title: 'Статистика и история',
-                      subtitle: 'Минуты, серии, сессии',
-                      onTap: () => _push(context, const StatsScreen()),
-                    ),
-                  ],
+                  _Tile(
+                    icon: CupertinoIcons.play_circle,
+                    title: 'Фокус-таймер',
+                    subtitle: 'Таймер и задачи на сегодня',
+                    onTap: () => _push(context, const TodayScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.bell,
+                    title: 'Пропущенные напоминания',
+                    subtitle: 'Перенести или отклонить',
+                    onTap: () => _push(context, const MissedRemindersScreen()),
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.clock,
+                    title: 'История',
+                    subtitle: 'Сессии по дням',
+                    onTap: () => _push(context, const HistoryScreen()),
+                  ),
                   _Tile(
                     icon: CupertinoIcons.folder,
                     title: 'Управление',
                     subtitle: 'Проекты, теги, привычки',
                     onTap: () => _push(context, const ManagementScreen()),
+                    last: false,
+                  ),
+                  _Tile(
+                    icon: CupertinoIcons.calendar_badge_minus,
+                    title: 'Итоги месяца',
+                    subtitle: 'Закрытие месяца и рекомендации',
+                    onTap: () => _push(context, const MonthClosingScreen()),
                     last: true,
                   ),
                 ],

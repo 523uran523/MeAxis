@@ -29,8 +29,7 @@ class LoanCalculator {
     if (r == 0) return (principalMinor / termMonths).round();
     // Use iterative for accuracy? standard formula
     double p = principalMinor.toDouble();
-    final payment =
-        p * r / (1 - 1 / _pow(1 + r, termMonths));
+    final payment = p * r / (1 - 1 / _pow(1 + r, termMonths));
     return payment.round();
   }
 
@@ -56,9 +55,7 @@ class LoanCalculator {
       int principalPart;
       int payment;
       if (type == 'annuity') {
-        payment = (i == termMonths - 1)
-            ? remaining + interest
-            : basePayment;
+        payment = (i == termMonths - 1) ? remaining + interest : basePayment;
         principalPart = payment - interest;
         if (principalPart > remaining) {
           principalPart = remaining;
@@ -71,21 +68,25 @@ class LoanCalculator {
       }
       remaining -= principalPart;
       if (remaining < 0) remaining = 0;
-      entries.add(LoanScheduleEntry(
-        index: i + 1,
-        date: DateTime(startDate.year, startDate.month + i, startDate.day),
-        paymentMinor: payment,
-        principalMinor: principalPart,
-        interestMinor: interest,
-        remainingMinor: remaining,
-      ));
+      entries.add(
+        LoanScheduleEntry(
+          index: i + 1,
+          date: DateTime(startDate.year, startDate.month + i, startDate.day),
+          paymentMinor: payment,
+          principalMinor: principalPart,
+          interestMinor: interest,
+          remainingMinor: remaining,
+        ),
+      );
     }
     return entries;
   }
 
   static double _pow(double base, int exp) {
     double res = 1;
-    for (var i = 0; i < exp; i++) res *= base;
+    for (var i = 0; i < exp; i++) {
+      res *= base;
+    }
     return res;
   }
 

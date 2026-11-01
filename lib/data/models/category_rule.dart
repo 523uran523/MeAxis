@@ -1,23 +1,20 @@
 import 'dart:convert';
 
 class CategoryRule {
-  const CategoryRule({
-    required this.keyword,
-    required this.categoryId,
-  });
+  const CategoryRule({required this.keyword, required this.categoryId});
 
   final String keyword;
   final String categoryId;
 
   Map<String, String> toJson() => <String, String>{
-        'keyword': keyword,
-        'categoryId': categoryId,
-      };
+    'keyword': keyword,
+    'categoryId': categoryId,
+  };
 
   static CategoryRule fromJson(Map<String, dynamic> json) => CategoryRule(
-        keyword: (json['keyword'] as String?) ?? '',
-        categoryId: (json['categoryId'] as String?) ?? '',
-      );
+    keyword: (json['keyword'] as String?) ?? '',
+    categoryId: (json['categoryId'] as String?) ?? '',
+  );
 
   static List<CategoryRule> decodeList(String? raw) {
     if (raw == null || raw.trim().isEmpty) return const [];
@@ -26,7 +23,10 @@ class CategoryRule {
       return list
           .whereType<Map<String, dynamic>>()
           .map(CategoryRule.fromJson)
-          .where((rule) => rule.keyword.trim().isNotEmpty && rule.categoryId.isNotEmpty)
+          .where(
+            (rule) =>
+                rule.keyword.trim().isNotEmpty && rule.categoryId.isNotEmpty,
+          )
           .toList(growable: false);
     } catch (_) {
       return const [];

@@ -10,11 +10,7 @@ import '../../core/licensing/license_service.dart';
 ///
 /// In [gate] mode it is shown instead of the app shell once the demo ends.
 class LicenseScreen extends StatefulWidget {
-  const LicenseScreen({
-    super.key,
-    required this.service,
-    this.gate = false,
-  });
+  const LicenseScreen({super.key, required this.service, this.gate = false});
 
   final LicenseService service;
   final bool gate;
@@ -60,7 +56,8 @@ class _LicenseScreenState extends State<LicenseScreen> {
     final confirmed = await showAppConfirm(
       context,
       title: 'Удалить лицензию?',
-      message: 'Ключ будет удалён с этого устройства. Его можно активировать '
+      message:
+          'Ключ будет удалён с этого устройства. Его можно активировать '
           'снова в любой момент.',
       confirmLabel: 'Удалить',
       destructive: true,
@@ -73,7 +70,8 @@ class _LicenseScreenState extends State<LicenseScreen> {
     showAppAlert(
       context,
       title: 'Как получить ключ',
-      message: 'Ключ выдаётся разработчиком MeAxis. Он выглядит как строка, '
+      message:
+          'Ключ выдаётся разработчиком MeAxis. Он выглядит как строка, '
           'которая начинается с MEAXIS1. Вставьте ключ в поле выше и нажмите '
           '«Активировать». Проверка выполняется офлайн, интернет не нужен.',
     );
@@ -209,9 +207,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
         }
 
         return CupertinoPageScaffold(
-          navigationBar: const CupertinoNavigationBar(
-            middle: Text('Лицензия'),
-          ),
+          navigationBar: const CupertinoNavigationBar(middle: Text('Лицензия')),
           child: content,
         );
       },
@@ -255,37 +251,42 @@ class _StatusCard extends StatelessWidget {
     final payload = service.license;
     final state = service.state;
 
-    final (IconData icon, Color tint, String title, String message) = switch (state) {
+    final (
+      IconData icon,
+      Color tint,
+      String title,
+      String message,
+    ) = switch (state) {
       LicenseState.premium => (
-          CupertinoIcons.checkmark_seal_fill,
-          colors.green,
-          'Premium активен',
-          _premiumMessage(payload),
-        ),
+        CupertinoIcons.checkmark_seal_fill,
+        colors.green,
+        'Premium активен',
+        _premiumMessage(payload),
+      ),
       LicenseState.premiumExpired => (
-          CupertinoIcons.exclamationmark_triangle_fill,
-          colors.orange,
-          'Срок лицензии истёк',
-          payload?.expiresAt == null
-              ? 'Активируйте новый ключ, чтобы продолжить.'
-              : 'Лицензия действовала до ${_date(payload!.expiresAt!)}. '
+        CupertinoIcons.exclamationmark_triangle_fill,
+        colors.orange,
+        'Срок лицензии истёк',
+        payload?.expiresAt == null
+            ? 'Активируйте новый ключ, чтобы продолжить.'
+            : 'Лицензия действовала до ${_date(payload!.expiresAt!)}. '
                   'Активируйте новый ключ, чтобы продолжить.',
-        ),
+      ),
       LicenseState.demoExpired => (
-          CupertinoIcons.lock_fill,
-          colors.red,
-          'Пробный период завершён',
-          '30 дней демо закончились. Активируйте лицензионный ключ, чтобы '
-              'продолжить пользоваться MeAxis.',
-        ),
+        CupertinoIcons.lock_fill,
+        colors.red,
+        'Пробный период завершён',
+        '30 дней демо закончились. Активируйте лицензионный ключ, чтобы '
+            'продолжить пользоваться MeAxis.',
+      ),
       LicenseState.demo => (
-          CupertinoIcons.time,
-          colors.accent,
-          'Пробный период',
-          'Осталось ${service.demoDaysLeft} '
-              '${_daysLabel(service.demoDaysLeft)} из 30. '
-              'Все возможности открыты.',
-        ),
+        CupertinoIcons.time,
+        colors.accent,
+        'Пробный период',
+        'Осталось ${service.demoDaysLeft} '
+            '${_daysLabel(service.demoDaysLeft)} из 30. '
+            'Все возможности открыты.',
+      ),
     };
 
     return AppCard(

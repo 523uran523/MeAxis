@@ -12,8 +12,11 @@ class AccountRepository {
   }
 
   Future<void> save(Account account) async {
-    await _db.insert('fin_accounts', account.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.insert(
+      'fin_accounts',
+      account.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> delete(String id) async {

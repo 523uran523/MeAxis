@@ -34,16 +34,16 @@ class UpdateInfo {
   });
 
   factory UpdateInfo.fromJson(Map<String, dynamic> json) => UpdateInfo(
-        latestVersionCode: (json['latest_version_code'] as num?)?.toInt() ?? 0,
-        latestVersionName: json['latest_version_name']?.toString() ?? '',
-        apkUrl: json['apk_url']?.toString() ?? '',
-        sha256: json['sha256']?.toString() ?? '',
-        changelog: json['changelog']?.toString() ?? '',
-        forceUpdate: json['force_update'] == true,
-        updateAvailable: json['update_available'] == true,
-        minSupportedVersionCode:
-            (json['min_supported_version_code'] as num?)?.toInt() ?? 0,
-      );
+    latestVersionCode: (json['latest_version_code'] as num?)?.toInt() ?? 0,
+    latestVersionName: json['latest_version_name']?.toString() ?? '',
+    apkUrl: json['apk_url']?.toString() ?? '',
+    sha256: json['sha256']?.toString() ?? '',
+    changelog: json['changelog']?.toString() ?? '',
+    forceUpdate: json['force_update'] == true,
+    updateAvailable: json['update_available'] == true,
+    minSupportedVersionCode:
+        (json['min_supported_version_code'] as num?)?.toInt() ?? 0,
+  );
 
   final int latestVersionCode;
   final String latestVersionName;
@@ -87,7 +87,9 @@ class UpdateService extends ChangeNotifier {
   bool get hasUpdate =>
       _info != null && (_info!.updateAvailable || _info!.forceUpdate);
   bool get isForceUpdate =>
-      _info != null && (_info!.forceUpdate || _currentVersionCode! < _info!.minSupportedVersionCode);
+      _info != null &&
+      (_info!.forceUpdate ||
+          _currentVersionCode! < _info!.minSupportedVersionCode);
 
   Future<void> init() async {
     try {
@@ -105,7 +107,8 @@ class UpdateService extends ChangeNotifier {
     }
     await init();
     final now = DateTime.now();
-    if (!force && _lastCheckedAt != null &&
+    if (!force &&
+        _lastCheckedAt != null &&
         now.difference(_lastCheckedAt!) < _cacheTtl) {
       _status = hasUpdate ? UpdateStatus.available : UpdateStatus.upToDate;
       notifyListeners();
@@ -131,8 +134,10 @@ class UpdateService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final uri = Uri.parse('$_baseUrl?app_id=${Uri.encodeComponent(await _appId())}'
-          '&version_code=${_currentVersionCode ?? 0}');
+      final uri = Uri.parse(
+        '$_baseUrl?app_id=${Uri.encodeComponent(await _appId())}'
+        '&version_code=${_currentVersionCode ?? 0}',
+      );
       final response = await http.get(uri).timeout(const Duration(seconds: 5));
       if (response.statusCode != 200) {
         throw HttpException('HTTP ${response.statusCode}');
@@ -160,8 +165,7 @@ class UpdateService extends ChangeNotifier {
       _info = UpdateInfo.fromJson(data);
       final latest = _info!.latestVersionCode;
       final minSupported = _info!.minSupportedVersionCode;
-      final serverForce =
-          _info!.forceUpdate || _info!.updateAvailable && false;
+      final serverForce = _info!.forceUpdate || _info!.updateAvailable && false;
       final force = serverForce || currentCode < minSupported;
       _info = UpdateInfo(
         latestVersionCode: _info!.latestVersionCode,
@@ -173,7 +177,9 @@ class UpdateService extends ChangeNotifier {
         updateAvailable: (latest > currentCode) || force,
         minSupportedVersionCode: minSupported,
       );
-      _status = (_info!.updateAvailable) ? UpdateStatus.available : UpdateStatus.upToDate;
+      _status = (_info!.updateAvailable)
+          ? UpdateStatus.available
+          : UpdateStatus.upToDate;
       await _restoreDownloaded();
     } catch (e) {
       _status = UpdateStatus.error;
@@ -204,7 +210,8 @@ class UpdateService extends ChangeNotifier {
   Future<void> downloadAndInstall() async {
     final info = _info;
     if (info == null || info.apkUrl.isEmpty) return;
-    if (_status == UpdateStatus.downloading || _status == UpdateStatus.verifying) {
+    if (_status == UpdateStatus.downloading ||
+        _status == UpdateStatus.verifying) {
       return;
     }
     if (_downloadedPath != null) {
@@ -217,8 +224,10 @@ class UpdateService extends ChangeNotifier {
             _status = UpdateStatus.readyToInstall;
             notifyListeners();
             final result = await _install(cachedFile.path);
-            if (result == 'permission') _status = UpdateStatus.permissionRequired;
-            else if (result == 'ok') _status = UpdateStatus.readyToInstall;
+            if (result == 'permission') {
+              _status = UpdateStatus.permissionRequired;
+            } else if (result == 'ok')
+              _status = UpdateStatus.readyToInstall;
             else {
               _status = UpdateStatus.error;
               _error = 'Не удалось установить обновление';
@@ -236,7 +245,9 @@ class UpdateService extends ChangeNotifier {
     try {
       final client = http.Client();
       final request = http.Request('GET', Uri.parse(info.apkUrl));
-      final response = await client.send(request).timeout(const Duration(seconds: 60));
+      final response = await client
+          .send(request)
+          .timeout(const Duration(seconds: 60));
       if (response.statusCode != 200) {
         throw HttpException('HTTP ${response.statusCode}');
       }
@@ -244,7 +255,9 @@ class UpdateService extends ChangeNotifier {
       final dir = await getTemporaryDirectory();
       final updatesDir = Directory('${dir.path}/updates');
       if (!await updatesDir.exists()) await updatesDir.create(recursive: true);
-      final file = File('${updatesDir.path}/meaxis-${info.latestVersionCode}.apk');
+      final file = File(
+        '${updatesDir.path}/meaxis-${info.latestVersionCode}.apk',
+      );
       final sink = file.openWrite();
       var received = 0;
       await for (final chunk in response.stream) {
@@ -303,7 +316,9 @@ class UpdateService extends ChangeNotifier {
   Future<String> _install(String path) async {
     const channel = MethodChannel('meaxis/update');
     try {
-      final result = await channel.invokeMethod<String>('installApk', {'path': path});
+      final result = await channel.invokeMethod<String>('installApk', {
+        'path': path,
+      });
       return result ?? 'error';
     } catch (e) {
       return 'error';

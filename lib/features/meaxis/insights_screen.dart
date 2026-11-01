@@ -56,8 +56,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     );
 
     final currentMinutes = _minutesBetween(sessions, range.start, range.end);
-    final currentSessions =
-        _sessionsBetween(sessions, range.start, range.end);
+    final currentSessions = _sessionsBetween(sessions, range.start, range.end);
     final prevMinutes = _minutesBetween(sessions, prev.start, prev.end);
     final prevSessions = _sessionsBetween(sessions, prev.start, prev.end);
 
@@ -89,13 +88,17 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   ),
                 ),
                 CupertinoButton(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  minSize: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
                   onPressed: () => _showPeriodPicker(context),
+                  minimumSize: Size(0, 0),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.cardElevated,
                       borderRadius: BorderRadius.circular(9),
@@ -112,8 +115,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Icon(CupertinoIcons.chevron_down,
-                            size: 12, color: colors.secondaryLabel),
+                        Icon(
+                          CupertinoIcons.chevron_down,
+                          size: 12,
+                          color: colors.secondaryLabel,
+                        ),
                       ],
                     ),
                   ),
@@ -132,8 +138,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 children: [
                   Text(
                     'Деньги',
-                    style:
-                        TextStyle(fontSize: 12.5, color: colors.secondaryLabel),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: colors.secondaryLabel,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -174,64 +182,66 @@ class _InsightsScreenState extends State<InsightsScreen> {
             if (detailed) ...[
               const SizedBox(height: 20),
               const SectionLabel('Куда уходят деньги'),
-            if (categories.isEmpty)
-              AppCard(
-                child: Text(
-                  'За этот период расходов ещё нет.',
-                  style:
-                      TextStyle(color: colors.secondaryLabel, fontSize: 13.5),
-                ),
-              )
-            else
-              AppCard(
-                child: Column(
-                  children: [
-                    for (var i = 0; i < categories.length && i < 5; i++) ...[
-                      if (i > 0) const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        _categoryName(
-                                          finance,
-                                          categories[i].key,
+              if (categories.isEmpty)
+                AppCard(
+                  child: Text(
+                    'За этот период расходов ещё нет.',
+                    style: TextStyle(
+                      color: colors.secondaryLabel,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                )
+              else
+                AppCard(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < categories.length && i < 5; i++) ...[
+                        if (i > 0) const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _categoryName(
+                                            finance,
+                                            categories[i].key,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            color: colors.label,
+                                          ),
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        formatMoney(categories[i].value),
                                         style: TextStyle(
-                                          fontSize: 13.5,
-                                          color: colors.label,
+                                          fontSize: 12.5,
+                                          color: colors.secondaryLabel,
                                         ),
                                       ),
-                                    ),
-                                    Text(
-                                      formatMoney(categories[i].value),
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: colors.secondaryLabel,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                ProgressBar(
-                                  value: categories[i].value / maxCategory,
-                                ),
-                              ],
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  ProgressBar(
+                                    value: categories[i].value / maxCategory,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
             ],
             const SizedBox(height: 20),
             const SectionLabel('Динамика'),
@@ -243,8 +253,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     children: [
                       Text(
                         'Расходы',
-                        style:
-                            TextStyle(fontSize: 12, color: colors.secondaryLabel),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.secondaryLabel,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Container(
@@ -258,8 +270,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       const SizedBox(width: 10),
                       Text(
                         'Фокус',
-                        style:
-                            TextStyle(fontSize: 12, color: colors.secondaryLabel),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.secondaryLabel,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Container(
@@ -297,10 +311,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 current,
                                 finance.transactions,
                               ),
-                              maxMinutes: _bucketMaxMinutes(
-                                buckets,
-                                sessions,
-                              ),
+                              maxMinutes: _bucketMaxMinutes(buckets, sessions),
                             ),
                           ),
                       ],
@@ -362,7 +373,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       Expanded(
                         child: _Metric(
                           label: 'Средний день',
-                          value: formatMinutes(_avgPerDay(currentMinutes, range)),
+                          value: formatMinutes(
+                            _avgPerDay(currentMinutes, range),
+                          ),
                           color: colors.secondaryLabel,
                         ),
                       ),
@@ -409,9 +422,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           ProgressBar(
                             value: goals[i].targetMinor == 0
                                 ? 0
-                                : (goals[i].currentMinor /
-                                        goals[i].targetMinor)
-                                    .clamp(0.0, 1.0),
+                                : (goals[i].currentMinor / goals[i].targetMinor)
+                                      .clamp(0.0, 1.0),
                           ),
                         ],
                       ),
@@ -427,24 +439,26 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   Expanded(
                     child: SecondaryButton(
                       label: 'Отчёты',
-                    icon: CupertinoIcons.chart_bar,
-                    onPressed: () => Navigator.of(context).push(
-                      CupertinoPageRoute(builder: (_) => const ReportsScreen()),
+                      icon: CupertinoIcons.chart_bar,
+                      onPressed: () => Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) => const ReportsScreen(),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SecondaryButton(
-                    label: 'Статистика',
-                    icon: CupertinoIcons.graph_square,
-                    onPressed: () => Navigator.of(context).push(
-                      CupertinoPageRoute(builder: (_) => const StatsScreen()),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SecondaryButton(
+                      label: 'Статистика',
+                      icon: CupertinoIcons.graph_square,
+                      onPressed: () => Navigator.of(context).push(
+                        CupertinoPageRoute(builder: (_) => const StatsScreen()),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             ],
           ],
         ),
@@ -456,6 +470,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     var temp = _period;
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -470,12 +485,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ),
                 onSelectedItemChanged: (i) => temp = InsightsPeriod.values[i],
                 children: InsightsPeriod.values
-                    .map((p) => Center(
-                          child: Text(
-                            _periodLabel(p),
-                            style: TextStyle(fontSize: 16),
-                          ),
-                        ))
+                    .map(
+                      (p) => Center(
+                        child: Text(
+                          _periodLabel(p),
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
             ),
@@ -496,11 +513,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   static String _periodLabel(InsightsPeriod p) => switch (p) {
-        InsightsPeriod.day => 'День',
-        InsightsPeriod.week => 'Неделя',
-        InsightsPeriod.month => 'Месяц',
-        InsightsPeriod.year => 'Год',
-      };
+    InsightsPeriod.day => 'День',
+    InsightsPeriod.week => 'Неделя',
+    InsightsPeriod.month => 'Месяц',
+    InsightsPeriod.year => 'Год',
+  };
 
   String _categoryName(FinanceStore finance, String id) {
     if (id == 'none') return 'Без категории';
@@ -512,10 +529,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   int _completedTasks(FocusStore focus, _Range range) {
     return focus.tasks
-        .where((t) =>
-            t.completedAt != null &&
-            !t.completedAt!.isBefore(range.start) &&
-            t.completedAt!.isBefore(range.end))
+        .where(
+          (t) =>
+              t.completedAt != null &&
+              !t.completedAt!.isBefore(range.start) &&
+              t.completedAt!.isBefore(range.end),
+        )
         .length;
   }
 
@@ -594,10 +613,7 @@ _Range _previousRange(InsightsPeriod period, _Range current) {
         current.start,
       );
     case InsightsPeriod.year:
-      return _Range(
-        DateTime(current.start.year - 1),
-        current.start,
-      );
+      return _Range(DateTime(current.start.year - 1), current.start);
   }
 }
 
@@ -630,40 +646,38 @@ List<_Bucket> _buckets(InsightsPeriod period, _Range range) {
     case InsightsPeriod.day:
       for (var h = 0; h < 24; h += 4) {
         final start = range.start.add(Duration(hours: h));
-        out.add(_Bucket(
-          '$h',
-          start,
-          start.add(const Duration(hours: 4)),
-        ));
+        out.add(_Bucket('$h', start, start.add(const Duration(hours: 4))));
       }
     case InsightsPeriod.week:
       for (var d = 0; d < 7; d++) {
         final start = range.start.add(Duration(days: d));
-        out.add(_Bucket(
-          DateFormat('E', 'ru').format(start).substring(0, 2),
-          start,
-          start.add(const Duration(days: 1)),
-        ));
+        out.add(
+          _Bucket(
+            DateFormat('E', 'ru').format(start).substring(0, 2),
+            start,
+            start.add(const Duration(days: 1)),
+          ),
+        );
       }
     case InsightsPeriod.month:
       final days = range.end.difference(range.start).inDays;
       final step = (days / 6).ceil();
       for (var d = 0; d < days; d += step) {
         final start = range.start.add(Duration(days: d));
-        out.add(_Bucket(
-          '${start.day}',
-          start,
-          start.add(Duration(days: step)),
-        ));
+        out.add(
+          _Bucket('${start.day}', start, start.add(Duration(days: step))),
+        );
       }
     case InsightsPeriod.year:
       for (var m = 0; m < 12; m++) {
         final start = DateTime(range.start.year, m + 1);
-        out.add(_Bucket(
-          DateFormat('MMM', 'ru').format(start).substring(0, 1),
-          start,
-          DateTime(range.start.year, m + 2),
-        ));
+        out.add(
+          _Bucket(
+            DateFormat('MMM', 'ru').format(start).substring(0, 1),
+            start,
+            DateTime(range.start.year, m + 2),
+          ),
+        );
       }
   }
   return out;
@@ -726,11 +740,7 @@ class _MoneyTotals {
     );
   }
 
-  int expenseIn(
-    DateTime start,
-    DateTime end,
-    List<FinanceTransaction> all,
-  ) {
+  int expenseIn(DateTime start, DateTime end, List<FinanceTransaction> all) {
     var sum = 0;
     for (final tx in all) {
       if (tx.type != TransactionType.expense) continue;
@@ -861,10 +871,7 @@ class _Metric extends StatelessWidget {
         ),
         if (deltaText != null) ...[
           const SizedBox(height: 2),
-          Text(
-            deltaText,
-            style: TextStyle(fontSize: 10.5, color: deltaColor),
-          ),
+          Text(deltaText, style: TextStyle(fontSize: 10.5, color: deltaColor)),
         ],
       ],
     );

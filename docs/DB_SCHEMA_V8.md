@@ -1,7 +1,10 @@
-# MeAxis DB Schema v7
+# MeAxis DB Schema v8
 
 Unified local-first SQLite schema for the merged Finance + Focus app.
-Database version: **7**.
+Database version: **8** (adds `member_id` to `foc_tasks`).
+
+Migration note: databases created before schema v8 receive
+`ALTER TABLE foc_tasks ADD COLUMN member_id TEXT` on upgrade.
 
 ## Namespaces
 
@@ -158,3 +161,5 @@ split landed without bumping the schema version.
   linkage, idempotency, weekly budget overload, goal-at-risk, overdue tasks,
   dashboard aggregation.
 - `test/finance_free_balance_test.dart` — free-balance formula and plan data.
+
+- `foc_tasks.member_id` optionally links a Focus task to a family member.

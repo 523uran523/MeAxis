@@ -13,15 +13,18 @@ DateTime shiftRecurringDate(DateTime d, PaymentFrequency frequency) {
         month -= 12;
         year += 1;
       }
-      final lastDay =
-          DateTime(year, month + 1, 1).subtract(const Duration(days: 1)).day;
+      final lastDay = DateTime(
+        year,
+        month + 1,
+        1,
+      ).subtract(const Duration(days: 1)).day;
       final day = d.day > lastDay ? lastDay : d.day;
       return DateTime(year, month, day, d.hour, d.minute, d.second);
     case PaymentFrequency.yearly:
       if (d.month == DateTime.february && d.day == 29) {
         final nextYear = d.year + 1;
-        final isLeap = (nextYear % 4 == 0 && nextYear % 100 != 0) ||
-            nextYear % 400 == 0;
+        final isLeap =
+            (nextYear % 4 == 0 && nextYear % 100 != 0) || nextYear % 400 == 0;
         if (!isLeap) return DateTime(nextYear, 3, 1);
       }
       return DateTime(d.year + 1, d.month, d.day, d.hour, d.minute, d.second);

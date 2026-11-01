@@ -21,7 +21,8 @@ class DashboardTaskItem {
       task.deadlineAt!.isBefore(DateTime.now());
 
   bool get isHighPriority =>
-      task.priority == TaskPriority.high || task.priority == TaskPriority.urgent;
+      task.priority == TaskPriority.high ||
+      task.priority == TaskPriority.urgent;
 }
 
 class DashboardPaymentItem {
@@ -38,6 +39,21 @@ class DashboardPaymentItem {
   final int amountMinor;
   final DateTime dueDate;
   final bool isOverdue;
+
+  int get daysUntilDue {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final due = DateTime(dueDate.year, dueDate.month, dueDate.day);
+    return due.difference(today).inDays;
+  }
+
+  int get daysToDue => daysUntilDue;
+
+  int get daysUntil => daysUntilDue;
+
+  int get daysRemaining => daysUntilDue;
+
+  int get daysOverdue => daysUntilDue < 0 ? -daysUntilDue : 0;
 }
 
 class DashboardGoalItem {
@@ -98,6 +114,29 @@ class DashboardSnapshot {
 
   bool get hasCriticalReminder =>
       reminders.any((r) => r.severity == SmartReminderSeverity.critical);
+
+  /// Upcoming recurring payments that are already overdue (or due today-past).
+  List<DashboardPaymentItem> get overduePayments => upcomingPayments
+      .where((payment) => payment.isOverdue)
+      .toList(growable: false);
+
+  /// Today's tasks that are overdue.
+  List<DashboardTaskItem> get overdueTasks =>
+      todayTasks.where((item) => item.isOverdue).toList(growable: false);
+
+  // Common aliases, so callers can use either naming.
+  List<DashboardPaymentItem> get overdueUpcomingPayments => overduePayments;
+  List<DashboardPaymentItem> get urgentPayments => overduePayments;
+  List<DashboardPaymentItem> get unpaidOverduePayments => overduePayments;
+  List<DashboardTaskItem> get overdueTodayTasks => overdueTasks;
+  List<DashboardTaskItem> get urgentTasks => overdueTasks;
+
+  int get overduePaymentCount => overduePayments.length;
+  int get overdueTaskCount => overdueTasks.length;
+
+  bool get hasOverduePayments => overduePayments.isNotEmpty;
+  bool get hasOverdueTasks => overdueTasks.isNotEmpty;
+  bool get hasOverdueActions => hasOverduePayments || hasOverdueTasks;
 }
 
 class DashboardAggregator {
@@ -112,7 +151,8 @@ class DashboardAggregator {
     DateTime? now,
   }) {
     final moment = now ?? DateTime.now();
-    final monthKey = '${moment.year}-${moment.month.toString().padLeft(2, '0')}';
+    final monthKey =
+        '${moment.year}-${moment.month.toString().padLeft(2, '0')}';
 
     final plan = FreeBalanceCalculator.getPlanMonthData(
       monthKey: monthKey,
@@ -127,7 +167,8 @@ class DashboardAggregator {
     var monthIncome = 0;
     var monthExpense = 0;
     for (final tx in finance.transactions) {
-      if (tx.date.year != moment.year || tx.date.month != moment.month) continue;
+      if (tx.date.year != moment.year || tx.date.month != moment.month)
+        continue;
       if (tx.type.name == 'income') monthIncome += tx.amountMinor;
       if (tx.type.name == 'expense') monthExpense += tx.amountMinor;
     }
@@ -146,10 +187,7 @@ class DashboardAggregator {
     final todayTasks = <DashboardTaskItem>[];
     for (final task in focus.todaysTasks()) {
       todayTasks.add(
-        DashboardTaskItem(
-          task: task,
-          budget: budgetByTask[task.id],
-        ),
+        DashboardTaskItem(task: task, budget: budgetByTask[task.id]),
       );
     }
     // Budget-only tasks without a deadline are still useful on the home screen.
@@ -163,7 +201,8 @@ class DashboardAggregator {
     }
     todayTasks.sort((a, b) {
       if (a.isOverdue != b.isOverdue) return a.isOverdue ? -1 : 1;
-      if (a.isHighPriority != b.isHighPriority) return a.isHighPriority ? -1 : 1;
+      if (a.isHighPriority != b.isHighPriority)
+        return a.isHighPriority ? -1 : 1;
       final ad = a.task.deadlineAt;
       final bd = b.task.deadlineAt;
       if (ad == null && bd == null) return 0;
@@ -193,7 +232,8 @@ class DashboardAggregator {
 
     final goals = <DashboardGoalItem>[];
     for (final goal in finance.goals) {
-      final atRisk = goal.dueDate != null &&
+      final atRisk =
+          goal.dueDate != null &&
           !goal.isDone &&
           goal.dueDate!.isBefore(moment.add(const Duration(days: 30))) &&
           goal.monthlyContributionMinor <=
@@ -219,7 +259,8 @@ class DashboardAggregator {
           subtitle: goal.deadline == null
               ? 'Общая цель'
               : 'до ${_date(goal.deadline!)}',
-          atRisk: goal.deadline != null &&
+          atRisk:
+              goal.deadline != null &&
               progress < 0.5 &&
               goal.deadline!.isBefore(moment.add(const Duration(days: 30))),
         ),

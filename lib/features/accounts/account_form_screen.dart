@@ -65,6 +65,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     const currencies = ['RUB', 'USD', 'EUR'];
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 260,
         color: context.colors.card,
@@ -145,10 +146,14 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   if (mounted) Navigator.of(context).pop();
                 },
               ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Text('Сохранить'),
-              onPressed: _save,
+            Semantics(
+              label: 'Сохранить',
+              button: true,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: _save,
+                child: const Text('Сохранить'),
+              ),
             ),
           ],
         ),
@@ -164,6 +169,8 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   child: CupertinoTextField(
                     controller: _nameController,
                     placeholder: 'Название счёта',
+                    autofocus: true,
+                    textInputAction: TextInputAction.done,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 14,
@@ -278,6 +285,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   child: CupertinoTextField(
                     controller: _balanceController,
                     placeholder: 'Баланс',
+                    textInputAction: TextInputAction.done,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),

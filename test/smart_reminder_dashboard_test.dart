@@ -60,86 +60,90 @@ void main() {
     databaseFactory = databaseFactoryFfi;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('dexterous.com/flutter/local_notifications'),
-      (call) async => null,
-    );
+          const MethodChannel('dexterous.com/flutter/local_notifications'),
+          (call) async => null,
+        );
   });
 
   group('SmartReminderService', () {
-    test('recurring payment creates a linked Focus task and budget once',
-        () async {
-      final harness = await _createHarness();
-      addTearDown(harness.dispose);
-      final now = DateTime(2026, 10, 15, 12);
-      final due = DateTime(2026, 10, 18);
+    test(
+      'recurring payment creates a linked Focus task and budget once',
+      () async {
+        final harness = await _createHarness();
+        addTearDown(harness.dispose);
+        final now = DateTime(2026, 10, 15, 12);
+        final due = DateTime(2026, 10, 18);
 
-      await harness.finance.addAccount(
-        Account(
-          id: 'acc-1',
-          name: 'Карта',
-          balanceMinor: 500000,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-      await harness.finance.addCategory(
-        Category(id: 'cat-1', name: 'Подписки', createdAt: now),
-      );
-      await harness.finance.addRecurring(
-        RecurringPayment(
-          id: 'rec-1',
-          title: 'Netflix',
-          amountMinor: 99000,
-          accountId: 'acc-1',
-          categoryId: 'cat-1',
-          nextDueDate: due,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
+        await harness.finance.addAccount(
+          Account(
+            id: 'acc-1',
+            name: 'Карта',
+            balanceMinor: 500000,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        await harness.finance.addCategory(
+          Category(id: 'cat-1', name: 'Подписки', createdAt: now),
+        );
+        await harness.finance.addRecurring(
+          RecurringPayment(
+            id: 'rec-1',
+            title: 'Netflix',
+            amountMinor: 99000,
+            accountId: 'acc-1',
+            categoryId: 'cat-1',
+            nextDueDate: due,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
 
-      final service = SmartReminderService(harness.db);
-      final first = await service.run(
-        finance: harness.finance,
-        focus: harness.focus,
-        now: now,
-      );
+        final service = SmartReminderService(harness.db);
+        final first = await service.run(
+          finance: harness.finance,
+          focus: harness.focus,
+          now: now,
+        );
 
-      expect(first.createdTasks, 1);
-      expect(first.createdFinancialTasks, 1);
-      final paymentReminder = first.reminders.firstWhere(
-        (r) => r.kind == SmartReminderKind.recurringPayment,
-      );
-      expect(paymentReminder.paymentId, 'rec-1');
-      expect(paymentReminder.severity, SmartReminderSeverity.warning);
+        expect(first.createdTasks, 1);
+        expect(first.createdFinancialTasks, 1);
+        final paymentReminder = first.reminders.firstWhere(
+          (r) => r.kind == SmartReminderKind.recurringPayment,
+        );
+        expect(paymentReminder.paymentId, 'rec-1');
+        expect(paymentReminder.severity, SmartReminderSeverity.warning);
 
-      final task = harness.focus.tasks.single;
-      expect(task.title, 'Оплатить: Netflix');
-      final marker =
-          '${SmartReminderService.markerPrefix}id=rec-1;due=${_dayKey(due)}]';
-      expect(task.description, contains(marker));
+        final task = harness.focus.tasks.single;
+        expect(task.title, 'Оплатить: Netflix');
+        final marker =
+            '${SmartReminderService.markerPrefix}id=rec-1;due=${_dayKey(due)}]';
+        expect(task.description, contains(marker));
 
-      final repo = FinancialTaskRepository(harness.db);
-      final linked = await repo.findForTask(task.id);
-      expect(linked, isNotNull);
-      expect(linked!.amountMinor, 99000);
-      expect(linked.accountId, 'acc-1');
-      expect(linked.categoryId, 'cat-1');
-      expect(linked.isPaid, isFalse);
+        final repo = FinancialTaskRepository(harness.db);
+        final linked = await repo.findForTask(task.id);
+        expect(linked, isNotNull);
+        expect(linked!.amountMinor, 99000);
+        expect(linked.accountId, 'acc-1');
+        expect(linked.categoryId, 'cat-1');
+        expect(linked.isPaid, isFalse);
 
-      final second = await service.run(
-        finance: harness.finance,
-        focus: harness.focus,
-        now: now,
-      );
-      expect(second.createdTasks, 0);
-      expect(second.createdFinancialTasks, 0);
-      expect(
-        harness.focus.tasks.where((t) => t.description.contains(marker)).length,
-        1,
-      );
-      expect(await repo.getAll(), hasLength(1));
-    });
+        final second = await service.run(
+          finance: harness.finance,
+          focus: harness.focus,
+          now: now,
+        );
+        expect(second.createdTasks, 0);
+        expect(second.createdFinancialTasks, 0);
+        expect(
+          harness.focus.tasks
+              .where((t) => t.description.contains(marker))
+              .length,
+          1,
+        );
+        expect(await repo.getAll(), hasLength(1));
+      },
+    );
 
     test('overdue recurring payment is critical', () async {
       final harness = await _createHarness();
@@ -147,12 +151,7 @@ void main() {
       final now = DateTime(2026, 10, 15, 12);
 
       await harness.finance.addAccount(
-        Account(
-          id: 'acc-1',
-          name: 'Карта',
-          createdAt: now,
-          updatedAt: now,
-        ),
+        Account(id: 'acc-1', name: 'Карта', createdAt: now, updatedAt: now),
       );
       await harness.finance.addRecurring(
         RecurringPayment(
@@ -166,11 +165,8 @@ void main() {
         ),
       );
 
-      final run = await SmartReminderService(harness.db).run(
-        finance: harness.finance,
-        focus: harness.focus,
-        now: now,
-      );
+      final run = await SmartReminderService(harness.db)
+          .run(finance: harness.finance, focus: harness.focus, now: now);
       final reminder = run.reminders.firstWhere(
         (r) => r.kind == SmartReminderKind.recurringPayment,
       );
@@ -213,11 +209,8 @@ void main() {
         ),
       );
 
-      final run = await SmartReminderService(harness.db).run(
-        finance: harness.finance,
-        focus: harness.focus,
-        now: now,
-      );
+      final run = await SmartReminderService(harness.db)
+          .run(finance: harness.finance, focus: harness.focus, now: now);
       final reminder = run.reminders.firstWhere(
         (r) => r.kind == SmartReminderKind.budgetOverload,
       );
@@ -243,11 +236,8 @@ void main() {
         ),
       );
 
-      final run = await SmartReminderService(harness.db).run(
-        finance: harness.finance,
-        focus: harness.focus,
-        now: now,
-      );
+      final run = await SmartReminderService(harness.db)
+          .run(finance: harness.finance, focus: harness.focus, now: now);
       final reminder = run.reminders.firstWhere(
         (r) => r.kind == SmartReminderKind.goalAtRisk,
       );
@@ -265,11 +255,8 @@ void main() {
         deadlineAt: DateTime(2026, 10, 12, 18),
       );
 
-      final run = await SmartReminderService(harness.db).run(
-        finance: harness.finance,
-        focus: harness.focus,
-        now: now,
-      );
+      final run = await SmartReminderService(harness.db)
+          .run(finance: harness.finance, focus: harness.focus, now: now);
       final reminder = run.reminders.firstWhere(
         (r) => r.kind == SmartReminderKind.overdueTasks,
       );
@@ -299,119 +286,119 @@ void main() {
   });
 
   group('DashboardAggregator', () {
-    test('aggregates balance, today tasks, budgets, focus and payments',
-        () async {
-      final harness = await _createHarness();
-      addTearDown(harness.dispose);
-      final now = DateTime.now();
+    test(
+      'aggregates balance, today tasks, budgets, focus and payments',
+      () async {
+        final harness = await _createHarness();
+        addTearDown(harness.dispose);
+        final now = DateTime.now();
 
-      await harness.finance.addAccount(
-        Account(
-          id: 'acc-1',
-          name: 'Карта',
-          balanceMinor: 100000,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-      await harness.finance.addTransaction(
-        FinanceTransaction(
-          id: 'tx-1',
-          type: TransactionType.expense,
-          amountMinor: 25000,
-          accountId: 'acc-1',
-          date: now,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-      await harness.finance.addRecurring(
-        RecurringPayment(
-          id: 'rec-1',
-          title: 'Интернет',
-          amountMinor: 70000,
-          accountId: 'acc-1',
-          nextDueDate: now.add(const Duration(days: 3)),
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
+        await harness.finance.addAccount(
+          Account(
+            id: 'acc-1',
+            name: 'Карта',
+            balanceMinor: 100000,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        await harness.finance.addTransaction(
+          FinanceTransaction(
+            id: 'tx-1',
+            type: TransactionType.expense,
+            amountMinor: 25000,
+            accountId: 'acc-1',
+            date: now,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        await harness.finance.addRecurring(
+          RecurringPayment(
+            id: 'rec-1',
+            title: 'Интернет',
+            amountMinor: 70000,
+            accountId: 'acc-1',
+            nextDueDate: now.add(const Duration(days: 3)),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
 
-      final task = await harness.focus.createTask(
-        title: 'Сдать отчёт',
-        deadlineAt: DateTime(now.year, now.month, now.day, 23, 59),
-      );
-      final repo = FinancialTaskRepository(harness.db);
-      await repo.save(
-        FinancialTask(
-          id: 'ft-1',
-          taskId: task.id,
-          amountMinor: 5000,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-      await harness.focus.saveSession(
-        FocusSession(
-          id: 'session-1',
-          startedAt: now,
-          durationMinutes: 25,
-        ),
-      );
+        final task = await harness.focus.createTask(
+          title: 'Сдать отчёт',
+          deadlineAt: DateTime(now.year, now.month, now.day, 23, 59),
+        );
+        final repo = FinancialTaskRepository(harness.db);
+        await repo.save(
+          FinancialTask(
+            id: 'ft-1',
+            taskId: task.id,
+            amountMinor: 5000,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        await harness.focus.saveSession(
+          FocusSession(id: 'session-1', startedAt: now, durationMinutes: 25),
+        );
 
-      final snapshot = DashboardAggregator.build(
-        finance: harness.finance,
-        focus: harness.focus,
-        financialTasks: await repo.getAll(),
-        now: now,
-      );
+        final snapshot = DashboardAggregator.build(
+          finance: harness.finance,
+          focus: harness.focus,
+          financialTasks: await repo.getAll(),
+          now: now,
+        );
 
-      expect(snapshot.totalBalanceMinor, 75000);
-      expect(snapshot.freeBalanceMinor, 75000);
-      expect(snapshot.monthIncomeMinor, 0);
-      expect(snapshot.monthExpenseMinor, 25000);
-      expect(snapshot.monthNetMinor, -25000);
-      expect(snapshot.todayTasks, hasLength(1));
-      expect(snapshot.todayTasks.single.task.id, task.id);
-      expect(snapshot.todayTasks.single.budget?.amountMinor, 5000);
-      expect(snapshot.unpaidBudgetCount, 1);
-      expect(snapshot.unpaidBudgetMinor, 5000);
-      expect(snapshot.focusMinutesToday, 25);
-      expect(snapshot.focusGoalMinutes, 60);
-      expect(snapshot.focusSessionsToday, 1);
-      expect(snapshot.upcomingPayments, hasLength(1));
-      expect(snapshot.upcomingPayments.single.title, 'Интернет');
-    });
+        expect(snapshot.totalBalanceMinor, 75000);
+        expect(snapshot.freeBalanceMinor, 75000);
+        expect(snapshot.monthIncomeMinor, 0);
+        expect(snapshot.monthExpenseMinor, 25000);
+        expect(snapshot.monthNetMinor, -25000);
+        expect(snapshot.todayTasks, hasLength(1));
+        expect(snapshot.todayTasks.single.task.id, task.id);
+        expect(snapshot.todayTasks.single.budget?.amountMinor, 5000);
+        expect(snapshot.unpaidBudgetCount, 1);
+        expect(snapshot.unpaidBudgetMinor, 5000);
+        expect(snapshot.focusMinutesToday, 25);
+        expect(snapshot.focusGoalMinutes, 60);
+        expect(snapshot.focusSessionsToday, 1);
+        expect(snapshot.upcomingPayments, hasLength(1));
+        expect(snapshot.upcomingPayments.single.title, 'Интернет');
+      },
+    );
 
-    test('budget-only task without a deadline appears on the dashboard',
-        () async {
-      final harness = await _createHarness();
-      addTearDown(harness.dispose);
-      final now = DateTime.now();
+    test(
+      'budget-only task without a deadline appears on the dashboard',
+      () async {
+        final harness = await _createHarness();
+        addTearDown(harness.dispose);
+        final now = DateTime.now();
 
-      final task = await harness.focus.createTask(title: 'Купить подарок');
-      final repo = FinancialTaskRepository(harness.db);
-      await repo.save(
-        FinancialTask(
-          id: 'ft-2',
-          taskId: task.id,
-          amountMinor: 150000,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
+        final task = await harness.focus.createTask(title: 'Купить подарок');
+        final repo = FinancialTaskRepository(harness.db);
+        await repo.save(
+          FinancialTask(
+            id: 'ft-2',
+            taskId: task.id,
+            amountMinor: 150000,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
 
-      final snapshot = DashboardAggregator.build(
-        finance: harness.finance,
-        focus: harness.focus,
-        financialTasks: await repo.getAll(),
-        now: now,
-      );
+        final snapshot = DashboardAggregator.build(
+          finance: harness.finance,
+          focus: harness.focus,
+          financialTasks: await repo.getAll(),
+          now: now,
+        );
 
-      expect(snapshot.todayTasks, hasLength(1));
-      expect(snapshot.todayTasks.single.task.id, task.id);
-      expect(snapshot.todayTasks.single.hasBudget, isTrue);
-      expect(snapshot.unpaidBudgetMinor, 150000);
-    });
+        expect(snapshot.todayTasks, hasLength(1));
+        expect(snapshot.todayTasks.single.task.id, task.id);
+        expect(snapshot.todayTasks.single.hasBudget, isTrue);
+        expect(snapshot.unpaidBudgetMinor, 150000);
+      },
+    );
   });
 }

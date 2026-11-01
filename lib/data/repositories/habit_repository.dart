@@ -7,7 +7,8 @@ class HabitRepository {
 
   final Database _db;
 
-  static int _day(DateTime value) => DateTime.utc(value.year, value.month, value.day).millisecondsSinceEpoch;
+  static int _day(DateTime value) =>
+      DateTime.utc(value.year, value.month, value.day).millisecondsSinceEpoch;
 
   Future<List<Habit>> all({bool includeArchived = false}) async {
     final rows = await _db.query(
@@ -19,7 +20,11 @@ class HabitRepository {
   }
 
   Future<void> upsert(Habit habit) async {
-    await _db.insert('foc_habits', habit.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.insert(
+      'foc_habits',
+      habit.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> delete(String id) async {
@@ -27,15 +32,28 @@ class HabitRepository {
   }
 
   Future<void> archive(String id, bool value) async {
-    await _db.update('foc_habits', {'archived': value ? 1 : 0}, where: 'id = ?', whereArgs: [id]);
+    await _db.update(
+      'foc_habits',
+      {'archived': value ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<Map<String, Object?>>> allCheckins() async {
     final rows = await _db.query('foc_habit_checkins');
-    return rows.map((r) => <String, Object?>{'habit_id': r['habit_id'], 'day': r['day']}).toList();
+    return rows
+        .map(
+          (r) => <String, Object?>{'habit_id': r['habit_id'], 'day': r['day']},
+        )
+        .toList();
   }
 
-  Future<Set<int>> checkinsFor(String habitId, DateTime from, DateTime to) async {
+  Future<Set<int>> checkinsFor(
+    String habitId,
+    DateTime from,
+    DateTime to,
+  ) async {
     final rows = await _db.query(
       'foc_habit_checkins',
       columns: ['day'],
@@ -54,9 +72,16 @@ class HabitRepository {
       limit: 1,
     );
     if (existing.isNotEmpty) {
-      await _db.delete('foc_habit_checkins', where: 'habit_id = ? AND day = ?', whereArgs: [habitId, target]);
+      await _db.delete(
+        'foc_habit_checkins',
+        where: 'habit_id = ? AND day = ?',
+        whereArgs: [habitId, target],
+      );
     } else {
-      await _db.insert('foc_habit_checkins', {'habit_id': habitId, 'day': target});
+      await _db.insert('foc_habit_checkins', {
+        'habit_id': habitId,
+        'day': target,
+      });
     }
   }
 }

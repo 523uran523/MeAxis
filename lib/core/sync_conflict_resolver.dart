@@ -74,7 +74,8 @@ class SyncConflictResolver {
       } else if (!localChanged && remoteChanged) {
         result[key] = remoteValue;
       } else if (localChanged && remoteChanged) {
-        result[key] = shouldApplyRemote(
+        result[key] =
+            shouldApplyRemote(
               <String, Object?>{...local, key: localValue},
               <String, Object?>{...remote, key: remoteValue},
             )

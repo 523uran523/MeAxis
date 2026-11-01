@@ -41,37 +41,37 @@ class FinancialTask {
     return FinancialTask(
       id: id,
       taskId: taskId == _unset ? this.taskId : taskId as String?,
-      amountMinor:
-          amountMinor == _unset ? this.amountMinor : amountMinor as int,
-      categoryId:
-          categoryId == _unset ? this.categoryId : categoryId as String?,
+      amountMinor: amountMinor == _unset
+          ? this.amountMinor
+          : amountMinor as int,
+      categoryId: categoryId == _unset
+          ? this.categoryId
+          : categoryId as String?,
       accountId: accountId == _unset ? this.accountId : accountId as String?,
       isPaid: isPaid == _unset ? this.isPaid : isPaid as bool,
       transactionId: transactionId == _unset
           ? this.transactionId
           : transactionId as String?,
       createdAt: createdAt,
-      updatedAt:
-          updatedAt == _unset ? this.updatedAt : updatedAt as DateTime,
-      deletedAt:
-          deletedAt == _unset ? this.deletedAt : deletedAt as DateTime?,
+      updatedAt: updatedAt == _unset ? this.updatedAt : updatedAt as DateTime,
+      deletedAt: deletedAt == _unset ? this.deletedAt : deletedAt as DateTime?,
       deviceId: deviceId == _unset ? this.deviceId : deviceId as String?,
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'task_id': taskId,
-        'amount_minor': amountMinor,
-        'category_id': categoryId,
-        'account_id': accountId,
-        'is_paid': isPaid ? 1 : 0,
-        'transaction_id': transactionId,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-        'deleted_at': deletedAt?.millisecondsSinceEpoch,
-        'device_id': deviceId,
-      };
+    'id': id,
+    'task_id': taskId,
+    'amount_minor': amountMinor,
+    'category_id': categoryId,
+    'account_id': accountId,
+    'is_paid': isPaid ? 1 : 0,
+    'transaction_id': transactionId,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+    'deleted_at': deletedAt?.millisecondsSinceEpoch,
+    'device_id': deviceId,
+  };
 
   static FinancialTask fromMap(Map<String, dynamic> map) {
     return FinancialTask(
@@ -82,11 +82,17 @@ class FinancialTask {
       accountId: map['account_id'] as String?,
       isPaid: (map['is_paid'] as num?)?.toInt() == 1,
       transactionId: map['transaction_id'] as String?,
-      createdAt: DateTime.fromMillisecondsSinceEpoch((map['created_at'] as num).toInt()),
-      updatedAt: DateTime.fromMillisecondsSinceEpoch((map['updated_at'] as num).toInt()),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(
+        (map['created_at'] as num).toInt(),
+      ),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(
+        (map['updated_at'] as num).toInt(),
+      ),
       deletedAt: (map['deleted_at'] as num?) == null
           ? null
-          : DateTime.fromMillisecondsSinceEpoch((map['deleted_at'] as num).toInt()),
+          : DateTime.fromMillisecondsSinceEpoch(
+              (map['deleted_at'] as num).toInt(),
+            ),
       deviceId: map['device_id'] as String?,
     );
   }

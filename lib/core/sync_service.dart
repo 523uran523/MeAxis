@@ -1,14 +1,7 @@
 import 'dart:async';
 
 /// High-level sync lifecycle states exposed to the UI.
-enum SyncStatus {
-  idle,
-  syncing,
-  success,
-  error,
-  offline,
-  unauthenticated,
-}
+enum SyncStatus { idle, syncing, success, error, offline, unauthenticated }
 
 /// Result of a single synchronization attempt.
 class SyncResult {
@@ -33,19 +26,16 @@ class SyncResult {
     int pulled = 0,
     int conflicts = 0,
     String? cursor,
-  }) =>
-      SyncResult(
-        success: true,
-        pushed: pushed,
-        pulled: pulled,
-        conflicts: conflicts,
-        cursor: cursor,
-      );
+  }) => SyncResult(
+    success: true,
+    pushed: pushed,
+    pulled: pulled,
+    conflicts: conflicts,
+    cursor: cursor,
+  );
 
-  factory SyncResult.failure(String error) => SyncResult(
-        success: false,
-        error: error,
-      );
+  factory SyncResult.failure(String error) =>
+      SyncResult(success: false, error: error);
 }
 
 /// Contract for synchronizing local data with a remote backend.
@@ -73,16 +63,10 @@ abstract interface class SyncService {
   Future<void> initialize();
 
   /// Sign in with e-mail and password.
-  Future<void> signIn({
-    required String email,
-    required String password,
-  });
+  Future<void> signIn({required String email, required String password});
 
   /// Create a new remote account.
-  Future<void> signUp({
-    required String email,
-    required String password,
-  });
+  Future<void> signUp({required String email, required String password});
 
   Future<void> signOut();
 
@@ -134,19 +118,13 @@ class NoopSyncService implements SyncService {
   }
 
   @override
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     _setStatus(SyncStatus.unauthenticated);
     throw UnimplementedError('No sync backend configured');
   }
 
   @override
-  Future<void> signUp({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signUp({required String email, required String password}) async {
     _setStatus(SyncStatus.unauthenticated);
     throw UnimplementedError('No sync backend configured');
   }

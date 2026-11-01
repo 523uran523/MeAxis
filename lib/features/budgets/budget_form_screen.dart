@@ -62,8 +62,11 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
               d <= 31) {
             final date = DateTime(y, m, d);
             if (date.year == y && date.month == m && date.day == d) {
-              final monday = DateTime(date.year, date.month, date.day)
-                  .subtract(Duration(days: date.weekday - DateTime.monday));
+              final monday = DateTime(
+                date.year,
+                date.month,
+                date.day,
+              ).subtract(Duration(days: date.weekday - DateTime.monday));
               return _dateKey(monday);
             }
           }
@@ -133,10 +136,14 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(store),
+        trailing: Semantics(
+          label: 'Сохранить',
+          button: true,
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            child: const Text('Сохранить'),
+            onPressed: () => _save(store),
+          ),
         ),
       ),
       child: SafeArea(
@@ -168,9 +175,11 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
               child: CupertinoTextField(
                 controller: _limitController,
                 placeholder: 'Лимит',
+                autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                textInputAction: TextInputAction.done,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 14,
@@ -256,13 +265,12 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
   void _pickMonth() {
     final now = DateTime.now();
     final parts = _periodKey.split('-');
-    var year =
-        int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? now.year;
-    var month =
-        int.tryParse(parts.length > 1 ? parts[1] : '') ?? now.month;
+    var year = int.tryParse(parts.isNotEmpty ? parts[0] : '') ?? now.year;
+    var month = int.tryParse(parts.length > 1 ? parts[1] : '') ?? now.month;
     if (month < 1 || month > 12) month = now.month;
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -307,6 +315,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
     int selected = current;
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -348,6 +357,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
     });
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 320,
         color: context.colors.card,
@@ -375,6 +385,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
   }
 
   Future<void> _save(FinanceStore store) async {
+    FocusScope.of(context).unfocus();
     final limit = parseMoneyToMinor(_limitController.text);
     if (limit <= 0) {
       await showAppAlert(context, title: 'Введите лимит');

@@ -1,11 +1,10 @@
-
 enum CategoryType { income, expense }
 
 extension CategoryTypeLabel on CategoryType {
   String get label => switch (this) {
-        CategoryType.income => 'Доход',
-        CategoryType.expense => 'Расход',
-      };
+    CategoryType.income => 'Доход',
+    CategoryType.expense => 'Расход',
+  };
 
   String get dbValue => name;
 
@@ -63,32 +62,34 @@ class Category {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'type': type.dbValue,
-        'color': color,
-        'icon': icon,
-        'is_default': isDefault ? 1 : 0,
-        'is_archived': isArchived ? 1 : 0,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt?.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'name': name,
+    'type': type.dbValue,
+    'color': color,
+    'icon': icon,
+    'is_default': isDefault ? 1 : 0,
+    'is_archived': isArchived ? 1 : 0,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt?.millisecondsSinceEpoch,
+  };
 
   static Category fromMap(Map<String, dynamic> map) => Category(
-        id: map['id'] as String,
-        name: map['name'] as String,
-        type: CategoryTypeLabel.fromDb(map['type'] as String?),
-        color: (map['color'] as num?)?.toInt() ?? 0xFFFF3B30,
-        icon: (map['icon'] as num?)?.toInt() ?? 0,
-        isDefault: (map['is_default'] as num?)?.toInt() == 1,
-        isArchived: (map['is_archived'] as num?)?.toInt() == 1,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
-        updatedAt: (map['updated_at'] as num?) == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(
-                (map['updated_at'] as num).toInt()),
-      );
+    id: map['id'] as String,
+    name: map['name'] as String,
+    type: CategoryTypeLabel.fromDb(map['type'] as String?),
+    color: (map['color'] as num?)?.toInt() ?? 0xFFFF3B30,
+    icon: (map['icon'] as num?)?.toInt() ?? 0,
+    isDefault: (map['is_default'] as num?)?.toInt() == 1,
+    isArchived: (map['is_archived'] as num?)?.toInt() == 1,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (map['created_at'] as num).toInt(),
+    ),
+    updatedAt: (map['updated_at'] as num?) == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(
+            (map['updated_at'] as num).toInt(),
+          ),
+  );
 
   Map<String, dynamic> toJson() => toMap();
   static Category fromJson(Map<String, dynamic> json) => fromMap(json);

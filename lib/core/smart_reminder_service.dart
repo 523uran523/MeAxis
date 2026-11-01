@@ -47,10 +47,10 @@ class SmartReminder {
   final DateTime? dueDate;
 
   int get sortWeight => switch (severity) {
-        SmartReminderSeverity.critical => 0,
-        SmartReminderSeverity.warning => 1,
-        SmartReminderSeverity.info => 2,
-      };
+    SmartReminderSeverity.critical => 0,
+    SmartReminderSeverity.warning => 1,
+    SmartReminderSeverity.info => 2,
+  };
 }
 
 /// Result of a SmartReminder run: the hints plus how many records were
@@ -78,10 +78,7 @@ class SmartReminderRun {
 /// * a savings goal that will miss its deadline raises a warning;
 /// * overdue Focus tasks are surfaced on the dashboard.
 class SmartReminderService {
-  SmartReminderService(
-    this._db, {
-    this.window = const Duration(days: 7),
-  });
+  SmartReminderService(this._db, {this.window = const Duration(days: 7)});
 
   final Database _db;
   final Duration window;
@@ -111,8 +108,9 @@ class SmartReminderService {
         SmartReminder(
           id: 'rec:${payment.id}:${_dayKey(due)}',
           kind: SmartReminderKind.recurringPayment,
-          severity:
-              overdue ? SmartReminderSeverity.critical : SmartReminderSeverity.warning,
+          severity: overdue
+              ? SmartReminderSeverity.critical
+              : SmartReminderSeverity.warning,
           title: overdue ? 'Платёж просрочен' : 'Скоро платёж',
           message:
               '${payment.title} — ${formatMoney(payment.amountMinor)} до ${_shortDate(due)}',
@@ -161,10 +159,12 @@ class SmartReminderService {
     if (goalReminder != null) reminders.add(goalReminder);
 
     final overdueCount = focus.tasks
-        .where((t) =>
-            t.deadlineAt != null &&
-            t.status != TaskStatus.done &&
-            t.deadlineAt!.isBefore(_startOfDay(moment)))
+        .where(
+          (t) =>
+              t.deadlineAt != null &&
+              t.status != TaskStatus.done &&
+              t.deadlineAt!.isBefore(_startOfDay(moment)),
+        )
         .length;
     if (overdueCount > 0) {
       reminders.add(
@@ -220,10 +220,12 @@ class SmartReminderService {
   SmartReminder? _weeklyBudgetReminder(FinanceStore finance, DateTime now) {
     final monthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final overall = finance.budgets
-        .where((b) =>
-            b.categoryId == null &&
-            b.period == 'month' &&
-            b.periodKey == monthKey)
+        .where(
+          (b) =>
+              b.categoryId == null &&
+              b.period == 'month' &&
+              b.periodKey == monthKey,
+        )
         .fold<int>(0, (sum, b) => sum + b.limitAmountMinor);
     if (overall <= 0) return null;
 
@@ -233,10 +235,12 @@ class SmartReminderService {
 
     final weekStart = _startOfDay(now).subtract(const Duration(days: 6));
     final spent = finance.transactions
-        .where((t) =>
-            t.type == TransactionType.expense &&
-            !t.date.isBefore(weekStart) &&
-            !t.date.isAfter(now))
+        .where(
+          (t) =>
+              t.type == TransactionType.expense &&
+              !t.date.isBefore(weekStart) &&
+              !t.date.isAfter(now),
+        )
         .fold<int>(0, (sum, t) => sum + t.amountMinor);
 
     if (spent <= weeklyAllowance) return null;
@@ -244,8 +248,9 @@ class SmartReminderService {
     return SmartReminder(
       id: 'budget-week',
       kind: SmartReminderKind.budgetOverload,
-      severity:
-          ratio >= 1.2 ? SmartReminderSeverity.critical : SmartReminderSeverity.warning,
+      severity: ratio >= 1.2
+          ? SmartReminderSeverity.critical
+          : SmartReminderSeverity.warning,
       title: 'Неделя дороже плана',
       message:
           'Потрачено ${formatMoney(spent)} за 7 дней при недельном лимите '
@@ -301,7 +306,8 @@ class SmartReminderService {
   }
 
   String _paymentMarker(RecurringPayment payment, DateTime due) =>
-      '$markerPrefix' 'id=${payment.id};due=${_dayKey(due)}]';
+      '$markerPrefix'
+      'id=${payment.id};due=${_dayKey(due)}]';
 
   static DateTime _startOfDay(DateTime value) =>
       DateTime(value.year, value.month, value.day);

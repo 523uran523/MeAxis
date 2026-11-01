@@ -20,7 +20,7 @@ class AppDatabase {
 
     final database = await openDatabase(
       path,
-      version: 7,
+      version: 8,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -59,6 +59,14 @@ class AppDatabase {
     // before the namespace split landed.
     await repairLegacyTableNames(db);
     await createSharedSchema(db);
+
+    if (oldVersion < 8) {
+      try {
+        await db.execute('ALTER TABLE foc_tasks ADD COLUMN member_id TEXT');
+      } catch (_) {
+        // Column may already exist (idempotent repair).
+      }
+    }
   }
 
   /// Idempotent repair used on every open.
@@ -70,7 +78,7 @@ class AppDatabase {
 
   static Future<void> createSchemaForTest(
     Database db, [
-    int version = 7,
+    int version = 8,
   ]) async {
     await _createSchema(db, version);
   }

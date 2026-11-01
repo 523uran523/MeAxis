@@ -20,7 +20,8 @@ class ReminderService {
 
     await _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.requestNotificationsPermission();
   }
 
@@ -78,7 +79,6 @@ class ReminderService {
     );
     await _plugin.show(id, title, body, details);
   }
-
 
   static Future<void> schedulePaymentReminder(RecurringPayment payment) async {
     if (!payment.isActive || !payment.remind) return;

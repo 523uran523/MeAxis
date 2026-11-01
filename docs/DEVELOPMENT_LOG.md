@@ -4,7 +4,7 @@
 
 ## День 1 (28 октября)
 - ✅ Создан репо MeAxis (копия Finance)
-- ✅ Написана документация DB_SCHEMA_V7.md (полная схема БД)
+- ✅ Написана документация DB_SCHEMA_V8.md (полная схема БД)
 - ✅ quick_entry_screen.dart (Finance быстрый ввод 2-3 сек)
 - ✅ free_balance_calculator.dart (формула "Свободно")
 - ✅ free_balance_widget.dart (UI виджет с деталями)
@@ -252,3 +252,10 @@
 - Added build-speed prompt and release-checklist build rules.
 - Cleaned temporary build logs from project root.
 - Device tests remain manual (no adb device connected).
+
+## Iteration - project cleanup
+**1 Nov 2026**
+- Removed generated temporary build/report files and duplicate month-screen aliases; kept the canonical MonthClosingScreen.
+- Ran full analyze (0 issues) and test suite (37/37 passed).
+- Latest published build: MeAxis 0.4.25 (versionCode 40), apk meaxis-v0.4.25.apk.
+- Core feature set remains local-first Finance + Focus with sync, backups, reports, tasks and recurring payments.

@@ -75,17 +75,21 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Регулярные'),
+        middle: const Text('Регулярные платежи'),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(store),
+        trailing: Semantics(
+          label: 'Сохранить',
+          button: true,
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            child: const Text('Сохранить'),
+            onPressed: () => _save(store),
+          ),
         ),
       ),
       child: SafeArea(
@@ -121,10 +125,12 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
             AppCard(
               child: CupertinoTextField(
                 controller: _amountController,
+                autofocus: true,
                 placeholder: 'Сумма',
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                textInputAction: TextInputAction.done,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 14,
@@ -192,7 +198,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                     const Icon(CupertinoIcons.calendar, size: 18),
                     const SizedBox(width: 8),
                     Text(
-                      'Дата: ${formatFullDate(_nextDue)}',
+                      'Дата следующего списания: ${formatFullDate(_nextDue)}',
                     ),
                   ],
                 ),
@@ -216,7 +222,9 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Напоминание: ${_type == TransactionType.expense ? "Проверить оплату" : "Проверить зачисление"}'),
+                  Text(
+                    'Напоминание: ${_type == TransactionType.expense ? "Проверить оплату" : "Проверить зачисление"}',
+                  ),
                   CupertinoSwitch(
                     value: _remind,
                     onChanged: (v) => setState(() => _remind = v),
@@ -226,9 +234,23 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
             ),
             const SizedBox(height: 8),
             AppCard(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Оплата включена'),
+                  CupertinoSwitch(
+                    value: _isActive,
+                    onChanged: (v) => setState(() => _isActive = v),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            AppCard(
               child: CupertinoTextField(
                 controller: _noteController,
                 placeholder: 'Заметка',
+                textInputAction: TextInputAction.done,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 14,
@@ -283,6 +305,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
   void _pickDate() {
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (_) => Container(
         height: 300,
         color: context.colors.card,
@@ -296,7 +319,10 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
   }
 
   Future<void> _save(FinanceStore store) async {
-    final title = _type == TransactionType.expense ? 'Регулярный расход' : 'Регулярный доход';
+    FocusScope.of(context).unfocus();
+    final title = _type == TransactionType.expense
+        ? 'Расходный платёж'
+        : 'Доходный платёж';
     final amount = parseMoneyToMinor(_amountController.text);
     if (amount <= 0) {
       await showAppAlert(context, title: 'Введите сумму');

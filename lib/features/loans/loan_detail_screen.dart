@@ -37,12 +37,17 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FinanceStore>();
-    final loan = store.loans.firstWhere((l) => l.id == widget.loanId,
-        orElse: () => store.loans.first);
+    final loan = store.loans.firstWhere(
+      (l) => l.id == widget.loanId,
+      orElse: () => store.loans.first,
+    );
     final now = DateTime.now();
     final colors = context.colors;
     final payments = this.payments;
-    final monthsLeft = (loan.termMonths - payments.length).clamp(1, loan.termMonths);
+    final monthsLeft = (loan.termMonths - payments.length).clamp(
+      1,
+      loan.termMonths,
+    );
     final sched = loan.remainingMinor <= 0
         ? const <LoanScheduleEntry>[]
         : LoanCalculator.schedule(
@@ -74,7 +79,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
             ),
             CupertinoButton(
               padding: EdgeInsets.zero,
-              child: const Icon(CupertinoIcons.delete, size: 18, color: CupertinoColors.destructiveRed),
+              child: const Icon(
+                CupertinoIcons.delete,
+                size: 18,
+                color: CupertinoColors.destructiveRed,
+              ),
               onPressed: () async {
                 final ok = await showAppConfirm(
                   context,
@@ -102,16 +111,35 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _row('Сумма кредита',
-                          formatMoney(loan.principalMinor), colors),
+                      _row(
+                        'Сумма кредита',
+                        formatMoney(loan.principalMinor),
+                        colors,
+                      ),
                       _row('Остаток', formatMoney(loan.remainingMinor), colors),
-                      _row('Ставка',
-                          '${loan.annualRatePercent.toStringAsFixed(2)}%', colors),
+                      _row(
+                        'Ставка',
+                        '${loan.annualRatePercent.toStringAsFixed(2)}%',
+                        colors,
+                      ),
                       _row('Срок', '${loan.termMonths} мес.', colors),
-                      _row('Тип', loan.loanType == 'annuity' ? 'Аннуитет' : 'Дифференцированный', colors),
-                      _row('Переплата (план)',
-                          formatMoney(LoanCalculator.totalOverpayment(sched, loan.principalMinor)),
-                          colors),
+                      _row(
+                        'Тип',
+                        loan.loanType == 'annuity'
+                            ? 'Аннуитет'
+                            : 'Дифференцированный',
+                        colors,
+                      ),
+                      _row(
+                        'Переплата (план)',
+                        formatMoney(
+                          LoanCalculator.totalOverpayment(
+                            sched,
+                            loan.principalMinor,
+                          ),
+                        ),
+                        colors,
+                      ),
                     ],
                   ),
                 ),
@@ -148,30 +176,39 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                 ),
                 const SizedBox(height: 12),
                 SectionLabel('График'),
-                ...sched.map((e) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: AppCard(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(
-                          children: [
-                            Text('#${e.index}',
-                                style: TextStyle(color: colors.secondaryLabel)),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                '${formatNumberShort(e.date)}  платёж ${formatMoney(e.paymentMinor)}',
-                                style: TextStyle(color: colors.label, fontSize: 13),
+                ...sched.map(
+                  (e) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          Text(
+                            '#${e.index}',
+                            style: TextStyle(color: colors.secondaryLabel),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              '${formatNumberShort(e.date)}  платёж ${formatMoney(e.paymentMinor)}',
+                              style: TextStyle(
+                                color: colors.label,
+                                fontSize: 13,
                               ),
                             ),
-                            Text(
-                              'тело ${formatMoney(e.principalMinor)} / % ${formatMoney(e.interestMinor)}',
-                              style: TextStyle(
-                                  color: colors.secondaryLabel, fontSize: 11),
+                          ),
+                          Text(
+                            'тело ${formatMoney(e.principalMinor)} / % ${formatMoney(e.interestMinor)}',
+                            style: TextStyle(
+                              color: colors.secondaryLabel,
+                              fontSize: 11,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    )),
+                    ),
+                  ),
+                ),
                 if (payments.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   SectionLabel('Внесённые платежи'),
@@ -239,7 +276,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
       await showAppAlert(
         context,
         title: 'Сумма слишком мала',
-        message: 'Минимальная сумма: ${formatMoney(interest)} (проценты за период)',
+        message:
+            'Минимальная сумма: ${formatMoney(interest)} (проценты за период)',
       );
       return;
     }
@@ -250,18 +288,23 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
       amountMinor: actualAmount,
       principalMinor: principal,
       interestMinor: interest,
-      remainingMinor: (loan.remainingMinor - principal).clamp(0, loan.remainingMinor).toInt(),
+      remainingMinor: (loan.remainingMinor - principal)
+          .clamp(0, loan.remainingMinor)
+          .toInt(),
       createdAt: now,
     );
     await store.addLoanPayment(
       payment,
       loan.copyWith(
-        remainingMinor: (loan.remainingMinor - principal).clamp(0, loan.remainingMinor).toInt(),
+        remainingMinor: (loan.remainingMinor - principal)
+            .clamp(0, loan.remainingMinor)
+            .toInt(),
         updatedAt: DateTime.now(),
       ),
     );
     await _load();
   }
+
   Widget _row(String label, String value, AppColors colors) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -269,7 +312,10 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: TextStyle(color: colors.secondaryLabel)),
-          Text(value, style: TextStyle(color: colors.label, fontWeight: FontWeight.w600)),
+          Text(
+            value,
+            style: TextStyle(color: colors.label, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );

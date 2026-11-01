@@ -34,6 +34,7 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
     CREATE TABLE IF NOT EXISTS foc_tasks (
       id TEXT PRIMARY KEY,
       project_id TEXT REFERENCES foc_projects(id) ON DELETE SET NULL,
+      member_id TEXT,
       title TEXT NOT NULL,
       description TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'queue',
@@ -254,7 +255,8 @@ Future<void> migrateFocusLegacyToV7(DatabaseExecutor db) async {
   // Rename only when the table actually looks like Focus goals.
   if (await tableExists(db, 'goals')) {
     final columns = await tableColumns(db, 'goals');
-    final isFocusGoals = columns.contains('period') &&
+    final isFocusGoals =
+        columns.contains('period') &&
         columns.contains('target_minutes') &&
         !columns.contains('target_minor');
     if (isFocusGoals) {

@@ -52,7 +52,9 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.member == null ? 'Новый участник' : 'Редактировать'),
+        middle: Text(
+          widget.member == null ? 'Новый участник' : 'Редактировать',
+        ),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -62,10 +64,14 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (widget.member != null)
+            if (widget.member != null &&
+                !(widget.member!.isChild || _isChildRestricted(context)))
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text('Удалить', style: TextStyle(color: CupertinoColors.destructiveRed)),
+                child: const Text(
+                  'Удалить',
+                  style: TextStyle(color: CupertinoColors.destructiveRed),
+                ),
                 onPressed: () async {
                   final store = context.read<FinanceStore>();
                   final ok = await showAppConfirm(
@@ -80,10 +86,14 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                   if (mounted) Navigator.of(context).pop();
                 },
               ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Text('Сохранить'),
-              onPressed: () => _save(context),
+            Semantics(
+              label: 'Сохранить',
+              button: true,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: const Text('Сохранить'),
+                onPressed: () => _save(context),
+              ),
             ),
           ],
         ),
@@ -99,7 +109,12 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                   child: CupertinoTextField(
                     controller: _nameController,
                     placeholder: 'Имя',
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    textInputAction: TextInputAction.done,
+                    autofocus: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -112,11 +127,19 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                     },
                     children: const {
                       'adult': Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          child: Text('Взрослый')),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        child: Text('Взрослый'),
+                      ),
                       'child': Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          child: Text('Ребёнок')),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        child: Text('Ребёнок'),
+                      ),
                     },
                   ),
                 ),
@@ -153,6 +176,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   }
 
   Future<void> _save(BuildContext context) async {
+    FocusScope.of(context).unfocus();
     final store = context.read<FinanceStore>();
     final name = _nameController.text.trim();
     if (name.isEmpty) {
@@ -174,5 +198,16 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       await store.updateMember(member);
     }
     if (mounted) Navigator.of(context).pop();
+  }
+}
+
+bool _isChildRestricted(BuildContext context) {
+  try {
+    final store = context.read<FinanceStore>();
+    final active = store.members.where((m) => m.deletedAt == null).toList();
+    if (active.isEmpty) return false;
+    return active.every((m) => m.isChild);
+  } catch (_) {
+    return false;
   }
 }

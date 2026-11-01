@@ -20,7 +20,9 @@ class MissedRemindersScreen extends StatelessWidget {
     final colors = context.colors;
     final missed = _missedReminders(store);
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Пропущенные напоминания')),
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('Пропущенные напоминания'),
+      ),
       child: SafeArea(
         bottom: false,
         child: ListView(
@@ -31,7 +33,7 @@ class MissedRemindersScreen extends StatelessWidget {
                 missed.isEmpty
                     ? 'Пропущенных напоминаний нет.'
                     : 'Найдено ${missed.length}: эти напоминания уже прошли. '
-                        'Их можно отложить, перенести или удалить.',
+                          'Их можно отложить, перенести или удалить.',
                 style: TextStyle(color: colors.secondaryLabel),
               ),
             ),
@@ -45,7 +47,10 @@ class MissedRemindersScreen extends StatelessWidget {
                       icon: CupertinoIcons.bell,
                       onPressed: () async {
                         for (final item in missed) {
-                          await store.snoozeReminder(item.reminder.id, const Duration(minutes: 10));
+                          await store.snoozeReminder(
+                            item.reminder.id,
+                            const Duration(minutes: 10),
+                          );
                           await TaskReminderService.scheduleAll(store);
                         }
                       },
@@ -75,81 +80,93 @@ class MissedRemindersScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               const SectionLabel('Список'),
-              ...missed.map((item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.task?.title ?? 'Задача удалена',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: colors.label,
+              ...missed.map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.task.title ?? 'Задача удалена',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: colors.label,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Было: ${DateFormat('d MMM, HH:mm', 'ru').format(item.when)}',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: colors.secondaryLabel,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _SmallAction(
+                              label: 'Открыть',
+                              icon: CupertinoIcons.arrow_right,
+                              onPressed: () =>
+                                  Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).push(
+                                    CupertinoPageRoute(
+                                      builder: (_) => TaskDetailScreen(
+                                        taskId: item.task.id,
+                                      ),
+                                    ),
+                                  ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Было: ${DateFormat('d MMM, HH:mm', 'ru').format(item.when)}',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: colors.secondaryLabel,
+                            _SmallAction(
+                              label: 'Отложить 10 мин',
+                              icon: CupertinoIcons.time,
+                              onPressed: () async {
+                                await store.snoozeReminder(
+                                  item.reminder.id,
+                                  const Duration(minutes: 10),
+                                );
+                                await TaskReminderService.scheduleAll(store);
+                              },
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _SmallAction(
-                                label: 'Открыть',
-                                icon: CupertinoIcons.arrow_right,
-                                onPressed: item.task == null
-                                    ? null
-                                    : () => Navigator.of(context, rootNavigator: true).push(
-                                          CupertinoPageRoute(
-                                            builder: (_) =>
-                                                TaskDetailScreen(taskId: item.task!.id),
-                                          ),
-                                        ),
-                              ),
-                              _SmallAction(
-                                label: 'Отложить 10 мин',
-                                icon: CupertinoIcons.time,
-                                onPressed: () async {
-                                  await store.snoozeReminder(
-                                      item.reminder.id, const Duration(minutes: 10));
-                                  await TaskReminderService.scheduleAll(store);
-                                },
-                              ),
-                              _SmallAction(
-                                label: 'Отложить 30 мин',
-                                icon: CupertinoIcons.time,
-                                onPressed: () async {
-                                  await store.snoozeReminder(
-                                      item.reminder.id, const Duration(minutes: 30));
-                                  await TaskReminderService.scheduleAll(store);
-                                },
-                              ),
-                              _SmallAction(
-                                label: 'Удалить',
-                                icon: CupertinoIcons.delete,
-                                onPressed: () => store.deleteTaskReminder(item.reminder.id),
-                                destructive: true,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            _SmallAction(
+                              label: 'Отложить 30 мин',
+                              icon: CupertinoIcons.time,
+                              onPressed: () async {
+                                await store.snoozeReminder(
+                                  item.reminder.id,
+                                  const Duration(minutes: 30),
+                                );
+                                await TaskReminderService.scheduleAll(store);
+                              },
+                            ),
+                            _SmallAction(
+                              label: 'Удалить',
+                              icon: CupertinoIcons.delete,
+                              onPressed: () =>
+                                  store.deleteTaskReminder(item.reminder.id),
+                              destructive: true,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  )),
+                  ),
+                ),
+              ),
             ],
             const SizedBox(height: 12),
             SecondaryButton(
               label: 'Диагностика напоминаний',
               icon: CupertinoIcons.wrench,
               onPressed: () => Navigator.of(context, rootNavigator: true).push(
-                CupertinoPageRoute(builder: (_) => const ReminderDiagnosticsScreen()),
+                CupertinoPageRoute(
+                  builder: (_) => const ReminderDiagnosticsScreen(),
+                ),
               ),
             ),
           ],
@@ -163,7 +180,8 @@ class MissedRemindersScreen extends StatelessWidget {
     final result = <_MissedReminder>[];
     for (final reminder in store.taskReminders) {
       final task = store.taskById(reminder.taskId);
-      if (task == null || task.isDeleted || task.status == TaskStatus.done) continue;
+      if (task == null || task.isDeleted || task.status == TaskStatus.done)
+        continue;
       final when = reminder.snoozedUntil ?? reminder.triggerAt;
       if (when.isBefore(now)) {
         result.add(_MissedReminder(reminder: reminder, task: task, when: when));

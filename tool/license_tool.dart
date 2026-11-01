@@ -127,7 +127,9 @@ Future<void> _sign(List<String> args) async {
   final payloadBytes = utf8.encode(jsonEncode(payload));
   final seed = base64.decode((await privateFile.readAsString()).trim());
   if (seed.length != 32) {
-    stderr.writeln('Invalid private key: expected 32 bytes, got ${seed.length}.');
+    stderr.writeln(
+      'Invalid private key: expected 32 bytes, got ${seed.length}.',
+    );
     exit(1);
   }
 
@@ -183,16 +185,15 @@ Future<void> _verify(List<String> args) async {
     exit(1);
   }
 
-  final publicKeyBytes = base64.decode((await publicFile.readAsString()).trim());
+  final publicKeyBytes = base64.decode(
+    (await publicFile.readAsString()).trim(),
+  );
   final algorithm = Ed25519();
   final valid = await algorithm.verify(
     payloadBytes,
     signature: Signature(
       signatureBytes,
-      publicKey: SimplePublicKey(
-        publicKeyBytes,
-        type: KeyPairType.ed25519,
-      ),
+      publicKey: SimplePublicKey(publicKeyBytes, type: KeyPairType.ed25519),
     ),
   );
 
@@ -215,8 +216,7 @@ String? _option(List<String> args, String name) {
 
 String _join(String a, String b) => '$a${Platform.pathSeparator}$b';
 
-String _encode(List<int> bytes) =>
-    base64Url.encode(bytes).replaceAll('=', '');
+String _encode(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
 
 List<int>? _decode(String value) {
   try {

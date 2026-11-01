@@ -37,21 +37,21 @@ class LicensePayload {
   String get planLabel => plan == premiumPlan ? 'Premium' : plan;
 
   String get typeLabel => switch (type) {
-        'lifetime' => 'Пожизненная',
-        'subscription' => 'Подписка',
-        _ => 'Персональная',
-      };
+    'lifetime' => 'Пожизненная',
+    'subscription' => 'Подписка',
+    _ => 'Персональная',
+  };
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'v': version,
-        'id': id,
-        'name': name,
-        if (email != null) 'email': email,
-        'plan': plan,
-        'type': type,
-        'issued': issuedAt.toUtc().toIso8601String(),
-        if (expiresAt != null) 'expires': expiresAt!.toUtc().toIso8601String(),
-      };
+    'v': version,
+    'id': id,
+    'name': name,
+    if (email != null) 'email': email,
+    'plan': plan,
+    'type': type,
+    'issued': issuedAt.toUtc().toIso8601String(),
+    if (expiresAt != null) 'expires': expiresAt!.toUtc().toIso8601String(),
+  };
 
   static LicensePayload? fromJson(Map<String, dynamic> json) {
     final version = (json['v'] as num?)?.toInt();

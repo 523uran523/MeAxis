@@ -634,6 +634,32 @@ class FinanceStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> snoozeRecurring(String id, [int days = 1]) async {
+    RecurringPayment? p;
+    try {
+      p = recurringPayments.firstWhere((e) => e.id == id);
+    } catch (_) {}
+    if (p == null) return;
+    final now = DateTime.now();
+    final updated = p.copyWith(
+      nextDueDate: p.nextDueDate.add(Duration(days: days)),
+      updatedAt: now,
+    );
+    await updateRecurring(updated);
+  }
+
+  Future<void> postponeRecurring(String id, {int days = 1}) async {
+    await snoozeRecurring(id, days);
+  }
+
+  Future<void> deferRecurring(String id, {int days = 1}) async {
+    await snoozeRecurring(id, days);
+  }
+
+  Future<void> snoozeRecurringBy(String id, {required int days}) async {
+    await snoozeRecurring(id, days);
+  }
+
   Future<void> loadPlanForMonth(
     String monthKey, {
     int? reserveAnnualMinor,
@@ -1427,6 +1453,44 @@ class FinanceStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Lightweight templates derived from recent transactions, without DB changes.
+  /// Returns up to [limit] recent, distinct category/account combinations.
+  List<FinanceTransaction> recentTransactionTemplates({
+    TransactionType? type,
+    int limit = 4,
+  }) {
+    final seen = <String>{};
+    final result = <FinanceTransaction>[];
+    final cappedLimit = limit.clamp(0, 4);
+    for (final tx in transactions) {
+      if (type != null && tx.type != type) continue;
+      if (tx.type == TransactionType.transfer) continue;
+      if (tx.categoryId == null || tx.categoryId!.isEmpty) continue;
+      final category = categoryById(tx.categoryId!);
+      final account = accountById(tx.accountId);
+      if (category == null || account == null) continue;
+      if (category.isArchived || account.isArchived) continue;
+      final key = '${tx.categoryId}|${tx.accountId}';
+      if (!seen.add(key)) continue;
+      result.add(tx);
+      if (result.length >= cappedLimit) break;
+    }
+    return result;
+  }
+
+  // Convenience aliases with common names.
+  List<FinanceTransaction> transactionTemplates({TransactionType? type, int limit = 4}) =>
+      recentTransactionTemplates(type: type, limit: limit);
+
+  List<FinanceTransaction> templateTransactions({TransactionType? type, int limit = 4}) =>
+      recentTransactionTemplates(type: type, limit: limit);
+
+  List<FinanceTransaction> transactionTemplatesFor(TransactionType type, {int limit = 4}) =>
+      recentTransactionTemplates(type: type, limit: limit);
+
+  List<FinanceTransaction> get recentTemplates => recentTransactionTemplates();
+  List<FinanceTransaction> get quickTemplates => recentTransactionTemplates();
+
   bool get canUndoTransactionDelete => _deletedTransactions.isNotEmpty;
 
   Future<void> undoLastTransactionDelete() async {
@@ -1455,91 +1519,158 @@ class FinanceStore extends ChangeNotifier {
     }
   }
 
-  Future<void> mergeFromBackup(Map<String, dynamic> data) async {
-    final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
-    if (version > 3) {
-      throw Exception('Неподдерживаемая версия резервной копии: $version');
-    }
-
-    final toUpsert = <_BackupWrite>[];
-
-    for (final raw in (data['accounts'] as List? ?? const [])) {
-      final item = Account.fromJson(Map<String, dynamic>.from(raw as Map));
-      final existing = accountById(item.id);
-      if (existing == null || item.updatedAt.isAfter(existing.updatedAt)) {
-        toUpsert.add(_BackupWrite('fin_accounts', item.toMap()));
+  static void _validateFinanceBackupShape(Map<String, dynamic> data) {
+    final sections = <List<String>>[
+      ['accounts'],
+      ['categories'],
+      ['transactions'],
+      ['budgets'],
+      ['recurringPayments', 'recurring_payments'],
+      ['planItems', 'plan_items'],
+      ['members'],
+      ['loans'],
+      ['loanPayments', 'loan_payments'],
+      ['debts'],
+      ['goals'],
+    ];
+    for (final aliases in sections) {
+      String? presentKey;
+      for (final key in aliases) {
+        if (data.containsKey(key)) {
+          presentKey = key;
+          break;
+        }
       }
-    }
-    for (final raw in (data['categories'] as List? ?? const [])) {
-      final item = Category.fromJson(Map<String, dynamic>.from(raw as Map));
-      final existing = categoryById(item.id);
-      final newUpdated = item.updatedAt ?? item.createdAt;
-      final existingUpdated = existing == null
-          ? null
-          : (existing.updatedAt ?? existing.createdAt);
-      if (existing == null ||
-          (existingUpdated != null && newUpdated.isAfter(existingUpdated))) {
-        toUpsert.add(_BackupWrite('fin_categories', item.toMap()));
-      }
-    }
-    for (final raw in (data['transactions'] as List? ?? const [])) {
-      final item = FinanceTransaction.fromJson(
-        Map<String, dynamic>.from(raw as Map),
-      );
-      toUpsert.add(_BackupWrite('fin_transactions', item.toMap()));
-    }
-    for (final raw in (data['budgets'] as List? ?? const [])) {
-      final item = Budget.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('fin_budgets', item.toMap()));
-    }
-    for (final raw in (data['recurringPayments'] as List? ?? const [])) {
-      final item = RecurringPayment.fromJson(
-        Map<String, dynamic>.from(raw as Map),
-      );
-      toUpsert.add(_BackupWrite('fin_recurring_payments', item.toMap()));
-    }
-    for (final raw
-        in (data['planItems'] as List? ??
-            (data['plan_items'] as List? ?? const []))) {
-      final item = PlanItem.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('fin_plan_items', item.toMap()));
-    }
-    for (final raw in (data['members'] as List? ?? const [])) {
-      final item = Member.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('fin_members', item.toMap()));
-    }
-    for (final raw in (data['loans'] as List? ?? const [])) {
-      final item = Loan.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('fin_loans', item.toMap()));
-    }
-    for (final raw
-        in (data['loanPayments'] as List? ??
-            (data['loan_payments'] as List? ?? const []))) {
-      final item = LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('fin_loan_payments', item.toMap()));
-    }
-    for (final raw in (data['debts'] as List? ?? const [])) {
-      final item = Debt.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('fin_debts', item.toMap()));
-    }
-    for (final raw in (data['goals'] as List? ?? const [])) {
-      final item = Goal.fromJson(Map<String, dynamic>.from(raw as Map));
-      toUpsert.add(_BackupWrite('fin_goals', item.toMap()));
-    }
-
-    // One transaction: either all rows upserted or none.
-    await _db.transaction((txn) async {
-      for (final write in toUpsert) {
-        await txn.insert(
-          write.table,
-          write.values,
-          conflictAlgorithm: ConflictAlgorithm.replace,
+      if (presentKey == null) {
+        throw FormatException(
+          'Отсутствует обязательный раздел резервной копии: ${aliases.first}',
         );
       }
-    });
+      final value = data[presentKey];
+      if (value is! List) {
+        throw FormatException(
+          'Раздел резервной копии должен быть списком: ${aliases.first}',
+        );
+      }
+    }
+  }
 
-    await rebuildBalances();
-    await load();
+  static void validateBackupShape(Map<String, dynamic> data) =>
+      _validateFinanceBackupShape(data);
+
+  static void validateFinanceBackupShape(Map<String, dynamic> data) =>
+      _validateFinanceBackupShape(data);
+
+  static void validateFinanceBackup(Map<String, dynamic> data) {
+    _validateFinanceBackupShape(data);
+    final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
+    if (version > 3) {
+      throw FormatException(
+        'Неподдерживаемая версия резервной копии: $version',
+      );
+    }
+    if (data['app'] != null && data['app'] != 'finance') {
+      throw const FormatException('Это не резервная копия Финансов');
+    }
+  }
+
+  Future<void> mergeFromBackup(Map<String, dynamic> data) async {
+    try {
+      _validateFinanceBackupShape(data);
+      final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
+      if (version > 3) {
+        throw FormatException(
+          'Неподдерживаемая версия резервной копии: $version',
+        );
+      }
+
+      final toUpsert = <_BackupWrite>[];
+
+      for (final raw in (data['accounts'] as List? ?? const [])) {
+        final item = Account.fromJson(Map<String, dynamic>.from(raw as Map));
+        final existing = accountById(item.id);
+        if (existing == null || item.updatedAt.isAfter(existing.updatedAt)) {
+          toUpsert.add(_BackupWrite('fin_accounts', item.toMap()));
+        }
+      }
+      for (final raw in (data['categories'] as List? ?? const [])) {
+        final item = Category.fromJson(Map<String, dynamic>.from(raw as Map));
+        final existing = categoryById(item.id);
+        final newUpdated = item.updatedAt ?? item.createdAt;
+        final existingUpdated = existing == null
+            ? null
+            : (existing.updatedAt ?? existing.createdAt);
+        if (existing == null ||
+            (existingUpdated != null && newUpdated.isAfter(existingUpdated))) {
+          toUpsert.add(_BackupWrite('fin_categories', item.toMap()));
+        }
+      }
+      for (final raw in (data['transactions'] as List? ?? const [])) {
+        final item = FinanceTransaction.fromJson(
+          Map<String, dynamic>.from(raw as Map),
+        );
+        toUpsert.add(_BackupWrite('fin_transactions', item.toMap()));
+      }
+      for (final raw in (data['budgets'] as List? ?? const [])) {
+        final item = Budget.fromJson(Map<String, dynamic>.from(raw as Map));
+        toUpsert.add(_BackupWrite('fin_budgets', item.toMap()));
+      }
+      for (final raw in (data['recurringPayments'] as List? ?? const [])) {
+        final item = RecurringPayment.fromJson(
+          Map<String, dynamic>.from(raw as Map),
+        );
+        toUpsert.add(_BackupWrite('fin_recurring_payments', item.toMap()));
+      }
+      for (final raw
+          in (data['planItems'] as List? ??
+              (data['plan_items'] as List? ?? const []))) {
+        final item = PlanItem.fromJson(Map<String, dynamic>.from(raw as Map));
+        toUpsert.add(_BackupWrite('fin_plan_items', item.toMap()));
+      }
+      for (final raw in (data['members'] as List? ?? const [])) {
+        final item = Member.fromJson(Map<String, dynamic>.from(raw as Map));
+        toUpsert.add(_BackupWrite('fin_members', item.toMap()));
+      }
+      for (final raw in (data['loans'] as List? ?? const [])) {
+        final item = Loan.fromJson(Map<String, dynamic>.from(raw as Map));
+        toUpsert.add(_BackupWrite('fin_loans', item.toMap()));
+      }
+      for (final raw
+          in (data['loanPayments'] as List? ??
+              (data['loan_payments'] as List? ?? const []))) {
+        final item = LoanPayment.fromJson(
+          Map<String, dynamic>.from(raw as Map),
+        );
+        toUpsert.add(_BackupWrite('fin_loan_payments', item.toMap()));
+      }
+      for (final raw in (data['debts'] as List? ?? const [])) {
+        final item = Debt.fromJson(Map<String, dynamic>.from(raw as Map));
+        toUpsert.add(_BackupWrite('fin_debts', item.toMap()));
+      }
+      for (final raw in (data['goals'] as List? ?? const [])) {
+        final item = Goal.fromJson(Map<String, dynamic>.from(raw as Map));
+        toUpsert.add(_BackupWrite('fin_goals', item.toMap()));
+      }
+
+      // One transaction: either all rows upserted or none.
+      await _db.transaction((txn) async {
+        for (final write in toUpsert) {
+          await txn.insert(
+            write.table,
+            write.values,
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+      });
+
+      await rebuildBalances();
+      await load();
+    } catch (e) {
+      try {
+        await load();
+      } catch (_) {}
+      rethrow;
+    }
   }
 
   Future<Map<String, dynamic>> backupData() async {
@@ -1567,121 +1698,132 @@ class FinanceStore extends ChangeNotifier {
   }
 
   Future<void> restoreFromBackup(Map<String, dynamic> data) async {
-    final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
-    if (version > 3) {
-      throw Exception('Неподдерживаемая версия резервной копии: $version');
-    }
-
-    // Flatten models now; perform writes in one transaction.
-    final writes = <_BackupWrite>[
-      ...((data['accounts'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_accounts',
-          Account.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-        ),
-      )),
-      ...((data['categories'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_categories',
-          Category.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-        ),
-      )),
-      ...((data['members'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_members',
-          Member.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-        ),
-      )),
-      ...((data['transactions'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_transactions',
-          FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map))
-              .toMap(),
-        ),
-      )),
-      ...((data['budgets'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_budgets',
-          Budget.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-        ),
-      )),
-      ...((data['recurringPayments'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_recurring_payments',
-          RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map))
-              .toMap(),
-        ),
-      )),
-      ...((data['planItems'] as List? ??
-              (data['plan_items'] as List? ?? const []))
-          .map(
-            (raw) => _BackupWrite(
-              'fin_plan_items',
-              PlanItem.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-            ),
-          )),
-      ...((data['loans'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_loans',
-          Loan.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-        ),
-      )),
-      ...((data['loanPayments'] as List? ??
-              (data['loan_payments'] as List? ?? const []))
-          .map(
-            (raw) => _BackupWrite(
-              'fin_loan_payments',
-              LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map))
-                  .toMap(),
-            ),
-          )),
-      ...((data['debts'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_debts',
-          Debt.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-        ),
-      )),
-      ...((data['goals'] as List? ?? const []).map(
-        (raw) => _BackupWrite(
-          'fin_goals',
-          Goal.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
-        ),
-      )),
-    ];
-
     try {
-      await _db.transaction((txn) async {
-        // Clear all app tables.
-        final tables = <String>[
-          'fin_loan_payments',
-          'fin_loans',
-          'fin_debts',
-          'fin_goals',
-          'fin_plan_items',
-          'fin_recurring_payments',
-          'fin_budgets',
-          'fin_transactions',
-          'fin_categories',
-          'fin_accounts',
-          'fin_members',
-        ];
-        for (final table in tables) {
-          await txn.delete(table);
-        }
-        for (final write in writes) {
-          await txn.insert(
-            write.table,
-            write.values,
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
-        }
-      });
-    } catch (e) {
-      throw Exception('Восстановление резервной копии отменено: $e');
-    }
+      _validateFinanceBackupShape(data);
+      final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
+      if (version > 3) {
+        throw FormatException(
+          'Неподдерживаемая версия резервной копии: $version',
+        );
+      }
 
-    await rebuildBalances();
-    await load();
+      // Flatten models now; perform writes in one transaction.
+      final writes = <_BackupWrite>[
+        ...((data['accounts'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_accounts',
+            Account.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+          ),
+        )),
+        ...((data['categories'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_categories',
+            Category.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+          ),
+        )),
+        ...((data['members'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_members',
+            Member.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+          ),
+        )),
+        ...((data['transactions'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_transactions',
+            FinanceTransaction.fromJson(Map<String, dynamic>.from(raw as Map))
+                .toMap(),
+          ),
+        )),
+        ...((data['budgets'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_budgets',
+            Budget.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+          ),
+        )),
+        ...((data['recurringPayments'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_recurring_payments',
+            RecurringPayment.fromJson(Map<String, dynamic>.from(raw as Map))
+                .toMap(),
+          ),
+        )),
+        ...((data['planItems'] as List? ??
+                (data['plan_items'] as List? ?? const []))
+            .map(
+              (raw) => _BackupWrite(
+                'fin_plan_items',
+                PlanItem.fromJson(Map<String, dynamic>.from(raw as Map))
+                    .toMap(),
+              ),
+            )),
+        ...((data['loans'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_loans',
+            Loan.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+          ),
+        )),
+        ...((data['loanPayments'] as List? ??
+                (data['loan_payments'] as List? ?? const []))
+            .map(
+              (raw) => _BackupWrite(
+                'fin_loan_payments',
+                LoanPayment.fromJson(Map<String, dynamic>.from(raw as Map))
+                    .toMap(),
+              ),
+            )),
+        ...((data['debts'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_debts',
+            Debt.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+          ),
+        )),
+        ...((data['goals'] as List? ?? const []).map(
+          (raw) => _BackupWrite(
+            'fin_goals',
+            Goal.fromJson(Map<String, dynamic>.from(raw as Map)).toMap(),
+          ),
+        )),
+      ];
+
+      try {
+        await _db.transaction((txn) async {
+          // Clear all app tables.
+          final tables = <String>[
+            'fin_loan_payments',
+            'fin_loans',
+            'fin_debts',
+            'fin_goals',
+            'fin_plan_items',
+            'fin_recurring_payments',
+            'fin_budgets',
+            'fin_transactions',
+            'fin_categories',
+            'fin_accounts',
+            'fin_members',
+          ];
+          for (final table in tables) {
+            await txn.delete(table);
+          }
+          for (final write in writes) {
+            await txn.insert(
+              write.table,
+              write.values,
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
+        });
+      } catch (e) {
+        throw Exception('Восстановление резервной копии отменено: $e');
+      }
+
+      await rebuildBalances();
+      await load();
+    } catch (e) {
+      try {
+        await load();
+      } catch (_) {}
+      rethrow;
+    }
   }
 
   // Helpers for reports

@@ -26,23 +26,28 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
     for (var m = 1; m <= 12; m++) {
       monthly[m] = (
         income: store.transactions
-            .where((t) =>
-                t.type == TransactionType.income &&
-                t.date.year == _year &&
-                t.date.month == m)
+            .where(
+              (t) =>
+                  t.type == TransactionType.income &&
+                  t.date.year == _year &&
+                  t.date.month == m,
+            )
             .fold<int>(0, (s, t) => s + t.amountMinor),
         expense: store.transactions
-            .where((t) =>
-                t.type == TransactionType.expense &&
-                t.date.year == _year &&
-                t.date.month == m)
+            .where(
+              (t) =>
+                  t.type == TransactionType.expense &&
+                  t.date.year == _year &&
+                  t.date.month == m,
+            )
             .fold<int>(0, (s, t) => s + t.amountMinor),
       );
     }
 
     final catTotals = <String, int>{};
-    for (final t in store.transactions.where((t) =>
-        t.type == TransactionType.expense && t.date.year == _year)) {
+    for (final t in store.transactions.where(
+      (t) => t.type == TransactionType.expense && t.date.year == _year,
+    )) {
       final key = t.categoryId ?? 'uncategorized';
       catTotals[key] = (catTotals[key] ?? 0) + t.amountMinor;
     }
@@ -52,19 +57,23 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
     final columnTotals = <String, int>{
       for (final key in matrixCats)
         key: store.transactions
-            .where((t) =>
-                t.type == TransactionType.expense &&
-                t.date.year == _year &&
-                t.categoryId == key)
+            .where(
+              (t) =>
+                  t.type == TransactionType.expense &&
+                  t.date.year == _year &&
+                  t.categoryId == key,
+            )
             .fold<int>(0, (s, t) => s + t.amountMinor),
     };
     final rowTotals = <int, int>{
       for (var m = 1; m <= 12; m++)
         m: store.transactions
-            .where((t) =>
-                t.type == TransactionType.expense &&
-                t.date.year == _year &&
-                t.date.month == m)
+            .where(
+              (t) =>
+                  t.type == TransactionType.expense &&
+                  t.date.year == _year &&
+                  t.date.month == m,
+            )
             .fold<int>(0, (s, t) => s + t.amountMinor),
     };
     final grandTotal = rowTotals.values.fold<int>(0, (s, v) => s + v);
@@ -105,16 +114,21 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                         children: [
                           SizedBox(
                             width: 90,
-                            child: Text(formatMonthShort(m),
-                                style: TextStyle(
-                                    color: colors.label,
-                                    fontWeight: FontWeight.w600)),
+                            child: Text(
+                              formatMonthShort(m),
+                              style: TextStyle(
+                                color: colors.label,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                           Expanded(
                             child: Text(
                               'доход ${formatMoney(d.income)}  расход ${formatMoney(d.expense)}',
                               style: TextStyle(
-                                  color: colors.secondaryLabel, fontSize: 11),
+                                color: colors.secondaryLabel,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                           Text(
@@ -152,7 +166,10 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            const SizedBox(width: 70, child: Text('Всего', textAlign: TextAlign.center)),
+                            const SizedBox(
+                              width: 70,
+                              child: Text('Всего', textAlign: TextAlign.center),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -161,18 +178,29 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                             padding: const EdgeInsets.only(bottom: 4),
                             child: Row(
                               children: [
-                                SizedBox(width: 80, child: Text(formatMonthShort(m))),
+                                SizedBox(
+                                  width: 80,
+                                  child: Text(formatMonthShort(m)),
+                                ),
                                 for (final k in matrixCats)
                                   SizedBox(
                                     width: 70,
                                     child: Text(
-                                      formatMoney(store.transactions
-                                          .where((t) =>
-                                              t.type == TransactionType.expense &&
-                                              t.date.year == _year &&
-                                              t.date.month == m &&
-                                              t.categoryId == k)
-                                          .fold<int>(0, (s, t) => s + t.amountMinor)),
+                                      formatMoney(
+                                        store.transactions
+                                            .where(
+                                              (t) =>
+                                                  t.type ==
+                                                      TransactionType.expense &&
+                                                  t.date.year == _year &&
+                                                  t.date.month == m &&
+                                                  t.categoryId == k,
+                                            )
+                                            .fold<int>(
+                                              0,
+                                              (s, t) => s + t.amountMinor,
+                                            ),
+                                      ),
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(fontSize: 10),
                                     ),
@@ -180,12 +208,20 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                                 SizedBox(
                                   width: 70,
                                   child: Text(
-                                    formatMoney(store.transactions
-                                        .where((t) =>
-                                            t.type == TransactionType.expense &&
-                                            t.date.year == _year &&
-                                            t.date.month == m)
-                                        .fold<int>(0, (s, t) => s + t.amountMinor)),
+                                    formatMoney(
+                                      store.transactions
+                                          .where(
+                                            (t) =>
+                                                t.type ==
+                                                    TransactionType.expense &&
+                                                t.date.year == _year &&
+                                                t.date.month == m,
+                                          )
+                                          .fold<int>(
+                                            0,
+                                            (s, t) => s + t.amountMinor,
+                                          ),
+                                    ),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(fontSize: 11),
                                   ),
@@ -199,9 +235,12 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                           child: Row(
                             children: [
                               const SizedBox(
-                                  width: 80,
-                                  child: Text('Итого',
-                                      style: TextStyle(fontWeight: FontWeight.w700))),
+                                width: 80,
+                                child: Text(
+                                  'Итого',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                              ),
                               for (final k in matrixCats)
                                 SizedBox(
                                   width: 70,
@@ -209,7 +248,9 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                                     formatMoney(columnTotals[k] ?? 0),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                        fontSize: 10, fontWeight: FontWeight.w700),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               SizedBox(
@@ -218,7 +259,9 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                                   formatMoney(grandTotal),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                      fontSize: 11, fontWeight: FontWeight.w700),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ],
@@ -229,14 +272,19 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                           child: Row(
                             children: [
                               const SizedBox(
-                                  width: 80,
-                                  child: Text('Ср./мес',
-                                      style: TextStyle(fontSize: 11))),
+                                width: 80,
+                                child: Text(
+                                  'Ср./мес',
+                                  style: TextStyle(fontSize: 11),
+                                ),
+                              ),
                               for (final k in matrixCats)
                                 SizedBox(
                                   width: 70,
                                   child: Text(
-                                    formatMoney(((columnTotals[k] ?? 0) / 12).round()),
+                                    formatMoney(
+                                      ((columnTotals[k] ?? 0) / 12).round(),
+                                    ),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(fontSize: 10),
                                   ),
@@ -269,8 +317,10 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                         child: Row(
                           children: [
                             Expanded(child: Text(cat?.name ?? 'Без категории')),
-                            Text('${formatMoney(e.value)}  (~${formatMoney(avg)}/мес)',
-                                style: const TextStyle(fontSize: 12)),
+                            Text(
+                              '${formatMoney(e.value)}  (~${formatMoney(avg)}/мес)',
+                              style: const TextStyle(fontSize: 12),
+                            ),
                           ],
                         ),
                       ),

@@ -49,6 +49,15 @@ class Habit {
     );
   }
 
-  static int _civil(DateTime value) => DateTime.utc(value.year, value.month, value.day, value.hour, value.minute, value.second, value.millisecond).millisecondsSinceEpoch;
-  static DateTime _fromCivil(int value) => DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);
+  static int _civil(DateTime value) => DateTime.utc(
+    value.year,
+    value.month,
+    value.day,
+    value.hour,
+    value.minute,
+    value.second,
+    value.millisecond,
+  ).millisecondsSinceEpoch;
+  static DateTime _fromCivil(int value) =>
+      DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);
 }

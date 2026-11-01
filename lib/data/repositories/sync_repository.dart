@@ -30,15 +30,11 @@ class SyncRepository {
   }
 
   Future<void> setState(String key, String value) async {
-    await _db.insert(
-      stateTable,
-      <String, Object?>{
-        'key': key,
-        'value': value,
-        'updated_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await _db.insert(stateTable, <String, Object?>{
+      'key': key,
+      'value': value,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> removeState(String key) async {
@@ -78,21 +74,17 @@ class SyncRepository {
     String? idempotencyKey,
   }) async {
     final key = idempotencyKey ?? '$entityType:$entityId:$operation';
-    await _db.insert(
-      outboxTable,
-      <String, Object?>{
-        'id': newId(),
-        'entity_type': entityType,
-        'entity_id': entityId,
-        'operation': operation,
-        'payload_json': payloadJson,
-        'idempotency_key': key,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-        'attempts': 0,
-        'last_error': null,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await _db.insert(outboxTable, <String, Object?>{
+      'id': newId(),
+      'entity_type': entityType,
+      'entity_id': entityId,
+      'operation': operation,
+      'payload_json': payloadJson,
+      'idempotency_key': key,
+      'created_at': DateTime.now().millisecondsSinceEpoch,
+      'attempts': 0,
+      'last_error': null,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<SyncOutboxItem>> pending({int limit = 100}) async {
@@ -107,8 +99,7 @@ class SyncRepository {
   }
 
   Future<int> pendingCount() async {
-    final rows = await _db
-        .rawQuery('SELECT COUNT(*) AS c FROM $outboxTable');
+    final rows = await _db.rawQuery('SELECT COUNT(*) AS c FROM $outboxTable');
     return (rows.first['c'] as num?)?.toInt() ?? 0;
   }
 

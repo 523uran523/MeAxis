@@ -1,7 +1,5 @@
 import 'package:sqflite/sqflite.dart';
 
-
-
 class FocusGoalRepository {
   FocusGoalRepository(this._db);
 
@@ -18,11 +16,10 @@ class FocusGoalRepository {
   }
 
   Future<void> set(String period, int targetMinutes) async {
-    await _db.insert(
-      'foc_focus_goals',
-      {'period': period, 'target_minutes': targetMinutes},
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await _db.insert('foc_focus_goals', {
+      'period': period,
+      'target_minutes': targetMinutes,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> deleteAll() async {

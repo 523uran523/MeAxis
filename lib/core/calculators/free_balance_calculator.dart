@@ -31,10 +31,7 @@ class FreeBalanceCalculator {
       }
     }
 
-    return PlanMonthSummary(
-      income: totalIncome,
-      mandatory: totalMandatory,
-    );
+    return PlanMonthSummary(income: totalIncome, mandatory: totalMandatory);
   }
 }
 
@@ -42,8 +39,5 @@ class PlanMonthSummary {
   final int income;
   final int mandatory;
 
-  PlanMonthSummary({
-    required this.income,
-    required this.mandatory,
-  });
+  PlanMonthSummary({required this.income, required this.mandatory});
 }

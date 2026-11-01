@@ -39,9 +39,16 @@ class BackupService {
     if (file == null) return null;
 
     final bytes = await file.readAsBytes();
-    final decoded = jsonDecode(utf8.decode(bytes, allowMalformed: true));
+    Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      throw const FormatException('Файл не является корректным JSON');
+    }
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('Неверный формат файла');
+      throw const FormatException(
+        'Корневой элемент файла должен быть объектом JSON',
+      );
     }
     return decoded;
   }
@@ -105,5 +112,46 @@ class BackupService {
     } catch (_) {
       return null;
     }
+  }
+
+  static Future<String?> saveEmergencyJson(Map<String, dynamic> data) async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      await dir.create(recursive: true);
+      final stamp = DateFormat('yyyy-MM-dd-HHmmss').format(DateTime.now());
+      final file = File(p.join(dir.path, 'finance-emergency-$stamp.json'));
+      final json = const JsonEncoder.withIndent('  ').convert(data);
+      await file.writeAsString(json, flush: true);
+      // Validate the safety copy immediately after writing it.
+      await readJsonFile(file.path);
+      return file.path;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String> createEmergencyBackup(Map<String, dynamic> data) async {
+    final path = await saveEmergencyJson(data);
+    if (path == null) {
+      throw Exception('Не удалось создать аварийную копию');
+    }
+    return path;
+  }
+
+  static Future<Map<String, dynamic>> readJsonFile(String path) async {
+    final file = File(path);
+    if (!await file.exists()) {
+      throw const FormatException('Аварийная копия не найдена');
+    }
+    final bytes = await file.readAsBytes();
+    final decoded = jsonDecode(utf8.decode(bytes));
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Неверный формат файла резервной копии');
+    }
+    return decoded;
+  }
+
+  static Future<void> validateEmergencyBackup(String path) async {
+    await readJsonFile(path);
   }
 }

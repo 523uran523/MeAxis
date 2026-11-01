@@ -34,16 +34,16 @@ class PremiumGate extends StatelessWidget {
   static void push(BuildContext context, WidgetBuilder builder) {
     final service = context.read<LicenseService>();
     if (service.isPremium || service.state == LicenseState.demo) {
-      Navigator.of(context, rootNavigator: true).push(
-        CupertinoPageRoute(builder: builder),
-      );
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push(CupertinoPageRoute(builder: builder));
       return;
     }
-    Navigator.of(context, rootNavigator: true).push(
-      CupertinoPageRoute(
-        builder: (_) => LicenseScreen(service: service),
-      ),
-    );
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(CupertinoPageRoute(builder: (_) => LicenseScreen(service: service)));
   }
 
   @override
@@ -62,7 +62,11 @@ class PremiumGate extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(CupertinoIcons.lock_fill, size: 16, color: colors.secondaryLabel),
+              Icon(
+                CupertinoIcons.lock_fill,
+                size: 16,
+                color: colors.secondaryLabel,
+              ),
               const SizedBox(width: 8),
               Text(
                 title,

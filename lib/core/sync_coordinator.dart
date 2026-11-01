@@ -7,10 +7,7 @@ import '../data/repositories/sync_repository.dart';
 
 /// Coordinates local sync queue state with a swappable [SyncTransport].
 class SyncCoordinator implements SyncService {
-  SyncCoordinator({
-    required this.repository,
-    required this._transport,
-  });
+  SyncCoordinator({required this.repository, required this._transport});
 
   final SyncRepository repository;
   SyncTransport _transport;
@@ -54,7 +51,9 @@ class SyncCoordinator implements SyncService {
   Future<void> initialize() async {
     _deviceId = await repository.getOrCreateDeviceId();
     _lastSyncedAt = await repository.getLastSyncedAt();
-    _status = _transport.isSignedIn ? SyncStatus.idle : SyncStatus.unauthenticated;
+    _status = _transport.isSignedIn
+        ? SyncStatus.idle
+        : SyncStatus.unauthenticated;
     _setStatus(_status);
   }
 
@@ -156,7 +155,9 @@ class SyncCoordinator implements SyncService {
   /// Allows replacing the transport after a backend is selected.
   void useTransport(SyncTransport transport) {
     _transport = transport;
-    _status = transport.isSignedIn ? SyncStatus.idle : SyncStatus.unauthenticated;
+    _status = transport.isSignedIn
+        ? SyncStatus.idle
+        : SyncStatus.unauthenticated;
     _setStatus(_status);
   }
 }

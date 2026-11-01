@@ -87,7 +87,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 child: Container(
                   decoration: a.id == _selectedId && wide
                       ? BoxDecoration(
-                          color: colors.accent.withOpacity(0.08),
+                          color: colors.accent.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
                         )
                       : null,
@@ -235,8 +235,8 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     Row(
                       children: [
                         CupertinoButton.filled(
-                          child: const Text('Редактировать'),
                           onPressed: editSelected,
+                          child: const Text('Редактировать'),
                         ),
                         const SizedBox(width: 12),
                         CupertinoButton(

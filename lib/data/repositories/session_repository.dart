@@ -8,10 +8,7 @@ class SessionRepository {
   final Database _db;
 
   Future<List<FocusSession>> getAll() async {
-    final rows = await _db.query(
-      'foc_sessions',
-      orderBy: 'started_at DESC',
-    );
+    final rows = await _db.query('foc_sessions', orderBy: 'started_at DESC');
     return rows.map(FocusSession.fromMap).toList();
   }
 

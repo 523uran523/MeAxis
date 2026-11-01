@@ -12,8 +12,11 @@ class TransactionRepository {
   }
 
   Future<void> save(FinanceTransaction tx) async {
-    await _db.insert('fin_transactions', tx.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await _db.insert(
+      'fin_transactions',
+      tx.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> delete(String id) async {

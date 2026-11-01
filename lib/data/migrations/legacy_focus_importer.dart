@@ -48,22 +48,15 @@ class LegacyFocusImporter {
     try {
       source = await databaseFactory.openDatabase(
         sourcePath,
-        options: OpenDatabaseOptions(
-          readOnly: true,
-          singleInstance: false,
-        ),
+        options: OpenDatabaseOptions(readOnly: true, singleInstance: false),
       );
 
       final counts = await importLegacyFocusDatabase(target, source);
-      await target.insert(
-        'sync_state',
-        <String, Object?>{
-          'key': markerKey,
-          'value': jsonEncode(counts),
-          'updated_at': DateTime.now().millisecondsSinceEpoch,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await target.insert('sync_state', <String, Object?>{
+        'key': markerKey,
+        'value': jsonEncode(counts),
+        'updated_at': DateTime.now().millisecondsSinceEpoch,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       return counts;
     } catch (_) {
       // A corrupt or partially written legacy DB must not prevent MeAxis from

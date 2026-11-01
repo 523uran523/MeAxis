@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:io';
+
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
@@ -44,6 +46,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final options = <String?>[null, ...store.activeAccounts.map((a) => a.id)];
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -84,6 +87,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final cats = store.categories.where((c) => !c.isArchived).toList();
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -124,6 +128,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final sorted = months.toList()..sort((a, b) => b.compareTo(a));
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -168,6 +173,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final options = <String?>[null, ...tags];
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -211,6 +217,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     ];
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -251,6 +258,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final options = <String?>[null, ...members.map((m) => m.id)];
     showCupertinoModalPopup<void>(
       context: context,
+      barrierColor: context.colors.background,
       builder: (mc) => Container(
         height: 300,
         color: context.colors.card,
@@ -640,10 +648,33 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               ),
                             ),
                             if (t.receiptPath != null)
-                              Icon(
-                                CupertinoIcons.paperclip,
-                                size: 14,
-                                color: colors.secondaryLabel,
+                              CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                onPressed: () {
+                                  final path = t.receiptPath!;
+                                  if (!File(path).existsSync()) {
+                                    showAppAlert(
+                                      context,
+                                      title: 'Чек недоступен',
+                                      message: 'Файл удалён или перемещён.',
+                                    );
+                                    return;
+                                  }
+                                  Navigator.of(
+                                    context,
+                                    rootNavigator: true,
+                                  ).push(
+                                    CupertinoPageRoute(
+                                      builder: (_) =>
+                                          _ReceiptViewerScreen(path: path),
+                                    ),
+                                  );
+                                },
+                                child: Icon(
+                                  CupertinoIcons.paperclip,
+                                  size: 14,
+                                  color: colors.accent,
+                                ),
                               ),
                           ],
                         ),
@@ -820,6 +851,50 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             style: TextStyle(
               color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
               fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReceiptViewerScreen extends StatelessWidget {
+  const _ReceiptViewerScreen({required this.path});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return CupertinoPageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Чек'),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Icon(CupertinoIcons.xmark),
+        ),
+      ),
+      child: ColoredBox(
+        color: colors.background,
+        child: Center(
+          child: Image.file(
+            File(path),
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  CupertinoIcons.exclamationmark_triangle,
+                  color: colors.secondaryLabel,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Не удалось открыть чек',
+                  style: TextStyle(color: colors.secondaryLabel),
+                ),
+              ],
             ),
           ),
         ),

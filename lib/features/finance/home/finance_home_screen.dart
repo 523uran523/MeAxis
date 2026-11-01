@@ -438,7 +438,7 @@ class _TransactionRow extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                     Text(
-                      '${categoryName} · '
+                      '$categoryName · '
                       '${DateFormat('d MMM, HH:mm', 'ru').format(transaction.date)}',
                       style: TextStyle(
                         fontSize: 11.5,

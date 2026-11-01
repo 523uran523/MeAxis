@@ -18,7 +18,11 @@ class TodayScreen extends StatelessWidget {
     final now = DateTime.now();
 
     final monthBudgets = store.budgets
-        .where((b) => b.periodKey == '${now.year}-${now.month.toString().padLeft(2, '0')}')
+        .where(
+          (b) =>
+              b.periodKey ==
+              '${now.year}-${now.month.toString().padLeft(2, '0')}',
+        )
         .toList();
     final overallBudget = monthBudgets
         .where((b) => b.categoryId == null)
@@ -60,14 +64,19 @@ class TodayScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Бюджет месяца',
-                            style: TextStyle(
-                                color: colors.label,
-                                fontWeight: FontWeight.w600)),
+                        Text(
+                          'Бюджет месяца',
+                          style: TextStyle(
+                            color: colors.label,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         Text(
                           '${formatMoney(overallSpent)} / ${formatMoney(overallBudget)}',
                           style: TextStyle(
-                              color: colors.secondaryLabel, fontSize: 13),
+                            color: colors.secondaryLabel,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -89,27 +98,37 @@ class TodayScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Счета',
-                      style: TextStyle(
-                          color: colors.label, fontWeight: FontWeight.w600)),
+                  Text(
+                    'Счета',
+                    style: TextStyle(
+                      color: colors.label,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   if (store.activeAccounts.isEmpty)
-                    Text('Нет счетов',
-                        style: TextStyle(color: colors.secondaryLabel))
+                    Text(
+                      'Нет счетов',
+                      style: TextStyle(color: colors.secondaryLabel),
+                    )
                   else
-                    ...store.activeAccounts.map((a) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            children: [
-                              Expanded(child: Text(a.name)),
-                              Text(formatMoney(a.balanceMinor,
-                                  currency: a.currency),
-                                  style: TextStyle(
-                                      color: colors.label,
-                                      fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        )),
+                    ...store.activeAccounts.map(
+                      (a) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(a.name)),
+                            Text(
+                              formatMoney(a.balanceMinor, currency: a.currency),
+                              style: TextStyle(
+                                color: colors.label,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -118,43 +137,60 @@ class TodayScreen extends StatelessWidget {
             if (store.dueRecurringPayments.isEmpty)
               const SizedBox.shrink()
             else
-              ...store.dueRecurringPayments.map((p) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: AppCard(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(p.title,
-                                    style: TextStyle(
-                                        color: colors.label,
-                                        fontWeight: FontWeight.w600)),
-                                Text(
-                                  '${formatMoney(p.amountMinor)} · ${formatFullDate(p.nextDueDate)}',
-                                  style: TextStyle(
-                                      color: colors.secondaryLabel,
-                                      fontSize: 12),
+              ...store.dueRecurringPayments.map(
+                (p) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: AppCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                p.title,
+                                style: TextStyle(
+                                  color: colors.label,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                              ],
-                            ),
+                              ),
+                              Text(
+                                '${formatMoney(p.amountMinor)} · ${formatFullDate(p.nextDueDate)}',
+                                style: TextStyle(
+                                  color: colors.secondaryLabel,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
-                          CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            child: const Text('Оплатить'),
-                            onPressed: () => store.payRecurring(p.id),
-                          ),
-                        ],
-                      ),
+                        ),
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          child: const Text('Оплатить'),
+                          onPressed: () => store.payRecurring(p.id),
+                        ),
+                      ],
                     ),
-                  )),
+                  ),
+                ),
+              ),
             const SizedBox(height: 12),
             SectionLabel('Последние операции'),
             if (store.transactions.isEmpty)
-              const EmptyState(
+              EmptyState(
                 title: 'Нет операций',
                 message: 'Добавьте первую транзакцию',
+                actions: [
+                  PrimaryButton(
+                    label: 'Добавить операцию',
+                    onPressed: () => Navigator.of(context).push(
+                      CupertinoPageRoute(
+                        builder: (_) => const TransactionFormScreen(),
+                        fullscreenDialog: true,
+                      ),
+                    ),
+                  ),
+                ],
               )
             else
               ...store.transactions.take(8).map((t) {
@@ -175,8 +211,9 @@ class TodayScreen extends StatelessWidget {
                               Text(
                                 '${acc?.name ?? ''} · ${formatDay(t.date)}',
                                 style: TextStyle(
-                                    color: colors.secondaryLabel,
-                                    fontSize: 12),
+                                  color: colors.secondaryLabel,
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),

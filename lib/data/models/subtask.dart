@@ -30,18 +30,18 @@ class Subtask {
   }
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'task_id': taskId,
-        'title': title,
-        'done': done ? 1 : 0,
-        'sort_order': sortOrder,
-      };
+    'id': id,
+    'task_id': taskId,
+    'title': title,
+    'done': done ? 1 : 0,
+    'sort_order': sortOrder,
+  };
 
   factory Subtask.fromMap(Map<String, Object?> m) => Subtask(
-        id: m['id'] as String,
-        taskId: m['task_id'] as String,
-        title: m['title'] as String,
-        done: (m['done'] as int? ?? 0) == 1,
-        sortOrder: (m['sort_order'] as num?)?.toDouble() ?? 0,
-      );
+    id: m['id'] as String,
+    taskId: m['task_id'] as String,
+    title: m['title'] as String,
+    done: (m['done'] as int? ?? 0) == 1,
+    sortOrder: (m['sort_order'] as num?)?.toDouble() ?? 0,
+  );
 }

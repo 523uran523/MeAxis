@@ -507,10 +507,15 @@ Future<bool> showAppConfirm(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Продолжить',
+  String confirmLabel = '',
   String cancelLabel = 'Отмена',
   bool destructive = false,
 }) async {
+  final resolvedConfirmLabel = confirmLabel.isEmpty
+      ? (destructive
+            ? '\\u0423\\u0434\\u0430\\u043b\\u0438\\u0442\\u044c'
+            : '\\u041f\\u043e\\u0434\\u0442\\u0432\\u0435\\u0440\\u0434\\u0438\\u0442\\u044c')
+      : confirmLabel;
   final result = await showCupertinoDialog<bool>(
     context: context,
     builder: (dialogContext) => CupertinoAlertDialog(
@@ -525,7 +530,7 @@ Future<bool> showAppConfirm(
           isDestructiveAction: destructive,
           isDefaultAction: true,
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(confirmLabel),
+          child: Text(resolvedConfirmLabel),
         ),
       ],
     ),

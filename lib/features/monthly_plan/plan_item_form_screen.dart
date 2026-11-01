@@ -38,7 +38,8 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
     final i = widget.item;
     _titleController = TextEditingController(text: i?.title ?? '');
     _amountController = TextEditingController(
-        text: i == null ? '' : (i.plannedMinor / 100.0).toStringAsFixed(2));
+      text: i == null ? '' : (i.plannedMinor / 100.0).toStringAsFixed(2),
+    );
     _noteController = TextEditingController(text: i?.note ?? '');
     _kind = i?.kind ?? 'income';
     _categoryId = i?.categoryId;
@@ -56,9 +57,7 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
   Widget build(BuildContext context) {
     final store = context.watch<FinanceStore>();
     final colors = context.colors;
-    final cats = store.categories
-        .where((c) => !c.isArchived)
-        .toList();
+    final cats = store.categories.where((c) => !c.isArchived).toList();
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
@@ -70,10 +69,14 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
           child: const Text('Отмена'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Text('Сохранить'),
-          onPressed: () => _save(store),
+        trailing: Semantics(
+          label: 'Сохранить',
+          button: true,
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            child: const Text('Сохранить'),
+            onPressed: () => _save(store),
+          ),
         ),
       ),
       child: SafeArea(
@@ -94,20 +97,24 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                       onPressed: () => setState(() => _kind = k.$1),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: sel
                               ? context.colors.accent
                               : context.colors.cardElevated,
                           borderRadius: BorderRadius.circular(99),
                         ),
-                        child: Text(k.$2,
-                            style: TextStyle(
-                              color: sel
-                                  ? const Color(0xFFFFFFFF)
-                                  : context.colors.label,
-                              fontSize: 13,
-                            )),
+                        child: Text(
+                          k.$2,
+                          style: TextStyle(
+                            color: sel
+                                ? const Color(0xFFFFFFFF)
+                                : context.colors.label,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                     );
                   }).toList(),
@@ -116,9 +123,13 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                 AppCard(
                   child: CupertinoTextField(
                     controller: _titleController,
+                    autofocus: true,
+                    textInputAction: TextInputAction.done,
                     placeholder: 'Название',
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -126,11 +137,15 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                 AppCard(
                   child: CupertinoTextField(
                     controller: _amountController,
+                    textInputAction: TextInputAction.done,
                     placeholder: 'Плановая сумма',
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),
@@ -147,19 +162,24 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                         onPressed: () => setState(() => _categoryId = c.id),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: sel
                                 ? context.colors.accent
                                 : context.colors.cardElevated,
                             borderRadius: BorderRadius.circular(99),
                           ),
-                          child: Text(c.name,
-                              style: TextStyle(
-                                  color: sel
-                                      ? const Color(0xFFFFFFFF)
-                                      : context.colors.label,
-                                  fontSize: 13)),
+                          child: Text(
+                            c.name,
+                            style: TextStyle(
+                              color: sel
+                                  ? const Color(0xFFFFFFFF)
+                                  : context.colors.label,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       );
                     }).toList(),
@@ -169,9 +189,12 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                 AppCard(
                   child: CupertinoTextField(
                     controller: _noteController,
+                    textInputAction: TextInputAction.done,
                     placeholder: 'Заметка',
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                     decoration: const BoxDecoration(),
                   ),
                 ),

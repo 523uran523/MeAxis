@@ -39,27 +39,75 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     final tasks = q.isEmpty
         ? <Task>[]
         : focus.tasks
-            .where((t) =>
-                t.title.toLowerCase().contains(q) ||
-                t.description.toLowerCase().contains(q))
-            .take(30)
-            .toList();
+              .where((t) {
+                if (t.title.toLowerCase().contains(q)) return true;
+                if (t.description.toLowerCase().contains(q)) return true;
+                final project = focus.projectById(t.projectId);
+                if (project != null && project.name.toLowerCase().contains(q)) {
+                  return true;
+                }
+                final tagIds = focus.taskTagIdsForTask(t.id);
+                if (focus.tags.any(
+                  (tag) =>
+                      tagIds.contains(tag.id) &&
+                      tag.name.toLowerCase().contains(q),
+                )) {
+                  return true;
+                }
+                if (t.memberId != null) {
+                  final members = finance.members;
+                  if (members.any(
+                    (m) =>
+                        m.id == t.memberId && m.name.toLowerCase().contains(q),
+                  )) {
+                    return true;
+                  }
+                }
+                return false;
+              })
+              .take(30)
+              .toList();
 
     final transactions = q.isEmpty
         ? <FinanceTransaction>[]
         : finance.transactions
-            .where((t) => (t.note ?? '').toLowerCase().contains(q))
-            .take(30)
-            .toList();
+              .where((t) {
+                if ((t.note ?? '').toLowerCase().contains(q)) return true;
+                final category = t.categoryId == null
+                    ? null
+                    : finance.categoryById(t.categoryId!);
+                if (category != null &&
+                    category.name.toLowerCase().contains(q)) {
+                  return true;
+                }
+                final account = finance.accountById(t.accountId);
+                if (account != null && account.name.toLowerCase().contains(q)) {
+                  return true;
+                }
+                if (t.memberId != null) {
+                  if (finance.members.any(
+                    (m) =>
+                        m.id == t.memberId && m.name.toLowerCase().contains(q),
+                  )) {
+                    return true;
+                  }
+                }
+                if (t.type.name.toLowerCase().contains(q)) return true;
+                return false;
+              })
+              .take(30)
+              .toList();
 
     final goals = q.isEmpty
         ? <Goal>[]
         : finance.goals
-            .where((g) =>
-                g.title.toLowerCase().contains(q) ||
-                (g.note ?? '').toLowerCase().contains(q))
-            .take(20)
-            .toList();
+              .where(
+                (g) =>
+                    g.title.toLowerCase().contains(q) ||
+                    (g.note ?? '').toLowerCase().contains(q),
+              )
+              .take(20)
+              .toList();
 
     final total = tasks.length + transactions.length + goals.length;
 
@@ -88,27 +136,25 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                           'в одном месте.',
                     )
                   : total == 0
-                      ? _Hint(
-                          icon: CupertinoIcons.search,
-                          title: 'Ничего не найдено',
-                          subtitle: 'Попробуйте другой запрос.',
-                        )
-                      : ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                          children: [
-                            if (tasks.isNotEmpty) ...[
-                              _SectionHeader(
-                                title: 'Задачи',
-                                count: tasks.length,
-                              ),
-                              ...tasks.map(
-                                (t) => _ResultTile(
-                                  icon: CupertinoIcons.checkmark_square,
-                                  title: t.title,
-                                  subtitle: t.description.isEmpty
-                                      ? 'Задача'
-                                      : t.description,
-                                  onTap: () => Navigator.of(
+                  ? _Hint(
+                      icon: CupertinoIcons.search,
+                      title: 'Ничего не найдено',
+                      subtitle: 'Попробуйте другой запрос.',
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                      children: [
+                        if (tasks.isNotEmpty) ...[
+                          _SectionHeader(title: 'Задачи', count: tasks.length),
+                          ...tasks.map(
+                            (t) => _ResultTile(
+                              icon: CupertinoIcons.checkmark_square,
+                              title: t.title,
+                              subtitle: t.description.isEmpty
+                                  ? 'Задача'
+                                  : t.description,
+                              onTap: () =>
+                                  Navigator.of(
                                     context,
                                     rootNavigator: true,
                                   ).push(
@@ -117,61 +163,58 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                                           TaskDetailScreen(taskId: t.id),
                                     ),
                                   ),
-                                ),
-                              ),
-                            ],
-                            if (transactions.isNotEmpty) ...[
-                              _SectionHeader(
-                                title: 'Операции',
-                                count: transactions.length,
-                              ),
-                              ...transactions.map(
-                                (t) => _ResultTile(
-                                  icon: t.type == TransactionType.income
-                                      ? CupertinoIcons.arrow_down_left
-                                      : CupertinoIcons.arrow_up_right,
-                                  title: t.note?.isNotEmpty == true
-                                      ? t.note!
-                                      : (t.type == TransactionType.income
-                                          ? 'Доход'
-                                          : 'Расход'),
-                                  subtitle:
-                                      '${DateFormat('d MMM yyyy', 'ru_RU').format(t.date)} · '
-                                      '${formatMoney(t.amountMinor)}',
-                                  onTap: () => Navigator.of(
+                            ),
+                          ),
+                        ],
+                        if (transactions.isNotEmpty) ...[
+                          _SectionHeader(
+                            title: 'Операции',
+                            count: transactions.length,
+                          ),
+                          ...transactions.map(
+                            (t) => _ResultTile(
+                              icon: t.type == TransactionType.income
+                                  ? CupertinoIcons.arrow_down_left
+                                  : CupertinoIcons.arrow_up_right,
+                              title: t.note?.isNotEmpty == true
+                                  ? t.note!
+                                  : (t.type == TransactionType.income
+                                        ? 'Доход'
+                                        : 'Расход'),
+                              subtitle:
+                                  '${DateFormat('d MMM yyyy', 'ru_RU').format(t.date)} · '
+                                  '${formatMoney(t.amountMinor)}',
+                              onTap: () =>
+                                  Navigator.of(
                                     context,
                                     rootNavigator: true,
                                   ).push(
                                     CupertinoPageRoute(
-                                      builder: (_) => TransactionFormScreen(
-                                        transaction: t,
-                                      ),
+                                      builder: (_) =>
+                                          TransactionFormScreen(transaction: t),
                                     ),
                                   ),
-                                ),
-                              ),
-                            ],
-                            if (goals.isNotEmpty) ...[
-                              _SectionHeader(
-                                title: 'Цели',
-                                count: goals.length,
-                              ),
-                              ...goals.map(
-                                (g) => _ResultTile(
-                                  icon: CupertinoIcons.flag,
-                                  title: g.title,
-                                  subtitle: g.note?.isNotEmpty == true
-                                      ? g.note!
-                                      : 'Цель',
-                                  onTap: () => Navigator.of(
-                                    context,
-                                    rootNavigator: true,
-                                  ).pop(),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                            ),
+                          ),
+                        ],
+                        if (goals.isNotEmpty) ...[
+                          _SectionHeader(title: 'Цели', count: goals.length),
+                          ...goals.map(
+                            (g) => _ResultTile(
+                              icon: CupertinoIcons.flag,
+                              title: g.title,
+                              subtitle: g.note?.isNotEmpty == true
+                                  ? g.note!
+                                  : 'Цель',
+                              onTap: () => Navigator.of(
+                                context,
+                                rootNavigator: true,
+                              ).pop(),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
             ),
           ],
         ),

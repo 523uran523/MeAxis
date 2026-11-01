@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../state/finance_store.dart';
 import '../../../core/calculators/free_balance_calculator.dart';
 import '../../../core/utils/app_utils.dart';
@@ -97,23 +98,27 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
             Text(
               'Свободно до конца месяца',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white70,
-                    fontWeight: FontWeight.w500,
-                  ),
+                color: Colors.white70,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             const SizedBox(height: 12),
             Text(
               formatMoney(_freeBalance),
-              style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(context).textTheme.displayMedium
+                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             GestureDetector(
-              onTap: () => _showFreeBalanceDetails(context, context.read<FinanceStore>()),
+              onTap: () => _showFreeBalanceDetails(
+                context,
+                context.read<FinanceStore>(),
+              ),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
@@ -176,13 +181,23 @@ class FreeBalanceDetailsSheet extends StatelessWidget {
           const SizedBox(height: 16),
           _buildDetailRow('Баланс на счетах', formatMoney(totalBalance)),
           const SizedBox(height: 8),
-          _buildDetailRow('+ Доходы по плану', '+${formatMoney(planData.income)}'),
+          _buildDetailRow(
+            '+ Доходы по плану',
+            '+${formatMoney(planData.income)}',
+          ),
           const SizedBox(height: 8),
-          _buildDetailRow('- Обязательные расходы', '-${formatMoney(planData.mandatory)}'),
+          _buildDetailRow(
+            '- Обязательные расходы',
+            '-${formatMoney(planData.mandatory)}',
+          ),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 8),
-          _buildDetailRow('Свободно до конца месяца', formatMoney(freeBalance), isBold: true),
+          _buildDetailRow(
+            'Свободно до конца месяца',
+            formatMoney(freeBalance),
+            isBold: true,
+          ),
           const SizedBox(height: 8),
           Text(
             'Это сумма, которую можно потратить без влияния на обязательные платежи',
@@ -204,11 +219,16 @@ class FreeBalanceDetailsSheet extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+          ),
         ),
         Text(
           value,
-          style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal, fontSize: isBold ? 16 : 14),
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            fontSize: isBold ? 16 : 14,
+          ),
         ),
       ],
     );

@@ -1,12 +1,11 @@
-
 enum TransactionType { income, expense, transfer }
 
 extension TransactionTypeLabel on TransactionType {
   String get label => switch (this) {
-        TransactionType.income => 'Доход',
-        TransactionType.expense => 'Расход',
-        TransactionType.transfer => 'Перевод',
-      };
+    TransactionType.income => 'Доход',
+    TransactionType.expense => 'Расход',
+    TransactionType.transfer => 'Перевод',
+  };
 
   String get dbValue => name;
 
@@ -72,7 +71,9 @@ class FinanceTransaction {
     return FinanceTransaction(
       id: id,
       type: type == _unset ? this.type : type as TransactionType,
-      amountMinor: amountMinor == _unset ? this.amountMinor : amountMinor as int,
+      amountMinor: amountMinor == _unset
+          ? this.amountMinor
+          : amountMinor as int,
       accountId: accountId == _unset ? this.accountId : accountId as String,
       toAccountId: toAccountId == _unset
           ? this.toAccountId
@@ -80,9 +81,7 @@ class FinanceTransaction {
       categoryId: categoryId == _unset
           ? this.categoryId
           : categoryId as String?,
-      memberId: memberId == _unset
-          ? this.memberId
-          : memberId as String?,
+      memberId: memberId == _unset ? this.memberId : memberId as String?,
       date: date == _unset ? this.date : date as DateTime,
       note: note == _unset ? this.note : note as String?,
       tags: tags == _unset ? this.tags : tags as List<String>,
@@ -95,22 +94,23 @@ class FinanceTransaction {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'type': type.dbValue,
-        'amount_minor': amountMinor,
-        'account_id': accountId,
-        'to_account_id': toAccountId,
-        'category_id': categoryId,
-        'member_id': memberId,
-        'date': date.millisecondsSinceEpoch,
-        'note': note,
-        'tags': tags.isEmpty ? null : tags.join(','),
-        'receipt_path': receiptPath,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'updated_at': updatedAt.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'type': type.dbValue,
+    'amount_minor': amountMinor,
+    'account_id': accountId,
+    'to_account_id': toAccountId,
+    'category_id': categoryId,
+    'member_id': memberId,
+    'date': date.millisecondsSinceEpoch,
+    'note': note,
+    'tags': tags.isEmpty ? null : tags.join(','),
+    'receipt_path': receiptPath,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'updated_at': updatedAt.millisecondsSinceEpoch,
+  };
 
-  static FinanceTransaction fromMap(Map<String, dynamic> map) => FinanceTransaction(
+  static FinanceTransaction fromMap(Map<String, dynamic> map) =>
+      FinanceTransaction(
         id: map['id'] as String,
         type: TransactionTypeLabel.fromDb(map['type'] as String?),
         amountMinor: (map['amount_minor'] as num?)?.toInt() ?? 0,
@@ -121,16 +121,19 @@ class FinanceTransaction {
         date: DateTime.fromMillisecondsSinceEpoch((map['date'] as num).toInt()),
         note: map['note'] as String?,
         receiptPath: map['receipt_path'] as String?,
-        tags: (map['tags'] as String?)
+        tags:
+            (map['tags'] as String?)
                 ?.split(',')
                 .map((e) => e.trim())
                 .where((e) => e.isNotEmpty)
                 .toList() ??
             const [],
         createdAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['created_at'] as num).toInt()),
+          (map['created_at'] as num).toInt(),
+        ),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            (map['updated_at'] as num).toInt()),
+          (map['updated_at'] as num).toInt(),
+        ),
       );
 
   Map<String, dynamic> toJson() => toMap();

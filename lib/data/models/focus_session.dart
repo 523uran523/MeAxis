@@ -1,5 +1,3 @@
-
-
 class FocusSession {
   const FocusSession({
     required this.id,
@@ -46,8 +44,9 @@ class FocusSession {
       durationMinutes: durationMinutes == _unset
           ? this.durationMinutes
           : durationMinutes as int,
-      breakMinutes:
-          breakMinutes == _unset ? this.breakMinutes : breakMinutes as int,
+      breakMinutes: breakMinutes == _unset
+          ? this.breakMinutes
+          : breakMinutes as int,
       completed: completed == _unset ? this.completed : completed as bool,
       note: note == _unset ? this.note : note as String?,
       taskId: taskId == _unset ? this.taskId : taskId as String?,
@@ -89,10 +88,15 @@ class FocusSession {
   static const Object _unset = Object();
 }
 
-int _civilEpoch(DateTime value) =>
-    DateTime.utc(value.year, value.month, value.day, value.hour, value.minute,
-            value.second, value.millisecond)
-        .millisecondsSinceEpoch;
+int _civilEpoch(DateTime value) => DateTime.utc(
+  value.year,
+  value.month,
+  value.day,
+  value.hour,
+  value.minute,
+  value.second,
+  value.millisecond,
+).millisecondsSinceEpoch;
 
 DateTime _fromCivil(int value) =>
     DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);

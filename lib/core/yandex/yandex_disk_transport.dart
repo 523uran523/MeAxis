@@ -30,8 +30,7 @@ class YandexDiskTransport implements SyncTransport {
 
   @override
   String? get currentUserId =>
-      oauth.profile?.id ??
-      (oauth.tokens == null ? null : oauth.tokens!.accessToken.hashCode.toString());
+      oauth.profile?.id ?? (oauth.tokens?.accessToken.hashCode.toString());
 
   @override
   bool get isSignedIn => _isSignedIn();
@@ -109,8 +108,7 @@ class YandexDiskTransport implements SyncTransport {
         body: bytes,
       );
 
-      if (uploadResponse.statusCode < 200 ||
-          uploadResponse.statusCode >= 300) {
+      if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
         throw StateError(
           'Yandex upload failed: ${uploadResponse.statusCode} '
           '${uploadResponse.body}',
@@ -176,7 +174,8 @@ class YandexDiskTransport implements SyncTransport {
 
       final rawBytes = fileResponse.bodyBytes;
       final passphrase = passphraseProvider?.call();
-      final jsonBytes = passphrase != null &&
+      final jsonBytes =
+          passphrase != null &&
               passphrase.trim().isNotEmpty &&
               YandexCrypto.isEncrypted(rawBytes)
           ? YandexCrypto.decrypt(rawBytes, passphrase.trim())

@@ -7,19 +7,18 @@ import '../../../core/exact_alarm_service.dart';
 import '../../../core/task_reminder_service.dart';
 import '../../../state/focus_store.dart';
 
-
 class ReminderDiagnosticsScreen extends StatefulWidget {
   const ReminderDiagnosticsScreen({super.key});
 
   @override
-  State<ReminderDiagnosticsScreen> createState() => _ReminderDiagnosticsScreenState();
+  State<ReminderDiagnosticsScreen> createState() =>
+      _ReminderDiagnosticsScreenState();
 }
 
 class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
   bool _notificationsEnabled = false;
   bool _exactAlarms = true;
   int _missed = 0;
-
 
   @override
   void initState() {
@@ -44,7 +43,9 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Проверить напоминания')),
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('Проверить напоминания'),
+      ),
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -53,18 +54,28 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Статус', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(
+                    'Статус',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 8),
                   _statusRow('Уведомления разрешены', _notificationsEnabled),
                   _statusRow('Точные будильники', _exactAlarms),
-                  _statusRow('Возможно пропущено', _missed == 0, info: '$_missed'),
+                  _statusRow(
+                    'Возможно пропущено',
+                    _missed == 0,
+                    info: '$_missed',
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 12),
             if (!_notificationsEnabled)
               AppCard(
-                child: Text('Разрешите уведомления в системных настройках, иначе напоминания не будут показаны.', style: TextStyle(color: colors.secondaryLabel)),
+                child: Text(
+                  'Разрешите уведомления в системных настройках, иначе напоминания не будут показаны.',
+                  style: TextStyle(color: colors.secondaryLabel),
+                ),
               ),
             if (!_exactAlarms) ...[
               const SizedBox(height: 12),
@@ -84,7 +95,11 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
               onPressed: () async {
                 await TaskReminderService.scheduleTestReminder();
                 if (context.mounted) {
-                  await showAppAlert(context, title: 'Готово', message: 'Проверьте уведомление через 1 минуту.');
+                  await showAppAlert(
+                    context,
+                    title: 'Готово',
+                    message: 'Проверьте уведомление через 1 минуту.',
+                  );
                 }
               },
             ),
@@ -97,7 +112,10 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
             if (_missed > 0) ...[
               const SizedBox(height: 12),
               AppCard(
-                child: Text('Найдено $_missed просроченных или неподтверждённых напоминаний. Проверьте карточки задач и при необходимости перенесите их.', style: TextStyle(color: colors.secondaryLabel)),
+                child: Text(
+                  'Найдено $_missed просроченных или неподтверждённых напоминаний. Проверьте карточки задач и при необходимости перенесите их.',
+                  style: TextStyle(color: colors.secondaryLabel),
+                ),
               ),
             ],
           ],
@@ -112,10 +130,17 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Icon(ok ? CupertinoIcons.check_mark_circled_solid : CupertinoIcons.xmark_circle_fill, color: ok ? colors.green : colors.red, size: 18),
+          Icon(
+            ok
+                ? CupertinoIcons.check_mark_circled_solid
+                : CupertinoIcons.xmark_circle_fill,
+            color: ok ? colors.green : colors.red,
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Expanded(child: Text(title)),
-          if (info != null) Text(info, style: TextStyle(color: colors.secondaryLabel)),
+          if (info != null)
+            Text(info, style: TextStyle(color: colors.secondaryLabel)),
         ],
       ),
     );

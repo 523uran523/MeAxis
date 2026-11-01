@@ -105,10 +105,14 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                   if (mounted) Navigator.of(context).pop();
                 },
               ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Text('Сохранить'),
-              onPressed: () => _save(context),
+            Semantics(
+              label: 'Сохранить',
+              button: true,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                child: const Text('Сохранить'),
+                onPressed: () => _save(context),
+              ),
             ),
           ],
         ),
@@ -121,6 +125,8 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
               child: CupertinoTextField(
                 controller: _nameController,
                 placeholder: 'Название',
+                textInputAction: TextInputAction.done,
+                autofocus: true,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 14,
@@ -207,6 +213,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
   }
 
   Future<void> _save(BuildContext context) async {
+    FocusScope.of(context).unfocus();
     final store = context.read<FinanceStore>();
     final name = _nameController.text.trim();
     if (name.isEmpty) {
