@@ -112,6 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final store = context.watch<FinanceStore>();
     final license = context.watch<LicenseService>();
     final colors = context.colors;
+    final sync = context.read<SyncService>();
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
@@ -134,36 +135,89 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                    child: Semantics(
-                      label: 'Группа настроек',
-                      button: true,
-                      child: CupertinoButton(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        color: context.colors.card,
-                        borderRadius: BorderRadius.circular(12),
-                        onPressed: () => _pickGeneralGroup(),
-                        child: Row(
-                          children: [
-                            Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final g in const [
+                          'data',
+                          'appearance',
+                          'sync',
+                          'general',
+                          'about',
+                          'focus',
+                        ])
+                          Semantics(
+                            label: '${_generalGroupLabel(g)} category',
+                            button: true,
+                            child: CupertinoButton(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              minimumSize: Size.zero,
+                              color: _generalGroup == g
+                                  ? _groupColor(g)
+                                  : context.colors.card,
+                              borderRadius: BorderRadius.circular(999),
+                              onPressed: () {
+                                _loadAutoBackupStatus();
+                                setState(() => _generalGroup = g);
+                              },
                               child: Text(
-                                _generalGroupLabel(_generalGroup),
+                                _generalGroupLabel(g),
                                 style: TextStyle(
-                                  color: context.colors.label,
+                                  color: _generalGroup == g
+                                      ? const Color(0xFFFFFFFF)
+                                      : context.colors.label,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
-                            Icon(
-                              CupertinoIcons.chevron_down,
-                              size: 16,
-                              color: context.colors.secondaryLabel,
-                            ),
-                          ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _StatusBadge(
+                          icon: sync.status == SyncStatus.unauthenticated
+                              ? CupertinoIcons.cloud
+                              : CupertinoIcons.checkmark_alt,
+                          label: _syncLabel(sync.status),
+                          color: sync.status == SyncStatus.error
+                              ? colors.red
+                              : colors.accent,
                         ),
-                      ),
+                        _StatusBadge(
+                          icon: CupertinoIcons.doc_on_doc,
+                          label: _autoBackupCount == 0
+                              ? 'Backup: 0'
+                              : 'Backup: $_autoBackupCount',
+                          color: _autoBackupCount == 0
+                              ? colors.secondaryLabel
+                              : colors.accent,
+                        ),
+                        _StatusBadge(
+                          icon: license.isPremium
+                              ? CupertinoIcons.checkmark_seal_fill
+                              : CupertinoIcons.checkmark_seal,
+                          label: license.isPremium ? 'Premium' : 'Demo',
+                          color: license.isPremium
+                              ? colors.green
+                              : colors.orange,
+                        ),
+                        _StatusBadge(
+                          icon: CupertinoIcons.person_2,
+                          label: 'Members ${store.members.length}',
+                          color: colors.accent,
+                        ),
+                      ],
                     ),
                   ),
                   if (_generalGroup == 'focus')
@@ -334,93 +388,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             }
                           },
                         ),
-                        CupertinoListTile(
-                          title: const Text('Слить данные из файла (merge)'),
-                          onTap: () async {
-                            try {
-                              final data = await BackupService.pickJson();
-                              if (data == null) return;
-                              if (!context.mounted) return;
-                              final safetyData = await store.backupData();
-                              FinanceStore.validateFinanceBackup(safetyData);
-                              final safetyPath =
-                                  await BackupService.saveEmergencyJson(
-                                    safetyData,
-                                  ) ??
-                                  await BackupService.saveAutoJson(safetyData);
-                              if (safetyPath == null) {
-                                throw const FormatException(
-                                  'Не удалось создать аварийную копию',
-                                );
-                              }
-                              await BackupService.validateEmergencyBackup(
-                                safetyPath,
-                              );
+                        if (!_isChildRestricted(context))
+                          CupertinoListTile(
+                            title: const Text('Слить данные из файла (merge)'),
+                            onTap: () async {
                               try {
-                                FinanceStore.validateFinanceBackup(data);
-                                await store.mergeFromBackup(data);
-                              } catch (e) {
-                                try {
-                                  final previous =
-                                      await BackupService.readJsonFile(
-                                        safetyPath,
-                                      );
-                                  await store.restoreFromBackup(previous);
-                                } catch (_) {
-                                  await store.load();
-                                }
-                                if (context.mounted) {
-                                  await showAppAlert(
-                                    context,
-                                    title: 'Ошибка',
-                                    message:
-                                        'Слияние отменено, данные сохранены. Копия безопасности: ${safetyPath ?? 'не создана'}. $e',
-                                  );
-                                }
-                                return;
-                              }
-                              await context
-                                  .read<SettingsController>()
-                                  .markImportNow();
-                              if (mounted) {
-                                setState(() {
-                                  _lastImportAt = context
-                                      .read<SettingsController>()
-                                      .lastImportAt;
-                                });
-                              }
-                              if (context.mounted) {
-                                await showAppAlert(
-                                  context,
-                                  title: 'Готово',
-                                  message: 'Данные объединены',
-                                );
-                              }
-                            } catch (e) {
-                              if (context.mounted) {
-                                await showAppAlert(
-                                  context,
-                                  title: 'Ошибка',
-                                  message: e.toString(),
-                                );
-                              }
-                            }
-                          },
-                        ),
-                        CupertinoListTile(
-                          title: const Text('Восстановить из JSON'),
-                          onTap: () async {
-                            try {
-                              final data = await BackupService.pickJson();
-                              if (data == null) return;
-                              if (!context.mounted) return;
-                              final ok = await showAppConfirm(
-                                context,
-                                title: 'Восстановить?',
-                                message: 'Текущие данные будут заменены резервной копией.',
-                                destructive: true,
-                              );
-                              if (ok) {
+                                final data = await BackupService.pickJson();
+                                if (data == null) return;
+                                if (!context.mounted) return;
                                 final safetyData = await store.backupData();
                                 FinanceStore.validateFinanceBackup(safetyData);
                                 final safetyPath =
@@ -440,7 +415,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 );
                                 try {
                                   FinanceStore.validateFinanceBackup(data);
-                                  await store.restoreFromBackup(data);
+                                  await store.mergeFromBackup(data);
                                 } catch (e) {
                                   try {
                                     final previous =
@@ -454,9 +429,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   if (context.mounted) {
                                     await showAppAlert(
                                       context,
-                                      title: 'Ошибка восстановления',
+                                      title: 'Ошибка',
                                       message:
-                                          'Данные сохранены. Копия безопасности: ${safetyPath ?? 'не создана'}. $e',
+                                          'Слияние отменено, данные сохранены. Копия безопасности: ${safetyPath ?? 'не создана'}. $e',
                                     );
                                   }
                                   return;
@@ -475,26 +450,112 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   await showAppAlert(
                                     context,
                                     title: 'Готово',
-                                    message: 'Данные восстановлены',
+                                    message: 'Данные объединены',
+                                  );
+                                }
+                              } catch (e) {
+                                if (context.mounted) {
+                                  await showAppAlert(
+                                    context,
+                                    title: 'Ошибка',
+                                    message: e.toString(),
                                   );
                                 }
                               }
-                            } catch (e) {
-                              if (context.mounted) {
-                                await showAppAlert(
+                            },
+                          ),
+                        if (!_isChildRestricted(context))
+                          CupertinoListTile(
+                            title: const Text('Восстановить из JSON'),
+                            onTap: () async {
+                              try {
+                                final data = await BackupService.pickJson();
+                                if (data == null) return;
+                                if (!context.mounted) return;
+                                final ok = await showAppConfirm(
                                   context,
-                                  title: 'Ошибка',
-                                  message: e.toString(),
+                                  title: 'Восстановить?',
+                                  message: 'Текущие данные будут заменены резервной копией.',
+                                  destructive: true,
                                 );
+                                if (ok) {
+                                  final safetyData = await store.backupData();
+                                  FinanceStore.validateFinanceBackup(
+                                    safetyData,
+                                  );
+                                  final safetyPath =
+                                      await BackupService.saveEmergencyJson(
+                                        safetyData,
+                                      ) ??
+                                      await BackupService.saveAutoJson(
+                                        safetyData,
+                                      );
+                                  if (safetyPath == null) {
+                                    throw const FormatException(
+                                      'Не удалось создать аварийную копию',
+                                    );
+                                  }
+                                  await BackupService.validateEmergencyBackup(
+                                    safetyPath,
+                                  );
+                                  try {
+                                    FinanceStore.validateFinanceBackup(data);
+                                    await store.restoreFromBackup(data);
+                                  } catch (e) {
+                                    try {
+                                      final previous =
+                                          await BackupService.readJsonFile(
+                                            safetyPath,
+                                          );
+                                      await store.restoreFromBackup(previous);
+                                    } catch (_) {
+                                      await store.load();
+                                    }
+                                    if (context.mounted) {
+                                      await showAppAlert(
+                                        context,
+                                        title: 'Ошибка восстановления',
+                                        message:
+                                            'Данные сохранены. Копия безопасности: ${safetyPath ?? 'не создана'}. $e',
+                                      );
+                                    }
+                                    return;
+                                  }
+                                  await context
+                                      .read<SettingsController>()
+                                      .markImportNow();
+                                  if (mounted) {
+                                    setState(() {
+                                      _lastImportAt = context
+                                          .read<SettingsController>()
+                                          .lastImportAt;
+                                    });
+                                  }
+                                  if (context.mounted) {
+                                    await showAppAlert(
+                                      context,
+                                      title: 'Готово',
+                                      message: 'Данные восстановлены',
+                                    );
+                                  }
+                                }
+                              } catch (e) {
+                                if (context.mounted) {
+                                  await showAppAlert(
+                                    context,
+                                    title: 'Ошибка',
+                                    message: e.toString(),
+                                  );
+                                }
                               }
-                            }
-                          },
-                        ),
-                        CupertinoListTile(
-                          title: const Text('Импорт операций (CSV)'),
-                          onTap: () =>
-                              importTransactionsFromCsv(context, store),
-                        ),
+                            },
+                          ),
+                        if (!_isChildRestricted(context))
+                          CupertinoListTile(
+                            title: const Text('Импорт операций (CSV)'),
+                            onTap: () =>
+                                importTransactionsFromCsv(context, store),
+                          ),
                         CupertinoListTile(
                           title: const Text('Пересчитать балансы по операциям'),
                           onTap: () async {
@@ -508,30 +569,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             }
                           },
                         ),
-                        CupertinoListTile(
-                          title: const Text(
-                            'Очистить транзакции (оставить счета/категории)',
-                          ),
-                          onTap: () async {
-                            final ok = await showAppConfirm(
-                              context,
-                              title: 'Очистить транзакции?',
-                              message: 'Все операции будут удалены. Счета и категории останутся.',
-                              destructive: true,
-                              confirmLabel: 'Очистить',
-                            );
-                            if (!ok || !context.mounted) return;
-                            await store.clearTransactions();
-                            if (context.mounted) {
-                              setState(() => _syncTick++);
-                              await showAppAlert(
+                        if (!_isChildRestricted(context))
+                          CupertinoListTile(
+                            title: const Text(
+                              'Очистить транзакции (оставить счета/категории)',
+                            ),
+                            onTap: () async {
+                              final ok = await showAppConfirm(
                                 context,
-                                title: 'Готово',
-                                message: 'Транзакции очищены',
+                                title: 'Очистить транзакции?',
+                                message: 'Все операции будут удалены. Счета и категории останутся.',
+                                destructive: true,
+                                confirmLabel: 'Очистить',
                               );
-                            }
-                          },
-                        ),
+                              if (!ok || !context.mounted) return;
+                              await store.clearTransactions();
+                              if (context.mounted) {
+                                setState(() => _syncTick++);
+                                await showAppAlert(
+                                  context,
+                                  title: 'Готово',
+                                  message: 'Транзакции очищены',
+                                );
+                              }
+                            },
+                          ),
                         if (store.canUndoTransactionDelete)
                           CupertinoListTile(
                             title: const Text('Отменить удаление транзакции'),
@@ -955,6 +1017,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       LicenseScreen(service: license),
                                 ),
                               ),
+                        ),
+                        CupertinoListTile(
+                          title: const Text('Сервер обновлений'),
+                          subtitle: Text(UpdateService.instance.updateServerLabel),
+                          trailing: const CupertinoListTileChevron(),
+                          onTap: () async {
+                            final picked = await showCupertinoModalPopup<String?>(
+                              context: context,
+                              builder: (mc) => CupertinoActionSheet(
+                                title: const Text('Сервер обновлений'),
+                                actions: [
+                                  CupertinoActionSheetAction(
+                                    onPressed: () => Navigator.of(mc).pop(UpdateService.primaryServerId),
+                                    child: const Text('VPS PRIMARY'),
+                                  ),
+                                  CupertinoActionSheetAction(
+                                    onPressed: () => Navigator.of(mc).pop(UpdateService.secondaryServerId),
+                                    child: const Text('TEST TECNO'),
+                                  ),
+                                ],
+                                cancelButton: CupertinoActionSheetAction(
+                                  onPressed: () => Navigator.of(mc).pop(),
+                                  isDestructiveAction: true,
+                                  child: const Text('Отмена'),
+                                ),
+                              ),
+                            );
+                            if (picked != null) await UpdateService.instance.setUpdateServer(picked);
+                          },
                         ),
                         AnimatedBuilder(
                           animation: UpdateService.instance,
@@ -1547,6 +1638,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
     };
   }
 
+  Color _groupColor(String value) {
+    switch (value) {
+      case 'data':
+        return const Color(0xFF007AFF);
+      case 'appearance':
+        return const Color(0xFF8E44AD);
+      case 'sync':
+        return const Color(0xFF2ECC71);
+      case 'general':
+        return const Color(0xFF7F8C8D);
+      case 'about':
+        return const Color(0xFF9B59B6);
+      case 'focus':
+        return const Color(0xFFFF9500);
+      default:
+        return const Color(0xFF95A5A6);
+    }
+  }
+
+  String _syncLabel(SyncStatus status) {
+    switch (status) {
+      case SyncStatus.idle:
+        return 'Idle';
+      case SyncStatus.syncing:
+        return 'Syncing';
+      case SyncStatus.success:
+        return 'Connected';
+      case SyncStatus.offline:
+        return 'Offline';
+      case SyncStatus.error:
+        return 'Error';
+      case SyncStatus.unauthenticated:
+        return 'Local';
+    }
+  }
+
   Future<void> _pickGeneralGroup() async {
     final result = await showCupertinoModalPopup<String>(
       context: context,
@@ -1760,5 +1887,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+bool _isChildRestricted(BuildContext context) {
+  try {
+    return !context.read<FinanceStore>().hasActiveAdult;
+  } catch (_) {
+    return false;
   }
 }

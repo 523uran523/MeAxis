@@ -1604,13 +1604,15 @@ class _TasksScreenState extends State<TasksScreen> {
                                 child: GestureDetector(
                                   onTap: () => Navigator.of(context).push(
                                     CupertinoPageRoute(
-                                      builder: (_) => TaskDetailScreen(taskId: t.id),
+                                      builder: (_) =>
+                                          TaskDetailScreen(taskId: t.id),
                                     ),
                                   ),
                                   child: GestureDetector(
                                     onTap: () => Navigator.of(context).push(
                                       CupertinoPageRoute(
-                                        builder: (_) => TaskDetailScreen(taskId: t.id),
+                                        builder: (_) =>
+                                            TaskDetailScreen(taskId: t.id),
                                       ),
                                     ),
                                     child: LongPressDraggable<Task>(

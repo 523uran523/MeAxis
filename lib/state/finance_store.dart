@@ -102,6 +102,20 @@ class FinanceStore extends ChangeNotifier {
   List<Account> get activeAccounts =>
       accounts.where((a) => !a.isArchived).toList();
 
+  List<Member> get activeMembers =>
+      members.where((m) => m.deletedAt == null).toList();
+
+  bool get hasActiveAdult =>
+      members.any((m) => m.deletedAt == null && !m.isChild);
+
+  bool get hasActiveChild =>
+      members.any((m) => m.deletedAt == null && m.isChild);
+
+  bool get isChildRestrictedContext =>
+      activeMembers.isNotEmpty && !hasActiveAdult;
+
+  bool hasActiveAdultMember() => hasActiveAdult;
+
   List<RecurringPayment> get dueRecurringPayments => recurringPayments
       .where(
         (p) =>
@@ -1479,14 +1493,20 @@ class FinanceStore extends ChangeNotifier {
   }
 
   // Convenience aliases with common names.
-  List<FinanceTransaction> transactionTemplates({TransactionType? type, int limit = 4}) =>
-      recentTransactionTemplates(type: type, limit: limit);
+  List<FinanceTransaction> transactionTemplates({
+    TransactionType? type,
+    int limit = 4,
+  }) => recentTransactionTemplates(type: type, limit: limit);
 
-  List<FinanceTransaction> templateTransactions({TransactionType? type, int limit = 4}) =>
-      recentTransactionTemplates(type: type, limit: limit);
+  List<FinanceTransaction> templateTransactions({
+    TransactionType? type,
+    int limit = 4,
+  }) => recentTransactionTemplates(type: type, limit: limit);
 
-  List<FinanceTransaction> transactionTemplatesFor(TransactionType type, {int limit = 4}) =>
-      recentTransactionTemplates(type: type, limit: limit);
+  List<FinanceTransaction> transactionTemplatesFor(
+    TransactionType type, {
+    int limit = 4,
+  }) => recentTransactionTemplates(type: type, limit: limit);
 
   List<FinanceTransaction> get recentTemplates => recentTransactionTemplates();
   List<FinanceTransaction> get quickTemplates => recentTransactionTemplates();

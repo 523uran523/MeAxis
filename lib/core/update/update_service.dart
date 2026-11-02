@@ -60,8 +60,13 @@ class UpdateService extends ChangeNotifier {
 
   static final UpdateService instance = UpdateService._();
 
-  static const _baseUrl =
+  static const primaryServerId = 'primary';
+  static const secondaryServerId = 'secondary';
+  static const _primaryMetadataUrl =
       'https://kzvk.212-19-134-251.sslip.io:8443/api/updates/check';
+  static const _secondaryMetadataUrl = 'http://127.0.0.1:8080/update.json';
+  static const _selectedServerPref = 'update.selected_server';
+  String _selectedServerId = primaryServerId;
   static const _cacheBodyKey = 'update_check_cache_body';
   static const _cacheTimeKey = 'update_check_cache_time';
   static const _cacheTtl = Duration(minutes: 15);
@@ -84,6 +89,27 @@ class UpdateService extends ChangeNotifier {
   int? get currentVersionCode => _currentVersionCode;
   DateTime? get lastCheckedAt => _lastCheckedAt;
 
+  String get selectedUpdateServerId => _selectedServerId;
+  String get updateServerLabel =>
+      _selectedServerId == secondaryServerId ? 'TEST (TECNO)' : 'PRIMARY (VPS)';
+
+  Future<void> setUpdateServer(String serverId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_selectedServerPref, serverId);
+    _selectedServerId = serverId;
+    for (final key in const [
+      'update_check_cache_body',
+      'update_check_cache_time',
+    ]) {
+      await prefs.remove(key);
+    }
+    _status = UpdateStatus.idle;
+    _info = null;
+    _error = null;
+    _lastCheckedAt = null;
+    notifyListeners();
+  }
+
   bool get hasUpdate =>
       _info != null && (_info!.updateAvailable || _info!.forceUpdate);
   bool get isForceUpdate =>
@@ -98,6 +124,9 @@ class UpdateService extends ChangeNotifier {
     } catch (_) {
       _currentVersionCode = 0;
     }
+    final prefs = await SharedPreferences.getInstance();
+    _selectedServerId =
+        prefs.getString(_selectedServerPref) ?? primaryServerId;
   }
 
   Future<void> check({bool force = false}) async {
@@ -134,10 +163,17 @@ class UpdateService extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final uri = Uri.parse(
-        '$_baseUrl?app_id=${Uri.encodeComponent(await _appId())}'
-        '&version_code=${_currentVersionCode ?? 0}',
-      );
+      final prefsForServer = await SharedPreferences.getInstance();
+      final server =
+          prefsForServer.getString(_selectedServerPref) ??
+              _selectedServerId;
+      _selectedServerId = server;
+      final uri = server == secondaryServerId
+          ? Uri.parse(_secondaryMetadataUrl)
+          : Uri.parse(
+              '$_primaryMetadataUrl?app_id=${Uri.encodeComponent(await _appId())}'
+              '&version_code=${_currentVersionCode ?? 0}',
+            );
       final response = await http.get(uri).timeout(const Duration(seconds: 5));
       if (response.statusCode != 200) {
         throw HttpException('HTTP ${response.statusCode}');

@@ -18,6 +18,7 @@ class Member {
   final DateTime? deletedAt;
 
   bool get isChild => role == 'child';
+  bool get isAdult => role == 'adult';
 
   Member copyWith({
     Object? name = const Object(),

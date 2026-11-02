@@ -346,25 +346,26 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      child: Icon(
-                        CupertinoIcons.trash,
-                        size: 16,
-                        color: colors.secondaryLabel,
+                    if (!store.isChildRestrictedContext)
+                      CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        child: Icon(
+                          CupertinoIcons.trash,
+                          size: 16,
+                          color: colors.secondaryLabel,
+                        ),
+                        onPressed: () async {
+                          final ok = await showAppConfirm(
+                            context,
+                            title: 'Удалить строку плана?',
+                            message: 'Строка плана будет удалена.',
+                            destructive: true,
+                            confirmLabel: 'Удалить',
+                          );
+                          if (!ok) return;
+                          await store.deletePlanItem(i.id);
+                        },
                       ),
-                      onPressed: () async {
-                        final ok = await showAppConfirm(
-                          context,
-                          title: 'Удалить строку плана?',
-                          message: 'Строка плана будет удалена.',
-                          destructive: true,
-                          confirmLabel: 'Удалить',
-                        );
-                        if (!ok) return;
-                        await store.deletePlanItem(i.id);
-                      },
-                    ),
                   ],
                 ),
               ),

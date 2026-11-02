@@ -299,8 +299,7 @@ class _RecurringTileState extends State<_RecurringTile> {
   RecurringPayment get p => widget.payment;
   FinanceStore get store => widget.store;
 
-  String? _statusLabel() {
-    if (!p.isActive) return 'Пауза';
+  int _daysUntilDue() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final due = DateTime(
@@ -308,22 +307,21 @@ class _RecurringTileState extends State<_RecurringTile> {
       p.nextDueDate.month,
       p.nextDueDate.day,
     );
-    final days = due.difference(today).inDays;
+    return due.difference(today).inDays;
+  }
+
+  String? _statusLabel() {
+    if (!p.isActive) return 'Пауза';
+    final days = _daysUntilDue();
     if (days < 0) return 'Просрочено';
-    if (days <= 7) return 'Скоро';
-    return 'Оплачено устарело';
+    if (days == 0) return 'Сегодня';
+    if (days <= 7) return 'На этой неделе';
+    return 'Позже';
   }
 
   Color _statusColor() {
     if (!p.isActive) return context.colors.tertiaryLabel;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final due = DateTime(
-      p.nextDueDate.year,
-      p.nextDueDate.month,
-      p.nextDueDate.day,
-    );
-    final days = due.difference(today).inDays;
+    final days = _daysUntilDue();
     if (days < 0) return context.colors.red;
     if (days <= 7) return context.colors.orange;
     return context.colors.accent;

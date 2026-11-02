@@ -1275,6 +1275,13 @@ String _paymentDueLabel(DashboardPaymentItem payment) {
   return 'через $days дн.';
 }
 
+Color _paymentStatusColor(DashboardPaymentItem payment, AppColors colors) {
+  final days = payment.daysUntilDue;
+  if (payment.isOverdue || days < 0) return colors.red;
+  if (days <= 7) return colors.orange;
+  return colors.accent;
+}
+
 class _PaymentsCard extends StatelessWidget {
   const _PaymentsCard({required this.payments, required this.onPay});
 
@@ -1294,11 +1301,11 @@ class _PaymentsCard extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    payment.isOverdue
+                    (payment.isOverdue || payment.daysUntilDue < 0)
                         ? CupertinoIcons.exclamationmark_circle
                         : CupertinoIcons.calendar,
                     size: 19,
-                    color: payment.isOverdue ? colors.red : colors.accent,
+                    color: _paymentStatusColor(payment, colors),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -1317,9 +1324,7 @@ class _PaymentsCard extends StatelessWidget {
                           '${_paymentDueLabel(payment)}',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: payment.isOverdue
-                                ? colors.red
-                                : colors.secondaryLabel,
+                            color: _paymentStatusColor(payment, colors),
                           ),
                         ),
                       ],
