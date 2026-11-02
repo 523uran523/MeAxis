@@ -1045,6 +1045,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             );
                             if (picked != null) await UpdateService.instance.setUpdateServer(picked);
+                            if (mounted) setState(() {});
                           },
                         ),
                         AnimatedBuilder(
