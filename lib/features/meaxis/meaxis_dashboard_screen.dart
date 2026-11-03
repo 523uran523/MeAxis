@@ -7,6 +7,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/dashboard/dashboard_aggregator.dart';
 import '../../core/smart_reminder_service.dart';
+import '../../core/task_phrase_parser.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/financial_task.dart';
 import '../../data/models/task.dart';
@@ -256,9 +257,16 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
     if (!mounted) return;
     final focus = context.read<FocusStore>();
     final now = DateTime.now();
+    final parsed = const TaskPhraseParser().parse(value);
     await focus.createTask(
-      title: value,
-      deadlineAt: DateTime(now.year, now.month, now.day, 23, 59),
+      title: parsed.title,
+      priority: parsed.priority,
+      deadlineAt:
+          parsed.deadlineAt ??
+          DateTime(now.year, now.month, now.day, 23, 59),
+      durationMinutes: parsed.durationMinutes,
+      repeat: parsed.repeat,
+      tagNames: parsed.tags,
     );
     await _load();
   }

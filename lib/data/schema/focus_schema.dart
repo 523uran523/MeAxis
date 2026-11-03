@@ -110,6 +110,9 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
     CREATE TABLE IF NOT EXISTS foc_task_tags (
       task_id TEXT NOT NULL REFERENCES foc_tasks(id) ON DELETE CASCADE,
       tag_id TEXT NOT NULL REFERENCES foc_tags(id) ON DELETE CASCADE,
+      updated_at INTEGER,
+      deleted_at INTEGER,
+      device_id TEXT,
       PRIMARY KEY (task_id, tag_id)
     )
   ''');
@@ -163,7 +166,10 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
   await db.execute('''
     CREATE TABLE IF NOT EXISTS foc_focus_goals (
       period TEXT PRIMARY KEY,
-      target_minutes INTEGER NOT NULL DEFAULT 0
+      target_minutes INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER,
+      deleted_at INTEGER,
+      device_id TEXT
     )
   ''');
 
@@ -204,6 +210,9 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
       habit_id TEXT NOT NULL,
       day INTEGER NOT NULL,
       value INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER,
+      deleted_at INTEGER,
+      device_id TEXT,
       PRIMARY KEY (habit_id, day)
     )
   ''');
@@ -243,6 +252,68 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
   }
 }
 
+/// Adds sync columns to Focus tables that historically had none.
+///
+/// Composite-key tables (`foc_task_tags`, `foc_habit_checkins`) and the goals
+/// table need `updated_at`/`device_id` so row-level sync can order versions.
+Future<void> ensureFocusSyncColumns(DatabaseExecutor db) async {
+  const columns = <String, List<List<String>>>{
+    'foc_task_tags': [
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_habit_checkins': [
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_focus_goals': [
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_projects': [
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_subtasks': [
+      ['created_at', 'INTEGER'],
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_tags': [
+      ['created_at', 'INTEGER'],
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_task_reminders': [
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_sessions': [
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+    'foc_habits': [
+      ['updated_at', 'INTEGER'],
+      ['deleted_at', 'INTEGER'],
+      ['device_id', 'TEXT'],
+    ],
+  };
+
+  for (final entry in columns.entries) {
+    for (final column in entry.value) {
+      await addColumnIfMissing(db, entry.key, column[0], column[1]);
+    }
+  }
+}
+
 /// Renames Focus tables that live in the unified database into `foc_`.
 ///
 /// Safe to call repeatedly and safe on databases that never had Focus tables.
@@ -265,6 +336,7 @@ Future<void> migrateFocusLegacyToV7(DatabaseExecutor db) async {
   }
 
   await createFocusSchema(db);
+  await ensureFocusSyncColumns(db);
 }
 
 /// Imports every known Focus table from a legacy `focus.db` connection.

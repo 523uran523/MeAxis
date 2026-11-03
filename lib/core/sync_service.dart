@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'sync_transport.dart';
+
 /// High-level sync lifecycle states exposed to the UI.
 enum SyncStatus { idle, syncing, success, error, offline, unauthenticated }
 
@@ -53,6 +55,12 @@ abstract interface class SyncService {
 
   bool get isSignedIn;
 
+  /// Space/family management, when the current backend supports accounts.
+  SyncSpaceTransport? get spaces;
+
+  /// Server reachability check, when the backend has a server to ping.
+  SyncServerProbe? get probe;
+
   SyncStatus get status;
 
   Stream<SyncStatus> get statusStream;
@@ -69,6 +77,12 @@ abstract interface class SyncService {
   Future<void> signUp({required String email, required String password});
 
   Future<void> signOut();
+
+  /// Re-reads the account state from the transport and publishes it.
+  ///
+  /// Needed when the account was changed outside of [signIn]/[signOut],
+  /// for example by the settings screen.
+  Future<void> refreshStatus();
 
   /// Push local changes and pull remote changes using last-write-wins per
   /// row plus soft deletes.
@@ -94,6 +108,12 @@ class NoopSyncService implements SyncService {
 
   @override
   bool get isSignedIn => false;
+
+  @override
+  SyncSpaceTransport? get spaces => null;
+
+  @override
+  SyncServerProbe? get probe => null;
 
   @override
   SyncStatus get status => _status;
@@ -131,6 +151,11 @@ class NoopSyncService implements SyncService {
 
   @override
   Future<void> signOut() async {
+    _setStatus(SyncStatus.unauthenticated);
+  }
+
+  @override
+  Future<void> refreshStatus() async {
     _setStatus(SyncStatus.unauthenticated);
   }
 

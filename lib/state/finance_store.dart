@@ -14,7 +14,7 @@ import '../data/models/loan_payment.dart';
 import '../data/repositories/loan_repository.dart';
 import '../core/recurring_schedule.dart';
 import '../core/reminder_service.dart';
-import '../core/sync_conflict_resolver.dart';
+import '../core/sync_row_applier.dart';
 import '../core/utils/app_utils.dart';
 import '../data/app_database.dart';
 import 'settings_controller.dart';
@@ -33,6 +33,7 @@ import '../data/repositories/budget_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/recurring_repository.dart';
 import '../data/repositories/transaction_repository.dart';
+import '../data/schema/sync_tables.dart';
 
 class FinanceStore extends ChangeNotifier {
   FinanceStore(AppDatabase database, {this._syncRepository, this.settings})
@@ -64,6 +65,12 @@ class FinanceStore extends ChangeNotifier {
   final GoalRepository _goals;
   final PlanItemRepository _planItems;
   final SettingsController? settings;
+
+  static const SyncRowApplier _applier = SyncRowApplier(
+    tables: financeSyncTables,
+    softDeleteTables: softDeleteSyncTables,
+    compositeKeys: compositeSyncKeys,
+  );
 
   List<Loan> loans = const [];
   List<Goal> goals = const [];
@@ -1102,86 +1109,108 @@ class FinanceStore extends ChangeNotifier {
         }
       }
     }
+    final next = <Account>[];
     for (final a in accounts) {
-      await _accounts.save(
-        a.copyWith(
-          balanceMinor: balances[a.id] ?? 0,
-          updatedAt: DateTime.now(),
-        ),
-      );
+      final balance = balances[a.id] ?? 0;
+      if (balance == a.balanceMinor) {
+        next.add(a);
+        continue;
+      }
+      // Only touch the row when the value really changed: bumping `updated_at`
+      // on every recalculation would make balances win every sync conflict.
+      final updated = a.copyWith(balanceMinor: balance);
+      await _accounts.save(updated);
+      next.add(updated);
     }
-    accounts = accounts
-        .map(
-          (a) => a.copyWith(
-            balanceMinor: balances[a.id] ?? a.balanceMinor,
-            updatedAt: DateTime.now(),
-          ),
-        )
-        .toList(growable: false);
+    accounts = next;
     notifyListeners();
   }
 
+  String _deviceIdCache = '';
+
+  Future<String> _syncDeviceId() async {
+    if (_deviceIdCache.isNotEmpty) return _deviceIdCache;
+    final repo = _syncRepository;
+    if (repo == null) return '';
+    try {
+      _deviceIdCache = await repo.getOrCreateDeviceId();
+    } catch (_) {
+      return '';
+    }
+    return _deviceIdCache;
+  }
+
+  /// Full local snapshot in the transport row format.
+  ///
+  /// Rows are read straight from the tables (not from the in-memory models) so
+  /// tombstones of soft-deleted rows and server-only columns survive a round
+  /// trip through the sync server.
+  Future<List<Map<String, Object?>>> syncRows() async {
+    final deviceId = await _syncDeviceId();
+    final rows = <Map<String, Object?>>[];
+    for (final entry in financeSyncTables.entries) {
+      final raw = await _db.query(entry.key);
+      for (final source in raw) {
+        final id = source['id']?.toString();
+        if (id == null || id.isEmpty) continue;
+        final row = <String, Object?>{...source};
+        row['table'] = entry.value;
+        row['device_id'] = deviceId;
+        row['updated_at'] =
+            _rowEpoch(row['updated_at']) ?? _rowEpoch(row['created_at']) ?? 0;
+        row['deleted'] = _rowEpoch(row['deleted_at']) != null;
+        rows.add(row);
+      }
+    }
+    return rows;
+  }
+
+  static int? _rowEpoch(Object? value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
   Future<void> applyRemoteRows(List<Map<String, Object?>> rows) async {
-    final groups = <String, List<Map<String, Object?>>>{};
-    for (final row in rows) {
-      final key =
-          (row['table'] ??
-                  row['entity_type'] ??
-                  row['entityType'] ??
-                  row['entity'])
-              ?.toString();
-      if (key == null || key.isEmpty) continue;
-      groups.putIfAbsent(key, () => <Map<String, Object?>>[]).add(row);
-    }
-
-    // Load the last shared snapshot for three-way field-level merge.
-    final baseSnapshotRaw = await _syncRepository?.getState('base_snapshot');
-    final baseGroups = <String, Map<String, Map<String, Object?>>>{};
-    if (baseSnapshotRaw != null && baseSnapshotRaw.isNotEmpty) {
-      final baseData = Map<String, dynamic>.from(
-        jsonDecode(baseSnapshotRaw) as Map,
-      );
-      _backupGroups(baseData, baseGroups);
-    }
-
-    await _applyAccountRows(
-      groups['accounts'] ?? const [],
-      baseGroups['accounts'],
-    );
-    await _applyCategoryRows(
-      groups['categories'] ?? const [],
-      baseGroups['categories'],
-    );
-    await _applyBudgetRows(
-      groups['budgets'] ?? const [],
-      baseGroups['budgets'],
-    );
-    await _applyRecurringRows(
-      groups['recurring_payments'] ?? const [],
-      baseGroups['recurring_payments'],
-    );
-    await _applyMemberRows(
-      groups['members'] ?? const [],
-      baseGroups['members'],
-    );
-    await _applyPlanItemRows(
-      groups['plan_items'] ?? const [],
-      baseGroups['plan_items'],
-    );
-    await _applyLoanRows(groups['loans'] ?? const [], baseGroups['loans']);
-    await _applyLoanPaymentRows(
-      groups['loan_payments'] ?? const [],
-      baseGroups['loan_payments'],
-    );
-    await _applyDebtRows(groups['debts'] ?? const [], baseGroups['debts']);
-    await _applyGoalRows(groups['goals'] ?? const [], baseGroups['goals']);
-    await _applyTransactionRows(
-      groups['transactions'] ?? const [],
-      baseGroups['transactions'],
-    );
-
-    await rebuildBalances();
+    final groups = SyncRowApplier.group(rows);
+    if (groups.isEmpty) return;
+    final baseGroups = await _baseGroups();
+    await _applier.applyGroups(_db, groups, baseGroups);
+    await _reloadFromDatabase();
     notifyListeners();
+  }
+
+  /// Loads the last shared snapshot used as the merge base.
+  Future<Map<String, Map<String, Map<String, Object?>>>> _baseGroups() async {
+    final raw = await _syncRepository?.getState('base_snapshot');
+    final result = <String, Map<String, Map<String, Object?>>>{};
+    if (raw == null || raw.isEmpty) return result;
+    try {
+      final data = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      _backupGroups(data, result);
+    } catch (_) {
+      // A corrupt snapshot only costs field-level merge precision.
+    }
+    return result;
+  }
+
+  Future<void> _reloadFromDatabase() async {
+    accounts = await _accounts.getAll();
+    categories = await _categories.getAll();
+    transactions = await _transactions.getAll();
+    budgets = await _budgets.getAll();
+    members = await _members.getAll();
+    archivedMembers = await _members.allDeleted();
+    loans = await _loans.getAll();
+    debts = await _debts.getAll();
+    goals = await _goals.getAll();
+    recurringPayments = await _recurring.getAll();
+    if (selectedMonthKey.isNotEmpty) {
+      planItems = await _planItems.getForMonth(selectedMonthKey);
+    }
+    await rebuildBalances();
   }
 
   void _backupGroups(
@@ -1210,253 +1239,6 @@ class FinanceStore extends ChangeNotifier {
     collect('loan_payments', data['loanPayments']);
     collect('debts', data['debts']);
     collect('goals', data['goals']);
-  }
-
-  Future<void> _applyAccountRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final a in accounts) a.id: a};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = Account.fromMap(merged);
-      await _accounts.save(model);
-      accounts = [...accounts.where((a) => a.id != model.id), model];
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyCategoryRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final c in categories) c.id: c};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = Category.fromMap(merged);
-      await _categories.save(model);
-      categories = [...categories.where((c) => c.id != model.id), model];
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyBudgetRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final b in budgets) b.id: b};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = Budget.fromMap(merged);
-      await _budgets.save(model);
-      budgets = [...budgets.where((b) => b.id != model.id), model];
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyRecurringRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final r in recurringPayments) r.id: r};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = RecurringPayment.fromMap(merged);
-      await _recurring.save(model);
-      recurringPayments = [
-        ...recurringPayments.where((r) => r.id != model.id),
-        model,
-      ]..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyMemberRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final m in members) m.id: m};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = Member.fromMap(merged);
-      await _members.save(model);
-      members = [...members.where((m) => m.id != model.id), model];
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyPlanItemRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      PlanItem? local;
-      try {
-        local = planItems.firstWhere((p) => p.id == id);
-      } catch (_) {}
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = PlanItem.fromMap(merged);
-      await _planItems.save(model);
-    }
-    if (selectedMonthKey.isNotEmpty) {
-      planItems = await _planItems.getForMonth(selectedMonthKey);
-    }
-  }
-
-  Future<void> _applyLoanRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final l in loans) l.id: l};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = Loan.fromMap(merged);
-      await _loans.save(model);
-      loans = [...loans.where((l) => l.id != model.id), model];
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyDebtRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final d in debts) d.id: d};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = Debt.fromMap(merged);
-      await _debts.save(model);
-      debts = [...debts.where((d) => d.id != model.id), model];
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyGoalRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final g in goals) g.id: g};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = Goal.fromMap(merged);
-      await _goals.save(model);
-      goals = [...goals.where((g) => g.id != model.id), model];
-      localById[model.id] = model;
-    }
-  }
-
-  Future<void> _applyLoanPaymentRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final localModel = null;
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: localModel?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = LoanPayment.fromMap(merged);
-      await _loans.savePayment(model);
-    }
-  }
-
-  Future<void> _applyTransactionRows(
-    List<Map<String, Object?>> rows, [
-    Map<String, Map<String, Object?>>? baseById,
-  ]) async {
-    final localById = {for (final t in transactions) t.id: t};
-    for (final raw in rows) {
-      final row = Map<String, Object?>.from(raw);
-      final id = row['id']?.toString();
-      if (id == null) continue;
-      final local = localById[id];
-      final merged = SyncConflictResolver.merge3Way(
-        base: baseById?[id],
-        local: local?.toMap() ?? <String, Object?>{},
-        remote: row,
-      );
-      final model = FinanceTransaction.fromMap(merged);
-      await _transactions.save(model);
-      transactions = [...transactions.where((t) => t.id != model.id), model]
-        ..sort((a, b) => b.date.compareTo(a.date));
-      localById[model.id] = model;
-    }
-    await rebuildBalances();
   }
 
   Future<void> clearTransactions() async {

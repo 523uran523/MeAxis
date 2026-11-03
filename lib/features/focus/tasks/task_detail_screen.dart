@@ -877,15 +877,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (mounted) Navigator.of(context).pop();
   }
 
-  Color _hexColor(String hex) {
-    final cleaned = hex.replaceAll('#', '');
-    try {
-      return Color(int.parse('FF$cleaned', radix: 16));
-    } catch (_) {
-      return const Color(0xFF007AFF);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -1085,7 +1076,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 height: 12,
                                 margin: const EdgeInsets.only(right: 8),
                                 decoration: BoxDecoration(
-                                  color: _hexColor(p.colorHex),
+                                  color: colorFromHex(p.colorHex),
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -1157,7 +1148,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       height: 12,
                       margin: const EdgeInsets.only(right: 8),
                       decoration: BoxDecoration(
-                        color: _hexColor(project.colorHex),
+                        color: colorFromHex(project.colorHex),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -1362,7 +1353,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                               vertical: 4,
                             ),
                             color: selected
-                                ? _hexColor(tag.colorHex)
+                                ? colorFromHex(tag.colorHex)
                                       .withValues(alpha: 0.15)
                                 : colors.cardElevated,
                             borderRadius: BorderRadius.circular(8),
@@ -1373,7 +1364,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                   width: 10,
                                   height: 10,
                                   decoration: BoxDecoration(
-                                    color: _hexColor(tag.colorHex),
+                                    color: colorFromHex(tag.colorHex),
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -1407,7 +1398,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                         child: Pill(
                           tag.name,
                           color: selected
-                              ? _hexColor(tag.colorHex)
+                              ? colorFromHex(tag.colorHex)
                               : colors.tertiaryLabel,
                         ),
                       );

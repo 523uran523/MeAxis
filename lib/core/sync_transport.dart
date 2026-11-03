@@ -25,12 +25,60 @@ class SyncPullResult {
   final String? nextCursor;
 }
 
+/// Shared space (family) as exposed to the UI.
+class SyncSpace {
+  const SyncSpace({
+    required this.id,
+    required this.name,
+    this.inviteCode = '',
+    this.members = 1,
+    this.ownerId = '',
+  });
+
+  final String id;
+  final String name;
+  final String inviteCode;
+  final int members;
+  final String ownerId;
+
+  bool get hasInvite => inviteCode.isNotEmpty;
+}
+
+/// Optional capabilities for backends where several accounts share one space.
+///
+/// Kept separate from [SyncTransport] so transports without accounts (files,
+/// local-only) do not have to implement anything.
+abstract interface class SyncSpaceTransport {
+  Future<List<SyncSpace>> listSpaces();
+
+  Future<SyncSpace> createSpace(String name);
+
+  Future<SyncSpace> joinSpace(String inviteCode);
+
+  Future<void> leaveSpace(String spaceId);
+
+  Future<void> selectSpace(String spaceId);
+
+  Future<Map<String, dynamic>> spaceStats();
+}
+
+/// Backends that can report whether their server is reachable.
+abstract interface class SyncServerProbe {
+  /// Throws when the server cannot be reached.
+  Future<void> ping();
+}
+
 /// Transport abstraction. Replace [NoopSyncTransport] with a real backend
 /// adapter (Supabase/Firebase/custom API) without touching feature code.
 abstract interface class SyncTransport {
   String? get currentUserId;
 
   bool get isSignedIn;
+
+  /// When true the transport is snapshot-based: [push] must run even if the
+  /// local outbox is empty, otherwise the first snapshot never reaches the
+  /// server.
+  bool get pushAlways;
 
   /// Optional callback providing a full local backup for file-based transports.
   Future<Map<String, dynamic>> Function()? get backupProvider;
@@ -55,6 +103,9 @@ class NoopSyncTransport implements SyncTransport {
 
   @override
   bool get isSignedIn => false;
+
+  @override
+  bool get pushAlways => false;
 
   @override
   Future<Map<String, dynamic>> Function()? get backupProvider => null;

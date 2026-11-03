@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../focus/management/management_screen.dart';
 import '../focus/settings/settings_screen.dart' as focus_settings;
@@ -25,8 +26,8 @@ import '../recurring/recurring_screen.dart';
 import '../onboarding/onboarding_sheet.dart';
 import '../licensing/license_screen.dart';
 import '../licensing/legal_screen.dart';
+import 'sync_settings_screen.dart';
 import '../../core/sync_service.dart';
-import '../../core/yandex/yandex_oauth_service.dart';
 import '../../core/licensing/license_service.dart';
 import '../../core/update/update_service.dart';
 import '../../data/repositories/sync_repository.dart';
@@ -43,6 +44,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _pinController;
+  late final TextEditingController _pinConfirmController;
   final TextEditingController _settingsSearchController =
       TextEditingController();
   String _settingsQuery = '';
@@ -53,23 +55,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   DateTime? _lastBackupAt;
   DateTime? _lastImportAt;
 
-  YandexOAuthService? _yandex;
-  final TextEditingController _yandexClientController = TextEditingController();
-  final TextEditingController _yandexRedirectController =
-      TextEditingController();
-  final TextEditingController _yandexCodeController = TextEditingController();
-  String? _yandexCodeVerifier;
-  bool _yandexLoading = false;
-
   @override
   void initState() {
     super.initState();
     _pinController = TextEditingController();
+    _pinConfirmController = TextEditingController();
     _settingsSearchController.addListener(() {
       if (!mounted) return;
       setState(() => _settingsQuery = _settingsSearchController.text.trim());
     });
-    _loadYandex();
     _loadAutoBackupStatus();
     UpdateService.instance.init();
   }
@@ -86,23 +80,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  Future<void> _loadYandex() async {
-    final service = await YandexOAuthService.load();
-    if (!mounted) return;
-    setState(() {
-      _yandex = service;
-      _yandexClientController.text = service.clientId ?? '';
-      _yandexRedirectController.text = service.redirectUri ?? '';
-    });
-  }
-
   @override
   void dispose() {
     _pinController.dispose();
+    _pinConfirmController.dispose();
     _settingsSearchController.dispose();
-    _yandexClientController.dispose();
-    _yandexRedirectController.dispose();
-    _yandexCodeController.dispose();
     super.dispose();
   }
 
@@ -791,6 +773,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'passphrase',
                     'яндекс',
                     'yandex',
+                    'аккаунт',
+                    'пространство',
                   ]))
                     CupertinoListSection.insetGrouped(
                       header: const Text('Синхронизация'),
@@ -858,13 +842,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           trailing: const CupertinoListTileChevron(),
                           onTap: () => _editFamilyPassphrase(context, settings),
                         ),
-                        if (_yandex != null)
-                          CupertinoListTile(
-                            title: const Text('Яндекс ID'),
-                            subtitle: Text(_yandex!.statusMessage()),
-                            trailing: const CupertinoListTileChevron(),
-                            onTap: () => _openYandexSettings(context),
+                        CupertinoListTile(
+                          title: const Text('Аккаунт и пространство'),
+                          subtitle: Text(
+                            settings.hasSyncAccount
+                                ? '${settings.syncEmail ?? 'Аккаунт подключён'} · '
+                                      '${settings.syncServerUrl}'
+                                : 'Не подключено · ${settings.syncServerUrl}',
                           ),
+                          trailing: const CupertinoListTileChevron(),
+                          onTap: () => Navigator.of(context).push(
+                            CupertinoPageRoute(
+                              builder: (_) => const SyncSettingsScreen(),
+                            ),
+                          ),
+                        ),
+                        CupertinoListTile(
+                          title: const Text('Яндекс Диск'),
+                          subtitle: const Text('В разработке'),
+                          additionalInfo: Text(
+                            'Недоступно',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: context.colors.tertiaryLabel,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   if (_generalGroupSectionVisible('general', [
@@ -1163,11 +1166,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               );
                             },
                           ),
-                        const CupertinoListTile(
-                          title: Text('MeAxis'),
-                          subtitle: Text(
-                            'Задачи, время и деньги · версия 0.2.0',
-                          ),
+                        CupertinoListTile(
+                          title: const Text('MeAxis'),
+                          subtitle: Text(_aboutSubtitle(context)),
                         ),
                         CupertinoListTile(
                           title: const Text('Документы'),
@@ -1331,207 +1332,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     usdController.dispose();
     eurController.dispose();
-  }
-
-  Future<void> _openYandexSettings(BuildContext context) async {
-    final service = _yandex;
-    if (service == null) return;
-    await showCupertinoModalPopup<void>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setModalState) => Container(
-          height: MediaQuery.of(context).size.height * 0.85,
-          color: context.colors.background,
-          child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  const Text(
-                    'Яндекс ID',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 12),
-                  CupertinoListSection.insetGrouped(
-                    header: const Text('Яндекс ID'),
-                    children: [
-                      CupertinoListTile(
-                        title: const Text('Статус'),
-                        subtitle: Text(service.statusMessage()),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: CupertinoTextField(
-                          controller: _yandexClientController,
-                          placeholder: 'YANDEX_CLIENT_ID',
-                          onChanged: (value) => service.clientId = value,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        child: CupertinoTextField(
-                          controller: _yandexRedirectController,
-                          placeholder:
-                              'https://.../callback или finance://oauth/yandex',
-                          onChanged: (value) => service.redirectUri = value,
-                        ),
-                      ),
-                      CupertinoListTile(
-                        title: const Text('Сохранить настройки'),
-                        trailing: const CupertinoListTileChevron(),
-                        onTap: () async {
-                          service.clientId = _yandexClientController.text;
-                          service.redirectUri = _yandexRedirectController.text;
-                          if (context.mounted) {
-                            await showAppAlert(
-                              context,
-                              title: 'Сохранено',
-                              message: service.statusMessage(),
-                            );
-                          }
-                          setModalState(() {});
-                        },
-                      ),
-                      CupertinoListTile(
-                        title: const Text('Подключить Яндекс'),
-                        trailing: _yandexLoading
-                            ? const CupertinoActivityIndicator()
-                            : const CupertinoListTileChevron(),
-                        onTap: () async {
-                          if (service.clientId == null ||
-                              service.redirectUri == null) {
-                            await showAppAlert(
-                              context,
-                              title: 'Вход не настроен',
-                              message: service.statusMessage(),
-                            );
-                            return;
-                          }
-                          setModalState(() => _yandexLoading = true);
-                          try {
-                            final verifier = service.createCodeVerifier();
-                            final challenge = service.createCodeChallenge(
-                              verifier,
-                            );
-                            _yandexCodeVerifier = verifier;
-                            await service.launchAuthorize(challenge);
-                            if (context.mounted) {
-                              await showAppAlert(
-                                context,
-                                title: 'Браузер открыт',
-                                message: 'Войдите в Яндекс и вставьте сюда code или redirect URL.',
-                              );
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              await showAppAlert(
-                                context,
-                                title: 'Ошибка',
-                                message: e.toString(),
-                              );
-                            }
-                          } finally {
-                            if (context.mounted) {
-                              setModalState(() => _yandexLoading = false);
-                            }
-                          }
-                        },
-                      ),
-                      if (_yandexCodeVerifier != null) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          child: CupertinoTextField(
-                            controller: _yandexCodeController,
-                            placeholder: 'Вставьте code или redirect URL',
-                          ),
-                        ),
-                        CupertinoListTile(
-                          title: const Text('Завершить вход'),
-                          trailing: _yandexLoading
-                              ? const CupertinoActivityIndicator()
-                              : const CupertinoListTileChevron(),
-                          onTap: () async {
-                            if (_yandexCodeVerifier == null) return;
-                            setModalState(() => _yandexLoading = true);
-                            try {
-                              final input = _yandexCodeController.text.trim();
-                              Uri uri;
-                              if (input.startsWith('http')) {
-                                uri = Uri.parse(input);
-                              } else {
-                                uri = Uri.parse(
-                                  'https://example.com/callback?code=$input',
-                                );
-                              }
-                              await service.handleCallbackUri(
-                                uri,
-                                _yandexCodeVerifier!,
-                              );
-                              final profile = await service.fetchProfile();
-                              if (context.mounted) {
-                                await showAppAlert(
-                                  context,
-                                  title: 'Подключено',
-                                  message:
-                                      service.statusMessage() +
-                                      (profile.email == null
-                                          ? ''
-                                          : '\n${profile.email}'),
-                                );
-                                setModalState(() {});
-                              }
-                            } catch (e) {
-                              if (context.mounted) {
-                                await showAppAlert(
-                                  context,
-                                  title: 'Ошибка входа',
-                                  message: e.toString(),
-                                );
-                              }
-                            } finally {
-                              if (context.mounted) {
-                                setModalState(() => _yandexLoading = false);
-                              }
-                            }
-                          },
-                        ),
-                      ],
-                      if (service.isSignedIn)
-                        CupertinoListTile(
-                          title: const Text('Отключить Яндекс'),
-                          trailing: const CupertinoListTileChevron(),
-                          onTap: () async {
-                            await service.signOut();
-                            _yandexCodeVerifier = null;
-                            _yandexCodeController.clear();
-                            setModalState(() {});
-                          },
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  PrimaryButton(
-                    label: 'Готово',
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (mounted) setState(() {});
   }
 
   Future<void> _pickThemeMode(
@@ -1860,35 +1660,83 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showSetPin(BuildContext context, SettingsController settings) {
     _pinController.clear();
+    _pinConfirmController.clear();
+    String? error;
     showCupertinoDialog<void>(
       context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Установить PIN'),
-        content: CupertinoTextField(
-          controller: _pinController,
-          placeholder: '4 цифры',
-          obscureText: true,
-          keyboardType: TextInputType.number,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => CupertinoAlertDialog(
+          title: const Text('Установить PIN'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              CupertinoTextField(
+                controller: _pinController,
+                placeholder: 'PIN, 4–8 цифр',
+                obscureText: true,
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 8),
+              CupertinoTextField(
+                controller: _pinConfirmController,
+                placeholder: 'Повторите PIN',
+                obscureText: true,
+                keyboardType: TextInputType.number,
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    error!,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: CupertinoColors.systemRed.resolveFrom(context),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          actions: [
+            CupertinoDialogAction(
+              child: const Text('Отмена'),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              child: const Text('Сохранить'),
+              onPressed: () async {
+                final pin = _pinController.text.trim();
+                final confirm = _pinConfirmController.text.trim();
+                if (pin.length < 4 || pin.length > 8) {
+                  setDialogState(
+                    () => error = 'PIN должен содержать 4–8 цифр',
+                  );
+                  return;
+                }
+                if (!RegExp(r'^\d+$').hasMatch(pin)) {
+                  setDialogState(() => error = 'PIN может содержать только цифры');
+                  return;
+                }
+                if (pin != confirm) {
+                  setDialogState(() => error = 'PIN-коды не совпадают');
+                  return;
+                }
+                await settings.setPin(pin);
+                if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+              },
+            ),
+          ],
         ),
-        actions: [
-          CupertinoDialogAction(
-            child: const Text('Отмена'),
-            onPressed: () => Navigator.of(dialogContext).pop(),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            child: const Text('Сохранить'),
-            onPressed: () async {
-              final pin = _pinController.text.trim();
-              if (pin.length < 4) return;
-              await settings.setPin(pin);
-              if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-            },
-          ),
-        ],
       ),
     );
   }
+}
+
+String _aboutSubtitle(BuildContext context) {
+  final info = context.watch<PackageInfo?>();
+  if (info == null) return 'Задачи, время и деньги · local-first';
+  return 'Задачи, время и деньги · версия ${info.version}';
 }
 
 class _StatusBadge extends StatelessWidget {

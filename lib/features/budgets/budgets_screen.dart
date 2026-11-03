@@ -196,6 +196,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           ProgressBar(
                             value: pct.clamp(0.0, 1.0),
                             color: over ? colors.red : colors.accent,
+                            semanticLabel:
+                                'Использовано бюджета ${cat?.name ?? 'Общий бюджет'}',
                           ),
                           if (over)
                             Padding(

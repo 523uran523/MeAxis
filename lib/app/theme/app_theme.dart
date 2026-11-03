@@ -57,6 +57,21 @@ extension AppColorsContext on BuildContext {
   AppColors get colors => AppColors(CupertinoTheme.brightnessOf(this));
 }
 
+/// Parses stored color values (`#RGB`, `#RRGGBB`, `#AARRGGBB`).
+///
+/// Records come from the sync backend and older local rows, so malformed
+/// values must not crash the UI: fall back to the accent blue.
+Color colorFromHex(String hex, {Color fallback = const Color(0xFF007AFF)}) {
+  var cleaned = hex.trim().replaceAll('#', '');
+  if (cleaned.length == 3) {
+    cleaned = cleaned.split('').map((c) => '$c$c').join();
+  }
+  if (cleaned.length != 6 && cleaned.length != 8) return fallback;
+  final value = int.tryParse(cleaned, radix: 16);
+  if (value == null) return fallback;
+  return Color(cleaned.length == 6 ? 0xFF000000 | value : value);
+}
+
 CupertinoThemeData buildCupertinoTheme(Brightness brightness) {
   final colors = AppColors(brightness);
 

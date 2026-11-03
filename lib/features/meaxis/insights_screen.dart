@@ -10,6 +10,7 @@ import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../../state/settings_controller.dart';
 import '../focus/stats/stats_screen.dart';
+import '../finance/quick_entry/quick_entry_screen.dart';
 import '../licensing/limit_checks.dart';
 import '../reports/reports_screen.dart';
 
@@ -184,12 +185,23 @@ class _InsightsScreenState extends State<InsightsScreen> {
               const SectionLabel('Куда уходят деньги'),
               if (categories.isEmpty)
                 AppCard(
-                  child: Text(
-                    'За этот период расходов ещё нет.',
-                    style: TextStyle(
-                      color: colors.secondaryLabel,
-                      fontSize: 13.5,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'За этот период расходов ещё нет.',
+                        style: TextStyle(
+                          color: colors.secondaryLabel,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SecondaryButton(
+                        label: 'Добавить расход',
+                        icon: CupertinoIcons.add,
+                        onPressed: () => QuickEntrySheet.show(context),
+                      ),
+                    ],
                   ),
                 )
               else

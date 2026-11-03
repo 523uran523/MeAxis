@@ -200,19 +200,21 @@ class ProgressBar extends StatelessWidget {
     this.height = 5,
     this.color,
     this.trackColor,
+    this.semanticLabel,
   });
 
   final double value;
   final double height;
   final Color? color;
   final Color? trackColor;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final clamped = value.clamp(0.0, 1.0);
 
-    return LayoutBuilder(
+    final bar = LayoutBuilder(
       builder: (context, constraints) {
         return Container(
           height: height,
@@ -235,6 +237,13 @@ class ProgressBar extends StatelessWidget {
           ),
         );
       },
+    );
+
+    if (semanticLabel == null) return bar;
+    return Semantics(
+      label: semanticLabel,
+      value: '${(clamped * 100).round()}%',
+      child: bar,
     );
   }
 }

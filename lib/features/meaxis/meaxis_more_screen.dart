@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -197,7 +198,7 @@ class MeAxisMoreScreen extends StatelessWidget {
                   _Tile(
                     icon: CupertinoIcons.info_circle,
                     title: 'О MeAxis',
-                    subtitle: 'Версия 0.2.0 · local-first',
+                    subtitle: _versionSubtitle(context),
                     onTap: () => _showAbout(context),
                     last: false,
                   ),
@@ -223,6 +224,12 @@ class MeAxisMoreScreen extends StatelessWidget {
     );
   }
 
+  String _versionSubtitle(BuildContext context) {
+    final version = context.watch<PackageInfo?>();
+    if (version == null) return 'Local-first · данные на устройстве';
+    return 'Версия ${version.version} (${version.buildNumber}) · local-first';
+  }
+
   String _licenseSubtitle(LicenseService license) => switch (license.state) {
     LicenseState.premium => 'Premium активен',
     LicenseState.premiumExpired => 'Срок действия истёк',
@@ -232,14 +239,18 @@ class MeAxisMoreScreen extends StatelessWidget {
   };
 
   void _showAbout(BuildContext context) {
+    final info = context.read<PackageInfo?>();
+    final version = info == null
+        ? ''
+        : '\n\nВерсия ${info.version} (${info.buildNumber})';
     showCupertinoDialog<void>(
       context: context,
       builder: (context) => CupertinoAlertDialog(
         title: const Text('MeAxis'),
-        content: const Text(
+        content: Text(
           'Единое приложение для задач, времени и денег.\n\n'
           'Локальные данные, без рекламы. Демо-период — 30 дней, '
-          'дальше — Premium по лицензии.',
+          'дальше — Premium по лицензии.$version',
         ),
         actions: [
           CupertinoDialogAction(

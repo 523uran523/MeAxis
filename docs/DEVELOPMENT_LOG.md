@@ -259,3 +259,31 @@
 - Ran full analyze (0 issues) and test suite (37/37 passed).
 - Latest published build: MeAxis 0.4.25 (versionCode 40), apk meaxis-v0.4.25.apk.
 - Core feature set remains local-first Finance + Focus with sync, backups, reports, tasks and recurring payments.
+
+
+## Release 0.4.31+46 - device sync via TECNO server + UX audit gaps
+
+**3 Nov 2026**
+
+- Sync: new MeAxis client stack (meaxis_api.dart, meaxis_sync_transport.dart),
+  row-level push/pull with updated_at LWW, device_id tie-break, tombstones and
+  composite keys; SyncSpace/SyncSpaceTransport/SyncServerProbe interfaces;
+  sync_settings_screen.dart for account + family space management.
+- Focus tables got sync columns (updated_at/deleted_at/device_id) and FocusStore
+  now exposes syncRows()/applyRemoteRows(); device_id is created before the
+  first push.
+- Self-hosted Go server on TECNO (http://192.168.1.112:8080): health, auth,
+  spaces, push/pull with cursor paging; smoke API passed end-to-end.
+- UX audits (step 9): quick task entry parses TaskPhraseParser output, empty
+  state contextual tips, task search popup, collapsible recurring frequency,
+  simplified home topbars, priority/theme dropdowns, Inbox removal, quick entry
+  opaque barrier.
+- Fixes: PackageInfo-based version in Profile, safe colorFromHex, balance
+  recalculation no longer bumps updated_at without changes, PIN validator with
+  confirmation, a11y semantics for nav bar, EmptyState and ProgressBar.
+- Verification: analyze 0 issues, tests 37/37, release APK 68 926 792 bytes
+  (sha256 7a3f3667...82a64e) installed on TECNO as versionCode 46, app starts
+  without crashes; update.json v46 served from the phone.
+- Open risks: LWW tie-break and pull-since untested across two real devices;
+  Focus sync sends a full snapshot per record batch; quick-add parsing needs a
+  manual pass on device; 15-minute update cache masks the fresh install.

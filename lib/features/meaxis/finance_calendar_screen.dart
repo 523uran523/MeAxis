@@ -152,12 +152,16 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
             // month + navigation
             Row(
               children: [
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => _shiftMonth(-1),
-                  child: Icon(
-                    CupertinoIcons.chevron_left,
-                    color: context.colors.label,
+                Semantics(
+                  button: true,
+                  label: 'Предыдущий месяц',
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => _shiftMonth(-1),
+                    child: Icon(
+                      CupertinoIcons.chevron_left,
+                      color: context.colors.label,
+                    ),
                   ),
                 ),
                 Expanded(
@@ -172,12 +176,16 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                     ),
                   ),
                 ),
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => _shiftMonth(1),
-                  child: Icon(
-                    CupertinoIcons.chevron_right,
-                    color: context.colors.label,
+                Semantics(
+                  button: true,
+                  label: 'Следующий месяц',
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => _shiftMonth(1),
+                    child: Icon(
+                      CupertinoIcons.chevron_right,
+                      color: context.colors.label,
+                    ),
                   ),
                 ),
               ],
@@ -222,12 +230,27 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
             else
               (_eventsForDay(_selectedDay!, events).isEmpty)
                   ? AppCard(
-                      child: Text(
-                        'Нет событий',
-                        style: TextStyle(
-                          color: context.colors.secondaryLabel,
-                          fontSize: 13.5,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Нет событий',
+                            style: TextStyle(
+                              color: context.colors.secondaryLabel,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SecondaryButton(
+                            label: 'Регулярный платёж',
+                            icon: CupertinoIcons.arrow_2_circlepath,
+                            onPressed: () => Navigator.of(context).push(
+                              CupertinoPageRoute(
+                                builder: (_) => const RecurringScreen(),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     )
                   : Column(

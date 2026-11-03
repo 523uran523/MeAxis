@@ -65,6 +65,16 @@ class SettingsController extends ChangeNotifier {
   static const _autoBackupHourKey = 'auto_backup_hour';
   static const _pendingQuickAddKey = 'pending_quick_add';
   static const _pendingQuickAddTextKey = 'pending_quick_add_text';
+  static const _syncServerUrlKey = 'sync_server_url';
+  static const _syncTokenKey = 'sync_token';
+  static const _syncUserIdKey = 'sync_user_id';
+  static const _syncEmailKey = 'sync_email';
+  static const _syncNameKey = 'sync_name';
+  static const _syncSpaceIdKey = 'sync_space_id';
+  static const _syncDeviceIdKey = 'sync_device_id';
+
+  /// Default self-hosted server reachable from the home Wi-Fi network.
+  static const defaultSyncServerUrl = 'http://192.168.1.112:8080';
 
   static Future<SettingsController> load() async {
     tzdata.initializeTimeZones();
@@ -375,5 +385,90 @@ class SettingsController extends ChangeNotifier {
     } catch (_) {
       return false;
     }
+  }
+
+  // --- MeAxis sync account -------------------------------------------------
+
+  String get syncServerUrl {
+    final raw = _prefs.getString(_syncServerUrlKey)?.trim();
+    if (raw == null || raw.isEmpty) return defaultSyncServerUrl;
+    return raw;
+  }
+
+  Future<void> setSyncServerUrl(String value) async {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      await _prefs.remove(_syncServerUrlKey);
+    } else {
+      await _prefs.setString(_syncServerUrlKey, trimmed);
+    }
+    notifyListeners();
+  }
+
+  String? get syncToken {
+    final raw = _prefs.getString(_syncTokenKey);
+    return (raw == null || raw.isEmpty) ? null : raw;
+  }
+
+  String? get syncUserId => _prefs.getString(_syncUserIdKey);
+
+  String? get syncEmail => _prefs.getString(_syncEmailKey);
+
+  String? get syncName => _prefs.getString(_syncNameKey);
+
+  String? get syncSpaceId {
+    final raw = _prefs.getString(_syncSpaceIdKey);
+    return (raw == null || raw.isEmpty) ? null : raw;
+  }
+
+  String? get syncDeviceId {
+    final raw = _prefs.getString(_syncDeviceIdKey);
+    return (raw == null || raw.isEmpty) ? null : raw;
+  }
+
+  Future<void> setSyncDeviceId(String value) async {
+    await _prefs.setString(_syncDeviceIdKey, value);
+    notifyListeners();
+  }
+
+  bool get hasSyncAccount => syncToken != null;
+
+  Future<void> setSyncAccount({
+    required String token,
+    required String userId,
+    String? email,
+    String? name,
+  }) async {
+    await _prefs.setString(_syncTokenKey, token);
+    await _prefs.setString(_syncUserIdKey, userId);
+    if (email == null || email.isEmpty) {
+      await _prefs.remove(_syncEmailKey);
+    } else {
+      await _prefs.setString(_syncEmailKey, email);
+    }
+    if (name == null || name.isEmpty) {
+      await _prefs.remove(_syncNameKey);
+    } else {
+      await _prefs.setString(_syncNameKey, name);
+    }
+    notifyListeners();
+  }
+
+  Future<void> setSyncSpace(String? spaceId) async {
+    if (spaceId == null || spaceId.isEmpty) {
+      await _prefs.remove(_syncSpaceIdKey);
+    } else {
+      await _prefs.setString(_syncSpaceIdKey, spaceId);
+    }
+    notifyListeners();
+  }
+
+  Future<void> clearSyncAccount() async {
+    await _prefs.remove(_syncTokenKey);
+    await _prefs.remove(_syncUserIdKey);
+    await _prefs.remove(_syncEmailKey);
+    await _prefs.remove(_syncNameKey);
+    await _prefs.remove(_syncSpaceIdKey);
+    notifyListeners();
   }
 }

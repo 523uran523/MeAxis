@@ -6,39 +6,64 @@ class ProjectRepository {
   ProjectRepository(this._db);
   final Database _db;
 
+  static int _now() => DateTime.now().millisecondsSinceEpoch;
+
   Future<List<Project>> getAll() async {
-    final rows = await _db.query('foc_projects', orderBy: 'created_at ASC');
+    final rows = await _db.query(
+      'foc_projects',
+      where: 'deleted_at IS NULL',
+      orderBy: 'created_at ASC',
+    );
     return rows.map(Project.fromMap).toList();
   }
 
   Future<Project> upsert(Project project) async {
-    await _db.insert(
+    final values = <String, Object?>{
+      ...project.toMap(),
+      'updated_at': _now(),
+    };
+    final changed = await _db.update(
       'foc_projects',
-      project.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      values,
+      where: 'id = ?',
+      whereArgs: <Object?>[project.id],
     );
+    if (changed == 0) {
+      await _db.insert(
+        'foc_projects',
+        values,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
     return project;
   }
 
   Future<void> archive(String id, bool value) async {
     await _db.update(
       'foc_projects',
-      {'archived': value ? 1 : 0},
+      {'archived': value ? 1 : 0, 'updated_at': _now()},
       where: 'id = ?',
-      whereArgs: [id],
+      whereArgs: <Object?>[id],
     );
   }
 
   Future<void> rename(String id, String name) async {
     await _db.update(
       'foc_projects',
-      {'name': name.trim()},
+      {'name': name.trim(), 'updated_at': _now()},
       where: 'id = ?',
-      whereArgs: [id],
+      whereArgs: <Object?>[id],
     );
   }
 
+  /// Keeps a tombstone so the delete reaches the other devices.
   Future<void> delete(String id) async {
-    await _db.delete('foc_projects', where: 'id = ?', whereArgs: [id]);
+    final now = _now();
+    await _db.update(
+      'foc_projects',
+      {'deleted_at': now, 'updated_at': now},
+      where: 'id = ?',
+      whereArgs: <Object?>[id],
+    );
   }
 }

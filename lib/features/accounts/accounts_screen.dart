@@ -288,9 +288,42 @@ Future<void> _reconcile(
   );
   controller.dispose();
   if (actualText == null) return;
-  final actualMinor = parseMoneyToMinor(actualText);
+  final actualMinor = tryParseMoneyToMinor(actualText);
+  if (actualMinor == null) {
+    if (!context.mounted) return;
+    await showCupertinoDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Неверная сумма'),
+        content: const Text('Введите число, например 1250,50.'),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('Понятно'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
   final diff = actualMinor - account.balanceMinor;
-  if (diff == 0) return;
+  if (diff == 0) {
+    if (!context.mounted) return;
+    await showCupertinoDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Сверка не нужна'),
+        content: const Text('Фактический баланс совпадает с учтённым.'),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('Ок'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
   final now = DateTime.now();
   final tx = FinanceTransaction(
     id: newId(),

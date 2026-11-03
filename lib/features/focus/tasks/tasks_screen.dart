@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
+import '../../../core/task_phrase_parser.dart';
 
 import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
@@ -55,15 +56,6 @@ class _TasksScreenState extends State<TasksScreen> {
     _undoTimer?.cancel();
     _searchController.dispose();
     super.dispose();
-  }
-
-  Color _hexColor(String hex) {
-    final cleaned = hex.replaceAll('#', '');
-    try {
-      return Color(int.parse('FF$cleaned', radix: 16));
-    } catch (_) {
-      return const Color(0xFF007AFF);
-    }
   }
 
   String _viewLabel(String v) => switch (v) {
@@ -862,9 +854,48 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Future<void> _quickAdd() async {
     final store = context.read<FocusStore>();
+    final controller = TextEditingController();
+    final raw = await showCupertinoDialog<String>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Новая задача'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: CupertinoTextField(
+            controller: controller,
+            autofocus: true,
+            placeholder: 'Что нужно сделать?',
+            textCapitalization: TextCapitalization.sentences,
+            onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+          ),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Отмена'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text('Создать'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    final value = raw?.trim() ?? '';
+    if (value.isEmpty) return;
     if (!await Limits.task(context)) return;
     if (!mounted) return;
-    final task = await store.createTask(title: '');
+    final parsed = const TaskPhraseParser().parse(value);
+    final task = await store.createTask(
+      title: parsed.title,
+      priority: parsed.priority,
+      deadlineAt: parsed.deadlineAt,
+      durationMinutes: parsed.durationMinutes,
+      repeat: parsed.repeat,
+      tagNames: parsed.tags,
+    );
     if (!mounted) return;
     // ignore: use_build_context_synchronously
     Navigator.of(context).push(
@@ -882,55 +913,38 @@ class _TasksScreenState extends State<TasksScreen> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CupertinoButton(
-              padding: EdgeInsets.zero,
+            _NavIconButton(
+              icon: CupertinoIcons.viewfinder,
+              label: 'Вид списка',
               onPressed: _showViewPicker,
-              child: const Icon(CupertinoIcons.viewfinder),
             ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
+            _NavIconButton(
+              icon: CupertinoIcons.slider_horizontal_3,
+              label: 'Фильтры',
               onPressed: _openFilters,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(CupertinoIcons.slider_horizontal_3),
-                  if (_hasActiveTaskFilters)
-                    Positioned(
-                      right: -2,
-                      top: -2,
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFF3B30),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              showDot: _hasActiveTaskFilters,
             ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
+            _NavIconButton(
+              icon: CupertinoIcons.search,
+              label: 'Поиск',
               onPressed: _showSearchDialog,
-              child: const Icon(CupertinoIcons.search),
             ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
+            _NavIconButton(
+              icon: _selectionMode
+                  ? CupertinoIcons.xmark
+                  : CupertinoIcons.checkmark_square,
+              label: _selectionMode
+                  ? 'Выйти из выбора'
+                  : 'Выбрать несколько',
               onPressed: () => setState(() {
                 _selectionMode = !_selectionMode;
                 if (!_selectionMode) _selectedTaskIds.clear();
               }),
-              child: Icon(
-                _selectionMode
-                    ? CupertinoIcons.xmark
-                    : CupertinoIcons.checkmark_square,
-              ),
             ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
+            _NavIconButton(
+              icon: CupertinoIcons.plus,
+              label: 'Новая задача',
               onPressed: _quickAdd,
-              child: const Icon(CupertinoIcons.plus),
             ),
           ],
         ),
@@ -939,8 +953,7 @@ class _TasksScreenState extends State<TasksScreen> {
         child: Column(
           children: [
             if (_undoVisible)
-              if (_undoVisible)
-                Padding(
+              Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: AppCard(
                     child: Row(
@@ -1039,7 +1052,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         ? _TaskRow(
                             task: task,
                             store: store,
-                            hexColor: _hexColor,
+                            hexColor: colorFromHex,
                             onTap: () => setState(() {
                               if (selected) {
                                 _selectedTaskIds.remove(task.id);
@@ -1068,7 +1081,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             child: _TaskRow(
                               task: task,
                               store: store,
-                              hexColor: _hexColor,
+                              hexColor: colorFromHex,
                               onTap: () {},
                               onSwipeDone: () => store.moveTaskStatus(
                                 task.id,
@@ -1146,7 +1159,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   final row = _TaskRow(
                     task: task,
                     store: store,
-                    hexColor: _hexColor,
+                    hexColor: colorFromHex,
                     onTap: _selectionMode
                         ? () => setState(() {
                             if (selected) {
@@ -1385,7 +1398,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                         child: _TaskCard(
                                           task: task,
                                           store: store,
-                                          hexColor: _hexColor,
+                                          hexColor: colorFromHex,
                                         ),
                                       ),
                                     ),
@@ -1394,13 +1407,13 @@ class _TasksScreenState extends State<TasksScreen> {
                                       child: _TaskCard(
                                         task: task,
                                         store: store,
-                                        hexColor: _hexColor,
+                                        hexColor: colorFromHex,
                                       ),
                                     ),
                                     child: _TaskCard(
                                       task: task,
                                       store: store,
-                                      hexColor: _hexColor,
+                                      hexColor: colorFromHex,
                                       onTap: () => Navigator.of(context).push(
                                         CupertinoPageRoute(
                                           builder: (_) =>
@@ -1608,21 +1621,13 @@ class _TasksScreenState extends State<TasksScreen> {
                                           TaskDetailScreen(taskId: t.id),
                                     ),
                                   ),
-                                  child: GestureDetector(
-                                    onTap: () => Navigator.of(context).push(
-                                      CupertinoPageRoute(
-                                        builder: (_) =>
-                                            TaskDetailScreen(taskId: t.id),
-                                      ),
+                                  child: LongPressDraggable<Task>(
+                                    data: t,
+                                    feedback: _CalendarTaskChip(
+                                      task: t,
+                                      dragging: true,
                                     ),
-                                    child: LongPressDraggable<Task>(
-                                      data: t,
-                                      feedback: _CalendarTaskChip(
-                                        task: t,
-                                        dragging: true,
-                                      ),
-                                      child: _CalendarTaskChip(task: t),
-                                    ),
+                                    child: _CalendarTaskChip(task: t),
                                   ),
                                 ),
                               ),
@@ -1776,6 +1781,51 @@ class _TasksScreenState extends State<TasksScreen> {
       _selectedTaskIds.clear();
       _selectionMode = false;
     });
+  }
+}
+
+class _NavIconButton extends StatelessWidget {
+  const _NavIconButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.showDot = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        onPressed: onPressed,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Icon(icon),
+            if (showDot)
+              Positioned(
+                right: -2,
+                top: -2,
+                child: Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFF3B30),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

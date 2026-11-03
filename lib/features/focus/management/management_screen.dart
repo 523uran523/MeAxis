@@ -27,22 +27,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
     _tab = widget.initialTab;
   }
 
-  Color _hexColor(String hex) {
-    var cleaned = hex.replaceAll('#', '').trim();
-    if (cleaned.length == 3) {
-      cleaned = cleaned.split('').map((c) => '$c$c').join();
-    }
-    if (cleaned.length != 6 && cleaned.length != 8) {
-      return const Color(0xFF007AFF);
-    }
-    try {
-      final value = cleaned.length == 6 ? 'FF$cleaned' : cleaned;
-      return Color(int.parse(value, radix: 16));
-    } catch (_) {
-      return const Color(0xFF007AFF);
-    }
-  }
-
   Future<void> _addProject() async {
     final store = context.read<FocusStore>();
     final controller = TextEditingController();
@@ -120,12 +104,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: Color(
-                                  int.parse(
-                                    'FF${entry.value.replaceAll('#', '')}',
-                                    radix: 16,
-                                  ),
-                                ),
+                                color: colorFromHex(entry.value),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: selectedColor == entry.value
@@ -348,12 +327,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: Color(
-                                  int.parse(
-                                    'FF${entry.value.replaceAll('#', '')}',
-                                    radix: 16,
-                                  ),
-                                ),
+                                color: colorFromHex(entry.value),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: selectedColor == entry.value
@@ -467,12 +441,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: Color(
-                                  int.parse(
-                                    'FF${entry.value.replaceAll('#', '')}',
-                                    radix: 16,
-                                  ),
-                                ),
+                                color: colorFromHex(entry.value),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color:
@@ -599,12 +568,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: Color(
-                                  int.parse(
-                                    'FF${entry.value.replaceAll('#', '')}',
-                                    radix: 16,
-                                  ),
-                                ),
+                                color: colorFromHex(entry.value),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: selectedColor == entry.value
@@ -722,12 +686,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                               width: 34,
                               height: 34,
                               decoration: BoxDecoration(
-                                color: Color(
-                                  int.parse(
-                                    'FF${entry.value.replaceAll('#', '')}',
-                                    radix: 16,
-                                  ),
-                                ),
+                                color: colorFromHex(entry.value),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color:
@@ -830,7 +789,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                                   height: 12,
                                   margin: const EdgeInsets.only(right: 8),
                                   decoration: BoxDecoration(
-                                    color: _hexColor(p.colorHex),
+                                    color: colorFromHex(p.colorHex),
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -1059,15 +1018,26 @@ class _ManagementScreenState extends State<ManagementScreen> {
                             ),
                           )),
                       if (store.habits.isEmpty && !_showArchivedHabits)
-                        const EmptyState(
+                        EmptyState(
                           title: 'Нет привычек',
-                          message: 'Создайте привычку и отмечайте прогресс.',
+                          message:
+                              'Создайте привычку и отмечайте прогресс каждый день.',
+                          tip:
+                              'Отмечайте выполнение нажатием на день в строке привычки.',
+                          actions: [
+                            SecondaryButton(
+                              label: 'Добавить привычку',
+                              icon: CupertinoIcons.plus,
+                              onPressed: _addHabit,
+                            ),
+                          ],
+                        )
+                      else
+                        SecondaryButton(
+                          label: 'Добавить привычку',
+                          icon: CupertinoIcons.plus,
+                          onPressed: _addHabit,
                         ),
-                      SecondaryButton(
-                        label: 'Добавить привычку',
-                        icon: CupertinoIcons.plus,
-                        onPressed: _addHabit,
-                      ),
                     ],
                   )
                 : _tab == 'tags'
@@ -1085,7 +1055,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                                   height: 12,
                                   margin: const EdgeInsets.only(right: 8),
                                   decoration: BoxDecoration(
-                                    color: _hexColor(t.colorHex),
+                                    color: colorFromHex(t.colorHex),
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -1156,27 +1126,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
                                     final ok = await showAppConfirm(
                                       context,
                                       title: 'Удалить навсегда?',
-                                      message: 'Задача будет удалена без возможности восстановления.',
-                                      destructive: true,
-                                      confirmLabel: 'Удалить',
-                                    );
-                                    if (!ok) return;
-                                    await store.purgeTask(t.id);
-                                    if (context.mounted) setState(() {});
-                                  },
-                                  child: Icon(
-                                    CupertinoIcons.trash_fill,
-                                    size: 18,
-                                    color: colors.red,
-                                  ),
-                                ),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () async {
-                                    final ok = await showAppConfirm(
-                                      context,
-                                      title: 'Удалить навсегда?',
-                                      message: 'Действие нельзя отменить.',
+                                      message:
+                                          'Задача будет удалена без возможности восстановления.',
                                       destructive: true,
                                       confirmLabel: 'Удалить',
                                     );

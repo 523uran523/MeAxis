@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/dnd_service.dart';
+import '../../../core/task_phrase_parser.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../data/models/focus_session.dart';
 import '../../../data/models/task.dart';
@@ -108,7 +109,15 @@ class _TodayScreenState extends State<TodayScreen> {
     if (title == null || title.isEmpty) return;
     if (!await Limits.task(context)) return;
     if (!mounted) return;
-    await store.createTask(title: title);
+    final parsed = const TaskPhraseParser().parse(title);
+    await store.createTask(
+      title: parsed.title,
+      priority: parsed.priority,
+      deadlineAt: parsed.deadlineAt,
+      durationMinutes: parsed.durationMinutes,
+      repeat: parsed.repeat,
+      tagNames: parsed.tags,
+    );
     // Don't navigate to detail - just create with title (P.20)
   }
 

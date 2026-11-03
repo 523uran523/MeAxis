@@ -39,6 +39,18 @@ class SyncCoordinator implements SyncService {
   bool get isSignedIn => _transport.isSignedIn;
 
   @override
+  SyncSpaceTransport? get spaces => switch (_transport) {
+    final SyncSpaceTransport transport => transport,
+    _ => null,
+  };
+
+  @override
+  SyncServerProbe? get probe => switch (_transport) {
+    final SyncServerProbe transport => transport,
+    _ => null,
+  };
+
+  @override
   SyncStatus get status => _status;
 
   @override
@@ -79,6 +91,11 @@ class SyncCoordinator implements SyncService {
   }
 
   @override
+  Future<void> refreshStatus() async {
+    _setStatus(_transport.isSignedIn ? SyncStatus.idle : SyncStatus.unauthenticated);
+  }
+
+  @override
   Future<SyncResult> syncNow() async {
     if (!_transport.isSignedIn) {
       _setStatus(SyncStatus.unauthenticated);
@@ -101,7 +118,7 @@ class SyncCoordinator implements SyncService {
       }
 
       int pushed = 0;
-      if (pending.isNotEmpty) {
+      if (pending.isNotEmpty || _transport.pushAlways) {
         final pushResult = await _transport.push(pending);
         for (final id in pushResult.acceptedIds) {
           await repository.acknowledge(id);

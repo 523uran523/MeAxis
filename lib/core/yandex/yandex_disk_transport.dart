@@ -36,6 +36,9 @@ class YandexDiskTransport implements SyncTransport {
   bool get isSignedIn => _isSignedIn();
 
   @override
+  bool get pushAlways => false;
+
+  @override
   Future<void> signIn({required String email, required String password}) async {
     // Yandex browser login is performed via YandexOAuthService.launchAuthorize.
     // This transport only validates existing OAuth tokens.

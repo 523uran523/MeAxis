@@ -126,6 +126,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   _ProgressBar(
                     value: weekProgress,
                     backgroundColor: colors.separator,
+                    semanticLabel: 'Прогресс к недельной цели',
                   ),
                   const SizedBox(height: 8),
                   Align(
@@ -292,6 +293,7 @@ class _StatsContent extends StatelessWidget {
                 _ProgressBar(
                   value: weekProgress,
                   backgroundColor: colors.separator,
+                  semanticLabel: 'Прогресс к недельной цели',
                 ),
                 const SizedBox(height: 8),
                 Align(
@@ -564,14 +566,19 @@ class _HistoryListState extends State<_HistoryList> {
 }
 
 class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.value, required this.backgroundColor});
+  const _ProgressBar({
+    required this.value,
+    required this.backgroundColor,
+    this.semanticLabel,
+  });
 
   final double value;
   final Color backgroundColor;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    final bar = ClipRRect(
       borderRadius: BorderRadius.circular(3),
       child: SizedBox(
         height: 6,
@@ -585,6 +592,12 @@ class _ProgressBar extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (semanticLabel == null) return bar;
+    return Semantics(
+      label: semanticLabel,
+      value: '${(value.clamp(0.0, 1.0) * 100).round()}%',
+      child: bar,
     );
   }
 }

@@ -116,6 +116,15 @@ int parseMoneyToMinor(String text) {
   return (value * 100).round();
 }
 
+/// Разбирает сумму, возвращая null вместо 0 при некорректном вводе.
+int? tryParseMoneyToMinor(String text) {
+  final normalized = text.trim().replaceAll(' ', '').replaceAll(',', '.');
+  if (normalized.isEmpty) return null;
+  final value = _evaluateExpression(normalized);
+  if (value == null) return null;
+  return (value * 100).round();
+}
+
 double? _evaluateExpression(String s) {
   try {
     final parser = _ExprParser(s);

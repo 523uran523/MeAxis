@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 
+import '../core/sync_row_applier.dart';
 import '../core/utils/app_utils.dart';
 import '../data/app_database.dart';
+import '../data/schema/sync_tables.dart';
 
 import 'package:sqflite/sqflite.dart';
 
@@ -39,6 +41,12 @@ class FocusStore extends ChangeNotifier {
 
   final AppDatabase _appDatabase;
   final SettingsController settings;
+
+  static const SyncRowApplier _applier = SyncRowApplier(
+    tables: focusSyncTables,
+    softDeleteTables: softDeleteSyncTables,
+    compositeKeys: compositeSyncKeys,
+  );
 
   late final SessionRepository _sessionRepository;
   late final FocusGoalRepository _goalRepository;
@@ -374,6 +382,9 @@ class FocusStore extends ChangeNotifier {
     TaskPriority priority = TaskPriority.medium,
     DateTime? deadlineAt,
     String description = '',
+    int? durationMinutes,
+    RepeatRule? repeat,
+    List<String> tagNames = const <String>[],
   }) async {
     final now = DateTime.now();
     // sort order: append to queue column
@@ -392,13 +403,26 @@ class FocusStore extends ChangeNotifier {
       status: TaskStatus.queue,
       priority: priority,
       deadlineAt: deadlineAt,
+      durationMinutes: durationMinutes,
       sortOrder: maxSort + 1000.0,
       createdAt: now,
       updatedAt: now,
+      repeat: repeat,
     );
     await _taskRepository.save(task);
     _tasks = [task, ..._tasks];
     _taskTagIds[task.id] = const <String>[];
+    if (tagNames.isNotEmpty) {
+      final ids = <String>[];
+      for (final name in tagNames) {
+        final tag = await createTag(name);
+        if (tag.id.isNotEmpty) ids.add(tag.id);
+      }
+      if (ids.isNotEmpty) {
+        await _tagRepository.setTagsForTask(task.id, ids);
+        _taskTagIds[task.id] = ids;
+      }
+    }
     _rebuildTaskSearchText(task.id);
     await _syncFtsTask(task.id);
     notifyListeners();
@@ -1272,11 +1296,7 @@ class FocusStore extends ChangeNotifier {
 
   Future<void> deleteHabit(String id) async {
     await _habitRepository.delete(id);
-    await _appDatabase.database.delete(
-      'foc_habit_checkins',
-      where: 'habit_id = ?',
-      whereArgs: [id],
-    );
+    await _habitRepository.deleteCheckinsFor(id);
     _habits = _habits.where((h) => h.id != id).toList();
     _habitCheckins = _habitCheckins.where((c) => c['habit_id'] != id).toList();
     notifyListeners();
@@ -1342,6 +1362,95 @@ class FocusStore extends ChangeNotifier {
   DateTime todayNow() => DateTime.now();
   int _day(DateTime value) =>
       DateTime.utc(value.year, value.month, value.day).millisecondsSinceEpoch;
+
+  // --- sync ---
+
+  /// Full local snapshot in the transport row format.
+  ///
+  /// Rows are read straight from the tables because the models do not carry
+  /// `updated_at`/`device_id`/`deleted_at` for every table; going through them
+  /// would strip the sync metadata and make deletes travel as edits.
+  Future<List<Map<String, Object?>>> syncRows() async {
+    final deviceId = await _syncDeviceId();
+    final rows = <Map<String, Object?>>[];
+    for (final entry in focusSyncTables.entries) {
+      final physical = entry.value;
+      final raw = await _appDatabase.database.query(physical);
+      for (final source in raw) {
+        final row = <String, Object?>{...source};
+        final id = SyncRowApplier.rowId(
+          physical,
+          row,
+          compositeKeys: compositeSyncKeys,
+        );
+        if (id == null || id.isEmpty) continue;
+        row['table'] = entry.key;
+        row['id'] = id;
+        row['device_id'] = deviceId;
+        row['updated_at'] =
+            _rowEpoch(row['updated_at']) ??
+            _rowEpoch(row['created_at']) ??
+            _rowEpoch(row['started_at']) ??
+            0;
+        row['deleted'] = _rowEpoch(row['deleted_at']) != null;
+        rows.add(row);
+      }
+    }
+    return rows;
+  }
+
+  Future<String> _syncDeviceId() async {
+    final cached = settings.syncDeviceId;
+    if (cached != null && cached.isNotEmpty) return cached;
+    return '';
+  }
+
+  static int? _rowEpoch(Object? value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  Future<void> applyRemoteRows(List<Map<String, Object?>> rows) async {
+    final groups = SyncRowApplier.group(rows);
+    if (groups.isEmpty) return;
+    await _applier.applyGroups(
+      _appDatabase.database,
+      groups,
+      const <String, Map<String, Map<String, Object?>>>{},
+    );
+    await _reloadFromDatabase();
+    notifyListeners();
+  }
+
+  Future<void> _reloadFromDatabase() async {
+    _sessions = await _sessionRepository.getAll();
+    _goals = await _goalRepository.getAll();
+    _projects = await _projectRepository.getAll();
+    _tasks = await _taskRepository.getAll(includeDeleted: true);
+    _subtasks = await _subtaskRepository.getAll();
+    _tags = await _tagRepository.getAll();
+    final tagMap = await _tagRepository.tagIdsByTask();
+    _taskTagIds = {
+      for (final entry in tagMap.entries)
+        entry.key: List<String>.from(entry.value),
+    };
+    for (final task in _tasks) {
+      _taskTagIds.putIfAbsent(task.id, () => const <String>[]);
+    }
+    _taskReminders = await _taskReminderRepository.getAll();
+    _habits = await _habitRepository.all(includeArchived: true);
+    _habitCheckins = await _habitRepository.allCheckins();
+    _tasksByStatusCache = null;
+    _todaysTasksCache = null;
+    _topTagsCache = null;
+    for (final task in _tasks) {
+      _rebuildTaskSearchText(task.id);
+    }
+    await _rebuildFtsIndex();
+  }
 
   // --- backup ---
   Map<String, dynamic> backupData() {

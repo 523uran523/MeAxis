@@ -125,7 +125,10 @@ class GoalsScreen extends StatelessWidget {
                                   );
                                 },
                               ),
-                              ProgressBar(value: g.progress),
+                              ProgressBar(
+                                value: g.progress,
+                                semanticLabel: 'Прогресс цели ${g.title}',
+                              ),
                               if (g.monthlyContributionMinor > 0) ...[
                                 Padding(
                                   padding: const EdgeInsets.only(top: 6),

@@ -61,4 +61,23 @@ class LoanRepository {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
+
+  Future<LoanPayment?> paymentById(String id) async {
+    final rows = await _db.query(
+      'fin_loan_payments',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return LoanPayment.fromMap(rows.first);
+  }
+
+  Future<void> deletePayment(String id) async {
+    await _db.delete(
+      'fin_loan_payments',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }

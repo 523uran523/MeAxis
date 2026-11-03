@@ -2,15 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'app/app.dart';
 import 'core/licensing/license_service.dart';
+import 'core/meaxis/meaxis_sync_transport.dart';
 import 'core/reminder_service.dart';
 import 'core/sync_coordinator.dart';
-import 'core/yandex/yandex_disk_transport.dart';
-import 'core/yandex/yandex_oauth_service.dart';
 import 'data/app_database.dart';
 import 'data/repositories/sync_repository.dart';
 import 'state/finance_store.dart';
@@ -44,17 +44,22 @@ Future<void> main() async {
     );
   }
   final syncRepository = SyncRepository(database.database);
-  final yandexService = await YandexOAuthService.load();
-  final transport = YandexDiskTransport(
-    oauth: yandexService,
+  final transport = MeAxisSyncTransport(
+    settings: settings,
     repository: syncRepository,
   );
-  transport.passphraseProvider = () => settings.familyPassphrase;
   final syncService = SyncCoordinator(
     repository: syncRepository,
     transport: transport,
   );
   await syncService.initialize();
+
+  // The sync rows carry `device_id`, so the settings copy must exist before
+  // the first push, otherwise every row would be stamped with an empty id.
+  final deviceId = await syncRepository.getOrCreateDeviceId();
+  if (settings.syncDeviceId != deviceId) {
+    await settings.setSyncDeviceId(deviceId);
+  }
 
   final store = FinanceStore(
     database,
@@ -62,11 +67,28 @@ Future<void> main() async {
     settings: settings,
   );
   final focusStore = FocusStore(database, settings);
+
+  transport.rowsProvider = () async => <Map<String, Object?>>[
+    ...await store.syncRows(),
+    ...await focusStore.syncRows(),
+  ];
   transport.backupProvider = () async => store.backupData();
-  syncService.onRemoteRows = store.applyRemoteRows;
+  syncService.onRemoteRows = (rows) async {
+    await store.applyRemoteRows(rows);
+    await focusStore.applyRemoteRows(rows);
+  };
+
   await store.load();
   await focusStore.load();
   await store.processRecurring();
+
+  PackageInfo? packageInfo;
+  try {
+    packageInfo = await PackageInfo.fromPlatform();
+  } catch (_) {
+    // Version display is cosmetic: a platform without package metadata
+    // should still start.
+  }
 
   runApp(
     Provider<Database>.value(
@@ -75,6 +97,7 @@ Future<void> main() async {
         providers: [
           ChangeNotifierProvider.value(value: focusStore),
           ChangeNotifierProvider.value(value: license),
+          Provider<PackageInfo?>.value(value: packageInfo),
         ],
         child: MeAxisApp(
           store: store,
