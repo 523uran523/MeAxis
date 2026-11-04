@@ -180,6 +180,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 12),
+            _WeeklyReviewCard(
+              weekIncomeMinor: _weekTotals(finance.transactions, true),
+              weekExpenseMinor: _weekTotals(finance.transactions, false),
+              activeTasksCount: _activeTasks(focus),
+            ),
             if (detailed) ...[
               const SizedBox(height: 20),
               const SectionLabel('Куда уходят деньги'),
@@ -476,6 +482,19 @@ class _InsightsScreenState extends State<InsightsScreen> {
         ),
       ),
     );
+  }
+
+  int _weekTotals(List<FinanceTransaction> transactions, bool income) {
+    final start = DateTime.now().subtract(const Duration(days: 7));
+    return transactions
+        .where(
+          (tx) =>
+              !tx.date.isBefore(start) &&
+              (income
+                  ? tx.type == TransactionType.income
+                  : tx.type == TransactionType.expense),
+        )
+        .fold<int>(0, (sum, tx) => sum + tx.amountMinor);
   }
 
   void _showPeriodPicker(BuildContext context) {
@@ -885,6 +904,92 @@ class _Metric extends StatelessWidget {
           const SizedBox(height: 2),
           Text(deltaText, style: TextStyle(fontSize: 10.5, color: deltaColor)),
         ],
+      ],
+    );
+  }
+}
+
+class _WeeklyReviewCard extends StatelessWidget {
+  const _WeeklyReviewCard({
+    required this.weekIncomeMinor,
+    required this.weekExpenseMinor,
+    required this.activeTasksCount,
+  });
+
+  final int weekIncomeMinor;
+  final int weekExpenseMinor;
+  final int activeTasksCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Обзор недели',
+            style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _weekStat(
+                  context,
+                  'Доходы',
+                  '+${formatMoney(weekIncomeMinor)}',
+                  colors.green,
+                ),
+              ),
+              Expanded(
+                child: _weekStat(
+                  context,
+                  'Расходы',
+                  '-${formatMoney(weekExpenseMinor)}',
+                  colors.red,
+                ),
+              ),
+              Expanded(
+                child: _weekStat(
+                  context,
+                  'Активные',
+                  '$activeTasksCount задач',
+                  colors.label,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _weekStat(
+    BuildContext context,
+    String label,
+    String value,
+    Color color,
+  ) {
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
       ],
     );
   }

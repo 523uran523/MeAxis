@@ -681,6 +681,85 @@ class FinanceStore extends ChangeNotifier {
     await snoozeRecurring(id, days);
   }
 
+  /// Ключ месяца, под которым хранится шаблон бюджета.
+  static const planTemplateKey = '__template__';
+
+  Future<List<PlanItem>> _planTemplateItems() =>
+      _planItems.getForMonth(planTemplateKey);
+
+  Future<bool> hasPlanTemplate() async =>
+      (await _planTemplateItems()).isNotEmpty;
+
+  /// Сохранить текущий план месяца как шаблон для всех следующих месяцев.
+  Future<void> savePlanTemplate() async {
+    final existing = await _planTemplateItems();
+    for (final item in existing) {
+      await _planItems.delete(item.id);
+    }
+    final now = DateTime.now();
+    for (final item in planItems) {
+      if (item.kind == 'reserve') continue;
+      await _planItems.save(
+        PlanItem(
+          id: newId(),
+          monthKey: planTemplateKey,
+          kind: item.kind,
+          categoryId: item.categoryId,
+          memberId: item.memberId,
+          plannedMinor: item.plannedMinor,
+          title: item.title,
+          note: item.note,
+          sortOrder: item.sortOrder,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> clearPlanTemplate() async {
+    final existing = await _planTemplateItems();
+    for (final item in existing) {
+      await _planItems.delete(item.id);
+    }
+    notifyListeners();
+  }
+
+  /// Добавить позиции шаблона в выбранный месяц, не дублируя существующие.
+  Future<int> applyPlanTemplate() async {
+    final template = await _planTemplateItems();
+    if (template.isEmpty) return 0;
+    final currentKeys = planItems
+        .map((item) => '${item.kind}|${item.title ?? ''}|${item.categoryId ?? ''}')
+        .toSet();
+    final now = DateTime.now();
+    var added = 0;
+    for (final item in template) {
+      final key = '${item.kind}|${item.title ?? ''}|${item.categoryId ?? ''}';
+      if (currentKeys.contains(key)) continue;
+      await _planItems.save(
+        PlanItem(
+          id: newId(),
+          monthKey: selectedMonthKey,
+          kind: item.kind,
+          categoryId: item.categoryId,
+          memberId: item.memberId,
+          plannedMinor: item.plannedMinor,
+          title: item.title,
+          note: item.note,
+          sortOrder: item.sortOrder,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      added++;
+    }
+    planItems = await _planItems.getForMonth(selectedMonthKey);
+    notifyListeners();
+    return added;
+  }
+
   Future<void> loadPlanForMonth(
     String monthKey, {
     int? reserveAnnualMinor,
@@ -744,6 +823,32 @@ class FinanceStore extends ChangeNotifier {
     }
     if (goals.any((g) => g.monthlyContributionMinor > 0)) {
       planItems = await _planItems.getForMonth(monthKey);
+    }
+
+    // Пустой месяц заполняется сохранённым шаблоном бюджета.
+    if (planItems.isEmpty) {
+      final template = await _planTemplateItems();
+      if (template.isNotEmpty) {
+        final now2 = DateTime.now();
+        for (final item in template) {
+          await _planItems.save(
+            PlanItem(
+              id: newId(),
+              monthKey: monthKey,
+              kind: item.kind,
+              categoryId: item.categoryId,
+              memberId: item.memberId,
+              plannedMinor: item.plannedMinor,
+              title: item.title,
+              note: item.note,
+              sortOrder: item.sortOrder,
+              createdAt: now2,
+              updatedAt: now2,
+            ),
+          );
+        }
+        planItems = await _planItems.getForMonth(monthKey);
+      }
     }
 
     notifyListeners();

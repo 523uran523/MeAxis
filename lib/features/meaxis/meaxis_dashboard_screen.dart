@@ -293,18 +293,6 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
       reminders: _reminders,
     );
 
-    final weekStart = DateTime.now().subtract(const Duration(days: 7));
-    final weekIncomeMinor = finance.transactions
-        .where((tx) => !tx.date.isBefore(weekStart) && tx.type.name == 'income')
-        .fold<int>(0, (sum, tx) => sum + tx.amountMinor);
-    final weekExpenseMinor = finance.transactions
-        .where(
-          (tx) => !tx.date.isBefore(weekStart) && tx.type.name == 'expense',
-        )
-        .fold<int>(0, (sum, tx) => sum + tx.amountMinor);
-    final activeTasksCount = focus.tasks
-        .where((t) => !t.archived && t.status != TaskStatus.done)
-        .length;
     final now = DateTime.now();
     final cutoff = now.add(const Duration(days: 30));
     final upcomingRecurring = finance.recurringPayments
@@ -367,97 +355,6 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               plannedExpenseMinor: upcomingRecurringExpense,
               avgDailyExpenseMinor: avgDailyExpense,
             ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: Row(
-                children: [
-                  Icon(
-                    _syncStatus == SyncStatus.success ||
-                            _syncStatus == SyncStatus.idle
-                        ? CupertinoIcons.checkmark_circle
-                        : (_syncStatus == SyncStatus.syncing
-                              ? CupertinoIcons.arrow_2_circlepath
-                              : CupertinoIcons.exclamationmark_triangle),
-                    color: _syncStatus == SyncStatus.error
-                        ? colors.red
-                        : colors.accent,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Синхронизация: ${_syncStatusLabel(_syncStatus)}',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          _lastSyncedAt == null
-                              ? 'Последняя синхронизация: нет данных'
-                              : 'Последняя: ${DateFormat('dd.MM.yyyy HH:mm').format(_lastSyncedAt!)}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.secondaryLabel,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: _busy ? null : _syncNow,
-                    child: const Text('Синхронизировать'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: Row(
-                children: [
-                  Icon(CupertinoIcons.doc_on_doc, color: colors.secondaryLabel),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Авто-копии: $_autoBackupCount',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          _autoBackupLatest == null
-                              ? 'Последняя копия: нет данных'
-                              : 'Последняя: ${DateFormat('dd.MM.yyyy HH:mm').format(_autoBackupLatest!)}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.secondaryLabel,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () async {
-                      final status = await AutoBackupService.status();
-                      if (!mounted) return;
-                      setState(() {
-                        _autoBackupCount = status.count;
-                        _autoBackupLatest = status.latest;
-                      });
-                    },
-                    child: const Icon(CupertinoIcons.refresh),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _WeeklyReviewCard(
-              weekIncomeMinor: weekIncomeMinor,
-              weekExpenseMinor: weekExpenseMinor,
-              activeTasksCount: activeTasksCount,
-            ),
             if (snapshot.reminders.isNotEmpty) ...[
               const SizedBox(height: 16),
               _RemindersBlock(
@@ -478,7 +375,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               onTap: _openTask,
               onComplete: _completeTask,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -501,6 +398,35 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                     unpaidCount: snapshot.unpaidBudgetCount,
                     unpaidMinor: snapshot.unpaidBudgetMinor,
                     onTap: _openBudget,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _SyncCard(
+                    statusLabel: _syncStatusLabel(_syncStatus),
+                    lastSyncedAt: _lastSyncedAt,
+                    busy: _busy,
+                    onTap: _syncNow,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _AutoBackupCard(
+                    count: _autoBackupCount,
+                    latest: _autoBackupLatest,
+                    onRefresh: () async {
+                      final status = await AutoBackupService.status();
+                      if (!mounted) return;
+                      setState(() {
+                        _autoBackupCount = status.count;
+                        _autoBackupLatest = status.latest;
+                      });
+                    },
                   ),
                 ),
               ],
@@ -1103,6 +1029,120 @@ class _TaskRow extends StatelessWidget {
   }
 }
 
+class _SyncCard extends StatelessWidget {
+  const _SyncCard({
+    required this.statusLabel,
+    required this.lastSyncedAt,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final String statusLabel;
+  final DateTime? lastSyncedAt;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return AppCard(
+      onTap: busy ? null : onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(CupertinoIcons.arrow_2_circlepath, size: 18, color: colors.accent),
+              const SizedBox(width: 8),
+              Text(
+                'Синхронизация',
+                style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            statusLabel,
+            style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            lastSyncedAt == null
+                ? 'Локальный/нет данных'
+                : DateFormat('dd.MM HH:mm').format(lastSyncedAt!),
+            style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Синхронизировать',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: colors.accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AutoBackupCard extends StatelessWidget {
+  const _AutoBackupCard({
+    required this.count,
+    required this.latest,
+    required this.onRefresh,
+  });
+
+  final int count;
+  final DateTime? latest;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return AppCard(
+      onTap: onRefresh,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(CupertinoIcons.doc_on_doc, size: 18, color: colors.secondaryLabel),
+              const SizedBox(width: 8),
+              Text(
+                'Авто-копии',
+                style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$count копий',
+            style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            latest == null
+                ? 'Последняя: нет данных'
+                : DateFormat('dd.MM HH:mm').format(latest!),
+            style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Обновить',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: colors.accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _FocusCard extends StatelessWidget {
   const _FocusCard({
     required this.minutes,
@@ -1476,108 +1516,6 @@ class _GoalsCard extends StatelessWidget {
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _WeeklyReviewCard extends StatelessWidget {
-  const _WeeklyReviewCard({
-    required this.weekIncomeMinor,
-    required this.weekExpenseMinor,
-    required this.activeTasksCount,
-  });
-
-  final int weekIncomeMinor;
-  final int weekExpenseMinor;
-  final int activeTasksCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Обзор недели',
-            style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Доходы',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '+${formatMoney(weekIncomeMinor)}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: colors.green,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Расходы',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '-${formatMoney(weekExpenseMinor)}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: colors.red,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Активные',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$activeTasksCount задач',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: colors.label,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

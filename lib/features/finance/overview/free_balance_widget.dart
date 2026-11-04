@@ -7,7 +7,9 @@ import '../../../core/utils/app_utils.dart';
 
 /// Widget показывает "Свободно до конца месяца" на главном экране
 class FreeBalanceWidget extends StatefulWidget {
-  const FreeBalanceWidget({super.key});
+  const FreeBalanceWidget({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
   State<FreeBalanceWidget> createState() => _FreeBalanceWidgetState();
@@ -76,6 +78,47 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
+    final gradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Colors.blue.shade400, Colors.blue.shade700],
+    );
+
+    if (widget.compact) {
+      return Card(
+        elevation: 4,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Свободно',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12.5,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                formatMoney(_freeBalance),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 22,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

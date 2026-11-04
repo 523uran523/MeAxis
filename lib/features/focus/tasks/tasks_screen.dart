@@ -13,7 +13,8 @@ import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
 import '../../../state/finance_store.dart';
 import '../../licensing/limit_checks.dart';
-import 'task_detail_screen.dart';
+import '../tasks/task_detail_screen.dart';
+import '../../meaxis/finance_calendar_screen.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key, this.initialView = 'process'});
@@ -852,6 +853,34 @@ class _TasksScreenState extends State<TasksScreen> {
     );
   }
 
+  Future<void> _moveTaskQuick(Task task) async {
+    final store = context.read<FocusStore>();
+    final status = await showCupertinoModalPopup<TaskStatus?>(
+      context: context,
+      builder: (mc) => CupertinoActionSheet(
+        title: const Text('Переместить задачу'),
+        actions: TaskStatus.values
+            .map((s) => CupertinoActionSheetAction(
+                  onPressed: () => Navigator.of(mc).pop(s),
+                  child: Text(s.label),
+                ))
+            .toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(mc).pop(),
+          isDestructiveAction: true,
+          child: const Text('Отмена'),
+        ),
+      ),
+    );
+    if (status == null) return;
+    await store.moveTaskStatus(task.id, status);
+    await _refreshTasks();
+  }
+
+  Future<void> _refreshTasks() async {
+    if (mounted) setState(() {});
+  }
+
   Future<void> _quickAdd() async {
     final store = context.read<FocusStore>();
     final controller = TextEditingController();
@@ -974,152 +1003,18 @@ class _TasksScreenState extends State<TasksScreen> {
                     ),
                   ),
                 ),
-            Expanded(child: _buildVerticalKanban(store)),
+            Expanded(
+              child: switch (_view) {
+                'list' => _buildListView(store),
+                'calendar' => _buildCalendarView(store),
+                'financeCalendar' => const FinanceCalendarScreen(),
+                _ => _buildProcessView(store),
+              },
+            ),
           ],
         ),
       ),
     );
-  }
-
-  Widget _buildVerticalKanban(FocusStore store) {
-    final colors = context.colors;
-    final sections = [
-      (TaskStatus.queue, 'Очередь'),
-      (TaskStatus.inProgress, 'В работе'),
-      (TaskStatus.done, 'Закрытые'),
-    ];
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
-        for (final (status, label) in sections) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: colors.label,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${_countTasksByStatus(store, status)}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.secondaryLabel,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          ..._tasksByStatus(store, status).map((task) {
-            final selected = _selectedTaskIds.contains(task.id);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  if (_selectionMode)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: CupertinoButton(
-                        padding: EdgeInsets.zero,
-                        onPressed: () => setState(() {
-                          if (selected) {
-                            _selectedTaskIds.remove(task.id);
-                          } else {
-                            _selectedTaskIds.add(task.id);
-                          }
-                        }),
-                        child: Icon(
-                          selected
-                              ? CupertinoIcons.checkmark_circle_fill
-                              : CupertinoIcons.circle,
-                          color: selected
-                              ? colors.accent
-                              : colors.tertiaryLabel,
-                        ),
-                      ),
-                    ),
-                  Expanded(
-                    child: _selectionMode
-                        ? _TaskRow(
-                            task: task,
-                            store: store,
-                            hexColor: colorFromHex,
-                            onTap: () => setState(() {
-                              if (selected) {
-                                _selectedTaskIds.remove(task.id);
-                              } else {
-                                _selectedTaskIds.add(task.id);
-                              }
-                            }),
-                            onSwipeDone: () =>
-                                store.moveTaskStatus(task.id, TaskStatus.done),
-                            onSwipeProgress: () => store.moveTaskStatus(
-                              task.id,
-                              TaskStatus.inProgress,
-                            ),
-                          )
-                        : GestureDetector(
-                            onTap: () => Navigator.of(context).push(
-                              CupertinoPageRoute(
-                                builder: (_) =>
-                                    TaskDetailScreen(taskId: task.id),
-                              ),
-                            ),
-                            onLongPress: () => setState(() {
-                              _selectionMode = true;
-                              _selectedTaskIds.add(task.id);
-                            }),
-                            child: _TaskRow(
-                              task: task,
-                              store: store,
-                              hexColor: colorFromHex,
-                              onTap: () {},
-                              onSwipeDone: () => store.moveTaskStatus(
-                                task.id,
-                                TaskStatus.done,
-                              ),
-                              onSwipeProgress: () => store.moveTaskStatus(
-                                task.id,
-                                TaskStatus.inProgress,
-                              ),
-                            ),
-                          ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ],
-    );
-  }
-
-  int _countTasksByStatus(FocusStore store, TaskStatus status) {
-    return store.tasks.where((t) => !t.archived && t.status == status).length;
-  }
-
-  List<Task> _tasksByStatus(FocusStore store, TaskStatus status) {
-    return store.tasks
-        .where(
-          (t) =>
-              !t.archived &&
-              t.status == status &&
-              _taskMatchesSearch(t, store) &&
-              (_assigneeFilterId == null || t.memberId == _assigneeFilterId) &&
-              (_assigneeRoleFilter == null ||
-                  _memberHasRole(t.memberId, _assigneeRoleFilter!)),
-        )
-        .toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   }
 
   Widget _buildListView(FocusStore store) {
@@ -1676,6 +1571,24 @@ class _TasksScreenState extends State<TasksScreen> {
               'Простой список',
               style: TextStyle(
                 color: _view == 'list' ? colors.accent : colors.label,
+              ),
+            ),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(mc).pop('calendar'),
+            child: Text(
+              'Календарь задач',
+              style: TextStyle(
+                color: _view == 'calendar' ? colors.accent : colors.label,
+              ),
+            ),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(mc).pop('financeCalendar'),
+            child: Text(
+              'Финансовый календарь',
+              style: TextStyle(
+                color: _view == 'financeCalendar' ? colors.accent : colors.label,
               ),
             ),
           ),

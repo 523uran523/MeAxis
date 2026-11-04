@@ -3,11 +3,17 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
+import '../../../core/utils/app_utils.dart';
+import '../../../data/models/category.dart';
+import '../../../data/models/financial_task.dart';
 import '../../../data/models/task.dart';
 import '../../../data/models/subtask.dart';
+import '../../../data/models/transaction.dart';
+import '../../../data/repositories/financial_task_repository.dart';
 import '../../../state/focus_store.dart';
 import '../../../state/finance_store.dart';
 import '../../licensing/limit_checks.dart';
@@ -31,6 +37,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   Timer? _titleDebounce;
   Timer? _descriptionDebounce;
   List<String> _tagIds = [];
+  FinancialTask? _budget;
+  FinancialTaskRepository? _budgetRepo;
+  bool _budgetBusy = false;
   bool _loaded = false;
 
   @override
@@ -47,6 +56,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     _descriptionController.text = task.description;
     _durationController.text = task.durationMinutes?.toString() ?? '';
     _tagIds = await store.tagIdsForTask(task.id);
+    _budgetRepo ??= FinancialTaskRepository(context.read<Database>());
+    _budget = await _budgetRepo!.findForTask(task.id);
     if (mounted) setState(() => _loaded = true);
   }
 
@@ -877,6 +888,162 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _editBudget() async {
+    _budgetRepo ??= FinancialTaskRepository(context.read<Database>());
+    final existing = _budget;
+    final controller = TextEditingController(
+      text: existing == null
+          ? ''
+          : (existing.amountMinor / 100.0).toStringAsFixed(2),
+    );
+    final result = await showCupertinoDialog<String?>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: Text(existing == null ? 'Бюджет задачи' : 'Изменить бюджет'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: CupertinoTextField(
+            controller: controller,
+            autofocus: true,
+            placeholder: 'Сумма, ₽',
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
+          ),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Отмена'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text('Сохранить'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null) return;
+    final amount = parseMoneyToMinor(result.trim());
+    if (amount <= 0) return;
+    if (!mounted) return;
+    final now = DateTime.now();
+    if (existing == null) {
+      await _budgetRepo!.save(
+        FinancialTask(
+          id: newId(),
+          taskId: widget.taskId,
+          amountMinor: amount,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    } else {
+      await _budgetRepo!.save(
+        existing.copyWith(amountMinor: amount, updatedAt: now),
+      );
+    }
+    await _reloadBudget();
+  }
+
+  Future<void> _reloadBudget() async {
+    _budgetRepo ??= FinancialTaskRepository(context.read<Database>());
+    final budget = await _budgetRepo!.findForTask(widget.taskId);
+    if (!mounted) return;
+    setState(() => _budget = budget);
+  }
+
+  Future<void> _deleteBudget() async {
+    final budget = _budget;
+    if (budget == null) return;
+    final ok = await showAppConfirm(
+      context,
+      title: 'Удалить бюджет задачи?',
+      message: 'Сумма перестанет учитываться в бюджете задач.',
+      destructive: true,
+      confirmLabel: 'Удалить',
+    );
+    if (!ok) return;
+    final finance = context.read<FinanceStore>();
+    if (budget.transactionId != null) {
+      await finance.deleteTransaction(budget.transactionId!);
+    }
+    await _budgetRepo!.softDelete(budget.id);
+    await _reloadBudget();
+  }
+
+  Future<void> _toggleBudgetPaid(bool value) async {
+    final budget = _budget;
+    if (budget == null || _budgetBusy) return;
+    setState(() => _budgetBusy = true);
+    try {
+      final finance = context.read<FinanceStore>();
+      final now = DateTime.now();
+      if (!value) {
+        if (budget.transactionId != null) {
+          await finance.deleteTransaction(budget.transactionId!);
+        }
+        await _budgetRepo!.save(
+          budget.copyWith(
+            isPaid: false,
+            transactionId: null,
+            updatedAt: now,
+          ),
+        );
+        await _reloadBudget();
+        return;
+      }
+      final accountId =
+          budget.accountId ?? finance.activeAccounts.firstOrNull?.id;
+      if (accountId == null) {
+        if (!mounted) return;
+        await showAppAlert(
+          context,
+          title: 'Нет счёта',
+          message: 'Сначала создайте счёт в разделе «Финансы».',
+        );
+        return;
+      }
+      final categoryId =
+          budget.categoryId ??
+          finance.categories
+              .where((c) => c.type == CategoryType.expense)
+              .firstOrNull
+              ?.id;
+      final store = context.read<FocusStore>();
+      final title = store.taskById(widget.taskId)?.title ?? 'Задача';
+      final transactionId = newId();
+      await finance.addTransaction(
+        FinanceTransaction(
+          id: transactionId,
+          type: TransactionType.expense,
+          amountMinor: budget.amountMinor,
+          accountId: accountId,
+          categoryId: categoryId,
+          date: now,
+          note: 'Бюджет задачи: $title',
+          tags: const ['budget-task'],
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await _budgetRepo!.save(
+        budget.copyWith(
+          isPaid: true,
+          transactionId: transactionId,
+          accountId: accountId,
+          categoryId: categoryId,
+          updatedAt: now,
+        ),
+      );
+      await _reloadBudget();
+    } finally {
+      if (mounted) setState(() => _budgetBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -1412,6 +1579,75 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               ],
             ),
           ),
+          SectionLabel('Бюджет'),
+          AppCard(
+            child: Row(
+              children: [
+                Icon(
+                  CupertinoIcons.money_dollar_circle,
+                  color: _budget == null
+                      ? colors.secondaryLabel
+                      : (_budget!.isPaid ? colors.green : colors.orange),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _budget == null
+                            ? 'Бюджет не задан'
+                            : formatMoney(_budget!.amountMinor),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        _budget == null
+                            ? 'Добавьте сумму — задача попадёт в бюджет задач'
+                            : (_budget!.isPaid
+                                  ? 'Оплачено — расход записан'
+                                  : 'Не оплачено'),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: colors.secondaryLabel,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_budget == null)
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: _editBudget,
+                    child: const Text('Добавить'),
+                  )
+                else ...[
+                  CupertinoSwitch(
+                    value: _budget!.isPaid,
+                    onChanged: _budgetBusy ? null : _toggleBudgetPaid,
+                  ),
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: _editBudget,
+                    child: Icon(
+                      CupertinoIcons.pencil,
+                      size: 18,
+                      color: colors.accent,
+                    ),
+                  ),
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: _deleteBudget,
+                    child: Icon(
+                      CupertinoIcons.trash,
+                      size: 18,
+                      color: colors.red,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           GestureDetector(
             onTap: () => setState(() => _advancedOpen = !_advancedOpen),
             child: Row(

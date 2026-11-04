@@ -123,6 +123,18 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
       ),
       const SizedBox(height: 12),
       SecondaryButton(
+        label: 'Сохранить как шаблон на каждый месяц',
+        icon: CupertinoIcons.square_stack_3d_up,
+        onPressed: () => _savePlanTemplate(context, store),
+      ),
+      const SizedBox(height: 12),
+      SecondaryButton(
+        label: 'Применить шаблон к этому месяцу',
+        icon: CupertinoIcons.arrow_down_doc,
+        onPressed: () => _applyPlanTemplate(context, store),
+      ),
+      const SizedBox(height: 12),
+      SecondaryButton(
         label: 'Закрыть месяц / перенести остаток',
         onPressed: () => _closeMonth(context, store),
       ),
@@ -447,6 +459,53 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         ),
       ],
     );
+  }
+
+  Future<void> _savePlanTemplate(
+    BuildContext context,
+    FinanceStore store,
+  ) async {
+    if (store.planItems.isEmpty) {
+      await showAppAlert(
+        context,
+        title: 'Шаблон не создан',
+        message: 'Сначала добавьте строки плана на этот месяц.',
+      );
+      return;
+    }
+    final ok = await showAppConfirm(
+      context,
+      title: 'Сохранить как шаблон?',
+      message:
+          'Строки этого месяца будут автоматически применяться к каждому '
+          'новому месяцу.',
+    );
+    if (!ok) return;
+    await store.savePlanTemplate();
+    if (context.mounted) {
+      await showAppAlert(
+        context,
+        title: 'Готово',
+        message: 'Бюджет сохранён как шаблон и будет применяться к каждому '
+            'новому месяцу.',
+      );
+    }
+  }
+
+  Future<void> _applyPlanTemplate(
+    BuildContext context,
+    FinanceStore store,
+  ) async {
+    final added = await store.applyPlanTemplate();
+    if (context.mounted) {
+      await showAppAlert(
+        context,
+        title: 'Готово',
+        message: added == 0
+            ? 'Шаблон пуст или все строки уже есть в этом месяце.'
+            : 'Добавлено строк из шаблона: $added',
+      );
+    }
   }
 
   Future<void> _fillAverageLimits(

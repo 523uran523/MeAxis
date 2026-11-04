@@ -21,8 +21,6 @@ import '../../monthly_plan/monthly_plan_screen.dart';
 import '../../recurring/recurring_screen.dart';
 import '../../reports/reports_screen.dart';
 import '../../transactions/transactions_screen.dart';
-import '../../meaxis/financial_tasks_screen.dart';
-import '../../meaxis/finance_calendar_screen.dart';
 import '../../meaxis/unified_goals_screen.dart';
 import '../../meaxis/unified_search_screen.dart';
 
@@ -41,14 +39,6 @@ class FinanceHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final finance = context.watch<FinanceStore>();
-    final now = DateTime.now();
-    var income = 0;
-    var expense = 0;
-    for (final tx in finance.transactions) {
-      if (tx.date.year != now.year || tx.date.month != now.month) continue;
-      if (tx.type == TransactionType.income) income += tx.amountMinor;
-      if (tx.type == TransactionType.expense) expense += tx.amountMinor;
-    }
     final recent = [...finance.transactions]
       ..sort((a, b) => b.date.compareTo(a.date));
     final settings = context.watch<SettingsController>();
@@ -78,59 +68,45 @@ class FinanceHomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
             ],
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: colors.card,
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Всего на счетах',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: colors.secondaryLabel,
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: colors.card,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'На счетах',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: colors.secondaryLabel,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          formatMoney(finance.totalBalanceMinor),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                            color: colors.label,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    formatMoney(finance.totalBalanceMinor),
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.7,
-                      color: colors.label,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      _MiniStat(
-                        label: 'Доходы',
-                        value: '+${formatMoney(income)}',
-                        color: colors.green,
-                      ),
-                      const SizedBox(width: 24),
-                      _MiniStat(
-                        label: 'Расходы',
-                        value: '-${formatMoney(expense)}',
-                        color: colors.red,
-                      ),
-                      const SizedBox(width: 24),
-                      _MiniStat(
-                        label: 'Итог',
-                        value: formatMoney(income - expense),
-                        color: colors.label,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: const FreeBalanceWidget(compact: true),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            const FreeBalanceWidget(),
             const SizedBox(height: 12),
             PrimaryButton(
               label: 'Добавить операцию',
@@ -195,18 +171,6 @@ class FinanceHomeScreen extends StatelessWidget {
                     title: 'Бюджеты',
                     subtitle: '${finance.budgets.length} лимитов',
                     onTap: () => _push(context, const BudgetsScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.briefcase,
-                    title: 'Бюджет задач',
-                    subtitle: 'Суммы, привязанные к задачам',
-                    onTap: () => _push(context, const FinancialTasksScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.calendar,
-                    title: 'Финансовый календарь',
-                    subtitle: 'Платежи и дедлайны',
-                    onTap: () => _push(context, const FinanceCalendarScreen()),
                   ),
                   _Tile(
                     icon: CupertinoIcons.compass,
