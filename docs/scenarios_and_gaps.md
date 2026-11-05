@@ -263,3 +263,195 @@
 | Отчёты | `month_closing`, `yearly_overview`, `reports_screen` | Тренды, аномалии, "сравнить с прошлым" |
 | Быстрый ввод | `TaskPhraseParser` (hors), `quick_entry_screen` | Голос, "через N недель" |
 | Привычки | `Habit` + `habit_checkins` | Кванты, scoring, привязка к member |
+
+
+- **Stock/cryptocurrency portfolio**: вне scope по умолчанию — только ручные «синтетические» записи; реальное API (Yahoo/CMC) — отдельный микросервис.
+- **Open Banking (PSD2/AIS)**: в РФ/СНГ — слабая поддержка; manual + CSV остаются первичным путём.
+
+## 8. Потенциально улучшенные/расширенные аспекты
+
+### 8.1. Краевые случаи (corner cases)
+
+| Случай | Почему важно | Как пока обходится |
+|--------|-------------|-------------------|
+| Неделя без интернета | outbox-записи могут накапливаться | нет retries с экспон. отдачей |
+| Импорт CSV с дубликатами | повторный импорт ломает статистику | нет дедупа по хешу |
+| Поездка в иной часовой пояс | deadline/start сдвигаются (civil epoch UTC-фиксед) | `_civilEpoch` не aware offset |
+| Утрата устройства | нужен restore из бэкапа | нет «полное восстановление одной кнопкой» |
+| Овердрафт / отрицательный баланс | нет явного warn | баланс может быть <0 |
+| Обратная операция (возврат) | тип транзакции нет | ручной ввод |
+| Досрочная оплата кредита | график не пересчитывается | schedule генерируется единожды |
+| Overpayment Loan | остаток 0, surplus теряется | округление |
+| Отмена сделанного recurring mid-period | автоплатёж post; rollback не поддержан | только `disabled` |
+| Cascade-удаление задач | нет политики на потомков | soft-delete только листья |
+| Concurrent edits | last-write-wins | conflict resolver простой |
+
+### 8.2. Алгоритмы монетизации и поведенческий слой
+
+- **Free/premium (plan_limits)**: явный onboarding что бесплатно/что премиум; счётчик.
+- **Soft paywall**: не запрещать, «подожди 3 дня» — снижает churn.
+- **Usage insights**: «ты сэкономил X часов» — retention.
+- **Streak reward / gamification**: достижение → trial 7 дней премиума.
+
+### 8.3. Наблюдаемость (observability)
+
+| Область | Что добавить |
+|---------|--------------|
+| Crash reporting | Sentry/Crashlytics — сейчас нет |
+| Telemetry (опт-ин) | анонимные event-frequencies для UX |
+| Logging | структурные логи в файл с ротацией; экран «Диагностика» |
+| Performance | LCP cold-start budget; DevTools-friendly имена |
+| Feature flags | remote config для экспериментов |
+
+### 8.4. Надёжность данных
+
+- Idempotent outbox: idempotency_key=(user,entity,field,val,ts) — дедуп на сервере.
+- Schema version check on boot; миграция с прогрессом.
+- Теневой бэкап перед миграцией (copy БД в .bak).
+- `PRAGMA integrity_check` раз в N дней; если fail — аварийный экспорт.
+- receiptPath — хранить относительные, не абсолютные (restore).
+- Монет-инвариант: sum transactions = balanceMinor; расхождение ⇒ alert.
+- Экспорт полного дампа JSON + import с выбором merge/replace.
+
+### 8.5. Доступность (a11y) и локализация
+
+- Semantics для всех интерактивных (сейчас спорадически).
+- Большой шрифт ОС: textScaleFactor ≥1.5.
+- High contrast + color-blind 팔еты (паттерны, не только цвет).
+- RTL — нет фундамента (жёсткие EdgeInsets).
+- Многоязычность: сейчас ru-only + местами mojibake; ARB ru+en минимум.
+- Клавиатурная навигация (Tab/Enter) для планшетов/ChromeOS.
+- VoiceOver/TalkBack announcements при статус-изменении.
+
+### 8.6. Современные UX-тренды (2025–2026)
+
+| Идея | Где | Эффект |
+|------|-----|--------|
+| AI-ежедневный бриф («3 задачи, баланс ↓12%») | Главный | -cognitive load |
+| Голосовой ввод (ASR → phrase parser) | Quick add | faster capture |
+| Quick actions на иконке (long-press) | OS shortcuts | +engagement |
+| Виджет рабочего стола (today tasks + balance) | Android widget | +retention |
+| Свайп-вниз → log quick event | Today screen | -taps |
+| Сезонные/stealth темы (скрыть суммы) | Settings | discretion |
+| Режим «глубокая работа» (только фокус) | Settings | context switch |
+| Empty states с CTA | все списки | onboarding by doing |
+| Long-press на recurring «оплатить الآن» | Recurring list | -friction |
+| One-tap reclass категории при ошибке | Transaction | faster corrections |
+
+### 8.7. Модели/таблицы, которых физически не хватает
+
+| Модель | Зачем | Приоритет |
+|--------|-------|-----------|
+| WishlistItem | «хочу купить» отдельно от целей | Средний |
+| Subscription (decoupled) | поддержка auto-renew, trial, «отменить в 1 клик» | Высокий |
+| Asset | имущество (авто, жильё, техника) + гарантии/ТО | Средний |
+| InsurancePolicy | полисы, взносы, франшиза | Низкий |
+| Reconciliation | сверка фактического и расчётного баланса | Высокий (finance) |
+| ApprovalRequest | централизованная approval-очередь (семья) | Высокий (семья) |
+| ShoppingList/ShoppingItem | совместный список покупок | Средний |
+| HouseholdChore (+ротация) | дом. дела с распределением «кто сегодня» | Высокий (семья) |
+| CalendarEvent | событие без задачи + reminder | Высокий |
+| AuditLog | кто/когда/что («мама изменила лимит») | Средний (семья) |
+| MoodEntry/Reflection | 1–5 score и связь с productivity | Низкий |
+| HealthcareVisit | врачи, анализы, след. приём | Низкий (семья) |
+
+### 8.8. «Медицинско-жизненный» сценарий
+
+- Лекарства (recurring по часам дня).
+- График вакцинаций ребёнка (yearly).
+- ТО авто/мото (asset + recurring + km-trigger).
+- Налоги (recurring + авто-расчёт по категориям).
+- Визы/паспорта/права (expiry-трекинг, за 90 дней).
+- Членская карта/досуг (трекинг расходов по хобби).
+
+### 8.9. Что отложить сознательно (scope control)
+
+- Stock/crypto — только ручные; Yahoo/CMC API — отдельный микросервис.
+- Open Banking (PSD2) — в РФ/СНГ слабая поддержка; manual+CSV primary.
+- Полноценный CRM — scope creep; лучше через контакты ОС.
+
+
+## 9. Грань между «полезным» и «раздутым» (scope-control)
+
+Чтобы MeAxis не стал «комбайном» — критерий отбора фич:
+
+1. «Одно приложение, в котором человек контролирует все процессы жизни» (пользовательская цитата).
+2. Порядок отбора:
+   - Всё, что уменьшает «когнитивную нагрузку» (показать одно число вместо пяти экранов) — добавлять.
+   - Всё, что «удобно на телефоне, невозможно на бумаге» — добавлять.
+   - Всё, что «можно сделать одним нажатием вручную» — откладывать до явной боли.
+3. Upstream-зависимости: фича с backend (push, approval) требует инфра (self-hosted server) → отдельная итерация.
+4. Data moat: экспорт/import CSV — единственный «выход» из залоченности; поддерживать всегда.
+
+## 10. План ритма разработки (12 недель)
+
+| Неделя | Спринт | Цель |
+|--------|--------|------|
+| 1 | Stabilization | Закрыть UI-замечания 1–35 + регрессия тестов |
+| 2–3 | Habit upgrade (F1) | Кванты, scoring, привязка member |
+| 4 | Family pocket (F10/F11) | Карманный budget + approval (локально, без push) |
+| 5 | Family chore rotation | HouseholdChore таблица + распределитель |
+| 6 | Reconciliation | Сверка + Forecast 3 мес |
+| 7 | Calendar events | CalendarEvent + reminder integration |
+| 8 | Wishlist + Subscription | Decouple подписки от RecurringPayment |
+| 9 | Asset + Insurance | Авто, гарантии, ТО |
+| 10 | Access matrix (F17) | Per-feature permissions |
+| 11 | AI brief + voice input | Дифф, summary на главном |
+| 12 | Hardening | Crash reporting, a11y, i18n EN, release v0.3.0 |
+
+## 11. Немедленные next-steps (сегодня/на неделе)
+
+1. Закрыть все ERROR в analyze — команда `flutter analyze --no-pub | grep "error - "` должна возвращать пусто.
+2. Дожать UI-правки п.20 — перенос подзадач, приоритет в «Дополнительно».
+3. Апдейт README — модель угроз и «как восстановить данные».
+4. Добавить CHANGELOG.md — авто-генерация из git commits.
+5. CI на GitHub Actions: flutter analyze + flutter test на каждый push.
+6. Скрипт auto-build APK с split per ABI + copy в MyPro.
+7. Сборка v0.2.10+11 с changelog «35 правок интерфейса».
+8. Публикация на сервер 212.19.134.251 по стандартной процедуре.
+
+## 12. Ключевые метрики успеха (KPI)
+
+| Метрика | 1 мес | 3 мес | 6 мес |
+|---------|-------|-------|-------|
+| D7 retention | ≥40% | ≥50% | ≥55% |
+| Задач закрыто/нед | ≥5 | ≥10 | ≥15 |
+| Расходов занесено/нед | ≥3 | ≥7 | ≥10 |
+| Sync с ≥2 устройств | ≥10% | ≥25% | ≥40% |
+| Premium конверсия | ≥2% | ≥5% | ≥8% |
+| Crash-free sessions | ≥99.5% | ≥99.8% | ≥99.9% |
+| Средняя длина сессии (мин) | ≤2 | ≤3 | ≤3 |
+| NPS | ≥30 | ≥40 | ≥50 |
+
+## 13. Что НЕ делать (anti-patterns)
+
+- Полный перепис на Clean Architecture/DDD — overhead на этапе MVP.
+- Отдельный backend для simple CRUD — sync-server уже есть.
+- Мigrация на Riverpod/Bloc — Provider работает.
+- Multi-tenant cloud DB — нарушает privacy-first.
+- Отказ от SQLite в пользу Isar/Hive — миграция невыгодна.
+
+## 14. Источники для исследования (когда появится интернет)
+
+- YNAB — budgeting discipline, rolling budget.
+- Monarch Money / Copilot Money — UX, автокатегоризация.
+- Habitica — gamification (quests, pets).
+- Trello / KanbanFlow — board UX.
+- Linear / Things 3 — quick capture + syntax.
+- FamilyWall / FamCal — family calendar + chores.
+- Microsoft To Do / TickTick — shared lists.
+- Toggl Track — time tracking per project.
+- Mint legacy — auto-categorization expectations.
+- Strong / Hevy — workout habit tracking UI.
+
+> Когда интернет появится — пройти по каждому источнику и выписать паттерны, соответствующие критериям §9.
+
+## 15. Top-3 секретные фишки (moat)
+
+1. **Локальность-first**: все данные у пользователя, sync — опционально (Yandex/self-hosted). Никакого облака по умолчанию.
+2. **Кросс-модульное «умное напоминание»**: один recurring платёж → Focus-задача → Finance-учёт → Goal progress в одном цикле (уже есть SmartReminderService, но мало UI-пути).
+3. **Phrase parser (hors) + быстрый ввод голосом** (когда появится ASR) — конкуренты не имеют.
+
+---
+
+**Конец (расширения).**
