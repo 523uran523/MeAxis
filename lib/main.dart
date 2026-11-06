@@ -15,6 +15,8 @@ import 'data/app_database.dart';
 import 'data/repositories/sync_repository.dart';
 import 'state/finance_store.dart';
 import 'state/focus_store.dart';
+import 'state/lists_store.dart';
+import 'state/requests_store.dart';
 import 'state/settings_controller.dart';
 
 Future<void> main() async {
@@ -67,19 +69,35 @@ Future<void> main() async {
     settings: settings,
   );
   final focusStore = FocusStore(database, settings);
+  final listsStore = ListsStore(
+    database,
+    financeStore: store,
+    settings: settings,
+  );
+  final requestsStore = RequestsStore(
+    database,
+    financeStore: store,
+    settings: settings,
+  );
 
   transport.rowsProvider = () async => <Map<String, Object?>>[
     ...await store.syncRows(),
     ...await focusStore.syncRows(),
+    ...await listsStore.syncRows(),
+    ...await requestsStore.syncRows(),
   ];
   transport.backupProvider = () async => store.backupData();
   syncService.onRemoteRows = (rows) async {
     await store.applyRemoteRows(rows);
     await focusStore.applyRemoteRows(rows);
+    await listsStore.applyRemoteRows(rows);
+    await requestsStore.applyRemoteRows(rows);
   };
 
   await store.load();
   await focusStore.load();
+  await listsStore.load();
+  await requestsStore.load();
   await store.processRecurring();
 
   PackageInfo? packageInfo;
@@ -96,6 +114,8 @@ Future<void> main() async {
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: focusStore),
+          ChangeNotifierProvider.value(value: listsStore),
+          ChangeNotifierProvider.value(value: requestsStore),
           ChangeNotifierProvider.value(value: license),
           Provider<PackageInfo?>.value(value: packageInfo),
         ],

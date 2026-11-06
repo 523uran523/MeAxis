@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
-import '../../state/finance_store.dart';
-import '../accounts/account_form_screen.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/account.dart';
-import '../../data/models/transaction.dart';
+import '../../state/finance_store.dart';
+import '../accounts/account_form_screen.dart';
+import '../accounts/reconcile_sheet.dart';
 
 class AccountsScreen extends StatefulWidget {
   const AccountsScreen({super.key});
@@ -19,6 +19,15 @@ class AccountsScreen extends StatefulWidget {
 class _AccountsScreenState extends State<AccountsScreen> {
   String? _selectedId;
   bool _showArchive = false;
+
+  Future<void> _openForm([Account? account]) {
+    return Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => AccountFormScreen(account: account),
+        fullscreenDialog: true,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,17 +43,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
           child: Center(
             child: EmptyState(
               title: 'Нет счетов',
-              message: 'Добавьте первый счёт для учета денег',
-              tip: 'Добавьте первый счёт для учёта расходов.',
+              message: 'Добавьте первый счёт, чтобы учитывать деньги.',
+              tip: 'Счёт нужен для операций и расчёта свободного остатка.',
               actions: [
                 PrimaryButton(
                   label: 'Добавить счёт',
-                  onPressed: () => Navigator.of(context).push(
-                    CupertinoPageRoute(
-                      builder: (_) => const AccountFormScreen(),
-                      fullscreenDialog: true,
-                    ),
-                  ),
+                  onPressed: () => _openForm(),
                 ),
               ],
             ),
@@ -53,317 +57,374 @@ class _AccountsScreenState extends State<AccountsScreen> {
       );
     }
 
-    _selectedId ??= store.accounts.first.id;
-    if (!store.accounts.any((a) => a.id == _selectedId)) {
-      _selectedId = store.accounts.first.id;
+    final visible = _showArchive ? store.accounts : store.activeAccounts;
+    if (visible.isNotEmpty) {
+      if (_selectedId == null || !visible.any((a) => a.id == _selectedId)) {
+        _selectedId = visible.first.id;
+      }
+    } else {
+      _selectedId = null;
     }
-    final selected = store.accounts.firstWhere((a) => a.id == _selectedId);
+    final selected = _selectedId == null
+        ? null
+        : visible.where((a) => a.id == _selectedId).firstOrNull;
 
     final archivedCount = store.accounts.where((a) => a.isArchived).length;
-    final visibleAccounts = _showArchive
-        ? store.accounts
-        : store.activeAccounts;
+    final total = store.totalBalanceMinor;
 
     Widget list() {
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.xxxl,
+        ),
         children: [
-          for (final a in visibleAccounts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: AppCard(
-                onTap: () {
-                  if (wide) {
-                    setState(() => _selectedId = a.id);
-                  } else {
-                    Navigator.of(context).push(
-                      CupertinoPageRoute(
-                        builder: (_) => AccountFormScreen(account: a),
-                        fullscreenDialog: true,
-                      ),
-                    );
-                  }
-                },
-                child: Container(
-                  decoration: a.id == _selectedId && wide
-                      ? BoxDecoration(
-                          color: colors.accent.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                        )
-                      : null,
-                  padding: const EdgeInsets.all(0),
-                  child: Row(
-                    children: [
-                      Icon(
-                        _accountIcon(a.icon),
-                        size: 18,
-                        color: Color(a.color),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(a.name)),
-                      if (a.isArchived)
-                        Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+          _TotalBalanceCard(
+            totalMinor: total,
+            accounts: store.activeAccounts.length,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          if (visible.isEmpty)
+            EmptyState(
+              title: 'Все счета в архиве',
+              message: 'Показать архив или добавьте новый счёт.',
+              actions: [
+                PrimaryButton(
+                  label: 'Показать архив',
+                  onPressed: () => setState(() => _showArchive = true),
+                ),
+              ],
+            )
+          else
+            AppSection(
+              title: _showArchive ? 'Все счета' : 'Мои счета',
+              margin: EdgeInsets.zero,
+              children: [
+                for (final account in visible)
+                  AppListTile(
+                    title: account.name,
+                    subtitle: account.isArchived
+                        ? 'В архиве'
+                        : _accountSubtitle(account),
+                    icon: _accountIcon(account.icon),
+                    iconColor: Color(account.color),
+                    showChevron: false,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (account.reconciledAt != null)
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: Icon(
+                              CupertinoIcons.checkmark_circle,
+                              size: 14,
+                              color: colors.green,
+                            ),
                           ),
-                          decoration: BoxDecoration(
-                            color: colors.separator,
-                            borderRadius: BorderRadius.circular(6),
+                        Text(
+                          formatMoney(
+                            account.balanceMinor,
+                            currency: account.currency,
                           ),
-                          child: Text(
-                            'Архив',
-                            style: TextStyle(
-                              color: colors.secondaryLabel,
-                              fontSize: 11,
+                          style: TextStyle(
+                            fontSize: AppText.body,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
+                            color: colors.label,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Semantics(
+                          button: true,
+                          label: 'Действия со счётом ${account.name}',
+                          child: CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(32, 32),
+                            onPressed: () => _showAccountActions(
+                              store,
+                              account,
+                              wide: wide,
+                            ),
+                            child: Icon(
+                              CupertinoIcons.ellipsis,
+                              size: 16,
+                              color: colors.tertiaryLabel,
                             ),
                           ),
                         ),
-                      CupertinoButton(
-                        padding: EdgeInsets.zero,
-                        child: const Icon(
-                          CupertinoIcons.checkmark_circle,
-                          size: 18,
-                        ),
-                        onPressed: () => _reconcile(context, store, a),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        formatMoney(a.balanceMinor, currency: a.currency),
-                        style: TextStyle(
-                          color: colors.label,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
+                    onTap: () {
+                      if (wide) {
+                        setState(() => _selectedId = account.id);
+                      } else {
+                        _openForm(account);
+                      }
+                    },
                   ),
-                ),
-              ),
+              ],
             ),
-          if (archivedCount > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: CupertinoButton(
-                onPressed: () => setState(() => _showArchive = !_showArchive),
-                child: Text(
-                  _showArchive
-                      ? 'Скрыть архив'
-                      : 'Показать архив ($archivedCount)',
-                ),
-              ),
+          if (archivedCount > 0) ...[
+            const SizedBox(height: AppSpacing.md),
+            SecondaryButton(
+              label: _showArchive
+                  ? 'Скрыть архив'
+                  : 'Показать архив ($archivedCount)',
+              icon: _showArchive
+                  ? CupertinoIcons.chevron_up
+                  : CupertinoIcons.archivebox,
+              onPressed: () => setState(() => _showArchive = !_showArchive),
             ),
+          ],
         ],
       );
     }
 
-    Future<void> editSelected() async {
-      await Navigator.of(context).push(
-        CupertinoPageRoute(
-          builder: (_) => AccountFormScreen(account: selected),
-          fullscreenDialog: true,
-        ),
-      );
-    }
-
-    if (!wide) {
-      return CupertinoPageScaffold(
-        backgroundColor: colors.background,
-        navigationBar: CupertinoNavigationBar(
-          middle: const Text('Счета'),
-          backgroundColor: colors.bar,
-          trailing: CupertinoButton(
-            padding: EdgeInsets.zero,
-            child: const Icon(CupertinoIcons.add),
-            onPressed: () => Navigator.of(context).push(
-              CupertinoPageRoute(
-                builder: (_) => const AccountFormScreen(),
-                fullscreenDialog: true,
+    final body = wide
+        ? Row(
+            children: [
+              SizedBox(width: 380, child: list()),
+              Container(width: 0.5, color: colors.separator),
+              Expanded(
+                child: _AccountDetails(
+                  account: selected,
+                  onEdit: _openForm,
+                  onReconcile: (account) => showReconcileSheet(context, account),
+                ),
               ),
-            ),
-          ),
-        ),
-        child: SafeArea(child: list()),
-      );
-    }
+            ],
+          )
+        : list();
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Счета'),
         backgroundColor: colors.bar,
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
-          onPressed: () => Navigator.of(context).push(
-            CupertinoPageRoute(
-              builder: (_) => const AccountFormScreen(),
-              fullscreenDialog: true,
-            ),
+        trailing: Semantics(
+          button: true,
+          label: 'Добавить счёт',
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => _openForm(),
+            child: const Icon(CupertinoIcons.add),
           ),
         ),
       ),
-      child: SafeArea(
-        child: Row(
-          children: [
-            SizedBox(width: 360, child: list()),
-            Container(width: 0.5, color: colors.separator),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      selected.name,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(selected.type.label),
-                    const SizedBox(height: 16),
-                    StatCardLike(
-                      title: 'Баланс',
-                      value: formatMoney(
-                        selected.balanceMinor,
-                        currency: selected.currency,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        CupertinoButton.filled(
-                          onPressed: editSelected,
-                          child: const Text('Редактировать'),
-                        ),
-                        const SizedBox(width: 12),
-                        CupertinoButton(
-                          child: const Text('Сверка баланса'),
-                          onPressed: () => _reconcile(context, store, selected),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: SafeArea(child: body),
     );
+  }
+
+  Future<void> _showAccountActions(
+    FinanceStore store,
+    Account account, {
+    required bool wide,
+  }) async {
+    final actions = <String, Future<void> Function()>{
+      'Редактировать': () async {
+        if (wide) setState(() => _selectedId = account.id);
+        await _openForm(account);
+      },
+      'Сверка баланса': () => showReconcileSheet(context, account),
+      if (account.isArchived)
+        'Восстановить': () => store.archiveAccount(account.id, false)
+      else
+        'В архив': () => store.archiveAccount(account.id, true),
+    };
+
+    final labels = actions.keys.toList();
+    final choice = await showAppActionSheet<String>(
+      context,
+      title: account.name,
+      options: labels,
+      labelOf: (value) => value,
+    );
+    if (choice == null) return;
+    await actions[choice]!.call();
   }
 }
 
-Future<void> _reconcile(
-  BuildContext context,
-  FinanceStore store,
-  Account account,
-) async {
-  final controller = TextEditingController(
-    text: (account.balanceMinor / 100.0).toStringAsFixed(2),
-  );
-  final actualText = await showCupertinoDialog<String>(
-    context: context,
-    builder: (dialogContext) => CupertinoAlertDialog(
-      title: const Text('Сверка баланса'),
-      content: CupertinoTextField(
-        controller: controller,
-        placeholder: 'Фактический баланс',
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      ),
-      actions: [
-        CupertinoDialogAction(
-          child: const Text('Отмена'),
-          onPressed: () => Navigator.of(dialogContext).pop(),
-        ),
-        CupertinoDialogAction(
-          isDefaultAction: true,
-          child: const Text('Применить'),
-          onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-        ),
-      ],
-    ),
-  );
-  controller.dispose();
-  if (actualText == null) return;
-  final actualMinor = tryParseMoneyToMinor(actualText);
-  if (actualMinor == null) {
-    if (!context.mounted) return;
-    await showCupertinoDialog<void>(
-      context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Неверная сумма'),
-        content: const Text('Введите число, например 1250,50.'),
-        actions: [
-          CupertinoDialogAction(
-            child: const Text('Понятно'),
-            onPressed: () => Navigator.of(dialogContext).pop(),
-          ),
-        ],
-      ),
-    );
-    return;
-  }
-  final diff = actualMinor - account.balanceMinor;
-  if (diff == 0) {
-    if (!context.mounted) return;
-    await showCupertinoDialog<void>(
-      context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Сверка не нужна'),
-        content: const Text('Фактический баланс совпадает с учтённым.'),
-        actions: [
-          CupertinoDialogAction(
-            child: const Text('Ок'),
-            onPressed: () => Navigator.of(dialogContext).pop(),
-          ),
-        ],
-      ),
-    );
-    return;
-  }
-  final now = DateTime.now();
-  final tx = FinanceTransaction(
-    id: newId(),
-    type: diff > 0 ? TransactionType.income : TransactionType.expense,
-    amountMinor: diff.abs(),
-    accountId: account.id,
-    categoryId: null,
-    date: now,
-    note: 'Корректировка баланса',
-    tags: const ['adjustment'],
-    createdAt: now,
-    updatedAt: now,
-  );
-  await store.addTransaction(tx);
-}
+class _TotalBalanceCard extends StatelessWidget {
+  const _TotalBalanceCard({required this.totalMinor, required this.accounts});
 
-// Local placeholder to avoid depending on missing UI widget.
-class StatCardLike extends StatelessWidget {
-  const StatCardLike({super.key, required this.title, required this.value});
-
-  final String title;
-  final String value;
+  final int totalMinor;
+  final int accounts;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(12),
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(color: colors.secondaryLabel)),
-          const SizedBox(height: 4),
           Text(
-            value,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+            'На счетах',
+            style: TextStyle(
+              fontSize: AppText.footnote,
+              fontWeight: FontWeight.w500,
+              color: colors.secondaryLabel,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            formatMoney(totalMinor),
+            style: TextStyle(
+              fontSize: AppText.largeTitle,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.8,
+              color: colors.label,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            '$accounts ${pluralRu(accounts, ['счёт', 'счёта', 'счетов'])}',
+            style: TextStyle(
+              fontSize: AppText.footnote,
+              color: colors.tertiaryLabel,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountDetails extends StatelessWidget {
+  const _AccountDetails({
+    required this.account,
+    required this.onEdit,
+    required this.onReconcile,
+  });
+
+  final Account? account;
+  final ValueChanged<Account> onEdit;
+  final ValueChanged<Account> onReconcile;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final current = account;
+    if (current == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          child: Text(
+            'Выберите счёт',
+            style: TextStyle(color: colors.secondaryLabel),
+          ),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+        AppSpacing.xxxl,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(
+                _accountIcon(current.icon),
+                size: 22,
+                color: Color(current.color),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  current.name,
+                  style: TextStyle(
+                    fontSize: AppText.title,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                    color: colors.label,
+                  ),
+                ),
+              ),
+              if (current.isArchived) const Pill('В архиве'),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            current.type.label,
+            style: TextStyle(
+              fontSize: AppText.footnote,
+              color: colors.secondaryLabel,
+            ),
+          ),
+          if (current.reconciledAt != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Сверено: ${formatFullDate(current.reconciledAt!)}',
+              style: TextStyle(
+                fontSize: AppText.footnote,
+                color: colors.green,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Баланс',
+                  style: TextStyle(
+                    fontSize: AppText.footnote,
+                    color: colors.secondaryLabel,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  formatMoney(
+                    current.balanceMinor,
+                    currency: current.currency,
+                  ),
+                  style: TextStyle(
+                    fontSize: AppText.largeTitle,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    color: colors.label,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  current.currency,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    color: colors.tertiaryLabel,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          PrimaryButton(
+            label: 'Редактировать',
+            icon: CupertinoIcons.pencil,
+            onPressed: () => onEdit(current),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Сверка баланса',
+            icon: CupertinoIcons.checkmark_circle,
+            onPressed: () => onReconcile(current),
           ),
         ],
       ),
@@ -390,4 +451,12 @@ IconData _accountIcon(int code) {
     default:
       return CupertinoIcons.creditcard;
   }
+}
+
+String _accountSubtitle(Account account) {
+  final parts = <String>[account.type.label];
+  if (account.reconciledAt != null) {
+    parts.add('Сверено: ${formatDay(account.reconciledAt!)}');
+  }
+  return parts.join(' · ');
 }

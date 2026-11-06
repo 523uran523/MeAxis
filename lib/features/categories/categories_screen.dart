@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../data/models/category.dart';
-import '../categories/category_form_screen.dart';
 import '../../state/finance_store.dart';
+import '../categories/category_form_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -15,7 +15,17 @@ class CategoriesScreen extends StatefulWidget {
 }
 
 class _CategoriesScreenState extends State<CategoriesScreen> {
+  CategoryType _type = CategoryType.expense;
   bool _showArchive = false;
+
+  Future<void> _openForm([Category? category]) {
+    return Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => CategoryFormScreen(category: category),
+        fullscreenDialog: true,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,35 +35,17 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (store.categories.isEmpty) {
       return CupertinoPageScaffold(
         backgroundColor: colors.background,
-        navigationBar: CupertinoNavigationBar(
-          middle: const Text('Категории'),
-          backgroundColor: colors.bar,
-          trailing: CupertinoButton(
-            padding: EdgeInsets.zero,
-            child: const Icon(CupertinoIcons.add),
-            onPressed: () => Navigator.of(context).push(
-              CupertinoPageRoute(
-                builder: (_) => const CategoryFormScreen(),
-                fullscreenDialog: true,
-              ),
-            ),
-          ),
-        ),
+        navigationBar: const CupertinoNavigationBar(middle: Text('Категории')),
         child: SafeArea(
           child: Center(
             child: EmptyState(
               title: 'Нет категорий',
-              message: 'Добавьте первую категорию',
+              message: 'Добавьте первую категорию расходов или доходов.',
               tip: 'Категории можно архивировать и восстанавливать.',
               actions: [
                 PrimaryButton(
                   label: 'Добавить категорию',
-                  onPressed: () => Navigator.of(context).push(
-                    CupertinoPageRoute(
-                      builder: (_) => const CategoryFormScreen(),
-                      fullscreenDialog: true,
-                    ),
-                  ),
+                  onPressed: () => _openForm(),
                 ),
               ],
             ),
@@ -63,129 +55,155 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     }
 
     final archivedCount = store.categories.where((c) => c.isArchived).length;
-    List<Category> of(CategoryType t) {
-      final base = store.categories.where((c) => c.type == t);
-      if (_showArchive) return base.toList();
-      return base.where((c) => !c.isArchived).toList();
-    }
-
-    final expense = of(CategoryType.expense);
-    final income = of(CategoryType.income);
+    final visible = store.categories
+        .where((c) => c.type == _type)
+        .where((c) => _showArchive || !c.isArchived)
+        .toList();
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Категории'),
         backgroundColor: colors.bar,
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
-          onPressed: () => Navigator.of(context).push(
-            CupertinoPageRoute(
-              builder: (_) => const CategoryFormScreen(),
-              fullscreenDialog: true,
-            ),
+        trailing: Semantics(
+          button: true,
+          label: 'Добавить категорию',
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => _openForm(),
+            child: const Icon(CupertinoIcons.add),
           ),
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        child: Column(
           children: [
-            SectionLabel('Расходы'),
-            if (expense.isEmpty)
-              AppCard(
-                child: Text(
-                  'Нет данных',
-                  style: TextStyle(color: colors.secondaryLabel),
+            AppSegmented<CategoryType>(
+              values: const [CategoryType.expense, CategoryType.income],
+              selected: _type,
+              labelOf: (value) =>
+                  value == CategoryType.expense ? 'Расходы' : 'Доходы',
+              onChanged: (value) => setState(() => _type = value),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.xxxl,
                 ),
-              )
-            else
-              ...expense.map((c) => _row(context, store, colors, c)),
-            SectionLabel('Доходы'),
-            if (income.isEmpty)
-              AppCard(
-                child: Text(
-                  'Нет данных',
-                  style: TextStyle(color: colors.secondaryLabel),
-                ),
-              )
-            else
-              ...income.map((c) => _row(context, store, colors, c)),
-            if (archivedCount > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: CupertinoButton(
-                  onPressed: () => setState(() => _showArchive = !_showArchive),
-                  child: Text(
-                    _showArchive
-                        ? 'Скрыть архив'
-                        : 'Показать архив ($archivedCount)',
-                  ),
-                ),
+                children: [
+                  if (visible.isEmpty)
+                    EmptyState(
+                      title: 'Пусто',
+                      message: _showArchive
+                          ? 'В этой группе пока нет категорий.'
+                          : 'Активных категорий нет — загляните в архив.',
+                      actions: [
+                        if (!_showArchive && archivedCount > 0)
+                          PrimaryButton(
+                            label: 'Показать архив',
+                            onPressed: () =>
+                                setState(() => _showArchive = true),
+                          )
+                        else
+                          PrimaryButton(
+                            label: 'Добавить категорию',
+                            onPressed: () => _openForm(),
+                          ),
+                      ],
+                    )
+                  else
+                    AppSection(
+                      title: _type == CategoryType.expense
+                          ? 'Категории расходов'
+                          : 'Категории доходов',
+                      margin: EdgeInsets.zero,
+                      children: [
+                        for (final category in visible)
+                          AppListTile(
+                            title: category.name,
+                            subtitle: category.isArchived
+                                ? 'В архиве'
+                                : (category.isDefault
+                                      ? 'По умолчанию'
+                                      : null),
+                            leading: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: Color(category.color),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.chip - 1,
+                                ),
+                              ),
+                              child: Icon(
+                                _categoryIcon(category.icon),
+                                size: 16,
+                                color: const Color(0xFFFFFFFF),
+                              ),
+                            ),
+                            showChevron: false,
+                            trailing: Semantics(
+                              button: true,
+                              label: 'Действия с категорией ${category.name}',
+                              child: CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(32, 32),
+                                onPressed: () =>
+                                    _showActions(store, category),
+                                child: Icon(
+                                  CupertinoIcons.ellipsis,
+                                  size: 16,
+                                  color: colors.tertiaryLabel,
+                                ),
+                              ),
+                            ),
+                            onTap: () => _openForm(category),
+                          ),
+                      ],
+                    ),
+                  if (archivedCount > 0) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    SecondaryButton(
+                      label: _showArchive
+                          ? 'Скрыть архив'
+                          : 'Показать архив ($archivedCount)',
+                      icon: _showArchive
+                          ? CupertinoIcons.chevron_up
+                          : CupertinoIcons.archivebox,
+                      onPressed: () =>
+                          setState(() => _showArchive = !_showArchive),
+                    ),
+                  ],
+                ],
               ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _row(
-    BuildContext context,
-    FinanceStore store,
-    AppColors colors,
-    Category c,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: AppCard(
-        onTap: () => Navigator.of(context).push(
-          CupertinoPageRoute(
-            builder: (_) => CategoryFormScreen(category: c),
-            fullscreenDialog: true,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: Color(c.color),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Center(
-                child: Icon(
-                  _categoryIcon(c.icon),
-                  size: 16,
-                  color: CupertinoColors.white,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(c.name)),
-            if (c.isArchived)
-              Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: colors.separator,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'Архив',
-                  style: TextStyle(color: colors.secondaryLabel, fontSize: 11),
-                ),
-              ),
-            if (c.isDefault)
-              Text(
-                'По умолчанию',
-                style: TextStyle(color: colors.tertiaryLabel, fontSize: 11),
-              ),
-          ],
-        ),
-      ),
+  Future<void> _showActions(FinanceStore store, Category category) async {
+    final actions = <String, Future<void> Function()>{
+      'Редактировать': () => _openForm(category),
+      if (category.isArchived)
+        'Восстановить': () => store.archiveCategory(category.id, false)
+      else if (!category.isDefault)
+        'В архив': () => store.archiveCategory(category.id, true),
+    };
+
+    final choice = await showAppActionSheet<String>(
+      context,
+      title: category.name,
+      options: actions.keys.toList(),
+      labelOf: (value) => value,
     );
+    if (choice == null) return;
+    await actions[choice]!.call();
   }
 }
 

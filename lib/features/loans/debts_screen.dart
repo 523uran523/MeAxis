@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
+import '../../core/calculators/settle_up_calculator.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/debt.dart';
 import '../loans/debt_form_screen.dart';
@@ -55,104 +56,197 @@ class DebtsScreen extends StatelessWidget {
                       ],
                     ),
                   )
-                : ListView.builder(
+                : ListView(
                     padding: const EdgeInsets.all(16),
-                    itemCount: store.debts.length,
-                    itemBuilder: (context, i) {
-                      final d = store.debts[i];
-                      final isIOwe = d.type == 'iOwe';
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: AppCard(
-                          onTap: () => Navigator.of(context).push(
-                            CupertinoPageRoute(
-                              builder: (_) => DebtFormScreen(debt: d),
-                              fullscreenDialog: true,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      d.title,
-                                      style: TextStyle(
-                                        color: colors.label,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${d.counterparty} · ${isIOwe ? "я должен" : "мне должны"}',
-                                      style: TextStyle(
-                                        color: colors.secondaryLabel,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                    Builder(
-                                      builder: (ctx) {
-                                        final parts = <String>[];
-                                        if (d.accountId != null) {
-                                          final accs = store.accounts
-                                              .where((a) => a.id == d.accountId)
-                                              .toList();
-                                          if (accs.isNotEmpty) {
-                                            parts.add(accs.first.name);
-                                          }
-                                        }
-                                        if (d.note != null &&
-                                            d.note!.trim().isNotEmpty) {
-                                          parts.add(d.note!.trim());
-                                        }
-                                        if (parts.isEmpty) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return Text(
-                                          parts.join(' · '),
-                                          style: TextStyle(
-                                            color: colors.secondaryLabel,
-                                            fontSize: 11,
-                                          ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Text(
-                                formatMoney(d.remainingMinor),
-                                style: TextStyle(
-                                  color: isIOwe ? colors.red : colors.green,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (!d.isClosed)
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  child: const Icon(
-                                    CupertinoIcons.money_dollar,
-                                    size: 18,
-                                  ),
-                                  onPressed: () => _payDebt(context, store, d),
-                                ),
-                              if (d.isClosed)
-                                Icon(
-                                  CupertinoIcons.check_mark_circled,
-                                  color: colors.green,
-                                  size: 18,
-                                ),
-                            ],
-                          ),
+                    children: [
+                      _SettleUpSection(store: store),
+                      for (final d in store.debts)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _DebtCard(debt: d, store: store),
                         ),
-                      );
-                    },
+                    ],
                   ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «Кто кому должен»: сальдо внутренних долгов семьи и минимальные расчёты.
+class _SettleUpSection extends StatelessWidget {
+  const _SettleUpSection({required this.store});
+
+  final FinanceStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final internal = store.debts.where(SettleUpCalculator.isInternal);
+    if (internal.isEmpty || store.activeMembers.length < 2) {
+      return const SizedBox.shrink();
+    }
+    final nets = SettleUpCalculator.nets(internal);
+    final transfers = SettleUpCalculator.minimalTransfers(nets);
+    String nameOf(String id) =>
+        store.activeMembers.where((m) => m.id == id).firstOrNull?.name ??
+        'Участник';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppSection(
+        title: 'Кто кому должен',
+        margin: EdgeInsets.zero,
+        footer: transfers.isEmpty
+            ? 'Все внутренние расчёты закрыты.'
+            : 'Достаточно ${transfers.length} '
+                  '${pluralRu(transfers.length, const ['перевод', 'перевода', 'переводов'])} '
+                  '— каждый закрывает разницу целиком.',
+        children: [
+          if (transfers.isEmpty)
+            const AppListTile(
+              title: 'Расчёты закрыты',
+              showChevron: false,
+            )
+          else
+            for (final transfer in transfers)
+              AppListTile(
+                icon: CupertinoIcons.arrow_right_circle,
+                iconColor: colors.orange,
+                title:
+                    '${nameOf(transfer.fromMemberId)} → '
+                    '${nameOf(transfer.toMemberId)}',
+                subtitle: 'Перевод закрывает разницу',
+                info: formatMoney(transfer.amountMinor),
+                onTap: () => _settle(context, transfer),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _settle(
+    BuildContext context,
+    SettleTransfer transfer,
+  ) async {
+    final account = store.activeAccounts.firstOrNull;
+    if (account == null) {
+      await showAppAlert(
+        context,
+        title: 'Нет счёта',
+        message: 'Сначала создайте счёт, чтобы записать расчёт.',
+      );
+      return;
+    }
+    final ok = await showAppConfirm(
+      context,
+      title: 'Закрыть расчёт?',
+      message:
+          'Будет записана одна операция на «${account.name}» и закрыты '
+          'все долги этой пары.',
+      confirmLabel: 'Рассчитаться',
+    );
+    if (!ok || !context.mounted) return;
+    await store.settleUp(
+      fromMemberId: transfer.fromMemberId,
+      toMemberId: transfer.toMemberId,
+      amountMinor: transfer.amountMinor,
+      accountId: account.id,
+    );
+  }
+}
+
+class _DebtCard extends StatelessWidget {
+  const _DebtCard({required this.debt, required this.store});
+
+  final Debt debt;
+  final FinanceStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final d = debt;
+    final isIOwe = d.type == 'iOwe';
+    return AppCard(
+      onTap: () => Navigator.of(context).push(
+        CupertinoPageRoute(
+          builder: (_) => DebtFormScreen(debt: d),
+          fullscreenDialog: true,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  d.title,
+                  style: TextStyle(
+                    color: colors.label,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '${d.counterparty} · ${isIOwe ? "я должен" : "мне должны"}',
+                  style: TextStyle(
+                    color: colors.secondaryLabel,
+                    fontSize: 12,
+                  ),
+                ),
+                Builder(
+                  builder: (ctx) {
+                    final parts = <String>[];
+                    if (d.accountId != null) {
+                      final accs = store.accounts
+                          .where((a) => a.id == d.accountId)
+                          .toList();
+                      if (accs.isNotEmpty) {
+                        parts.add(accs.first.name);
+                      }
+                    }
+                    if (d.note != null && d.note!.trim().isNotEmpty) {
+                      parts.add(d.note!.trim());
+                    }
+                    if (parts.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return Text(
+                      parts.join(' · '),
+                      style: TextStyle(
+                        color: colors.secondaryLabel,
+                        fontSize: 11,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          Text(
+            formatMoney(d.remainingMinor),
+            style: TextStyle(
+              color: isIOwe ? colors.red : colors.green,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (!d.isClosed)
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              child: const Icon(CupertinoIcons.money_dollar, size: 18),
+              onPressed: () => _payDebt(context, store, d),
+            ),
+          if (d.isClosed)
+            Icon(
+              CupertinoIcons.check_mark_circled,
+              color: colors.green,
+              size: 18,
+            ),
+        ],
       ),
     );
   }

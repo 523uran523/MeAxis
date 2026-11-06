@@ -67,7 +67,11 @@ class HabitRepository {
     );
     return rows
         .map(
-          (r) => <String, Object?>{'habit_id': r['habit_id'], 'day': r['day']},
+          (r) => <String, Object?>{
+            'habit_id': r['habit_id'],
+            'day': r['day'],
+            'value': (r['value'] as num?)?.toInt() ?? 0,
+          },
         )
         .toList();
   }
@@ -85,6 +89,59 @@ class HabitRepository {
       whereArgs: <Object?>[habitId, _day(from), _day(to)],
     );
     return rows.map((r) => r['day'] as int).toSet();
+  }
+
+  /// Значения по дням для квантованной привычки («3 раза», «30 минут»).
+  Future<Map<int, int>> valuesFor(
+    String habitId,
+    DateTime from,
+    DateTime to,
+  ) async {
+    final rows = await _db.query(
+      'foc_habit_checkins',
+      columns: ['day', 'value'],
+      where:
+          'habit_id = ? AND day >= ? AND day <= ? AND deleted_at IS NULL',
+      whereArgs: <Object?>[habitId, _day(from), _day(to)],
+    );
+    return <int, int>{
+      for (final row in rows)
+        row['day'] as int: (row['value'] as num?)?.toInt() ?? 0,
+    };
+  }
+
+  /// Записывает прогресс дня. `value <= 0` снимает отметку (tombstone).
+  Future<void> setCheckinValue(
+    String habitId,
+    DateTime day,
+    int value,
+  ) async {
+    final target = _day(day);
+    final now = _now();
+    if (value <= 0) {
+      await _db.update(
+        'foc_habit_checkins',
+        <String, Object?>{'value': 0, 'deleted_at': now, 'updated_at': now},
+        where: 'habit_id = ? AND day = ?',
+        whereArgs: <Object?>[habitId, target],
+      );
+      return;
+    }
+    final updated = await _db.update(
+      'foc_habit_checkins',
+      <String, Object?>{'value': value, 'deleted_at': null, 'updated_at': now},
+      where: 'habit_id = ? AND day = ?',
+      whereArgs: <Object?>[habitId, target],
+    );
+    if (updated == 0) {
+      await _db.insert('foc_habit_checkins', <String, Object?>{
+        'habit_id': habitId,
+        'day': target,
+        'value': value,
+        'updated_at': now,
+        'deleted_at': null,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
   }
 
   Future<void> toggleCheckin(String habitId, DateTime day) async {

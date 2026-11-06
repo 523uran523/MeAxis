@@ -22,316 +22,373 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
     final store = context.watch<FinanceStore>();
     final colors = context.colors;
 
-    final monthly = <int, ({int income, int expense})>{};
-    for (var m = 1; m <= 12; m++) {
-      monthly[m] = (
-        income: store.transactions
-            .where(
-              (t) =>
-                  t.type == TransactionType.income &&
-                  t.date.year == _year &&
-                  t.date.month == m,
-            )
-            .fold<int>(0, (s, t) => s + t.amountMinor),
-        expense: store.transactions
-            .where(
-              (t) =>
-                  t.type == TransactionType.expense &&
-                  t.date.year == _year &&
-                  t.date.month == m,
-            )
-            .fold<int>(0, (s, t) => s + t.amountMinor),
-      );
+    final income = <int, int>{for (var m = 1; m <= 12; m++) m: 0};
+    final expense = <int, int>{for (var m = 1; m <= 12; m++) m: 0};
+    final byMonthCategory = <int, Map<String, int>>{};
+
+    for (final tx in store.transactions) {
+      if (tx.date.year != _year) continue;
+      if (tx.type == TransactionType.income) {
+        income[tx.date.month] = (income[tx.date.month] ?? 0) + tx.amountMinor;
+      } else if (tx.type == TransactionType.expense) {
+        expense[tx.date.month] = (expense[tx.date.month] ?? 0) + tx.amountMinor;
+        final monthMap = byMonthCategory.putIfAbsent(
+          tx.date.month,
+          () => <String, int>{},
+        );
+        final key = tx.categoryId ?? 'uncategorized';
+        monthMap[key] = (monthMap[key] ?? 0) + tx.amountMinor;
+      }
     }
 
     final catTotals = <String, int>{};
-    for (final t in store.transactions.where(
-      (t) => t.type == TransactionType.expense && t.date.year == _year,
-    )) {
-      final key = t.categoryId ?? 'uncategorized';
-      catTotals[key] = (catTotals[key] ?? 0) + t.amountMinor;
+    for (final monthMap in byMonthCategory.values) {
+      monthMap.forEach((key, value) {
+        catTotals[key] = (catTotals[key] ?? 0) + value;
+      });
     }
     final topCats = catTotals.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    final matrixCats = topCats.take(8).map((e) => e.key).toList();
-    final columnTotals = <String, int>{
-      for (final key in matrixCats)
-        key: store.transactions
-            .where(
-              (t) =>
-                  t.type == TransactionType.expense &&
-                  t.date.year == _year &&
-                  t.categoryId == key,
-            )
-            .fold<int>(0, (s, t) => s + t.amountMinor),
-    };
-    final rowTotals = <int, int>{
-      for (var m = 1; m <= 12; m++)
-        m: store.transactions
-            .where(
-              (t) =>
-                  t.type == TransactionType.expense &&
-                  t.date.year == _year &&
-                  t.date.month == m,
-            )
-            .fold<int>(0, (s, t) => s + t.amountMinor),
-    };
-    final grandTotal = rowTotals.values.fold<int>(0, (s, v) => s + v);
+    final matrixCats = topCats.take(6).map((e) => e.key).toList();
+    final grandTotal = expense.values.fold<int>(0, (sum, value) => sum + value);
+    final totalIncome = income.values.fold<int>(0, (sum, value) => sum + value);
+    final hasData = grandTotal > 0 || totalIncome > 0;
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text('Годовой обзор $_year'),
+        middle: const Text('Годовой обзор'),
         backgroundColor: colors.bar,
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.chevron_left),
-          onPressed: () => setState(() => _year--),
-        ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.chevron_right),
-          onPressed: () => setState(() => _year++),
-        ),
+        border: null,
       ),
       child: SafeArea(
+        bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
+            constraints: const BoxConstraints(maxWidth: 900),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.page,
               children: [
-                SectionLabel('Месяцы'),
-                ...List<Widget>.generate(12, (i) {
-                  final m = i + 1;
-                  final d = monthly[m]!;
-                  final net = d.income - d.expense;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: AppCard(
-                      padding: const EdgeInsets.all(10),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 90,
-                            child: Text(
-                              formatMonthShort(m),
-                              style: TextStyle(
-                                color: colors.label,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              'доход ${formatMoney(d.income)}  расход ${formatMoney(d.expense)}',
-                              style: TextStyle(
-                                color: colors.secondaryLabel,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            formatMoney(net),
-                            style: TextStyle(
-                              color: net >= 0 ? colors.green : colors.red,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 12),
-                SectionLabel('Матрица месяц × категория'),
+                _YearSwitcher(
+                  year: _year,
+                  onPrevious: () => setState(() => _year--),
+                  onNext: () => setState(() => _year++),
+                ),
                 AppCard(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  child: AppStatRow(
+                    items: [
+                      AppStat(
+                        label: 'Доходы',
+                        value: formatMoney(totalIncome),
+                        color: colors.green,
+                      ),
+                      AppStat(
+                        label: 'Расходы',
+                        value: formatMoney(grandTotal),
+                        color: colors.red,
+                      ),
+                      AppStat(
+                        label: 'Итог',
+                        value: formatMoney(totalIncome - grandTotal),
+                        color: totalIncome - grandTotal >= 0
+                            ? colors.label
+                            : colors.red,
+                      ),
+                    ],
+                  ),
+                ),
+                if (!hasData)
+                  EmptyState(
+                    title: 'За $_year год данных нет',
+                    message:
+                        'Выберите другой год или добавьте операции — '
+                        'здесь появятся месячные суммы и разбивка '
+                        'по категориям.',
+                  )
+                else ...[
+                  AppSection(
+                    title: 'Месяцы',
+                    children: [
+                      for (var m = 1; m <= 12; m++)
+                        AppListTile(
+                          title: formatMonthShort(m),
+                          subtitle:
+                              'доход ${formatMoney(income[m] ?? 0)} · '
+                              'расход ${formatMoney(expense[m] ?? 0)}',
+                          info: formatMoney(
+                            (income[m] ?? 0) - (expense[m] ?? 0),
+                          ),
+                          showChevron: false,
+                        ),
+                    ],
+                  ),
+                  if (matrixCats.isNotEmpty)
+                    AppSection(
+                      title: 'Месяц и категория',
+                      footer:
+                          'Шесть крупнейших категорий года. '
+                          'Прокрутите таблицу по горизонтали.',
                       children: [
-                        Row(
-                          children: [
-                            const SizedBox(width: 80, child: Text('Месяц')),
-                            for (final k in matrixCats)
-                              SizedBox(
-                                width: 70,
-                                child: Text(
-                                  store.categoryById(k)?.name ?? k,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 10),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            const SizedBox(
-                              width: 70,
-                              child: Text('Всего', textAlign: TextAlign.center),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        for (var m = 1; m <= 12; m++)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 80,
-                                  child: Text(formatMonthShort(m)),
-                                ),
-                                for (final k in matrixCats)
-                                  SizedBox(
-                                    width: 70,
-                                    child: Text(
-                                      formatMoney(
-                                        store.transactions
-                                            .where(
-                                              (t) =>
-                                                  t.type ==
-                                                      TransactionType.expense &&
-                                                  t.date.year == _year &&
-                                                  t.date.month == m &&
-                                                  t.categoryId == k,
-                                            )
-                                            .fold<int>(
-                                              0,
-                                              (s, t) => s + t.amountMinor,
-                                            ),
-                                      ),
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(fontSize: 10),
-                                    ),
-                                  ),
-                                SizedBox(
-                                  width: 70,
-                                  child: Text(
-                                    formatMoney(
-                                      store.transactions
-                                          .where(
-                                            (t) =>
-                                                t.type ==
-                                                    TransactionType.expense &&
-                                                t.date.year == _year &&
-                                                t.date.month == m,
-                                          )
-                                          .fold<int>(
-                                            0,
-                                            (s, t) => s + t.amountMinor,
-                                          ),
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        Container(height: 0.5, color: colors.separator),
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Row(
-                            children: [
-                              const SizedBox(
-                                width: 80,
-                                child: Text(
-                                  'Итого',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                              for (final k in matrixCats)
-                                SizedBox(
-                                  width: 70,
-                                  child: Text(
-                                    formatMoney(columnTotals[k] ?? 0),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              SizedBox(
-                                width: 70,
-                                child: Text(
-                                  formatMoney(grandTotal),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Row(
-                            children: [
-                              const SizedBox(
-                                width: 80,
-                                child: Text(
-                                  'Ср./мес',
-                                  style: TextStyle(fontSize: 11),
-                                ),
-                              ),
-                              for (final k in matrixCats)
-                                SizedBox(
-                                  width: 70,
-                                  child: Text(
-                                    formatMoney(
-                                      ((columnTotals[k] ?? 0) / 12).round(),
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(fontSize: 10),
-                                  ),
-                                ),
-                              SizedBox(
-                                width: 70,
-                                child: Text(
-                                  formatMoney((grandTotal / 12).round()),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 10),
-                                ),
-                              ),
-                            ],
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: _CategoryMatrix(
+                              categories: matrixCats,
+                              byMonthCategory: byMonthCategory,
+                              expense: expense,
+                              grandTotal: grandTotal,
+                              nameOf: (key) =>
+                                  store.categoryById(key)?.name ??
+                                  'Без категории',
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (topCats.isNotEmpty) ...[
-                  SectionLabel('Средние расходы по категориям за год'),
-                  ...topCats.take(12).map((e) {
-                    final cat = store.categoryById(e.key);
-                    final avg = (e.value / 12).round();
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: AppCard(
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(cat?.name ?? 'Без категории')),
-                            Text(
-                              '${formatMoney(e.value)}  (~${formatMoney(avg)}/мес)',
-                              style: const TextStyle(fontSize: 12),
+                  if (topCats.isNotEmpty)
+                    AppSection(
+                      title: 'Средние расходы по категориям',
+                      children: [
+                        for (final entry in topCats.take(12))
+                          AppListTile(
+                            title:
+                                store.categoryById(entry.key)?.name ??
+                                'Без категории',
+                            subtitle:
+                                '${formatMoney((entry.value / 12).round())} '
+                                'в месяц',
+                            icon: CupertinoIcons.tag,
+                            iconColor: Color(
+                              store.categoryById(entry.key)?.color ??
+                                  0xFF8E8E93,
                             ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
+                            info: formatMoney(entry.value),
+                            showChevron: false,
+                          ),
+                      ],
+                    ),
                 ],
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _YearSwitcher extends StatelessWidget {
+  const _YearSwitcher({
+    required this.year,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final int year;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Row(
+        children: [
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 44),
+            onPressed: onPrevious,
+            child: Icon(
+              CupertinoIcons.chevron_left,
+              size: 18,
+              color: colors.accent,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              '$year',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: AppText.headline,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.3,
+                color: colors.label,
+              ),
+            ),
+          ),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 44),
+            onPressed: onNext,
+            child: Icon(
+              CupertinoIcons.chevron_right,
+              size: 18,
+              color: colors.accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryMatrix extends StatelessWidget {
+  const _CategoryMatrix({
+    required this.categories,
+    required this.byMonthCategory,
+    required this.expense,
+    required this.grandTotal,
+    required this.nameOf,
+  });
+
+  final List<String> categories;
+  final Map<int, Map<String, int>> byMonthCategory;
+  final Map<int, int> expense;
+  final int grandTotal;
+  final String Function(String key) nameOf;
+
+  static const double _labelWidth = 66;
+  static const double _cellWidth = 76;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    Widget cell(String text, {bool bold = false, double fontSize = 11}) {
+      return SizedBox(
+        width: _cellWidth,
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+            color: bold ? colors.label : colors.secondaryLabel,
+          ),
+        ),
+      );
+    }
+
+    Widget headerCell(String text) {
+      return SizedBox(
+        width: _cellWidth,
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: AppText.caption,
+            fontWeight: FontWeight.w600,
+            color: colors.secondaryLabel,
+          ),
+        ),
+      );
+    }
+
+    final columnTotals = <String, int>{
+      for (final key in categories)
+        key: byMonthCategory.values.fold<int>(
+          0,
+          (sum, monthMap) => sum + (monthMap[key] ?? 0),
+        ),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: _labelWidth,
+              child: Text(
+                'Месяц',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  fontWeight: FontWeight.w600,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ),
+            for (final key in categories) headerCell(nameOf(key)),
+            headerCell('Всего'),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (var m = 1; m <= 12; m++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs + 1),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: _labelWidth,
+                  child: Text(
+                    formatMonthShort(m),
+                    style: TextStyle(
+                      fontSize: AppText.caption,
+                      color: colors.label,
+                    ),
+                  ),
+                ),
+                for (final key in categories)
+                  cell(
+                    formatMoney(byMonthCategory[m]?[key] ?? 0),
+                    fontSize: 10,
+                  ),
+                cell(formatMoney(expense[m] ?? 0), bold: true),
+              ],
+            ),
+          ),
+        const SizedBox(height: AppSpacing.xs),
+        Hairline(),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            SizedBox(
+              width: _labelWidth,
+              child: Text(
+                'Итого',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  fontWeight: FontWeight.w700,
+                  color: colors.label,
+                ),
+              ),
+            ),
+            for (final key in categories)
+              cell(formatMoney(columnTotals[key] ?? 0), fontSize: 10),
+            cell(formatMoney(grandTotal), bold: true),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            SizedBox(
+              width: _labelWidth,
+              child: Text(
+                'Ср./мес',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ),
+            for (final key in categories)
+              cell(
+                formatMoney(((columnTotals[key] ?? 0) / 12).round()),
+                fontSize: 10,
+              ),
+            cell(formatMoney((grandTotal / 12).round())),
+          ],
+        ),
+      ],
     );
   }
 }

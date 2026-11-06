@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
-import '../../../state/finance_store.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../app/ui.dart';
 import '../../../core/calculators/free_balance_calculator.dart';
 import '../../../core/utils/app_utils.dart';
+import '../../../state/finance_store.dart';
 
-/// Widget показывает "Свободно до конца месяца" на главном экране
+/// «Свободно до конца месяца» — компактная плитка для главной «Финансов».
 class FreeBalanceWidget extends StatefulWidget {
   const FreeBalanceWidget({super.key, this.compact = false});
 
@@ -27,157 +29,252 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
 
   Future<void> _calculateFreeBalance() async {
     final store = context.read<FinanceStore>();
-
     try {
-      // 1. Получить общий баланс всех счетов
-      int totalBalance = 0;
-      for (final account in store.accounts) {
-        totalBalance += account.balanceMinor;
-      }
-
-      // 2. Получить план месяца и рассчитать доходы/расходы
-      final monthKey = _getCurrentMonthKey();
-      final planData = FreeBalanceCalculator.getPlanMonthData(
-        monthKey: monthKey,
-        planItems: store.planItems,
-      );
-
-      // 3. Рассчитать свободно
-      final freeBalance = FreeBalanceCalculator.calculateFreeBalance(
-        currentBalanceMinor: totalBalance,
-        expectedIncomeUntilMonthEndMinor: planData.income,
-        mandatoryExpensesUntilMonthEndMinor: planData.mandatory,
-      );
-
+      final freeBalance = _calculate(store);
+      if (!mounted) return;
       setState(() {
         _freeBalance = freeBalance;
         _isLoading = false;
       });
     } catch (e) {
       debugPrint('Error calculating free balance: $e');
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  String _getCurrentMonthKey() {
-    final now = DateTime.now();
-    return '${now.year}-${now.month.toString().padLeft(2, '0')}';
+  int _calculate(FinanceStore store) {
+    final totalBalance = store.accounts.fold<int>(
+      0,
+      (sum, account) => sum + account.balanceMinor,
+    );
+    final planData = FreeBalanceCalculator.getPlanMonthData(
+      monthKey: _currentMonthKey(),
+      planItems: store.planItems,
+    );
+    return FreeBalanceCalculator.calculateFreeBalance(
+      currentBalanceMinor: totalBalance,
+      expectedIncomeUntilMonthEndMinor: planData.income,
+      mandatoryExpensesUntilMonthEndMinor: planData.mandatory,
+    );
   }
 
-  void _showFreeBalanceDetails(BuildContext context, FinanceStore store) {
-    showModalBottomSheet(
+  void _showDetails(BuildContext context, FinanceStore store) {
+    showCupertinoModalPopup<void>(
       context: context,
-      builder: (context) => FreeBalanceDetailsSheet(store: store),
+      builder: (_) => FreeBalanceDetailsSheet(store: store),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     if (_isLoading) {
-      return const Card(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Center(child: CircularProgressIndicator()),
-        ),
+      return AppCard(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: const Center(child: CupertinoActivityIndicator()),
       );
     }
-
-    final gradient = LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Colors.blue.shade400, Colors.blue.shade700],
-    );
 
     if (widget.compact) {
-      return Card(
-        elevation: 4,
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: gradient,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Свободно',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.white70,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12.5,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                formatMoney(_freeBalance),
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 22,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Card(
-      elevation: 4,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.blue.shade400, Colors.blue.shade700],
-          ),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        padding: const EdgeInsets.all(20),
+      return AppCard(
+        padding: const EdgeInsets.all(14),
+        onTap: () => _showDetails(context, context.read<FinanceStore>()),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Свободно до конца месяца',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.white70,
-                fontWeight: FontWeight.w500,
-              ),
+            Row(
+              children: [
+                Icon(
+                  CupertinoIcons.arrow_down_right_circle,
+                  size: 13,
+                  color: colors.accent,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'Свободно',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppText.caption,
+                      fontWeight: FontWeight.w500,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 5),
             Text(
               formatMoney(_freeBalance),
-              style: Theme.of(context).textTheme.displayMedium
-                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
+                color: _freeBalance < 0 ? colors.red : colors.label,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-            const SizedBox(height: 16),
-            GestureDetector(
-              onTap: () => _showFreeBalanceDetails(
-                context,
-                context.read<FinanceStore>(),
+            const SizedBox(height: 1),
+            Text(
+              'до конца месяца',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10.5, color: colors.tertiaryLabel),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      onTap: () => _showDetails(context, context.read<FinanceStore>()),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Свободно до конца месяца',
+            style: TextStyle(
+              fontSize: AppText.subhead,
+              fontWeight: FontWeight.w500,
+              color: colors.secondaryLabel,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            formatMoney(_freeBalance),
+            style: TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.8,
+              color: _freeBalance < 0 ? colors.red : colors.label,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Text(
+                'Разбивка',
+                style: TextStyle(
+                  fontSize: AppText.footnote,
+                  fontWeight: FontWeight.w600,
+                  color: colors.accent,
+                ),
               ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Разбивка',
-                      style: TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_forward, color: Colors.white, size: 14),
-                  ],
-                ),
+              const SizedBox(width: 3),
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 11,
+                color: colors.accent,
               ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _currentMonthKey() {
+  final now = DateTime.now();
+  return '${now.year}-${now.month.toString().padLeft(2, '0')}';
+}
+
+class FreeBalanceDetailsSheet extends StatelessWidget {
+  const FreeBalanceDetailsSheet({super.key, required this.store});
+
+  final FinanceStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final totalBalance = store.accounts.fold<int>(
+      0,
+      (sum, account) => sum + account.balanceMinor,
+    );
+    final planData = FreeBalanceCalculator.getPlanMonthData(
+      monthKey: _currentMonthKey(),
+      planItems: store.planItems,
+    );
+    final freeBalance = FreeBalanceCalculator.calculateFreeBalance(
+      currentBalanceMinor: totalBalance,
+      expectedIncomeUntilMonthEndMinor: planData.income,
+      mandatoryExpensesUntilMonthEndMinor: planData.mandatory,
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.xxl,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Center(child: SheetHandle()),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Как считается «Свободно»',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+                color: colors.label,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _DetailRow(label: 'Баланс на счетах', value: formatMoney(totalBalance)),
+            const SizedBox(height: AppSpacing.sm),
+            _DetailRow(
+              label: 'Доходы по плану',
+              value: '+${formatMoney(planData.income)}',
+              tint: colors.green,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _DetailRow(
+              label: 'Обязательные расходы',
+              value: '-${formatMoney(planData.mandatory)}',
+              tint: colors.red,
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Hairline(),
+            ),
+            _DetailRow(
+              label: 'Свободно до конца месяца',
+              value: formatMoney(freeBalance),
+              emphasized: true,
+              tint: freeBalance < 0 ? colors.red : colors.label,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Сумма, которую можно потратить без влияния '
+              'на обязательные платежи.',
+              style: TextStyle(
+                fontSize: AppText.caption,
+                height: 1.35,
+                color: colors.secondaryLabel,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            PrimaryButton(
+              label: 'Понятно',
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         ),
@@ -186,99 +283,45 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
   }
 }
 
-class FreeBalanceDetailsSheet extends StatelessWidget {
-  final FinanceStore store;
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.emphasized = false,
+    this.tint,
+  });
 
-  const FreeBalanceDetailsSheet({super.key, required this.store});
+  final String label;
+  final String value;
+  final bool emphasized;
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
-    // Упрощенный расчет для деталей
-    int totalBalance = 0;
-    for (final account in store.accounts) {
-      totalBalance += account.balanceMinor;
-    }
-
-    final monthKey = _getCurrentMonthKey();
-    final planData = FreeBalanceCalculator.getPlanMonthData(
-      monthKey: monthKey,
-      planItems: store.planItems,
-    );
-
-    final freeBalance = FreeBalanceCalculator.calculateFreeBalance(
-      currentBalanceMinor: totalBalance,
-      expectedIncomeUntilMonthEndMinor: planData.income,
-      mandatoryExpensesUntilMonthEndMinor: planData.mandatory,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Как считается "Свободно"',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 16),
-          _buildDetailRow('Баланс на счетах', formatMoney(totalBalance)),
-          const SizedBox(height: 8),
-          _buildDetailRow(
-            '+ Доходы по плану',
-            '+${formatMoney(planData.income)}',
-          ),
-          const SizedBox(height: 8),
-          _buildDetailRow(
-            '- Обязательные расходы',
-            '-${formatMoney(planData.mandatory)}',
-          ),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 8),
-          _buildDetailRow(
-            'Свободно до конца месяца',
-            formatMoney(freeBalance),
-            isBold: true,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Это сумма, которую можно потратить без влияния на обязательные платежи',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Ясно'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value, {bool isBold = false}) {
+    final colors = context.colors;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: emphasized ? AppText.body : 14,
+              fontWeight: emphasized ? FontWeight.w600 : FontWeight.w400,
+              color: emphasized ? colors.label : colors.secondaryLabel,
+            ),
           ),
         ),
+        const SizedBox(width: AppSpacing.md),
         Text(
           value,
           style: TextStyle(
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            fontSize: isBold ? 16 : 14,
+            fontSize: emphasized ? AppText.headline : 14,
+            fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
+            color: tint ?? colors.label,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
     );
-  }
-
-  String _getCurrentMonthKey() {
-    final now = DateTime.now();
-    return '${now.year}-${now.month.toString().padLeft(2, '0')}';
   }
 }

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
+import '../../data/models/account.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
@@ -199,6 +200,10 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       _categoryId = cats.first.id;
     }
 
+    final isTransfer = _type == TransactionType.transfer;
+    final accounts = store.activeAccounts;
+    final members = store.activeMembers;
+
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
@@ -206,6 +211,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
           widget.transaction == null ? 'Новая операция' : 'Редактировать',
         ),
         backgroundColor: colors.bar,
+        border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           child: const Text('Отмена'),
@@ -216,240 +222,266 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
-            child: const Text('Сохранить'),
             onPressed: () => _save(store),
+            child: Text(
+              'Сохранить',
+              style: TextStyle(
+                fontSize: AppText.headline,
+                fontWeight: FontWeight.w600,
+                color: colors.accent,
+              ),
+            ),
           ),
         ),
       ),
       child: SafeArea(
+        top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.page,
               children: [
                 AppCard(
-                  padding: const EdgeInsets.all(8),
-                  child: CupertinoSlidingSegmentedControl<TransactionType>(
-                    groupValue: _type,
-                    onValueChanged: (v) {
-                      if (v != null) setState(() => _type = v);
-                    },
-                    children: const {
-                      TransactionType.expense: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text('Расход'),
-                      ),
-                      TransactionType.income: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text('Доход'),
-                      ),
-                      TransactionType.transfer: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text('Перевод'),
-                      ),
-                    },
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: AppSegmented<TransactionType>(
+                    values: const [
+                      TransactionType.expense,
+                      TransactionType.income,
+                      TransactionType.transfer,
+                    ],
+                    selected: _type,
+                    labelOf: (value) => value.label,
+                    padding: EdgeInsets.zero,
+                    onChanged: (value) => setState(() => _type = value),
                   ),
                 ),
-                const SizedBox(height: 12),
-                ..._templateSection(store),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _amountController,
-                    focusNode: _amountFocusNode,
-                    autofocus: true,
-                    placeholder: 'Сумма',
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SecondaryButton(
-                  label: 'Повторить последнюю операцию',
-                  onPressed: () {
-                    if (store.transactions.isEmpty) return;
-                    final last = store.transactions.first;
-                    setState(() {
-                      _type = last.type;
-                      _amountController.text = (last.amountMinor / 100.0)
-                          .toStringAsFixed(2);
-                      _accountId = last.accountId;
-                      _categoryId = last.categoryId;
-                      _memberId = last.memberId;
-                      _noteController.text = last.note ?? '';
-                      _date = DateTime.now();
-                    });
-                  },
-                ),
-                _chipRow(
-                  items: store.activeAccounts,
-                  selectedId: _accountId,
-                  labelOf: (a) => a.name,
-                  onSelect: (id) {
-                    setState(() => _accountId = id);
-                    if (_categoryId == null) {
-                      try {
-                        final last = store.transactions.firstWhere(
-                          (t) => t.accountId == id && t.categoryId != null,
-                        );
-                        setState(() => _categoryId = last.categoryId);
-                      } catch (_) {}
-                    }
-                  },
-                ),
-                if (_type == TransactionType.transfer) ...[
-                  const SizedBox(height: 12),
-                  SectionLabel('Куда'),
-                  _chipRow(
-                    items: store.activeAccounts,
-                    selectedId: _toAccountId,
-                    labelOf: (a) => a.name,
-                    onSelect: (id) => setState(() => _toAccountId = id),
+                const SizedBox(height: AppSpacing.md),
+                _amountCard(colors),
+                if (_templates(store).isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _templateRow(store),
+                ],
+                if (store.transactions.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  AppListTile(
+                    title: 'Повторить последнюю операцию',
+                    icon: CupertinoIcons.arrow_counterclockwise,
+                    dense: true,
+                    onTap: () => _repeatLast(store),
                   ),
                 ],
-                if (_type != TransactionType.transfer) ...[
-                  const SizedBox(height: 12),
-                  SectionLabel('Категория'),
-                  _chipRow(
-                    items: cats,
-                    selectedId: _categoryId,
-                    labelOf: (c) => c.name,
-                    onSelect: (id) => setState(() => _categoryId = id),
+                const SizedBox(height: AppSpacing.lg),
+                AppSection(
+                  title: isTransfer ? 'Со счёта' : 'Счёт',
+                  children: [
+                    for (final account in accounts)
+                      AppListTile(
+                        title: account.name,
+                        subtitle: account.type.label,
+                        leading: _accountDot(account, colors),
+                        showChevron: false,
+                        trailing: _accountId == account.id
+                            ? Icon(
+                                CupertinoIcons.checkmark,
+                                size: 17,
+                                color: colors.accent,
+                              )
+                            : null,
+                        onTap: () => _selectAccount(store, account.id),
+                      ),
+                  ],
+                ),
+                if (isTransfer)
+                  AppSection(
+                    title: 'Куда',
+                    children: [
+                      for (final account in accounts)
+                        AppListTile(
+                          title: account.name,
+                          subtitle: account.type.label,
+                          leading: _accountDot(account, colors),
+                          showChevron: false,
+                          trailing: _toAccountId == account.id
+                              ? Icon(
+                                  CupertinoIcons.checkmark,
+                                  size: 17,
+                                  color: colors.accent,
+                                )
+                              : null,
+                          onTap: () =>
+                              setState(() => _toAccountId = account.id),
+                        ),
+                    ],
                   ),
-                  if (store.members.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    SectionLabel('Участник'),
-                    _chipRow(
-                      items: store.members,
-                      selectedId: _memberId,
-                      labelOf: (m) => m.name,
-                      onSelect: (id) => setState(() => _memberId = id),
+                if (!isTransfer)
+                  AppSection(
+                    title: 'Категория',
+                    compact: true,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                        ),
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: 0,
+                          children: [
+                            for (final category in cats)
+                              AppChip(
+                                label: category.name,
+                                color: Color(category.color),
+                                selected: _categoryId == category.id,
+                                onTap: () =>
+                                    setState(() => _categoryId = category.id),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                if (!isTransfer && members.isNotEmpty)
+                  AppSection(
+                    title: 'Участник',
+                    compact: true,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                        ),
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: 0,
+                          children: [
+                            for (final member in members)
+                              AppChip(
+                                label: member.name,
+                                color: Color(member.color),
+                                selected: _memberId == member.id,
+                                onTap: () =>
+                                    setState(() => _memberId = member.id),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                AppSection(
+                  title: 'Детали',
+                  children: [
+                    AppListTile(
+                      title: 'Дата',
+                      icon: CupertinoIcons.calendar,
+                      trailing: Text(
+                        formatFullDate(_date),
+                        style: TextStyle(
+                          fontSize: AppText.body,
+                          color: colors.secondaryLabel,
+                        ),
+                      ),
+                      onTap: _pickDate,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: AppField(
+                        controller: _noteController,
+                        focusNode: _noteFocusNode,
+                        label: 'Заметка',
+                        icon: CupertinoIcons.text_alignleft,
+                        textInputAction: TextInputAction.next,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: AppField(
+                        controller: _tagsController,
+                        label: 'Теги через запятую',
+                        icon: CupertinoIcons.tag,
+                        textInputAction: TextInputAction.done,
+                      ),
                     ),
                   ],
-                ],
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _noteController,
-                    focusNode: _noteFocusNode,
-                    textInputAction: TextInputAction.done,
-                    placeholder: 'Заметка',
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
                 ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _tagsController,
-                    placeholder: 'Теги через запятую',
-                    textInputAction: TextInputAction.done,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(CupertinoIcons.photo, size: 18),
-                          const SizedBox(width: 8),
-                          const Expanded(child: Text('Чек')),
-                          CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            onPressed: _pickReceipt,
-                            child: Text(
-                              _receiptPath == null ? 'Прикрепить' : 'Заменить',
-                            ),
-                          ),
-                          if (_receiptPath != null)
-                            Semantics(
-                              label: 'Удалить',
+                AppSection(
+                  title: 'Чек',
+                  children: [
+                    AppListTile(
+                      title: _receiptPath == null
+                          ? 'Прикрепить фото'
+                          : 'Фото прикреплено',
+                      subtitle: _receiptPath == null
+                          ? 'Квитанция, снимок экрана'
+                          : 'Нажмите, чтобы заменить',
+                      icon: CupertinoIcons.photo,
+                      showChevron: false,
+                      trailing: _receiptPath == null
+                          ? null
+                          : Semantics(
+                              label: 'Удалить чек',
                               button: true,
-                              child: SizedBox(
-                                width: 44,
-                                height: 44,
-                                child: CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  child: const Icon(
-                                    CupertinoIcons.trash,
-                                    size: 18,
-                                  ),
-                                  onPressed: () {
-                                    if (_receiptPath != null) {
-                                      try {
-                                        File(_receiptPath!).deleteSync();
-                                      } catch (_) {}
-                                    }
-                                    setState(() => _receiptPath = null);
-                                  },
+                              child: CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(44, 44),
+                                onPressed: _removeReceipt,
+                                child: Icon(
+                                  CupertinoIcons.trash,
+                                  size: 17,
+                                  color: colors.red,
                                 ),
                               ),
                             ),
-                        ],
-                      ),
-                      if (_receiptPath != null) ...[
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                      onTap: _pickReceipt,
+                    ),
+                    if (_receiptPath != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.xs,
+                          AppSpacing.md,
+                          AppSpacing.md,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.control,
+                          ),
                           child: Image.file(
                             File(_receiptPath!),
-                            height: 140,
+                            height: 160,
                             width: double.infinity,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) =>
-                                const Text('Фото недоступно'),
+                            errorBuilder: (_, _, _) => Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Text(
+                                'Фото недоступно',
+                                style: TextStyle(
+                                  fontSize: AppText.footnote,
+                                  color: colors.tertiaryLabel,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ],
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 12),
                 SecondaryButton(
                   label: 'Разбить чек по категориям',
+                  icon: CupertinoIcons.square_split_1x2,
                   onPressed: () => _splitReceipt(store),
                 ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: _pickDate,
-                    child: Row(
-                      children: [
-                        const Icon(CupertinoIcons.calendar, size: 18),
-                        const SizedBox(width: 8),
-                        Text(formatFullDate(_date)),
-                      ],
-                    ),
-                  ),
-                ),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),
@@ -458,59 +490,188 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     );
   }
 
-  Widget _chipRow<T>({
-    required List<T> items,
-    required String? selectedId,
-    required String Function(T) labelOf,
-    required void Function(String) onSelect,
-  }) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: items.map((item) {
-        final id = (item as dynamic).id as String;
-        final selected = selectedId == id;
-        return CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => onSelect(id),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: selected
-                  ? context.colors.accent
-                  : context.colors.cardElevated,
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Text(
-              labelOf(item),
-              style: TextStyle(
-                color: selected
-                    ? const Color(0xFFFFFFFF)
-                    : context.colors.label,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        );
-      }).toList(),
+  Widget _accountDot(Account account, AppColors colors) {
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        color: colors.tint(Color(account.color), 0.14),
+        borderRadius: BorderRadius.circular(AppRadius.chip - 1),
+      ),
+      child: Icon(
+        CupertinoIcons.creditcard,
+        size: 15,
+        color: Color(account.color),
+      ),
     );
   }
 
-  void _pickDate() {
-    showCupertinoModalPopup(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (_) => Container(
-        height: 300,
-        color: context.colors.card,
-        child: CupertinoDatePicker(
-          mode: CupertinoDatePickerMode.date,
-          initialDateTime: _date,
-          onDateTimeChanged: (d) => setState(() => _date = d),
-        ),
+  Widget _amountCard(AppColors colors) {
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _type.label.toUpperCase(),
+            style: TextStyle(
+              fontSize: AppText.caption,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.75,
+              color: colors.secondaryLabel,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                '₽',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w600,
+                  color: colors.tertiaryLabel,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: CupertinoTextField(
+                  controller: _amountController,
+                  focusNode: _amountFocusNode,
+                  autofocus: widget.transaction == null,
+                  placeholder: '0',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    color: colors.label,
+                  ),
+                  placeholderStyle: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                    color: colors.tertiaryLabel,
+                  ),
+                  padding: EdgeInsets.zero,
+                  decoration: const BoxDecoration(),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _templateRow(FinanceStore store) {
+    final templates = _templates(store);
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: templates.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          final template = templates[index];
+          return AppChip(
+            label: template.label,
+            icon: CupertinoIcons.time,
+            onTap: () => _applyTemplate(store, template),
+          );
+        },
+      ),
+    );
+  }
+
+  List<_TxTemplate> _templates(FinanceStore store) {
+    if (_type == TransactionType.transfer) return const <_TxTemplate>[];
+    final result = <_TxTemplate>[];
+    for (final tx in store.recentTransactionTemplates(type: _type, limit: 4)) {
+      final category = store.categoryById(tx.categoryId!);
+      if (category == null) continue;
+      final note = tx.note?.trim();
+      final label = (note != null && note.isNotEmpty)
+          ? note
+          : category.name.trim();
+      if (label.isEmpty) continue;
+      result.add(_TxTemplate(label: label, transaction: tx));
+    }
+    return result;
+  }
+
+  void _selectAccount(FinanceStore store, String id) {
+    setState(() {
+      _accountId = id;
+      if (_categoryId == null) {
+        final last = store.transactions
+            .where((t) => t.accountId == id && t.categoryId != null)
+            .firstOrNull;
+        _categoryId = last?.categoryId;
+      }
+    });
+  }
+
+  void _repeatLast(FinanceStore store) {
+    if (store.transactions.isEmpty) return;
+    final last = store.transactions.first;
+    setState(() {
+      _type = last.type;
+      _amountController.text = (last.amountMinor / 100.0).toStringAsFixed(2);
+      _accountId = last.accountId;
+      _categoryId = last.categoryId;
+      _memberId = last.memberId;
+      _noteController.text = last.note ?? '';
+      _date = DateTime.now();
+    });
+  }
+
+  void _applyTemplate(FinanceStore store, _TxTemplate template) {
+    final tx = template.transaction;
+    setState(() {
+      if (tx != null) {
+        _type = tx.type;
+        _accountId = tx.accountId;
+        if (tx.categoryId != null && tx.categoryId!.isNotEmpty) {
+          _categoryId = tx.categoryId;
+        }
+        if (_amountController.text.trim().isEmpty && tx.amountMinor > 0) {
+          _amountController.text = (tx.amountMinor / 100.0).toStringAsFixed(2);
+        }
+        _noteController.text = template.label;
+      } else {
+        _noteController.text = template.label;
+      }
+    });
+    _amountFocusNode.requestFocus();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showAppDatePicker(
+      context,
+      initial: _date,
+      title: 'Дата операции',
+      maximumDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _date = picked);
+  }
+
+  void _removeReceipt() {
+    if (_receiptPath != null) {
+      try {
+        File(_receiptPath!).deleteSync();
+      } catch (_) {}
+    }
+    setState(() => _receiptPath = null);
   }
 
   Future<void> _splitReceipt(FinanceStore store) async {
@@ -538,130 +699,162 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
           builder: (sheetContext) {
             return StatefulBuilder(
               builder: (context, setSheetState) {
-                return CupertinoPageScaffold(
-                  navigationBar: CupertinoNavigationBar(
-                    middle: const Text('Разбиение чека'),
-                    leading: CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      child: const Text('Отмена'),
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                    ),
-                    trailing: CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      child: const Text('Готово'),
-                      onPressed: () {
-                        final out = <({String categoryId, int amountMinor})>[];
-                        for (final r in rows) {
-                          final a = parseMoneyToMinor(r.amount.text);
-                          if (a > 0)
-                            out.add((categoryId: r.category, amountMinor: a));
-                        }
-                        Navigator.of(sheetContext).pop(out);
-                      },
+                final colors = context.colors;
+                return Container(
+                  height: MediaQuery.of(context).size.height * 0.72,
+                  decoration: BoxDecoration(
+                    color: colors.card,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(AppRadius.sheet),
                     ),
                   ),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    0,
+                  ),
                   child: SafeArea(
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
+                    top: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ...rows.map(
-                          (r) => Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: CupertinoTextField(
-                                    controller: r.amount,
-                                    placeholder: 'Сумма',
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 12,
-                                    ),
-                                    decoration: const BoxDecoration(),
-                                  ),
+                        const Center(child: SheetHandle()),
+                        const SizedBox(height: AppSpacing.lg),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Разбиение чека',
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.3,
+                                  color: colors.label,
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: CupertinoButton(
-                                    padding: EdgeInsets.zero,
-                                    child: Text(
-                                      cats
-                                          .firstWhere((c) => c.id == r.category)
-                                          .name,
-                                      style: TextStyle(
-                                        color: context.colors.label,
-                                      ),
-                                    ),
-                                    onPressed: () async {
-                                      final picked =
-                                          await showCupertinoModalPopup<String>(
-                                            context: context,
-                                            barrierColor:
-                                                context.colors.background,
-                                            builder: (_) => CupertinoActionSheet(
-                                              title: const Text('Категория'),
-                                              actions: cats
-                                                  .map(
-                                                    (c) =>
-                                                        CupertinoActionSheetAction(
-                                                          child: Text(c.name),
-                                                          onPressed: () =>
-                                                              Navigator.pop(
-                                                                context,
-                                                                c.id,
-                                                              ),
-                                                        ),
-                                                  )
-                                                  .toList(),
-                                              cancelButton:
-                                                  CupertinoActionSheetAction(
-                                                    child: const Text('Отмена'),
-                                                    onPressed: () =>
-                                                        Navigator.pop(context),
-                                                  ),
-                                            ),
-                                          );
-                                      if (picked != null) {
-                                        setSheetState(
-                                          () => r.category = picked,
-                                        );
-                                      }
-                                    },
-                                  ),
-                                ),
-                                Semantics(
-                                  label: 'Удалить',
-                                  button: true,
-                                  child: SizedBox(
-                                    width: 44,
-                                    height: 44,
-                                    child: CupertinoButton(
-                                      padding: EdgeInsets.zero,
-                                      child: const Icon(
-                                        CupertinoIcons.trash,
-                                        size: 18,
-                                      ),
-                                      onPressed: () {
-                                        setSheetState(() => rows.remove(r));
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
+                            CupertinoButton(
+                              padding: EdgeInsets.zero,
+                              onPressed: () {
+                                final out =
+                                    <({String categoryId, int amountMinor})>[];
+                                for (final row in rows) {
+                                  final amount = parseMoneyToMinor(
+                                    row.amount.text,
+                                  );
+                                  if (amount > 0) {
+                                    out.add((
+                                      categoryId: row.category,
+                                      amountMinor: amount,
+                                    ));
+                                  }
+                                }
+                                Navigator.of(sheetContext).pop(out);
+                              },
+                              child: Text(
+                                'Готово',
+                                style: TextStyle(
+                                  fontSize: AppText.headline,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.accent,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        SecondaryButton(
-                          label: 'Добавить строку',
-                          onPressed: () {
-                            setSheetState(() {
-                              rows.add(_SplitRow(category: cats.first.id));
-                            });
-                          },
+                        const SizedBox(height: AppSpacing.md),
+                        Expanded(
+                          child: ListView(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.lg,
+                            ),
+                            children: [
+                              for (final row in rows)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.sm,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: AppField(
+                                          controller: row.amount,
+                                          hint: 'Сумма',
+                                          prefixText: '₽',
+                                          keyboardType:
+                                              const TextInputType.numberWithOptions(
+                                                decimal: true,
+                                              ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      AppChip(
+                                        label: cats
+                                            .firstWhere(
+                                              (c) => c.id == row.category,
+                                            )
+                                            .name,
+                                        color: Color(
+                                          cats
+                                              .firstWhere(
+                                                (c) => c.id == row.category,
+                                              )
+                                              .color,
+                                        ),
+                                        onTap: () async {
+                                          final picked =
+                                              await showAppActionSheet<String>(
+                                                context,
+                                                title: 'Категория',
+                                                options: [
+                                                  for (final c in cats) c.id,
+                                                ],
+                                                selected: row.category,
+                                                labelOf: (id) => cats
+                                                    .firstWhere(
+                                                      (c) => c.id == id,
+                                                    )
+                                                    .name,
+                                              );
+                                          if (picked != null) {
+                                            setSheetState(
+                                              () => row.category = picked,
+                                            );
+                                          }
+                                        },
+                                      ),
+                                      Semantics(
+                                        label: 'Удалить строку',
+                                        button: true,
+                                        child: CupertinoButton(
+                                          padding: EdgeInsets.zero,
+                                          minimumSize: const Size(40, 44),
+                                          onPressed: () => setSheetState(
+                                            () => rows.remove(row),
+                                          ),
+                                          child: Icon(
+                                            CupertinoIcons.minus_circle,
+                                            size: 19,
+                                            color: colors.red,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              const SizedBox(height: AppSpacing.xs),
+                              SecondaryButton(
+                                label: 'Добавить строку',
+                                icon: CupertinoIcons.add,
+                                onPressed: () => setSheetState(
+                                  () => rows.add(
+                                    _SplitRow(category: cats.first.id),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -674,6 +867,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
 
     if (result == null || result.isEmpty) return;
     if (_accountId == null) {
+      if (!mounted) return;
       await showAppAlert(context, title: 'Выберите счёт');
       return;
     }
@@ -725,83 +919,6 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
         await showAppAlert(context, title: 'Ошибка', message: e.toString());
       }
     }
-  }
-
-  List<Widget> _templateSection(FinanceStore store) {
-    final templates = _suggestedTemplates(store);
-    if (templates.isEmpty) return const <Widget>[];
-    return <Widget>[
-      const SizedBox(height: 4),
-      SizedBox(
-        height: 38,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: templates.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, index) {
-            final template = templates[index];
-            return CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () => _applyTemplate(store, template),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: context.colors.cardElevated,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  template.label,
-                  style: TextStyle(
-                    color: context.colors.label,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    ];
-  }
-
-  List<_TxTemplate> _suggestedTemplates(FinanceStore store) {
-    if (_type == TransactionType.transfer) return const <_TxTemplate>[];
-    final result = <_TxTemplate>[];
-    for (final tx in store.recentTransactionTemplates(type: _type, limit: 4)) {
-      final category = store.categoryById(tx.categoryId!);
-      if (category == null) continue;
-      final note = tx.note?.trim();
-      final label = (note != null && note.isNotEmpty)
-          ? note
-          : category.name.trim();
-      if (label.isEmpty) continue;
-      result.add(_TxTemplate(label: label, transaction: tx));
-    }
-    return result;
-  }
-
-  void _applyTemplate(FinanceStore store, _TxTemplate template) {
-    final tx = template.transaction;
-    setState(() {
-      if (tx != null) {
-        _type = tx.type;
-        _accountId = tx.accountId;
-        if (tx.categoryId != null && tx.categoryId!.isNotEmpty) {
-          _categoryId = tx.categoryId;
-        }
-        if (_amountController.text.trim().isEmpty && tx.amountMinor > 0) {
-          _amountController.text = (tx.amountMinor / 100.0).toStringAsFixed(2);
-        }
-        _noteController.text = template.label;
-      } else {
-        _noteController.text = template.label;
-      }
-    });
-    _amountFocusNode.requestFocus();
   }
 
   Future<void> _save(FinanceStore store) async {

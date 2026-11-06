@@ -1,19 +1,30 @@
 import 'package:meaxis/core/calculators/free_balance_calculator.dart';
+import 'package:meaxis/core/calculators/money_scope.dart';
 
+import '../data/models/money_visibility.dart';
 import 'finance_store.dart';
 
 extension FinanceStoreFreeBalance on FinanceStore {
-  int getFreeBalanceForToday() {
-    int totalBalance = 0;
-    for (final account in accounts) {
-      totalBalance += account.balanceMinor;
-    }
+  int getFreeBalanceForToday() => getFreeBalanceFor(MoneyScope.all);
+
+  /// Свободный остаток с учётом области денег.
+  ///
+  /// `MoneyScope.all` возвращает ровно прежнее значение: старый вызов
+  /// `getFreeBalanceForToday()` не меняет поведение.
+  int getFreeBalanceFor(MoneyScope scope) {
+    final totalBalance = totalBalanceMinorFor(scope);
 
     final monthKey = _currentMonthKey();
 
     final planData = FreeBalanceCalculator.getPlanMonthData(
       monthKey: monthKey,
-      planItems: planItems,
+      planItems: scope == MoneyScope.all
+          ? planItems
+          : planItems
+                .where(
+                  (item) => item.visibility == MoneyVisibility.shared,
+                )
+                .toList(growable: false),
     );
 
     return FreeBalanceCalculator.calculateFreeBalance(
@@ -25,13 +36,7 @@ extension FinanceStoreFreeBalance on FinanceStore {
 
   String? getFrequentCategoryId() => null;
 
-  int getTotalBalanceMinor() {
-    int total = 0;
-    for (final account in accounts) {
-      total += account.balanceMinor;
-    }
-    return total;
-  }
+  int getTotalBalanceMinor() => totalBalanceMinor;
 
   String _currentMonthKey() {
     final now = DateTime.now();

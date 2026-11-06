@@ -14,8 +14,8 @@ import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
 import '../../../state/settings_controller.dart';
 import '../../licensing/limit_checks.dart';
-import 'missed_reminders_screen.dart';
 import '../tasks/task_detail_screen.dart';
+import 'missed_reminders_screen.dart';
 import 'today_timeline.dart';
 
 class TodayScreen extends StatefulWidget {
@@ -79,32 +79,12 @@ class _TodayScreenState extends State<TodayScreen> {
   Future<void> _quickAddTask() async {
     final store = context.read<FocusStore>();
     final settings = context.read<SettingsController>();
-    final initialText = settings.pendingQuickAddText ?? '';
-    final controller = TextEditingController(text: initialText);
-    final title = await showCupertinoDialog<String?>(
-      context: context,
-      builder: (dc) => CupertinoAlertDialog(
-        title: const Text('Быстрое дело'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            placeholder: 'Что нужно сделать?',
-            autofocus: true,
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(dc).pop(),
-            child: const Text('Отмена'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
-            child: const Text('Добавить'),
-          ),
-        ],
-      ),
+    final title = await showAppTextInput(
+      context,
+      title: 'Быстрое дело',
+      initial: settings.pendingQuickAddText ?? '',
+      hint: 'Что нужно сделать?',
+      confirmLabel: 'Добавить',
     );
     if (title == null || title.isEmpty) return;
     if (!await Limits.task(context)) return;
@@ -118,15 +98,22 @@ class _TodayScreenState extends State<TodayScreen> {
       repeat: parsed.repeat,
       tagNames: parsed.tags,
     );
-    // Don't navigate to detail - just create with title (P.20)
   }
 
-  Future<void> _quickStart25() async {
-    setState(() {
-      _selectedMinutes = 25;
-      _isFreeMode = false;
-    });
-    await _start();
+  void _startTicker() {
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), _tick);
+  }
+
+  void _tick(Timer _) {
+    if (!_running || !mounted) return;
+    final target = _selectedMinutes * 60;
+    if (!_isFreeMode && _elapsedSeconds + 1 >= target) {
+      setState(() => _elapsedSeconds = target);
+      _finish(completed: true);
+      return;
+    }
+    setState(() => _elapsedSeconds++);
   }
 
   Future<void> _start() async {
@@ -141,23 +128,20 @@ class _TodayScreenState extends State<TodayScreen> {
       _paused = false;
       _startedAt = DateTime.now();
     });
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_running || !mounted) return;
-      setState(() {
-        if (_isFreeMode) {
-          _elapsedSeconds++;
-        } else {
-          final target = _selectedMinutes * 60;
-          if (_elapsedSeconds < target) {
-            _elapsedSeconds++;
-          }
-          if (_elapsedSeconds >= target) {
-            _finish(completed: true);
-          }
-        }
-      });
+    _startTicker();
+  }
+
+  Future<void> _startWithTask(Task task) async {
+    if (_running || _paused) {
+      setState(() => _selectedTaskId = task.id);
+      return;
+    }
+    setState(() {
+      _selectedTaskId = task.id;
+      _isFreeMode = false;
+      _selectedMinutes = 25;
     });
+    await _start();
   }
 
   Future<void> _pauseResume() async {
@@ -172,18 +156,7 @@ class _TodayScreenState extends State<TodayScreen> {
         _running = true;
         _paused = false;
       });
-      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (!_running || !mounted) return;
-        setState(() {
-          if (_isFreeMode) {
-            _elapsedSeconds++;
-          } else {
-            final target = _selectedMinutes * 60;
-            if (_elapsedSeconds < target) _elapsedSeconds++;
-            if (_elapsedSeconds >= target) _finish(completed: true);
-          }
-        });
-      });
+      _startTicker();
     }
   }
 
@@ -268,35 +241,30 @@ class _TodayScreenState extends State<TodayScreen> {
     final tasks = store.tasks
         .where((t) => !t.archived && t.status != TaskStatus.done)
         .toList();
-    final selected = await showCupertinoModalPopup<String?>(
-      context: context,
-      builder: (mc) => CupertinoActionSheet(
-        title: const Text('Задача'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop(''),
-            child: const Text('Без задачи'),
-          ),
-          ...tasks.map(
-            (t) => CupertinoActionSheetAction(
-              onPressed: () => Navigator.of(mc).pop(t.id),
-              child: Text(
-                t.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(mc).pop(),
-          isDestructiveAction: true,
-          child: const Text('Отмена'),
-        ),
-      ),
+    const noTask = '';
+    final ids = <String>[noTask, ...tasks.map((t) => t.id)];
+    final selected = await showAppActionSheet<String>(
+      context,
+      title: 'Задача для сессии',
+      options: ids,
+      selected: _selectedTaskId ?? noTask,
+      labelOf: (id) =>
+          id.isEmpty ? 'Без задачи' : (store.taskById(id)?.title ?? 'Задача'),
     );
     if (selected == null) return;
     setState(() => _selectedTaskId = selected.isEmpty ? null : selected);
+  }
+
+  Future<void> _moveOverdueToTomorrow(List<Task> overdue) async {
+    final store = context.read<FocusStore>();
+    final now = DateTime.now();
+    for (final task in overdue) {
+      await store.updateTask(
+        task.copyWith(
+          deadlineAt: DateTime(now.year, now.month, now.day + 1, 18, 0),
+        ),
+      );
+    }
   }
 
   String _timerText() {
@@ -306,6 +274,7 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   double _progress() {
+    if (_isFreeMode) return 0;
     final target = _selectedMinutes * 60;
     if (target <= 0) return 0;
     return (_elapsedSeconds / target).clamp(0.0, 1.0);
@@ -315,14 +284,15 @@ class _TodayScreenState extends State<TodayScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final store = context.watch<FocusStore>();
-    final today = DateTime.now();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final openTasks = store.tasks
         .where((t) => !t.archived && t.status != TaskStatus.done)
         .toList();
     final overdue = openTasks.where((t) {
       final d = t.deadlineAt;
       if (d == null) return false;
-      return d.isBefore(DateTime(today.year, today.month, today.day));
+      return d.isBefore(today);
     }).toList();
     final dueToday = openTasks.where((t) {
       final d = t.deadlineAt;
@@ -342,436 +312,470 @@ class _TodayScreenState extends State<TodayScreen> {
       return d.year == next.year && d.month == next.month && d.day == next.day;
     }).toList();
 
-    final todayMinutes = store.minutesForDay(today);
+    final todayMinutes = store.minutesForDay(now);
     final dayGoal = store.goalFor('day');
     final goalProgress = dayGoal > 0
         ? (todayMinutes / dayGoal).clamp(0.0, 1.0)
         : 0.0;
+    final loadHours =
+        store.todaysTasks().fold<int>(
+          0,
+          (sum, task) => sum + (task.durationMinutes ?? 25),
+        ) /
+        60;
+    final selectedTask = _selectedTaskId == null
+        ? null
+        : store.taskById(_selectedTaskId!);
 
     return CupertinoPageScaffold(
+      backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Сегодня'),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppCard(
-              child: Row(
-                children: [
-                  const Expanded(child: Text('Быстрая сессия 25м')),
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: _quickStart25,
-                    child: const Icon(CupertinoIcons.play_fill),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: _quickAddTask,
-              child: const Icon(CupertinoIcons.plus_circle_fill),
-            ),
-          ],
+        backgroundColor: colors.bar,
+        border: null,
+        trailing: Semantics(
+          button: true,
+          label: 'Быстрое дело',
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(32, 32),
+            onPressed: _quickAddTask,
+            child: Icon(CupertinoIcons.add, size: 22, color: colors.accent),
+          ),
         ),
       ),
       child: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Дневная цель',
-                        style: TextStyle(color: colors.secondaryLabel),
-                      ),
-                      const Spacer(),
-                      Text(
-                        '$todayMinutes / $dayGoal мин',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ProgressBar(value: goalProgress),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: Text(
-                'Оценка нагрузки: ${(store.todaysTasks().fold<int>(0, (sum, t) => sum + (t.durationMinutes ?? 25)) / 60).toStringAsFixed(1)} ч на сегодня.',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-            if (_missedReminders > 0) ...[
-              const SizedBox(height: 12),
-              AppCard(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text('Пропущено напоминаний: $_missedReminders'),
-                    ),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () =>
-                          Navigator.of(context, rootNavigator: true).push(
-                            CupertinoPageRoute(
-                              builder: (_) => const MissedRemindersScreen(),
-                            ),
-                          ),
-                      child: const Text('Проверить'),
-                    ),
-                  ],
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: AppSpacing.page,
+              children: [
+                _goalCard(
+                  colors: colors,
+                  minutes: todayMinutes,
+                  goal: dayGoal,
+                  progress: goalProgress,
+                  loadHours: loadHours,
                 ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            TodayTimeline(
-              tasks: store.todaysTasks(),
-              onTaskTap: (task) => setState(() => _selectedTaskId = task.id),
-            ),
-            const SizedBox(height: 12),
-            _TaskSection(
-              title: 'Просрочено (${overdue.length})',
-              color: colors.red,
-              tasks: overdue,
-              store: store,
-              onMoveTomorrow: () async {
-                for (final t in overdue) {
-                  final now = DateTime.now();
-                  await store.updateTask(
-                    t.copyWith(
-                      deadlineAt: DateTime(
-                        now.year,
-                        now.month,
-                        now.day + 1,
-                        18,
-                        0,
-                      ),
-                    ),
-                  );
-                }
-              },
-            ),
-            _TaskSection(
-              title: 'Сегодня (${dueToday.length})',
-              color: colors.accent,
-              tasks: [
-                ...inProgress.where((t) => !dueToday.contains(t)),
-                ...dueToday,
-              ],
-              store: store,
-            ),
-            _TaskSection(
-              title: 'Без даты (${withoutDate.length})',
-              color: colors.tertiaryLabel,
-              tasks: withoutDate,
-              store: store,
-            ),
-            _TaskSection(
-              title: 'Завтра (${tomorrow.length})',
-              color: colors.secondaryLabel,
-              tasks: tomorrow,
-              store: store,
-            ),
-            const SizedBox(height: 12),
-            CupertinoSegmentedControl<bool>(
-              selectedColor: colors.accent,
-              groupValue: _isFreeMode,
-              onValueChanged: (v) {
-                if (_running || _paused) return;
-                setState(() => _isFreeMode = v);
-              },
-              children: const {
-                false: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  child: Text('Таймер'),
+                if (_missedReminders > 0) _missedCard(colors),
+                const SizedBox(height: AppSpacing.xxl),
+                _focusSection(colors, store, selectedTask),
+                const SizedBox(height: AppSpacing.xl),
+                TodayTimeline(
+                  tasks: store.todaysTasks(),
+                  onTaskTap: (task) =>
+                      setState(() => _selectedTaskId = task.id),
+                  onTaskPlay: _startWithTask,
                 ),
-                true: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  child: Text('Свободный'),
-                ),
-              },
-            ),
-            const SizedBox(height: 12),
-            if (!_isFreeMode)
-              Wrap(
-                spacing: 8,
-                children: [15, 25, 45].map((m) {
-                  final selected = _selectedMinutes == m;
-                  return CupertinoButton(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    color: selected ? colors.accent : colors.cardElevated,
-                    borderRadius: BorderRadius.circular(12),
-                    onPressed: (_running || _paused)
+                const SizedBox(height: AppSpacing.xxl),
+                _taskSection(
+                  colors: colors,
+                  store: store,
+                  title: 'Просрочено (${overdue.length})',
+                  tasks: overdue,
+                  trailing: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                    onPressed: overdue.isEmpty
                         ? null
-                        : () => setState(() => _selectedMinutes = m),
+                        : () => _moveOverdueToTomorrow(overdue),
                     child: Text(
-                      '$m мин',
+                      'Перенести',
                       style: TextStyle(
-                        color: selected
-                            ? const Color(0xFFFFFFFF)
-                            : colors.label,
-                        fontWeight: FontWeight.w600,
+                        fontSize: AppText.footnote,
+                        fontWeight: FontWeight.w500,
+                        color: colors.accent,
                       ),
                     ),
-                  );
-                }).toList(),
-              ),
-            if (_running || _paused) ...[
-              const SizedBox(height: 12),
-              AppCard(
-                child: Column(
-                  children: [
-                    Text(
-                      _timerText(),
-                      style: TextStyle(
-                        fontSize: 44,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                        color: colors.label,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ProgressBar(value: _progress(), height: 6),
-                    const SizedBox(height: 16),
-                    if (!_running && !_paused)
-                      PrimaryButton(
-                        label: 'Старт',
-                        icon: CupertinoIcons.play_fill,
-                        onPressed: _start,
-                      )
-                    else if (_running)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SecondaryButton(
-                              label: 'Пауза',
-                              icon: CupertinoIcons.pause_fill,
-                              onPressed: _pauseResume,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: PrimaryButton(
-                              label: 'Стоп',
-                              icon: CupertinoIcons.stop_fill,
-                              onPressed: () => _finish(completed: true),
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      Row(
-                        children: [
-                          Expanded(
-                            child: PrimaryButton(
-                              label: 'Продолжить',
-                              icon: CupertinoIcons.play_fill,
-                              onPressed: _pauseResume,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: SecondaryButton(
-                              label: 'Отмена',
-                              icon: CupertinoIcons.xmark,
-                              onPressed: _cancelSession,
-                            ),
-                          ),
-                        ],
-                      ),
+                  ),
+                ),
+                _taskSection(
+                  colors: colors,
+                  store: store,
+                  title: 'Сегодня (${dueToday.length})',
+                  tasks: [
+                    ...inProgress.where((t) => !dueToday.contains(t)),
+                    ...dueToday,
                   ],
                 ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            AppCard(
-              onTap: _pickTask,
-              child: Row(
-                children: [
-                  Icon(
-                    CupertinoIcons.checkmark_square,
-                    size: 18,
-                    color: colors.accent,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      _selectedTaskId == null
-                          ? 'Без задачи'
-                          : (store.taskById(_selectedTaskId!)?.title ??
-                                'Задача'),
-                      style: const TextStyle(fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                  Icon(
-                    CupertinoIcons.chevron_forward,
-                    size: 16,
-                    color: colors.tertiaryLabel,
-                  ),
-                ],
-              ),
+                _taskSection(
+                  colors: colors,
+                  store: store,
+                  title: 'Без даты (${withoutDate.length})',
+                  tasks: withoutDate,
+                ),
+                _taskSection(
+                  colors: colors,
+                  store: store,
+                  title: 'Завтра (${tomorrow.length})',
+                  tasks: tomorrow,
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: _titleController,
-              placeholder: 'Тема / задача',
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colors.cardElevated,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: _tagController,
-              placeholder: 'Тег (например, работа)',
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colors.cardElevated,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            const SizedBox(height: 8),
-            CupertinoTextField(
-              controller: _noteController,
-              placeholder: 'Заметка (необязательно)',
-              maxLines: 3,
-              minLines: 2,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colors.cardElevated,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
-}
 
-class _TaskSection extends StatelessWidget {
-  const _TaskSection({
-    required this.title,
-    required this.color,
-    required this.tasks,
-    required this.store,
-    this.onMoveTomorrow,
-  });
-
-  final String title;
-  final Color color;
-  final List<Task> tasks;
-  final FocusStore store;
-  final Future<void> Function()? onMoveTomorrow;
-
-  @override
-  Widget build(BuildContext context) {
-    if (tasks.isEmpty) return const SizedBox.shrink();
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 4,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const Spacer(),
-                if (onMoveTomorrow != null)
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: onMoveTomorrow,
-                    child: const Text('Перенести всё'),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            ...tasks
-                .take(8)
-                .map(
-                  (task) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: GestureDetector(
-                      onTap: () => Navigator.of(context).push(
-                        CupertinoPageRoute(
-                          builder: (_) => TaskDetailScreen(taskId: task.id),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Semantics(
-                            label: 'Отметить выполненной: ${task.title}',
-                            button: true,
-                            child: CupertinoButton(
-                              padding: EdgeInsets.zero,
-                              onPressed: () => store.moveTaskStatus(
-                                task.id,
-                                TaskStatus.done,
-                              ),
-                              child: Icon(
-                                CupertinoIcons.circle,
-                                size: 18,
-                                color: colors.tertiaryLabel,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              task.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                decoration: task.status == TaskStatus.done
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                              ),
-                            ),
-                          ),
-                          if (task.deadlineAt != null)
-                            Text(
-                              DateFormat('HH:mm').format(task.deadlineAt!),
-                              style: TextStyle(
-                                color: colors.secondaryLabel,
-                                fontSize: 12,
-                              ),
-                            ),
-                        ],
+  Widget _goalCard({
+    required AppColors colors,
+    required int minutes,
+    required int goal,
+    required double progress,
+    required double loadHours,
+  }) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconBadge(icon: CupertinoIcons.timer, color: colors.accent),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Дневная цель',
+                      style: TextStyle(
+                        fontSize: AppText.footnote,
+                        color: colors.secondaryLabel,
                       ),
                     ),
+                    const SizedBox(height: 1),
+                    Text(
+                      formatMinutes(minutes),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppText.title,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
+                        color: colors.label,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                'из ${formatMinutes(goal)}',
+                style: TextStyle(
+                  fontSize: AppText.footnote,
+                  color: colors.tertiaryLabel,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ProgressBar(value: progress, semanticLabel: 'Дневная цель'),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Icon(
+                CupertinoIcons.chart_bar_alt_fill,
+                size: 12,
+                color: colors.tertiaryLabel,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  'Нагрузка на сегодня: ${loadHours.toStringAsFixed(1)} ч',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    color: colors.tertiaryLabel,
                   ),
                 ),
-            if (tasks.length > 8)
-              Text(
-                '+${tasks.length - 8}',
-                style: TextStyle(color: colors.tertiaryLabel),
               ),
+              Text(
+                '${(progress * 100).round()}%',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  fontWeight: FontWeight.w600,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _missedCard(AppColors colors) {
+    final word = pluralRu(_missedReminders, [
+      'напоминание',
+      'напоминания',
+      'напоминаний',
+    ]);
+    return AppCard(
+      margin: const EdgeInsets.only(top: AppSpacing.md),
+      onTap: () => Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push(CupertinoPageRoute(builder: (_) => const MissedRemindersScreen())),
+      child: Row(
+        children: [
+          IconBadge(icon: CupertinoIcons.bell_slash, color: colors.orange),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Пропущено $_missedReminders $word',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w500,
+                    color: colors.label,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  'Проверьте, что не забыли',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    color: colors.secondaryLabel,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            CupertinoIcons.chevron_forward,
+            size: 14,
+            color: colors.tertiaryLabel,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _focusSection(AppColors colors, FocusStore store, Task? selectedTask) {
+    final active = _running || _paused;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionLabel('Сессия фокуса'),
+        AppSection(
+          title: 'Параметры',
+          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+          compact: true,
+          children: [
+            AppListTile(
+              title: 'Задача',
+              icon: CupertinoIcons.checkmark_square,
+              iconColor: colors.accent,
+              info: selectedTask?.title ?? 'Без задачи',
+              onTap: _pickTask,
+            ),
           ],
         ),
+        AppField(
+          controller: _titleController,
+          hint: 'Тема сессии',
+          icon: CupertinoIcons.text_alignleft,
+          textInputAction: TextInputAction.next,
+          semanticLabel: 'Тема сессии',
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppField(
+          controller: _tagController,
+          hint: 'Тег (например, работа)',
+          icon: CupertinoIcons.tag,
+          textInputAction: TextInputAction.next,
+          semanticLabel: 'Тег сессии',
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppField(
+          controller: _noteController,
+          hint: 'Заметка (необязательно)',
+          icon: CupertinoIcons.text_bubble,
+          maxLines: 3,
+          semanticLabel: 'Заметка сессии',
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        if (active)
+          _timerCard(colors, selectedTask)
+        else ...[
+          AppSegmented<bool>(
+            values: const [false, true],
+            selected: _isFreeMode,
+            labelOf: (value) => value ? 'Свободный' : 'Таймер',
+            onChanged: (value) => setState(() => _isFreeMode = value),
+            padding: EdgeInsets.zero,
+          ),
+          if (!_isFreeMode) ...[
+            const SizedBox(height: AppSpacing.md),
+            AppChipBar<int>(
+              values: const [15, 25, 45],
+              selected: _selectedMinutes,
+              labelOf: (minutes) => '$minutes мин',
+              onSelected: (minutes) =>
+                  setState(() => _selectedMinutes = minutes),
+              padding: EdgeInsets.zero,
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          PrimaryButton(
+            label: 'Начать сессию',
+            icon: CupertinoIcons.play_fill,
+            onPressed: _start,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _timerCard(AppColors colors, Task? selectedTask) {
+    final subtitle = _isFreeMode
+        ? 'Свободный режим'
+        : '$_selectedMinutes мин · ${selectedTask?.title ?? 'Без задачи'}';
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        children: [
+          Text(
+            _timerText(),
+            style: TextStyle(
+              fontSize: 44,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -1,
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: colors.label,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: AppText.footnote,
+              color: colors.secondaryLabel,
+            ),
+          ),
+          if (!_isFreeMode) ...[
+            const SizedBox(height: AppSpacing.lg),
+            ProgressBar(
+              value: _progress(),
+              height: 6,
+              semanticLabel: 'Прогресс сессии',
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          if (_running)
+            Row(
+              children: [
+                Expanded(
+                  child: SecondaryButton(
+                    label: 'Пауза',
+                    icon: CupertinoIcons.pause_fill,
+                    onPressed: _pauseResume,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: PrimaryButton(
+                    label: 'Стоп',
+                    icon: CupertinoIcons.stop_fill,
+                    onPressed: () => _finish(completed: true),
+                  ),
+                ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: PrimaryButton(
+                    label: 'Продолжить',
+                    icon: CupertinoIcons.play_fill,
+                    onPressed: _pauseResume,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: SecondaryButton(
+                    label: 'Отмена',
+                    icon: CupertinoIcons.xmark,
+                    onPressed: _cancelSession,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _taskSection({
+    required AppColors colors,
+    required FocusStore store,
+    required String title,
+    required List<Task> tasks,
+    Widget? trailing,
+  }) {
+    if (tasks.isEmpty) return const SizedBox.shrink();
+    final visible = tasks.take(8).toList();
+    final hidden = tasks.length - visible.length;
+    return AppSection(
+      title: title,
+      trailing: trailing,
+      footer: hidden > 0 ? 'Ещё $hidden — в разделе «Задачи».' : null,
+      children: [for (final task in visible) _taskTile(colors, store, task)],
+    );
+  }
+
+  Widget _taskTile(AppColors colors, FocusStore store, Task task) {
+    final project = store.projectById(task.projectId);
+    final deadline = task.deadlineAt;
+    final details = <String>[
+      if (project != null) project.name,
+      if (task.durationMinutes != null) '${task.durationMinutes} мин',
+    ];
+
+    return AppListTile(
+      title: task.title,
+      subtitle: details.isEmpty ? null : details.join(' · '),
+      leading: Semantics(
+        button: true,
+        label: 'Отметить выполненной: ${task.title}',
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(28, 44),
+          onPressed: () => store.moveTaskStatus(task.id, TaskStatus.done),
+          child: Icon(
+            task.status == TaskStatus.inProgress
+                ? CupertinoIcons.play_circle
+                : CupertinoIcons.circle,
+            size: 20,
+            color: task.status == TaskStatus.inProgress
+                ? colors.accent
+                : colors.tertiaryLabel,
+          ),
+        ),
+      ),
+      trailing: deadline == null
+          ? null
+          : Text(
+              DateFormat('HH:mm').format(deadline),
+              style: TextStyle(
+                fontSize: AppText.footnote,
+                color: colors.secondaryLabel,
+              ),
+            ),
+      onTap: () => Navigator.of(context).push(
+        CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: task.id)),
       ),
     );
   }

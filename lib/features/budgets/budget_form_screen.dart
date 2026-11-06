@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/budget.dart';
 import '../../data/models/category.dart';
+import '../../data/models/money_visibility.dart';
 import '../../state/finance_store.dart';
 
 class BudgetFormScreen extends StatefulWidget {
@@ -22,6 +23,9 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
   String? _categoryId; // null = overall
   late String _period;
   late String _periodKey;
+  String? _ownerMemberId;
+  MoneyVisibility _visibility = MoneyVisibility.shared;
+  bool _rollover = false;
 
   String _defaultPeriodKey(String period) {
     final now = DateTime.now();
@@ -110,6 +114,9 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
           : (widget.budget!.limitAmountMinor / 100.0).toStringAsFixed(2),
     );
     _categoryId = widget.budget?.categoryId;
+    _ownerMemberId = widget.budget?.ownerMemberId;
+    _visibility = widget.budget?.visibility ?? MoneyVisibility.shared;
+    _rollover = widget.budget?.rollover ?? false;
   }
 
   @override
@@ -147,110 +154,152 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            SectionLabel('Категория (пусто = общий)'),
-            AppCard(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _chip(
-                    'Общий',
-                    _categoryId == null,
-                    () => setState(() => _categoryId = null),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: ListView(
+              padding: AppSpacing.page,
+              children: [
+                AppField(
+                  controller: _limitController,
+                  hint: 'Лимит',
+                  icon: CupertinoIcons.money_dollar,
+                  autofocus: true,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  for (final c in cats)
-                    _chip(
-                      c.name,
-                      _categoryId == c.id,
-                      () => setState(() => _categoryId = c.id),
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppSection(
+                  title: 'Период',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: AppSegmented<String>(
+                        values: const ['month', 'week', 'year'],
+                        selected: _period,
+                        labelOf: (p) => p == 'month'
+                            ? 'Месяц'
+                            : p == 'week'
+                            ? 'Неделя'
+                            : 'Год',
+                        onChanged: (v) => setState(() {
+                          _period = v;
+                          _periodKey = _normalizePeriodKey(v, _periodKey);
+                          if (_periodKey.isEmpty) {
+                            _periodKey = _defaultPeriodKey(v);
+                          }
+                        }),
+                        padding: EdgeInsets.zero,
+                      ),
                     ),
+                    AppListTile(
+                      title: 'Начало периода',
+                      icon: CupertinoIcons.calendar,
+                      iconColor: colors.secondaryLabel,
+                      info: _periodKey,
+                      onTap: _pickPeriod,
+                    ),
+                    AppListTile(
+                      title: 'Переносить остаток',
+                      subtitle: 'Неиспользованный лимит переходит в следующий '
+                          'период',
+                      icon: CupertinoIcons.arrow_uturn_right,
+                      iconColor: colors.secondaryLabel,
+                      trailing: CupertinoSwitch(
+                        value: _rollover,
+                        onChanged: (value) =>
+                            setState(() => _rollover = value),
+                      ),
+                      onTap: () => setState(() => _rollover = !_rollover),
+                    ),
+                  ],
+                ),
+                AppSection(
+                  title: 'Категория',
+                  footer: 'Без категории бюджет считается по всем расходам.',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: AppChipBar<String>(
+                        values: [_overall, for (final c in cats) c.id],
+                        selected: _categoryId ?? _overall,
+                        labelOf: (id) => id == _overall
+                            ? 'Общий'
+                            : (cats
+                                      .where((c) => c.id == id)
+                                      .firstOrNull
+                                      ?.name ??
+                                  'Категория'),
+                        onSelected: (id) => setState(
+                          () => _categoryId = id == _overall ? null : id,
+                        ),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+                if (store.isFamilyMode && store.activeMembers.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppSection(
+                    title: 'Чей лимит',
+                    footer:
+                        'Личный лимит считает только операции своего участника '
+                        'и не входит в общий бюджет.',
+                    children: [
+                      AppPickerTile<String>(
+                        title: 'Владелец',
+                        icon: CupertinoIcons.person,
+                        iconColor: colors.secondaryLabel,
+                        options: <String>[
+                          _overall,
+                          ...store.activeMembers.map((m) => m.id),
+                        ],
+                        selected: _ownerMemberId ?? _overall,
+                        labelOf: (id) => id == _overall
+                            ? 'Общий бюджет'
+                            : store.activeMembers
+                                      .where((m) => m.id == id)
+                                      .firstOrNull
+                                      ?.name ??
+                                  'Участник',
+                        onChanged: (id) => setState(() {
+                          _ownerMemberId = id == _overall ? null : id;
+                          _visibility = _ownerMemberId == null
+                              ? MoneyVisibility.shared
+                              : MoneyVisibility.personal;
+                        }),
+                      ),
+                      if (_ownerMemberId != null)
+                        AppPickerTile<MoneyVisibility>(
+                          title: 'Видимость',
+                          icon: CupertinoIcons.eye,
+                          iconColor: colors.secondaryLabel,
+                          options: const [
+                            MoneyVisibility.personal,
+                            MoneyVisibility.hidden,
+                          ],
+                          selected: _visibility,
+                          labelOf: (value) => value.label,
+                          onChanged: (value) =>
+                              setState(() => _visibility = value),
+                        ),
+                    ],
+                  ),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: CupertinoTextField(
-                controller: _limitController,
-                placeholder: 'Лимит',
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                textInputAction: TextInputAction.done,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-                decoration: const BoxDecoration(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              padding: const EdgeInsets.all(8),
-              child: CupertinoSlidingSegmentedControl<String>(
-                groupValue: _period,
-                onValueChanged: (v) {
-                  if (v == null) return;
-                  setState(() {
-                    _period = v;
-                    _periodKey = _normalizePeriodKey(v, _periodKey);
-                    if (_periodKey.isEmpty) _periodKey = _defaultPeriodKey(v);
-                  });
-                },
-                children: const {
-                  'month': Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Text('Месяц'),
-                  ),
-                  'week': Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Text('Неделя'),
-                  ),
-                  'year': Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Text('Год'),
-                  ),
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: _pickPeriod,
-              child: Text(
-                'Период: $_periodKey',
-                style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chip(String label, bool selected, VoidCallback onTap) {
-    return CupertinoButton(
-      padding: EdgeInsets.zero,
-      onPressed: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? context.colors.accent : context.colors.cardElevated,
-          borderRadius: BorderRadius.circular(99),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? const Color(0xFFFFFFFF) : context.colors.label,
-            fontSize: 13,
           ),
         ),
       ),
     );
   }
+
+  static const _overall = '__overall__';
 
   void _pickPeriod() {
     if (_period == 'month') {
@@ -400,6 +449,9 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
       period: _period,
       periodKey: periodKey,
       limitAmountMinor: limit,
+      ownerMemberId: _ownerMemberId,
+      visibility: _visibility,
+      rollover: _rollover,
       createdAt: widget.budget?.createdAt ?? now,
       updatedAt: now,
     );

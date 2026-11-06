@@ -56,6 +56,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
           widget.member == null ? 'Новый участник' : 'Редактировать',
         ),
         backgroundColor: colors.bar,
+        border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           child: const Text('Отмена'),
@@ -99,73 +100,55 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
         ),
       ),
       child: SafeArea(
+        bottom: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.page,
               children: [
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _nameController,
-                    placeholder: 'Имя',
-                    textInputAction: TextInputAction.done,
-                    autofocus: true,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
+                AppField(
+                  controller: _nameController,
+                  hint: 'Имя',
+                  icon: CupertinoIcons.person,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppSection(
+                  title: 'Роль',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: AppSegmented<String>(
+                        values: const ['adult', 'child'],
+                        selected: _role,
+                        labelOf: (r) => r == 'adult' ? 'Взрослый' : 'Ребёнок',
+                        onChanged: (v) => setState(() => _role = v),
+                        padding: EdgeInsets.zero,
+                      ),
                     ),
-                    decoration: const BoxDecoration(),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoSlidingSegmentedControl<String>(
-                    groupValue: _role,
-                    onValueChanged: (v) {
-                      if (v != null) setState(() => _role = v);
-                    },
-                    children: const {
-                      'adult': Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text('Взрослый'),
+                AppSection(
+                  title: 'Цвет',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          for (final c in _colors)
+                            _ColorDot(
+                              color: Color(c),
+                              selected: _color == c,
+                              onTap: () => setState(() => _color = c),
+                            ),
+                        ],
                       ),
-                      'child': Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text('Ребёнок'),
-                      ),
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SectionLabel('Цвет'),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: _colors.map((c) {
-                    final sel = _color == c;
-                    return GestureDetector(
-                      onTap: () => setState(() => _color = c),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Color(c),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: sel ? colors.label : colors.separator,
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -198,6 +181,52 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       await store.updateMember(member);
     }
     if (mounted) Navigator.of(context).pop();
+  }
+}
+
+class _ColorDot extends StatelessWidget {
+  const _ColorDot({
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Цвет',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 0),
+        onPressed: onTap,
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? colors.label : colors.separator,
+              width: 2,
+            ),
+          ),
+          child: selected
+              ? const Icon(
+                  CupertinoIcons.checkmark,
+                  size: 16,
+                  color: Color(0xFFFFFFFF),
+                )
+              : null,
+        ),
+      ),
+    );
   }
 }
 

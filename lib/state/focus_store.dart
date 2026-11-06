@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 
 import '../core/sync_row_applier.dart';
+import '../core/calculators/habit_quant_calculator.dart';
 import '../core/utils/app_utils.dart';
 import '../data/app_database.dart';
 import '../data/schema/sync_tables.dart';
@@ -24,6 +25,7 @@ import '../data/repositories/session_repository.dart';
 import '../data/repositories/subtask_repository.dart';
 import '../data/repositories/tag_repository.dart';
 import '../data/repositories/task_reminder_repository.dart';
+import '../data/repositories/task_member_repository.dart';
 import '../data/repositories/task_repository.dart';
 import 'settings_controller.dart';
 
@@ -37,6 +39,7 @@ class FocusStore extends ChangeNotifier {
     _projectRepository = ProjectRepository(_appDatabase.database);
     _taskReminderRepository = TaskReminderRepository(_appDatabase.database);
     _habitRepository = HabitRepository(_appDatabase.database);
+    _taskMemberRepository = TaskMemberRepository(_appDatabase.database);
   }
 
   final AppDatabase _appDatabase;
@@ -56,6 +59,7 @@ class FocusStore extends ChangeNotifier {
   late final ProjectRepository _projectRepository;
   late final TaskReminderRepository _taskReminderRepository;
   late final HabitRepository _habitRepository;
+  late final TaskMemberRepository _taskMemberRepository;
 
   List<FocusSession> _sessions = [];
   Map<String, int> _goals = {};
@@ -67,6 +71,7 @@ class FocusStore extends ChangeNotifier {
   List<Habit> _habits = [];
   List<Map<String, Object?>> _habitCheckins = <Map<String, Object?>>[];
   Map<String, List<String>> _taskTagIds = {};
+  Map<String, List<String>> _taskMemberIds = {};
   final Map<String, String> _taskSearchText = {};
 
   Map<TaskStatus, List<Task>>? _tasksByStatusCache;
@@ -90,6 +95,16 @@ class FocusStore extends ChangeNotifier {
   List<TaskReminder> get taskReminders => List.unmodifiable(_taskReminders);
   List<String> taskTagIdsForTask(String taskId) =>
       List.unmodifiable(_taskTagIds[taskId] ?? const <String>[]);
+  List<String> taskMemberIdsForTask(String taskId) =>
+      List.unmodifiable(_taskMemberIds[taskId] ?? const <String>[]);
+
+  /// Задачи-дела: события не участвуют в канбане и статистике фокуса.
+  List<Task> get workTasks =>
+      _tasks.where((task) => !task.isEvent).toList(growable: false);
+
+  /// События календаря.
+  List<Task> get events =>
+      _tasks.where((task) => task.isEvent).toList(growable: false);
   String taskSearchText(String taskId) => _taskSearchText[taskId] ?? '';
   List<Subtask> get subtasks => List.unmodifiable(_subtasks);
   List<Tag> get tags => List.unmodifiable(_tags);
@@ -183,6 +198,7 @@ class FocusStore extends ChangeNotifier {
     }
     final list = _tasks.where((t) {
       if (t.isDeleted) return false;
+      if (t.isEvent) return false;
       if (t.status != status) return false;
       if (!includeArchived && t.archived) return false;
       return true;
@@ -201,6 +217,8 @@ class FocusStore extends ChangeNotifier {
     final list =
         _tasks.where((t) {
           if (t.archived) return false;
+          // Событие — это встреча в календаре, а не дело в очереди дня.
+          if (t.isEvent) return false;
           if (t.status == TaskStatus.done) return false;
           if (t.status == TaskStatus.inProgress) return true;
           if (t.deadlineAt == null) return false;
@@ -312,6 +330,14 @@ class FocusStore extends ChangeNotifier {
     for (final task in _tasks) {
       _taskTagIds.putIfAbsent(task.id, () => const <String>[]);
     }
+    final memberMap = await _taskMemberRepository.allMembers();
+    _taskMemberIds = {
+      for (final entry in memberMap.entries)
+        entry.key: List<String>.from(entry.value),
+    };
+    for (final task in _tasks) {
+      _taskMemberIds.putIfAbsent(task.id, () => const <String>[]);
+    }
     _taskReminders = await _taskReminderRepository.getAll();
     _habits = await _habitRepository.all(includeArchived: true);
     _habitCheckins = await _habitRepository.allCheckins();
@@ -385,6 +411,8 @@ class FocusStore extends ChangeNotifier {
     int? durationMinutes,
     RepeatRule? repeat,
     List<String> tagNames = const <String>[],
+    TaskKind kind = TaskKind.task,
+    List<String> memberIds = const <String>[],
   }) async {
     final now = DateTime.now();
     // sort order: append to queue column
@@ -408,10 +436,16 @@ class FocusStore extends ChangeNotifier {
       createdAt: now,
       updatedAt: now,
       repeat: repeat,
+      kind: kind,
     );
     await _taskRepository.save(task);
     _tasks = [task, ..._tasks];
     _taskTagIds[task.id] = const <String>[];
+    _taskMemberIds[task.id] = const <String>[];
+    if (memberIds.isNotEmpty) {
+      await _taskMemberRepository.setMembersForTask(task.id, memberIds);
+      _taskMemberIds[task.id] = List<String>.from(memberIds);
+    }
     if (tagNames.isNotEmpty) {
       final ids = <String>[];
       for (final name in tagNames) {
@@ -451,6 +485,14 @@ class FocusStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Состав участников задачи или события.
+  Future<void> setTaskMembers(String taskId, List<String> memberIds) async {
+    final unique = <String>{...memberIds}.toList(growable: false);
+    await _taskMemberRepository.setMembersForTask(taskId, unique);
+    _taskMemberIds[taskId] = unique;
+    notifyListeners();
+  }
+
   Future<void> deleteTask(String id) async {
     await _taskRepository.moveToTrash(id);
     final idx = _tasks.indexWhere((t) => t.id == id);
@@ -461,6 +503,7 @@ class FocusStore extends ChangeNotifier {
       );
     }
     _taskTagIds.remove(id);
+    _taskMemberIds.remove(id);
     _taskSearchText.remove(id);
     try {
       await _appDatabase.database.delete(
@@ -500,6 +543,7 @@ class FocusStore extends ChangeNotifier {
     _subtasks = _subtasks.where((s) => s.taskId != id).toList();
     _taskReminders = _taskReminders.where((r) => r.taskId != id).toList();
     _taskTagIds.remove(id);
+    _taskMemberIds.remove(id);
     _taskSearchText.remove(id);
     try {
       await _appDatabase.database.delete(
@@ -694,9 +738,16 @@ class FocusStore extends ChangeNotifier {
         ? next
         : null;
 
+    // Ротация: следующее повторение достаётся следующему в списке исполнителей.
+    final rotation = task.rotationMemberIds;
+    final nextMemberId = rotation.isEmpty
+        ? task.memberId
+        : rotation[repeat.occurrence % rotation.length];
+
     final nextTask = Task(
       id: newId(),
       projectId: task.projectId,
+      memberId: nextMemberId,
       title: task.title,
       description: task.description,
       status: TaskStatus.queue,
@@ -711,6 +762,8 @@ class FocusStore extends ChangeNotifier {
       pinned: task.pinned,
       repeat: repeat.copyWith(occurrence: repeat.occurrence + 1),
       archived: false,
+      kind: task.kind,
+      rotationMemberIds: rotation,
     );
     await _taskRepository.save(nextTask);
     _tasks = [nextTask, ..._tasks];
@@ -1176,6 +1229,26 @@ class FocusStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateProject(
+    String id, {
+    required String name,
+    String? colorHex,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    await _projectRepository.update(id, name: trimmed, colorHex: colorHex);
+    final idx = _projects.indexWhere((p) => p.id == id);
+    if (idx != -1) {
+      _projects[idx] = _projects[idx].copyWith(
+        name: trimmed,
+        colorHex: (colorHex != null && colorHex.trim().isNotEmpty)
+            ? colorHex.trim()
+            : _projects[idx].colorHex,
+      );
+    }
+    notifyListeners();
+  }
+
   Future<void> deleteProject(String id) async {
     await _projectRepository.delete(id);
     _projects = _projects.where((p) => p.id != id).toList();
@@ -1247,12 +1320,27 @@ class FocusStore extends ChangeNotifier {
   }
 
   // --- habits ---
-  Future<Habit> createHabit(String title, {String colorHex = '#007AFF'}) async {
+  Future<Habit> createHabit(
+    String title, {
+    String colorHex = '#007AFF',
+    int targetCount = 1,
+    String period = 'day',
+    String unit = 'times',
+    String? fixedWeekdays,
+    int? minPerWeek,
+    String? memberId,
+  }) async {
     final habit = Habit(
       id: newId(),
       title: title.trim(),
       colorHex: colorHex,
       createdAt: DateTime.now(),
+      targetCount: targetCount,
+      period: period,
+      unit: unit,
+      fixedWeekdays: fixedWeekdays,
+      minPerWeek: minPerWeek,
+      memberId: memberId,
     );
     await _habitRepository.upsert(habit);
     _habits = [..._habits, habit]
@@ -1269,6 +1357,12 @@ class FocusStore extends ChangeNotifier {
     String? title,
     String? colorHex,
     bool? archived,
+    int? targetCount,
+    String? period,
+    String? unit,
+    String? fixedWeekdays,
+    int? minPerWeek,
+    String? memberId,
   }) async {
     final idx = _habits.indexWhere((h) => h.id == id);
     if (idx == -1) return;
@@ -1280,6 +1374,12 @@ class FocusStore extends ChangeNotifier {
           ? _habits[idx].colorHex
           : colorHex.trim(),
       archived: archived ?? _habits[idx].archived,
+      targetCount: targetCount ?? _habits[idx].targetCount,
+      period: period ?? _habits[idx].period,
+      unit: unit ?? _habits[idx].unit,
+      fixedWeekdays: fixedWeekdays ?? _habits[idx].fixedWeekdays,
+      minPerWeek: minPerWeek ?? _habits[idx].minPerWeek,
+      memberId: memberId ?? _habits[idx].memberId,
     );
     await _habitRepository.upsert(updated);
     _habits[idx] = updated;
@@ -1308,6 +1408,45 @@ class FocusStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Прогресс дня для квантованной привычки: «3 из 5 раз».
+  Future<void> setHabitCheckinValue(
+    String habitId,
+    DateTime day,
+    int value,
+  ) async {
+    await _habitRepository.setCheckinValue(habitId, day, value);
+    _habitCheckins = await _habitRepository.allCheckins();
+    notifyListeners();
+  }
+
+  /// Значения по дням для привычки (пусто — старые отметки без кванта).
+  Future<Map<int, int>> habitValues(
+    String habitId,
+    DateTime from,
+    DateTime to,
+  ) {
+    return _habitRepository.valuesFor(habitId, from, to);
+  }
+
+  /// Серия по периодам привычки.
+  Future<int> habitPeriodStreak(String habitId) async {
+    final habit = _habits.firstWhere(
+      (h) => h.id == habitId,
+      orElse: () => Habit(
+        id: habitId,
+        title: '',
+        createdAt: DateTime.now(),
+      ),
+    );
+    final today = DateTime.now();
+    final values = await _habitRepository.valuesFor(
+      habitId,
+      today.subtract(const Duration(days: 400)),
+      today,
+    );
+    return HabitQuantCalculator.streak(habit, values, today: today);
+  }
+
   Future<Set<int>> habitCheckins(
     String habitId,
     DateTime from,
@@ -1321,6 +1460,15 @@ class FocusStore extends ChangeNotifier {
         .where((c) => c['habit_id'] == habitId)
         .map((c) => c['day'] as int)
         .toSet();
+  }
+
+  /// Значения отметок по дням из уже загруженного кэша.
+  Map<int, int> habitValuesSync(String habitId) {
+    return <int, int>{
+      for (final checkin in _habitCheckins)
+        if (checkin['habit_id'] == habitId)
+          checkin['day'] as int: (checkin['value'] as num?)?.toInt() ?? 0,
+    };
   }
 
   // Forgiveness: daily over weeks, one miss allowed per rolling week.
@@ -1439,6 +1587,14 @@ class FocusStore extends ChangeNotifier {
     };
     for (final task in _tasks) {
       _taskTagIds.putIfAbsent(task.id, () => const <String>[]);
+    }
+    final memberMap = await _taskMemberRepository.allMembers();
+    _taskMemberIds = {
+      for (final entry in memberMap.entries)
+        entry.key: List<String>.from(entry.value),
+    };
+    for (final task in _tasks) {
+      _taskMemberIds.putIfAbsent(task.id, () => const <String>[]);
     }
     _taskReminders = await _taskReminderRepository.getAll();
     _habits = await _habitRepository.all(includeArchived: true);

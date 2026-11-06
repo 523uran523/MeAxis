@@ -1,3 +1,5 @@
+import 'money_visibility.dart';
+
 class Loan {
   const Loan({
     required this.id,
@@ -12,6 +14,9 @@ class Loan {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.ownerMemberId,
+    this.visibility = MoneyVisibility.shared,
+    this.sharePercent = 100,
   });
 
   final String id;
@@ -27,7 +32,19 @@ class Loan {
   final DateTime updatedAt;
   final DateTime? deletedAt;
 
+  /// `null` = общий кредит семьи.
+  final String? ownerMemberId;
+
+  final MoneyVisibility visibility;
+
+  /// Какая доля платежа приходится на владельца (1..100).
+  final int sharePercent;
+
   bool get isClosed => remainingMinor <= 0;
+
+  /// Доля владельца в сумме платежа.
+  int sharedAmountMinor(int amountMinor) =>
+      (amountMinor * sharePercent.clamp(0, 100) / 100).round();
 
   Loan copyWith({
     Object? title = const Object(),
@@ -40,6 +57,9 @@ class Loan {
     Object? remainingMinor = const Object(),
     Object? updatedAt = const Object(),
     Object? deletedAt = const Object(),
+    Object? ownerMemberId = const Object(),
+    Object? visibility = const Object(),
+    Object? sharePercent = const Object(),
   }) {
     return Loan(
       id: id,
@@ -64,6 +84,13 @@ class Loan {
       deletedAt: deletedAt == const Object()
           ? this.deletedAt
           : (deletedAt as DateTime?),
+      ownerMemberId: ownerMemberId == const Object()
+          ? this.ownerMemberId
+          : (ownerMemberId as String?),
+      visibility: visibility == const Object()
+          ? this.visibility
+          : visibility as MoneyVisibility,
+      sharePercent: sharePercent is int ? sharePercent : this.sharePercent,
     );
   }
 
@@ -80,6 +107,9 @@ class Loan {
     'created_at': createdAt.millisecondsSinceEpoch,
     'updated_at': updatedAt.millisecondsSinceEpoch,
     'deleted_at': deletedAt?.millisecondsSinceEpoch,
+    'owner_member_id': ownerMemberId,
+    'visibility': visibility.name,
+    'share_percent': sharePercent,
   };
 
   static Loan fromMap(Map<String, dynamic> map) => Loan(
@@ -105,6 +135,8 @@ class Loan {
         : DateTime.fromMillisecondsSinceEpoch(
             (map['deleted_at'] as num).toInt(),
           ),
+    ownerMemberId: map['owner_member_id'] as String?,    visibility: moneyVisibilityFromDb(map['visibility'] as String?),
+    sharePercent: (map['share_percent'] as num?)?.toInt() ?? 100,
   );
 
   Map<String, dynamic> toJson() => toMap();

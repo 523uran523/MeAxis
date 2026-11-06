@@ -1,29 +1,22 @@
 import 'dart:convert';
-
-import '../../../state/finance_store.dart';
-
 import 'dart:typed_data';
 
+import 'package:csv/csv.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:workmanager/workmanager.dart';
 
-import '../../../data/models/task.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/auto_backup_service.dart';
-
-import 'package:intl/intl.dart';
-import 'package:file_picker/file_picker.dart';
-
-import '../../../app/theme/app_theme.dart';
-
-import 'package:csv/csv.dart';
-
 import '../../../core/backup_service.dart';
 import '../../../core/dnd_service.dart';
 import '../../../core/exact_alarm_service.dart';
 import '../../../core/reminder_service.dart';
-
+import '../../../data/models/task.dart';
+import '../../../state/finance_store.dart';
 import '../../../state/focus_store.dart';
 import '../../../state/settings_controller.dart';
 
@@ -78,101 +71,48 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
     super.dispose();
   }
 
-  Future<void> _saveDayGoal() async {
-    final value = int.tryParse(_dayGoalController.text.trim());
-    if (value == null || value <= 0) {
+  Future<void> _saveGoals() async {
+    final day = int.tryParse(_dayGoalController.text.trim());
+    final week = int.tryParse(_weekGoalController.text.trim());
+    if (day == null || day <= 0 || week == null || week <= 0) {
       await showAppAlert(
         context,
         title: 'Неверное значение',
-        message: 'Введите число больше 0.',
+        message: 'Введите числа больше 0.',
       );
       return;
     }
-    await context.read<FocusStore>().setGoal('day', value);
+    final store = context.read<FocusStore>();
+    await store.setGoal('day', day);
+    await store.setGoal('week', week);
     if (mounted) {
       await showAppAlert(
         context,
         title: 'Сохранено',
-        message: 'Дневная цель обновлена.',
-      );
-    }
-  }
-
-  Future<void> _saveWeekGoal() async {
-    final value = int.tryParse(_weekGoalController.text.trim());
-    if (value == null || value <= 0) {
-      await showAppAlert(
-        context,
-        title: 'Неверное значение',
-        message: 'Введите число больше 0.',
-      );
-      return;
-    }
-    await context.read<FocusStore>().setGoal('week', value);
-    if (mounted) {
-      await showAppAlert(
-        context,
-        title: 'Сохранено',
-        message: 'Недельная цель обновлена.',
+        message: 'Цели обновлены.',
       );
     }
   }
 
   Future<void> _pickReminderTime(SettingsController settings) async {
-    final initial = DateTime(
-      2024,
-      1,
-      1,
-      settings.reminderHour,
-      settings.reminderMinute,
-    );
-    DateTime selected = initial;
-    await showCupertinoModalPopup<void>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (modalContext) => Container(
-        height: 300,
-        color: context.colors.card,
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                CupertinoButton(
-                  child: const Text('Отмена'),
-                  onPressed: () => Navigator.of(modalContext).pop(),
-                ),
-                CupertinoButton(
-                  child: const Text('Готово'),
-                  onPressed: () async {
-                    await settings.setReminder(
-                      true,
-                      hour: selected.hour,
-                      minute: selected.minute,
-                    );
-                    if (settings.reminderEnabled) {
-                      await ReminderService.scheduleDaily(
-                        selected.hour,
-                        selected.minute,
-                      );
-                    }
-                    if (modalContext.mounted) Navigator.of(modalContext).pop();
-                    setState(() {});
-                  },
-                ),
-              ],
-            ),
-            Expanded(
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.time,
-                initialDateTime: initial,
-                onDateTimeChanged: (dt) => selected = dt,
-              ),
-            ),
-          ],
-        ),
+    final picked = await showAppDatePicker(
+      context,
+      initial: DateTime(
+        2024,
+        1,
+        1,
+        settings.reminderHour,
+        settings.reminderMinute,
       ),
+      title: 'Время напоминания',
+      mode: CupertinoDatePickerMode.time,
     );
+    if (picked == null || !mounted) return;
+    await settings.setReminder(true, hour: picked.hour, minute: picked.minute);
+    if (settings.reminderEnabled) {
+      await ReminderService.scheduleDaily(picked.hour, picked.minute);
+    }
+    if (mounted) setState(() {});
   }
 
   Future<void> _exportBackup() async {
@@ -448,144 +388,77 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
   }
 
   Future<void> _pickFocusGroup() async {
-    final result = await showCupertinoModalPopup<String>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Группа настроек'),
-        actions: ['reminders', 'goals', 'focusmode', 'backup', 'data'].map((g) {
-          final selected = g == _focusGroup;
-          return CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(ctx).pop(g),
-            isDefaultAction: selected,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (selected) ...[
-                  Icon(
-                    CupertinoIcons.checkmark,
-                    size: 16,
-                    color: context.colors.accent,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Text(_focusGroupLabel(g)),
-              ],
-            ),
-          );
-        }).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          child: const Text('Отмена'),
-          onPressed: () => Navigator.of(ctx).pop(),
-        ),
-      ),
+    final result = await showAppActionSheet<String>(
+      context,
+      title: 'Группа настроек',
+      options: _focusGroups,
+      labelOf: _focusGroupLabel,
+      selected: _focusGroup,
     );
     if (result != null && mounted) setState(() => _focusGroup = result);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final settings = context.watch<SettingsController>();
+  String get _reminderTimeLabel =>
+      '${context.read<SettingsController>().reminderHour.toString().padLeft(2, '0')}:'
+      '${context.read<SettingsController>().reminderMinute.toString().padLeft(2, '0')}';
 
-    if (_busy) {
-      return SizedBox(
-        height: 320,
-        child: const Center(child: CupertinoActivityIndicator()),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _groupSelector() {
+    return AppSection(
+      title: 'Настройки фокуса',
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Semantics(
-            label: 'Группа настроек фокуса',
-            button: true,
-            child: CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              color: context.colors.card,
-              borderRadius: BorderRadius.circular(12),
-              onPressed: () => _pickFocusGroup(),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _focusGroupLabel(_focusGroup),
-                      style: TextStyle(
-                        color: context.colors.label,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    CupertinoIcons.chevron_down,
-                    size: 16,
-                    color: context.colors.secondaryLabel,
-                  ),
-                ],
-              ),
-            ),
+        AppListTile(
+          title: 'Раздел',
+          info: _focusGroupLabel(_focusGroup),
+          icon: CupertinoIcons.slider_horizontal_3,
+          onTap: _pickFocusGroup,
+        ),
+      ],
+    );
+  }
+
+  Widget _remindersSection(SettingsController settings) {
+    return AppSection(
+      title: 'Напоминания',
+      footer:
+          'Точные будильники нужны, чтобы напоминание приходило минута в '
+          'минуту, а не с задержкой системы.',
+      children: [
+        AppListTile(
+          title: 'Ежедневное напоминание',
+          subtitle: 'Напомнить о цели на день',
+          icon: CupertinoIcons.bell,
+          trailing: CupertinoSwitch(
+            value: settings.reminderEnabled,
+            onChanged: (value) async {
+              if (value) {
+                await settings.setReminder(true);
+                await ReminderService.scheduleDaily(
+                  settings.reminderHour,
+                  settings.reminderMinute,
+                );
+              } else {
+                await settings.setReminder(false);
+                await ReminderService.cancel();
+              }
+              if (mounted) setState(() {});
+            },
           ),
         ),
-        if (_focusGroup == 'reminders') ...[
-          SectionLabel('Напоминания'),
-          AppCard(
-            child: Column(
-              children: [
-                Semantics(
-                  label: 'Ежедневное напоминание',
-                  child: Row(
-                    children: [
-                      const Text('Ежедневное напоминание'),
-                      const Spacer(),
-                      CupertinoSwitch(
-                        value: settings.reminderEnabled,
-                        onChanged: (v) async {
-                          if (v) {
-                            await settings.setReminder(true);
-                            await ReminderService.scheduleDaily(
-                              settings.reminderHour,
-                              settings.reminderMinute,
-                            );
-                          } else {
-                            await settings.setReminder(false);
-                            await ReminderService.cancel();
-                          }
-                          setState(() {});
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                if (settings.reminderEnabled) ...[
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Text(
-                        'Время',
-                        style: TextStyle(color: colors.secondaryLabel),
-                      ),
-                      const Spacer(),
-                      CupertinoButton(
-                        padding: EdgeInsets.zero,
-                        onPressed: () => _pickReminderTime(settings),
-                        child: Text(
-                          '${settings.reminderHour.toString().padLeft(2, '0')}:${settings.reminderMinute.toString().padLeft(2, '0')}',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
+        if (settings.reminderEnabled)
+          AppListTile(
+            title: 'Время',
+            info: _reminderTimeLabel,
+            icon: CupertinoIcons.clock,
+            onTap: () => _pickReminderTime(settings),
           ),
-          const SizedBox(height: 12),
-          SecondaryButton(
-            label: 'Разрешить точные будильники (Android 12+)',
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: SecondaryButton(
+            label: 'Разрешить точные будильники',
             icon: CupertinoIcons.alarm,
             onPressed: () async {
               final granted = await ExactAlarmService.canScheduleExactAlarms();
@@ -610,270 +483,228 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
               );
             },
           ),
-          const SizedBox(height: 16),
-        ],
-        if (_focusGroup == 'goals') ...[
-          SectionLabel('Цели'),
-          AppCard(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const Expanded(child: Text('День, мин')),
-                    SizedBox(
-                      width: 90,
-                      child: CupertinoTextField(
-                        controller: _dayGoalController,
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: _saveDayGoal,
-                      child: const Text('ОК'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Expanded(child: Text('Неделя, мин')),
-                    SizedBox(
-                      width: 90,
-                      child: CupertinoTextField(
-                        controller: _weekGoalController,
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: _saveWeekGoal,
-                      child: const Text('ОК'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        if (_focusGroup == 'focusmode') ...[
-          SectionLabel('Фокус-режим'),
-          AppCard(
-            child: Column(
-              children: [
-                Semantics(
-                  label: 'Не беспокоить во время сессии',
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text('Не беспокоить во время сессии (Android)'),
-                      ),
-                      CupertinoSwitch(
-                        value: settings.dndEnabled,
-                        onChanged: (v) async {
-                          if (v) {
-                            final granted = await DndService.isAccessGranted();
-                            if (!granted) {
-                              await DndService.requestAccess();
-                            }
-                          }
-                          await settings.setDndEnabled(v);
-                          if (mounted) setState(() {});
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                if (settings.dndEnabled) ...[
-                  const SizedBox(height: 10),
-                  SecondaryButton(
-                    label: 'Проверить доступ',
-                    onPressed: () async {
-                      final granted = await DndService.isAccessGranted();
-                      if (!context.mounted) return;
-                      await showAppAlert(
-                        context,
-                        title: granted ? 'Доступ есть' : 'Нет доступа',
-                        message: granted
-                            ? 'Не беспокоить включится автоматически.'
-                            : 'Разрешите доступ в настройках Android.',
-                      );
-                    },
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        if (_focusGroup == 'backup') ...[
-          SectionLabel('Автобэкап'),
-          AppCard(
-            child: Column(
-              children: [
-                Semantics(
-                  label: 'Ежедневный автобэкап',
-                  child: Row(
-                    children: [
-                      const Expanded(child: Text('Ежедневный бэкап')),
-                      CupertinoSwitch(
-                        value: settings.autoBackupEnabled,
-                        onChanged: (v) async {
-                          await settings.setAutoBackupEnabled(v);
-                          if (v) {
-                            await Workmanager().registerPeriodicTask(
-                              'focus-auto-backup',
-                              'focus-auto-backup',
-                              frequency: const Duration(hours: 24),
-                              initialDelay: const Duration(minutes: 10),
-                              existingWorkPolicy:
-                                  ExistingPeriodicWorkPolicy.keep,
-                            );
-                          } else {
-                            await Workmanager().cancelByUniqueName(
-                              'focus-auto-backup',
-                            );
-                          }
-                          if (mounted) setState(() {});
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SecondaryButton(
-                  label: 'Выполнить бэкап сейчас',
-                  icon: CupertinoIcons.cloud_download,
-                  onPressed: () async {
-                    final path = await AutoBackupService.run();
-                    if (!context.mounted) return;
-                    await showAppAlert(
-                      context,
-                      title: path == null ? 'Ошибка' : 'Готово',
-                      message: path ?? 'Не удалось создать бэкап.',
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _autoBackupCount == 0
-                            ? 'Резервных копий нет'
-                            : 'Копий: $_autoBackupCount, последняя: ${_autoBackupLatest != null ? DateFormat('dd.MM.yyyy HH:mm').format(_autoBackupLatest!) : '—'}',
-                      ),
-                    ),
-                    CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () async {
-                        await _loadAutoBackupStatus();
-                        if (!context.mounted) return;
-                        await showAppAlert(
-                          context,
-                          title: 'Резервные копии',
-                          message: 'Найдено: $_autoBackupCount',
-                        );
-                      },
-                      child: const Text('Обновить'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        if (_focusGroup == 'data') ...[
-          SectionLabel('Данные фокуса'),
-          AppCard(
-            child: Column(
-              children: [
-                _ActionTile(
-                  icon: CupertinoIcons.cloud_download,
-                  label: 'Экспорт JSON',
-                  onTap: _exportBackup,
-                ),
-                Hairline(indent: 0),
-                if (!_isChildRestricted(context))
-                  _ActionTile(
-                    icon: CupertinoIcons.cloud_upload,
-                    label: 'Восстановить JSON',
-                    onTap: _importBackup,
-                  ),
-                Hairline(indent: 0),
-                _ActionTile(
-                  icon: CupertinoIcons.table,
-                  label: 'Экспорт CSV',
-                  onTap: _exportCsv,
-                ),
-                Hairline(indent: 0),
-                if (!_isChildRestricted(context))
-                  _ActionTile(
-                    icon: CupertinoIcons.table,
-                    label: 'Импорт CSV',
-                    onTap: _importCsv,
-                  ),
-                Hairline(indent: 0),
-                if (!_isChildRestricted(context))
-                  if (!_isChildRestricted(context))
-                    _ActionTile(
-                      icon: CupertinoIcons.trash,
-                      label: 'Очистить данные',
-                      destructive: true,
-                      onTap: _clearData,
-                    ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ],
     );
   }
-}
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.destructive = false,
-  });
+  Widget _goalsSection() {
+    return AppSection(
+      title: 'Цели',
+      footer: 'Цель считается по времени в фокусе за день и за неделю.',
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: AppField(
+            controller: _dayGoalController,
+            label: 'День, мин',
+            keyboardType: TextInputType.number,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: AppField(
+            controller: _weekGoalController,
+            label: 'Неделя, мин',
+            keyboardType: TextInputType.number,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: PrimaryButton(
+            label: 'Сохранить цели',
+            icon: CupertinoIcons.checkmark_alt,
+            onPressed: _saveGoals,
+          ),
+        ),
+      ],
+    );
+  }
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool destructive;
+  Widget _focusModeSection(SettingsController settings) {
+    return AppSection(
+      title: 'Фокус-режим',
+      children: [
+        AppListTile(
+          title: 'Не беспокоить во время сессии',
+          subtitle: 'Android: отключить уведомления',
+          icon: CupertinoIcons.moon,
+          trailing: CupertinoSwitch(
+            value: settings.dndEnabled,
+            onChanged: (value) async {
+              if (value) {
+                final granted = await DndService.isAccessGranted();
+                if (!granted) await DndService.requestAccess();
+              }
+              await settings.setDndEnabled(value);
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
+        if (settings.dndEnabled)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: SecondaryButton(
+              label: 'Проверить доступ',
+              onPressed: () async {
+                final granted = await DndService.isAccessGranted();
+                if (!context.mounted) return;
+                await showAppAlert(
+                  context,
+                  title: granted ? 'Доступ есть' : 'Нет доступа',
+                  message: granted
+                      ? 'Не беспокоить включится автоматически.'
+                      : 'Разрешите доступ в настройках Android.',
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _backupSection(SettingsController settings) {
+    final latest = _autoBackupLatest == null
+        ? 'Резервных копий нет'
+        : 'Последняя: ${DateFormat('dd.MM.yyyy HH:mm').format(_autoBackupLatest!)}';
+    return AppSection(
+      title: 'Автобэкап',
+      footer: 'Копия создаётся раз в сутки и хранится на устройстве.',
+      children: [
+        AppListTile(
+          title: 'Ежедневный бэкап',
+          icon: CupertinoIcons.arrow_2_circlepath,
+          trailing: CupertinoSwitch(
+            value: settings.autoBackupEnabled,
+            onChanged: (value) async {
+              await settings.setAutoBackupEnabled(value);
+              if (value) {
+                await Workmanager().registerPeriodicTask(
+                  'focus-auto-backup',
+                  'focus-auto-backup',
+                  frequency: const Duration(hours: 24),
+                  initialDelay: const Duration(minutes: 10),
+                  existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+                );
+              } else {
+                await Workmanager().cancelByUniqueName('focus-auto-backup');
+              }
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
+        AppListTile(
+          title: 'Резервные копии',
+          subtitle: latest,
+          info: '$_autoBackupCount',
+          icon: CupertinoIcons.archivebox,
+          onTap: () async {
+            await _loadAutoBackupStatus();
+            if (!context.mounted) return;
+            await showAppAlert(
+              context,
+              title: 'Резервные копии',
+              message: 'Найдено: $_autoBackupCount',
+            );
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: SecondaryButton(
+            label: 'Выполнить бэкап сейчас',
+            icon: CupertinoIcons.cloud_download,
+            onPressed: () async {
+              final path = await AutoBackupService.run();
+              if (!context.mounted) return;
+              await showAppAlert(
+                context,
+                title: path == null ? 'Ошибка' : 'Готово',
+                message: path ?? 'Не удалось создать бэкап.',
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _dataSection() {
+    final restricted = _isChildRestricted(context);
+    return AppSection(
+      title: 'Данные фокуса',
+      footer: restricted
+          ? 'В детском профиле доступен только экспорт.'
+          : 'Файлы сохраняются на устройство и никуда не отправляются.',
+      children: [
+        AppListTile(
+          title: 'Экспорт JSON',
+          icon: CupertinoIcons.arrow_up_doc,
+          onTap: _exportBackup,
+        ),
+        if (!restricted)
+          AppListTile(
+            title: 'Восстановить JSON',
+            icon: CupertinoIcons.arrow_down_doc,
+            onTap: _importBackup,
+          ),
+        AppListTile(
+          title: 'Экспорт CSV',
+          icon: CupertinoIcons.table,
+          onTap: _exportCsv,
+        ),
+        if (!restricted)
+          AppListTile(
+            title: 'Импорт CSV',
+            icon: CupertinoIcons.table,
+            onTap: _importCsv,
+          ),
+        if (!restricted)
+          AppListTile(
+            title: 'Очистить данные',
+            icon: CupertinoIcons.trash,
+            destructive: true,
+            onTap: _clearData,
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final color = destructive ? colors.red : colors.accent;
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      onPressed: onTap,
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 10),
-          Text(
-            label,
-            style: TextStyle(
-              color: destructive ? colors.red : colors.label,
-              fontSize: 16,
-            ),
-          ),
-          const Spacer(),
-          Icon(
-            CupertinoIcons.chevron_forward,
-            size: 16,
-            color: colors.tertiaryLabel,
-          ),
-        ],
-      ),
+    final settings = context.watch<SettingsController>();
+
+    if (_busy) {
+      return const SizedBox(
+        height: 320,
+        child: Center(child: CupertinoActivityIndicator()),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _groupSelector(),
+        if (_focusGroup == 'reminders') _remindersSection(settings),
+        if (_focusGroup == 'goals') _goalsSection(),
+        if (_focusGroup == 'focusmode') _focusModeSection(settings),
+        if (_focusGroup == 'backup') _backupSection(settings),
+        if (_focusGroup == 'data') _dataSection(),
+      ],
     );
   }
 }
@@ -884,15 +715,31 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Настройки')),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: const [FocusSettingsPanel()],
+      backgroundColor: colors.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Настройки фокуса'),
+        backgroundColor: colors.bar,
+        border: null,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: AppSpacing.page,
+              children: const [FocusSettingsPanel()],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
+
+const _focusGroups = ['reminders', 'goals', 'focusmode', 'backup', 'data'];
 
 bool _isChildRestricted(BuildContext context) {
   try {

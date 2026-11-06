@@ -20,8 +20,10 @@ class RecurringFormScreen extends StatefulWidget {
 }
 
 class _RecurringFormScreenState extends State<RecurringFormScreen> {
+  late final TextEditingController _titleController;
   late final TextEditingController _amountController;
   late final TextEditingController _noteController;
+  late final TextEditingController _cancelDaysController;
   late TransactionType _type;
   late PaymentFrequency _frequency;
   late DateTime _nextDue;
@@ -30,15 +32,24 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
   late bool _autoPost;
   late bool _remind;
   late bool _isActive;
+  late RecurringKind _kind;
+  DateTime? _trialEndsAt;
+  late bool _autoRenew;
 
   @override
   void initState() {
     super.initState();
     final p = widget.payment;
+    _titleController = TextEditingController(
+      text: p?.title ?? '',
+    );
     _amountController = TextEditingController(
       text: p == null ? '' : (p.amountMinor / 100.0).toStringAsFixed(2),
     );
     _noteController = TextEditingController(text: p?.note ?? '');
+    _cancelDaysController = TextEditingController(
+      text: p?.cancelBeforeDays?.toString() ?? '',
+    );
     _type = p?.type ?? TransactionType.expense;
     _frequency = p?.frequency ?? PaymentFrequency.monthly;
     _nextDue = p?.nextDueDate ?? DateTime.now();
@@ -47,12 +58,17 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     _autoPost = p?.autoPost ?? (_type == TransactionType.income);
     _remind = p?.remind ?? true;
     _isActive = p?.isActive ?? true;
+    _kind = p?.kind ?? RecurringKind.bill;
+    _trialEndsAt = p?.trialEndsAt;
+    _autoRenew = p?.autoRenew ?? true;
   }
 
   @override
   void dispose() {
+    _titleController.dispose();
     _amountController.dispose();
     _noteController.dispose();
+    _cancelDaysController.dispose();
     super.dispose();
   }
 
@@ -93,236 +109,228 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const SizedBox(height: 8),
-            AppCard(
-              padding: const EdgeInsets.all(8),
-              child: CupertinoSlidingSegmentedControl<TransactionType>(
-                groupValue: _type,
-                onValueChanged: (v) {
-                  if (v != null) {
-                    setState(() {
-                      _type = v;
-                      _autoPost = v == TransactionType.income;
-                    });
-                  }
-                },
-                children: const {
-                  TransactionType.income: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Text('Доход'),
-                  ),
-                  TransactionType.expense: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Text('Расход'),
-                  ),
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: CupertinoTextField(
-                controller: _amountController,
-                autofocus: true,
-                placeholder: 'Сумма',
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                textInputAction: TextInputAction.done,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-                decoration: const BoxDecoration(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SectionLabel('Частота'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: PaymentFrequency.values.map((f) {
-                final sel = _frequency == f;
-                return CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => setState(() => _frequency = f),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: sel
-                          ? context.colors.accent
-                          : context.colors.cardElevated,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                    child: Text(
-                      f.label,
-                      style: TextStyle(
-                        color: sel
-                            ? const Color(0xFFFFFFFF)
-                            : context.colors.label,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 12),
-            SectionLabel('Счёт'),
-            _chipRow(
-              store.activeAccounts,
-              _accountId,
-              (a) => a.name,
-              (id) => setState(() => _accountId = id),
-            ),
-            const SizedBox(height: 12),
-            SectionLabel('Категория'),
-            _chipRow(
-              cats,
-              _categoryId,
-              (c) => c.name,
-              (id) => setState(() => _categoryId = id),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: _pickDate,
-                child: Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: ListView(
+              padding: AppSpacing.page,
+              children: [
+                AppSection(
+                  title: 'Вид',
                   children: [
-                    const Icon(CupertinoIcons.calendar, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Дата следующего списания: ${formatFullDate(_nextDue)}',
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: AppSegmented<RecurringKind>(
+                        values: RecurringKind.values,
+                        selected: _kind,
+                        labelOf: (k) => k.label,
+                        onChanged: (v) => setState(() {
+                          _kind = v;
+                          if (v == RecurringKind.income) {
+                            _type = TransactionType.income;
+                            _autoPost = true;
+                          } else {
+                            _type = TransactionType.expense;
+                          }
+                        }),
+                        padding: EdgeInsets.zero,
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Автозачисление'),
-                  CupertinoSwitch(
-                    value: _autoPost,
-                    onChanged: (v) => setState(() => _autoPost = v),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            AppCard(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Напоминание: ${_type == TransactionType.expense ? "Проверить оплату" : "Проверить зачисление"}',
-                  ),
-                  CupertinoSwitch(
-                    value: _remind,
-                    onChanged: (v) => setState(() => _remind = v),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            AppCard(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Оплата включена'),
-                  CupertinoSwitch(
-                    value: _isActive,
-                    onChanged: (v) => setState(() => _isActive = v),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            AppCard(
-              child: CupertinoTextField(
-                controller: _noteController,
-                placeholder: 'Заметка',
-                textInputAction: TextInputAction.done,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
+                AppField(
+                  controller: _titleController,
+                  hint: 'Название',
+                  icon: CupertinoIcons.textbox,
+                  autofocus: true,
+                  textInputAction: TextInputAction.next,
                 ),
-                decoration: const BoxDecoration(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chipRow<T>(
-    List<T> items,
-    String? selectedId,
-    String Function(T) labelOf,
-    void Function(String) onSelect,
-  ) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: items.map((item) {
-        final id = (item as dynamic).id as String;
-        final selected = selectedId == id;
-        return CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => onSelect(id),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: selected
-                  ? context.colors.accent
-                  : context.colors.cardElevated,
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Text(
-              labelOf(item),
-              style: TextStyle(
-                color: selected
-                    ? const Color(0xFFFFFFFF)
-                    : context.colors.label,
-                fontSize: 13,
-              ),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  controller: _amountController,
+                  hint: 'Сумма',
+                  icon: CupertinoIcons.money_dollar,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppSection(
+                  title: 'Частота',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: AppChipBar<PaymentFrequency>(
+                        values: PaymentFrequency.values,
+                        selected: _frequency,
+                        labelOf: (f) => f.label,
+                        onSelected: (f) => setState(() => _frequency = f),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+                AppSection(
+                  title: 'Счёт и категория',
+                  children: [
+                    AppPickerTile<String>(
+                      title: 'Счёт',
+                      icon: CupertinoIcons.creditcard,
+                      iconColor: colors.secondaryLabel,
+                      options: store.activeAccounts.map((a) => a.id).toList(),
+                      selected: _accountId,
+                      labelOf: (id) =>
+                          store.accounts
+                              .where((a) => a.id == id)
+                              .firstOrNull
+                              ?.name ??
+                          'Счёт',
+                      onChanged: (id) => setState(() => _accountId = id),
+                    ),
+                    if (cats.isNotEmpty)
+                      AppPickerTile<String>(
+                        title: 'Категория',
+                        icon: CupertinoIcons.tag,
+                        iconColor: colors.secondaryLabel,
+                        options: cats.map((c) => c.id).toList(),
+                        selected: _categoryId ?? cats.first.id,
+                        labelOf: (id) =>
+                            cats.where((c) => c.id == id).firstOrNull?.name ??
+                            'Категория',
+                        onChanged: (id) => setState(() => _categoryId = id),
+                      ),
+                  ],
+                ),
+                if (_kind == RecurringKind.subscription) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppSection(
+                    title: 'Подписка',
+                    footer:
+                        'Дедлайн отмены считается от даты списания: '
+                        'успейте отменить раньше, иначе спишут сумму.',
+                    children: [
+                      AppListTile(
+                        title: 'Пробный период до',
+                        icon: CupertinoIcons.hourglass,
+                        iconColor: colors.secondaryLabel,
+                        info: _trialEndsAt == null
+                            ? 'Не указан'
+                            : formatFullDate(_trialEndsAt!),
+                        onTap: _pickTrialEnd,
+                      ),
+                      AppListTile(
+                        title: 'Автопродление',
+                        icon: CupertinoIcons.arrow_2_circlepath,
+                        iconColor: colors.secondaryLabel,
+                        showChevron: false,
+                        trailing: CupertinoSwitch(
+                          value: _autoRenew,
+                          onChanged: (v) => setState(() => _autoRenew = v),
+                        ),
+                      ),
+                      AppField(
+                        controller: _cancelDaysController,
+                        label: 'Напомнить отменить за N дней',
+                        hint: 'Например, 3',
+                        icon: CupertinoIcons.bell,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.done,
+                      ),
+                    ],
+                  ),
+                ],
+                AppField(
+                  controller: _noteController,
+                  hint: 'Заметка',
+                  icon: CupertinoIcons.pencil,
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppSection(
+                  title: 'Настройки',
+                  children: [
+                    AppListTile(
+                      title: 'Следующее списание',
+                      icon: CupertinoIcons.calendar,
+                      iconColor: colors.secondaryLabel,
+                      info: formatFullDate(_nextDue),
+                      onTap: _pickDate,
+                    ),
+                    AppListTile(
+                      title: 'Автозачисление',
+                      icon: CupertinoIcons.arrow_right,
+                      iconColor: colors.secondaryLabel,
+                      showChevron: false,
+                      trailing: CupertinoSwitch(
+                        value: _autoPost,
+                        onChanged: (v) => setState(() => _autoPost = v),
+                      ),
+                    ),
+                    AppListTile(
+                      title: 'Напоминание',
+                      subtitle: _type == TransactionType.expense
+                          ? 'Проверить оплату'
+                          : 'Проверить зачисление',
+                      icon: CupertinoIcons.bell,
+                      iconColor: colors.secondaryLabel,
+                      showChevron: false,
+                      trailing: CupertinoSwitch(
+                        value: _remind,
+                        onChanged: (v) => setState(() => _remind = v),
+                      ),
+                    ),
+                    AppListTile(
+                      title: 'Оплата включена',
+                      icon: CupertinoIcons.checkmark,
+                      iconColor: colors.secondaryLabel,
+                      showChevron: false,
+                      trailing: CupertinoSwitch(
+                        value: _isActive,
+                        onChanged: (v) => setState(() => _isActive = v),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        );
-      }).toList(),
-    );
-  }
-
-  void _pickDate() {
-    showCupertinoModalPopup<void>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (_) => Container(
-        height: 300,
-        color: context.colors.card,
-        child: CupertinoDatePicker(
-          mode: CupertinoDatePickerMode.date,
-          initialDateTime: _nextDue,
-          onDateTimeChanged: (d) => setState(() => _nextDue = d),
         ),
       ),
     );
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showAppDatePicker(
+      context,
+      initial: _nextDue,
+      title: 'Следующее списание',
+    );
+    if (picked != null) setState(() => _nextDue = picked);
+  }
+
+  Future<void> _pickTrialEnd() async {
+    final picked = await showAppDatePicker(
+      context,
+      initial: _trialEndsAt ?? _nextDue,
+      title: 'Конец пробного периода',
+    );
+    if (picked != null) setState(() => _trialEndsAt = picked);
   }
 
   Future<void> _save(FinanceStore store) async {
     FocusScope.of(context).unfocus();
-    final title = _type == TransactionType.expense
-        ? 'Расходный платёж'
-        : 'Доходный платёж';
+    final typedTitle = _titleController.text.trim();
+    final title = typedTitle.isNotEmpty
+        ? typedTitle
+        : (_kind == RecurringKind.subscription
+              ? 'Подписка'
+              : _type == TransactionType.income
+              ? 'Доходный платёж'
+              : 'Расходный платёж');
     final amount = parseMoneyToMinor(_amountController.text);
     if (amount <= 0) {
       await showAppAlert(context, title: 'Введите сумму');
@@ -335,6 +343,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     final now = DateTime.now();
     if (widget.payment == null && !await Limits.recurring(context)) return;
     if (!mounted) return;
+    final isSubscription = _kind == RecurringKind.subscription;
     final payment = RecurringPayment(
       id: widget.payment?.id ?? newId(),
       title: title,
@@ -352,6 +361,15 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
           : _noteController.text.trim(),
       createdAt: widget.payment?.createdAt ?? now,
       updatedAt: now,
+      kind: _kind,
+      trialEndsAt: isSubscription ? _trialEndsAt : null,
+      cancelBeforeDays: isSubscription
+          ? (int.tryParse(_cancelDaysController.text.trim()) ?? 0) > 0
+                ? int.tryParse(_cancelDaysController.text.trim())
+                : null
+          : null,
+      vendorUrl: widget.payment?.vendorUrl,
+      autoRenew: isSubscription ? _autoRenew : true,
     );
     if (widget.payment == null) {
       await store.addRecurring(payment);

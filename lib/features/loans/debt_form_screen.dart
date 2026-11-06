@@ -4,9 +4,10 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
-import '../../data/models/account.dart';
 import '../../data/models/debt.dart';
+import '../../data/models/money_visibility.dart';
 import '../../state/finance_store.dart';
+import '../../state/settings_controller.dart';
 import '../licensing/limit_checks.dart';
 
 class DebtFormScreen extends StatefulWidget {
@@ -26,6 +27,8 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
   late String _type;
   late DateTime? _dueDate;
   String? _accountId;
+  String? _counterpartyMemberId;
+  String? _ownerMemberId;
 
   @override
   void initState() {
@@ -42,6 +45,9 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     _type = d?.type ?? 'iOwe';
     _dueDate = d?.dueDate;
     _accountId = d?.accountId;
+    _counterpartyMemberId = d?.counterpartyMemberId;
+    _ownerMemberId =
+        d?.ownerMemberId ?? context.read<SettingsController>().activeMemberId;
   }
 
   @override
@@ -55,6 +61,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final store = context.watch<FinanceStore>();
     final colors = context.colors;
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
@@ -81,121 +88,121 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.page,
               children: [
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _titleController,
-                    placeholder: 'Название',
-                    textInputAction: TextInputAction.done,
-                    autofocus: true,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
+                AppField(
+                  controller: _titleController,
+                  hint: 'Название',
+                  icon: CupertinoIcons.arrow_left_right,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
                 ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _counterpartyController,
-                    placeholder: 'Контрагент',
-                    textInputAction: TextInputAction.done,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  controller: _counterpartyController,
+                  hint: 'Контрагент',
+                  icon: CupertinoIcons.person_2,
+                  textInputAction: TextInputAction.done,
                 ),
-                const SizedBox(height: 12),
-                AppCard(
-                  padding: const EdgeInsets.all(8),
-                  child: CupertinoSlidingSegmentedControl<String>(
-                    groupValue: _type,
-                    onValueChanged: (v) {
-                      if (v != null) setState(() => _type = v);
-                    },
-                    children: const {
-                      'iOwe': Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text('Я должен'),
+                const SizedBox(height: AppSpacing.md),
+                AppSection(
+                  title: 'Направление',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: AppSegmented<String>(
+                        values: const ['iOwe', 'owedToMe'],
+                        selected: _type,
+                        labelOf: (t) => t == 'iOwe' ? 'Я должен' : 'Мне должны',
+                        onChanged: (v) => setState(() => _type = v),
+                        padding: EdgeInsets.zero,
                       ),
-                      'owedToMe': Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                        child: Text('Мне должны'),
+                    ),
+                  ],
+                ),
+                if (store.isFamilyMode && store.activeMembers.length > 1) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppSection(
+                    title: 'Между участниками',
+                    footer:
+                        'Долг внутри семьи попадёт в сводку «Кто кому должен» '
+                        'и закрывается одним расчётом.',
+                    children: [
+                      AppPickerTile<String>(
+                        title: 'Кто должен',
+                        icon: CupertinoIcons.person,
+                        iconColor: colors.secondaryLabel,
+                        options: store.activeMembers.map((m) => m.id).toList(),
+                        selected: _ownerMemberId ?? store.activeMembers.first.id,
+                        labelOf: (id) => _memberName(store, id),
+                        onChanged: (id) => setState(() => _ownerMemberId = id),
                       ),
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _amountController,
-                    placeholder: 'Сумма',
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: _pickAccount,
-                    child: Row(
-                      children: [
-                        const Icon(CupertinoIcons.creditcard, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(_accountLabel(context))),
-                        const Icon(CupertinoIcons.chevron_right, size: 16),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _noteController,
-                    placeholder: 'Заметка',
-                    textInputAction: TextInputAction.done,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: _pickDate,
-                    child: Row(
-                      children: [
-                        const Icon(CupertinoIcons.calendar, size: 18),
-                        const SizedBox(width: 8),
-                        Text(
-                          _dueDate == null
-                              ? 'Срок (не указан)'
-                              : 'Срок: ${formatFullDate(_dueDate!)}',
+                      AppPickerTile<String>(
+                        title: 'Кому должен',
+                        icon: CupertinoIcons.person_2,
+                        iconColor: colors.secondaryLabel,
+                        options: <String>[
+                          _noMember,
+                          ...store.activeMembers
+                              .where((m) => m.id != _ownerMemberId)
+                              .map((m) => m.id),
+                        ],
+                        selected: _counterpartyMemberId ?? _noMember,
+                        labelOf: (id) => id == _noMember
+                            ? 'Внешний контрагент'
+                            : _memberName(store, id),
+                        onChanged: (id) => setState(
+                          () => _counterpartyMemberId =
+                              id == _noMember ? null : id,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                ],
+                AppField(
+                  controller: _amountController,
+                  hint: 'Сумма',
+                  icon: CupertinoIcons.money_dollar,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  controller: _noteController,
+                  hint: 'Заметка',
+                  icon: CupertinoIcons.pencil,
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppSection(
+                  title: 'Срок и счёт',
+                  children: [
+                    AppListTile(
+                      title: 'Срок',
+                      icon: CupertinoIcons.calendar,
+                      iconColor: colors.secondaryLabel,
+                      info: _dueDate == null
+                          ? 'Не указан'
+                          : formatFullDate(_dueDate!),
+                      onTap: _pickDate,
+                    ),
+                    AppPickerTile<String>(
+                      title: 'Счёт',
+                      icon: CupertinoIcons.creditcard,
+                      iconColor: colors.secondaryLabel,
+                      options: _accountOptions(store),
+                      selected: _accountId ?? _noAccount,
+                      labelOf: (id) => id == _noAccount
+                          ? 'Не привязывать'
+                          : _accountName(store, id),
+                      placeholder: 'Счёт (не привязан)',
+                      onChanged: (id) => setState(
+                        () => _accountId = id == _noAccount ? null : id,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -205,67 +212,31 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     );
   }
 
-  void _pickDate() {
-    showCupertinoModalPopup<void>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (_) => Container(
-        height: 300,
-        color: context.colors.card,
-        child: CupertinoDatePicker(
-          mode: CupertinoDatePickerMode.date,
-          initialDateTime: _dueDate ?? DateTime.now(),
-          onDateTimeChanged: (d) => setState(() => _dueDate = d),
-        ),
-      ),
-    );
+  static const _noAccount = '__none__';
+  static const _noMember = '__none_member__';
+
+  String _memberName(FinanceStore store, String id) {
+    final matches = store.activeMembers.where((m) => m.id == id).toList();
+    return matches.isEmpty ? 'Участник' : matches.first.name;
   }
 
-  String _accountLabel(BuildContext context) {
-    final store = context.read<FinanceStore>();
-    if (_accountId == null) return 'Счёт (не привязан)';
-    final acc = store.accounts.firstWhere(
-      (a) => a.id == _accountId,
-      orElse: () => store.accounts.isNotEmpty
-          ? store.accounts.first
-          : Account(
-              id: '',
-              name: 'Счёт',
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            ),
-    );
-    if (acc.id.isEmpty) return 'Счёт (не привязан)';
-    return acc.name;
+  List<String> _accountOptions(FinanceStore store) => [
+    _noAccount,
+    for (final account in store.activeAccounts) account.id,
+  ];
+
+  String _accountName(FinanceStore store, String id) {
+    final matches = store.accounts.where((a) => a.id == id).toList();
+    return matches.isEmpty ? 'Счёт' : matches.first.name;
   }
 
-  Future<void> _pickAccount() async {
-    final store = context.read<FinanceStore>();
-    final result = await showCupertinoModalPopup<String?>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Счёт'),
-        actions: [
-          CupertinoActionSheetAction(
-            child: const Text('Не привязывать'),
-            onPressed: () => Navigator.pop(ctx, '__none__'),
-          ),
-          ...store.activeAccounts.map(
-            (a) => CupertinoActionSheetAction(
-              child: Text(a.name),
-              onPressed: () => Navigator.pop(ctx, a.id),
-            ),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          child: const Text('Отмена'),
-          onPressed: () => Navigator.pop(ctx, '__cancel__'),
-        ),
-      ),
+  Future<void> _pickDate() async {
+    final picked = await showAppDatePicker(
+      context,
+      initial: _dueDate ?? DateTime.now(),
+      title: 'Срок долга',
     );
-    if (result == null || result == '__cancel__') return;
-    setState(() => _accountId = result == '__none__' ? null : result);
+    if (picked != null) setState(() => _dueDate = picked);
   }
 
   Future<void> _save(BuildContext context) async {
@@ -284,10 +255,17 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     final now = DateTime.now();
     if (widget.debt == null && !await Limits.debt(context)) return;
     if (!mounted) return;
+    final counterpartyMember = _counterpartyMemberId;
+    final typedCounterparty = _counterpartyController.text.trim();
     final debt = Debt(
       id: widget.debt?.id ?? newId(),
       title: title,
-      counterparty: _counterpartyController.text.trim(),
+      counterparty:
+          counterpartyMember == null
+              ? typedCounterparty
+              : (typedCounterparty.isNotEmpty
+                  ? typedCounterparty
+                  : _memberName(store, counterpartyMember)),
       type: _type,
       amountMinor: amount,
       remainingMinor: widget.debt == null
@@ -301,6 +279,11 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
           : _noteController.text.trim(),
       createdAt: widget.debt?.createdAt ?? now,
       updatedAt: now,
+      ownerMemberId: _ownerMemberId,
+      counterpartyMemberId: counterpartyMember,
+      visibility: counterpartyMember == null
+          ? (widget.debt?.visibility ?? MoneyVisibility.shared)
+          : MoneyVisibility.shared,
     );
     if (widget.debt == null) {
       await store.addDebt(debt);

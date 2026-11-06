@@ -51,6 +51,8 @@ Future<void> createFocusSchema(DatabaseExecutor db) async {
       pinned INTEGER NOT NULL DEFAULT 0,
       repeat_rule TEXT,
       archived INTEGER NOT NULL DEFAULT 0,
+      kind TEXT NOT NULL DEFAULT 'task',
+      rotation_member_ids TEXT,
       device_id TEXT
     )
   ''');

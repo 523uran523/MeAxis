@@ -3,14 +3,17 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../core/backup_service.dart';
-import '../../data/models/transaction.dart';
 import '../../app/ui.dart';
+import '../../core/backup_service.dart';
+import '../../core/calculators/anomaly_detector.dart';
 import '../../core/utils/app_utils.dart';
+import '../../data/models/member.dart';
+import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../transactions/transactions_screen.dart';
 import 'month_closing_screen.dart';
+import 'yearly_overview_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -22,8 +25,37 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
 
-  void _shift(int d) =>
-      setState(() => _month = DateTime(_month.year, _month.month + d));
+  void _shift(int delta) =>
+      setState(() => _month = DateTime(_month.year, _month.month + delta));
+
+  String get _periodKey =>
+      '${_month.year}-${_month.month.toString().padLeft(2, '0')}';
+
+  Future<void> _exportCsv(FinanceStore store) async {
+    final filtered = store.transactions
+        .where(
+          (t) => t.date.year == _month.year && t.date.month == _month.month,
+        )
+        .toList();
+    try {
+      final ok = await BackupService.saveTransactionsCsv(
+        filtered,
+        accounts: store.accounts,
+        categories: store.categories,
+      );
+      if (ok && mounted) {
+        await showAppAlert(
+          context,
+          title: 'Сохранено',
+          message: 'CSV файл создан',
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        await showAppAlert(context, title: 'Ошибка', message: error.toString());
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,35 +66,39 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final prevMonth = DateTime(now.year, now.month - 1);
 
     final monthly = store.monthlyTotals(6, endMonth: _month);
-    double maxVal = 1;
-    for (final e in monthly) {
-      if (e.value.income > maxVal) maxVal = e.value.income.toDouble();
-      if (e.value.expense > maxVal) maxVal = e.value.expense.toDouble();
+    var maxVal = 1.0;
+    for (final entry in monthly) {
+      if (entry.value.income > maxVal) maxVal = entry.value.income.toDouble();
+      if (entry.value.expense > maxVal) maxVal = entry.value.expense.toDouble();
     }
 
     final cats = store.expenseByCategory(now);
-    final totalExpense = cats.values.fold<int>(0, (s, v) => s + v);
-    final previousExpenseByCategory = store.expenseByCategory(prevMonth);
-    String? topGrowingCategoryName;
-    int topGrowthAmount = 0;
+    final totalExpense = cats.values.fold<int>(0, (sum, value) => sum + value);
+    final previousCats = store.expenseByCategory(prevMonth);
+    String? growingCategory;
+    var topGrowth = 0;
     for (final entry in cats.entries) {
-      final previous = previousExpenseByCategory[entry.key] ?? 0;
-      final delta = entry.value - previous;
-      if (delta > topGrowthAmount) {
-        topGrowthAmount = delta;
-        topGrowingCategoryName =
-            store.categoryById(entry.key)?.name ??
-            '\u041a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f';
+      final delta = entry.value - (previousCats[entry.key] ?? 0);
+      if (delta > topGrowth) {
+        topGrowth = delta;
+        growingCategory = store.categoryById(entry.key)?.name ?? 'Категория';
       }
     }
-    final monthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
-    final plan = store.planSummary(monthKey);
+
+    final anomalies = AnomalyCalculator.detectForMonth(
+      transactions: store.transactions,
+      month: now,
+      categoryName: (id) => store.categoryById(id)?.name ?? 'Без категории',
+    );
+
+    final plan = store.planSummary(_periodKey);
     final hasPlan =
         plan.plannedIncome > 0 ||
         plan.mandatoryPlanned > 0 ||
         plan.categoryPlanned > 0 ||
         plan.savingsPlanned > 0 ||
         plan.reservePlanned > 0;
+
     final plannedPayments = store.recurringPayments
         .where(
           (p) =>
@@ -72,729 +108,864 @@ class _ReportsScreenState extends State<ReportsScreen> {
         )
         .toList();
 
-    // 30-day cashflow from active recurring payments (rolling window).
-    final nowReal = DateTime.now();
-    final horizon30 = nowReal.add(const Duration(days: 30));
+    final horizon = DateTime.now().add(const Duration(days: 30));
     var expectedIncome30 = 0;
     var expectedExpense30 = 0;
-    for (final p in store.recurringPayments) {
-      if (!p.isActive) continue;
-      if (p.nextDueDate.isAfter(horizon30)) continue;
-      if (p.type == TransactionType.income) {
-        expectedIncome30 += p.amountMinor;
+    for (final payment in store.recurringPayments) {
+      if (!payment.isActive || payment.nextDueDate.isAfter(horizon)) continue;
+      if (payment.type == TransactionType.income) {
+        expectedIncome30 += payment.amountMinor;
       } else {
-        expectedExpense30 += p.amountMinor;
+        expectedExpense30 += payment.amountMinor;
       }
     }
     final net30 = expectedIncome30 - expectedExpense30;
     final plannedExpense = plannedPayments
         .where((p) => p.type == TransactionType.expense)
-        .fold<int>(0, (s, p) => s + p.amountMinor);
+        .fold<int>(0, (sum, p) => sum + p.amountMinor);
     final plannedIncome = plannedPayments
         .where((p) => p.type == TransactionType.income)
-        .fold<int>(0, (s, p) => s + p.amountMinor);
-    final periodKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+        .fold<int>(0, (sum, p) => sum + p.amountMinor);
+
     final monthlyBudgets = store.budgets
-        .where((b) => b.period == 'month' && b.periodKey == periodKey)
+        .where((b) => b.period == 'month' && b.periodKey == _periodKey)
         .toList();
-    final planSummary30 = store.planSummary(periodKey);
+    final planSummary30 = store.planSummary(_periodKey);
     final showRemaining30 =
         monthlyBudgets.isNotEmpty || planSummary30.plannedIncome > 0;
+
     final topCats = cats.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    final budgetOverages = monthlyBudgets.where((budget) {
-      final spent = budget.categoryId == null
-          ? totalExpense
-          : (cats[budget.categoryId] ?? 0);
-      final limit = budget.limitAmountMinor;
-      return limit > 0 && spent > limit;
-    }).toList();
-    final hasBudgetOverage = budgetOverages.isNotEmpty;
+    int spentFor(String? categoryId) =>
+        categoryId == null ? totalExpense : (cats[categoryId] ?? 0);
+
+    final budgetOverages = monthlyBudgets
+        .where(
+          (budget) =>
+              budget.limitAmountMinor > 0 &&
+              spentFor(budget.categoryId) > budget.limitAmountMinor,
+        )
+        .toList();
+    final totalOverage = budgetOverages.fold<int>(
+      0,
+      (sum, budget) =>
+          sum + spentFor(budget.categoryId) - budget.limitAmountMinor,
+    );
     final hasNegativeNet30 = net30 < 0;
-    final hasBudgetRisk = hasBudgetOverage || hasNegativeNet30;
+    final hasBudgetRisk = budgetOverages.isNotEmpty || hasNegativeNet30;
     final safeReserve7 = (net30 * 7 / 30).round();
-    final totalBudgetOverage = budgetOverages.fold<int>(0, (sum, budget) {
-      final spent = budget.categoryId == null
-          ? totalExpense
-          : (cats[budget.categoryId] ?? 0);
-      return sum + (spent - budget.limitAmountMinor);
-    });
 
-    final incomeDelta =
-        store.incomeForMonth(now) - store.incomeForMonth(prevMonth);
-    final expenseDelta =
-        store.expensesForMonth(now) - store.expensesForMonth(prevMonth);
-    final children = <Widget>[
-      AppCard(
-        onTap: () => Navigator.of(
-          context,
-        ).push(CupertinoPageRoute(builder: (_) => const MonthClosingScreen())),
-        child: Row(
-          children: [
-            Icon(CupertinoIcons.calendar_badge_minus, color: colors.accent),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Итоги месяца',
-                    style: TextStyle(
-                      color: colors.label,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    'Закрытие месяца и рекомендации',
-                    style: TextStyle(
-                      color: colors.secondaryLabel,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              CupertinoIcons.chevron_forward,
-              size: 16,
-              color: colors.tertiaryLabel,
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 8),
-      if (hasBudgetRisk)
-        AppCard(
-          color: colors.tint(colors.red, 0.08),
-          child: Row(
-            children: [
-              Icon(
-                CupertinoIcons.exclamationmark_triangle_fill,
-                color: colors.red,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Риски бюджета',
-                      style: TextStyle(
-                        color: colors.red,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      hasNegativeNet30
-                          ? 'Прогноз на 30 дней: ${formatMoney(net30)}'
-                          : 'Превышение бюджета: ${formatMoney(totalBudgetOverage)}',
-                      style: TextStyle(
-                        color: colors.secondaryLabel,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      if (hasBudgetRisk) const SizedBox(height: 8),
-      StatTile(
-        label: 'Безопасный запас на 7 дней',
-        value: formatMoney(safeReserve7),
-        icon: CupertinoIcons.shield_fill,
-        tint: hasBudgetRisk
-            ? colors.red
-            : (safeReserve7 < 0
-                  ? colors.red
-                  : (safeReserve7 == 0 ? colors.orange : colors.green)),
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Баланс за месяц',
-        value: formatMoney(
-          store.incomeForMonth(now) - store.expensesForMonth(now),
-        ),
-        icon: CupertinoIcons.chart_pie,
-        tint: colors.accent,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Доходы',
-        value: formatMoney(store.incomeForMonth(now)),
-        icon: CupertinoIcons.plus_circle,
-        tint: colors.green,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Расходы',
-        value: formatMoney(store.expensesForMonth(now)),
-        icon: CupertinoIcons.minus_circle,
-        tint: colors.red,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: '\u0414\u043e\u0445\u043e\u0434\u044b \u043a \u043f\u0440\u043e\u0448\u043b\u043e\u043c\u0443 \u043c\u0435\u0441\u044f\u0446\u0443',
-        value: '${incomeDelta >= 0 ? '+' : ''}${formatMoney(incomeDelta)}',
-        icon: incomeDelta >= 0
-            ? CupertinoIcons.arrow_up_right
-            : CupertinoIcons.arrow_down_right,
-        tint: incomeDelta >= 0 ? colors.green : colors.red,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: '\u0420\u0430\u0441\u0445\u043e\u0434\u044b \u043a \u043f\u0440\u043e\u0448\u043b\u043e\u043c\u0443 \u043c\u0435\u0441\u044f\u0446\u0443',
-        value: '${expenseDelta >= 0 ? '+' : ''}${formatMoney(expenseDelta)}',
-        icon: expenseDelta >= 0
-            ? CupertinoIcons.arrow_up_right
-            : CupertinoIcons.arrow_down_right,
-        tint: expenseDelta >= 0 ? colors.red : colors.green,
-      ),
-      const SizedBox(height: 16),
-      const SizedBox(height: 16),
-      SectionLabel('Доходы и расходы по месяцам'),
-      AppCard(
-        child: SizedBox(
-          height: 180,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: monthly.map((e) {
-              final incH = maxVal == 0 ? 0.0 : e.value.income / maxVal;
-              final expH = maxVal == 0 ? 0.0 : e.value.expense / maxVal;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Expanded(
-                              child: Container(
-                                height: 150 * incH,
-                                decoration: BoxDecoration(
-                                  color: colors.green,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            Expanded(
-                              child: Container(
-                                height: 150 * expH,
-                                decoration: BoxDecoration(
-                                  color: colors.red,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        formatMonthShort(e.key.month),
-                        style: TextStyle(
-                          color: colors.secondaryLabel,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ),
-      if (hasPlan) ...[
-        const SizedBox(height: 16),
-        SectionLabel('\u041f\u043b\u0430\u043d vs \u0444\u0430\u043a\u0442'),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              StatTile(
-                label: '\u041f\u043b\u0430\u043d\u043e\u0432\u044b\u0439 \u0434\u043e\u0445\u043e\u0434',
-                value: formatMoney(plan.plannedIncome),
-                icon: CupertinoIcons.plus_circle,
-                tint: colors.green,
-              ),
-              const SizedBox(height: 8),
-              StatTile(
-                label: '\u041f\u043b\u0430\u043d\u043e\u0432\u044b\u0435 \u0440\u0430\u0441\u0445\u043e\u0434\u044b',
-                value: formatMoney(
-                  plan.mandatoryPlanned +
-                      plan.categoryPlanned +
-                      plan.savingsPlanned +
-                      plan.reservePlanned,
-                ),
-                icon: CupertinoIcons.minus_circle,
-                tint: colors.red,
-              ),
-              const SizedBox(height: 8),
-              StatTile(
-                label: '\u0421\u0432\u043e\u0431\u043e\u0434\u043d\u043e \u043a \u0442\u0440\u0430\u0442\u0430\u043c',
-                value: formatMoney(plan.freeToSpend),
-                icon: CupertinoIcons.checkmark_seal,
-                tint: plan.freeToSpend >= 0 ? colors.accent : colors.red,
-              ),
-              if (plan.overspent > 0) ...[
-                const SizedBox(height: 8),
-                StatTile(
-                  label: '\u041f\u0435\u0440\u0435\u0440\u0430\u0441\u0445\u043e\u0434',
-                  value: formatMoney(plan.overspent),
-                  icon: CupertinoIcons.exclamationmark_triangle,
-                  tint: colors.red,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-      if (topGrowingCategoryName != null) ...[
-        const SizedBox(height: 8),
-        StatTile(
-          label:
-              '\u0420\u043e\u0441\u0442 \u0440\u0430\u0441\u0445\u043e\u0434\u043e\u0432: $topGrowingCategoryName',
-          value: '+${formatMoney(topGrowthAmount)}',
-          icon: CupertinoIcons.graph_square,
-          tint: colors.red,
-        ),
-      ],
-      if (totalExpense > 0) ...[
-        const SizedBox(height: 16),
-        SectionLabel('Расходы по категориям'),
-        AppCard(
-          child: SizedBox(
-            height: 160,
-            child: LayoutBuilder(
-              builder: (context, constraints) => CustomPaint(
-                size: Size(constraints.maxWidth, 160),
-                painter: _PiePainter(
-                  slices: topCats.map((e) {
-                    final cat = store.categoryById(e.key);
-                    return _Slice(
-                      value: e.value.toDouble(),
-                      color: Color(cat?.color ?? 0xFF8E8E93),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        ...topCats.map((e) {
-          final cat = store.categoryById(e.key);
-          final pct = totalExpense == 0 ? 0.0 : e.value / totalExpense;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: AppCard(
-              onTap: () => Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (_) =>
-                      TransactionsScreen(initialCategoryFilter: e.key),
-                ),
-              ),
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        cat?.name ?? 'Без категории',
-                        style: TextStyle(color: colors.label),
-                      ),
-                      Text(
-                        '${formatMoney(e.value)} · ${(pct * 100).toStringAsFixed(0)}%',
-                        style: TextStyle(
-                          color: colors.secondaryLabel,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ProgressBar(
-                    value: pct,
-                    color: Color(cat?.color ?? 0xFF8E8E93),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ],
-      if (monthlyBudgets.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        SectionLabel('\u0411\u044e\u0434\u0436\u0435\u0442\u044b'),
-        ...monthlyBudgets.map((budget) {
-          final spent = budget.categoryId == null
-              ? totalExpense
-              : (cats[budget.categoryId] ?? 0);
-          final limit = budget.limitAmountMinor;
-          final ratio = limit <= 0 ? 0.0 : (spent / limit).clamp(0.0, 1.0);
-          final cat = budget.categoryId == null
-              ? null
-              : store.categoryById(budget.categoryId!);
-          final name = budget.categoryId == null
-              ? '\u041e\u0431\u0449\u0438\u0439 \u0431\u044e\u0434\u0436\u0435\u0442'
-              : (cat?.name ?? budget.categoryId!);
-          final over = limit > 0 && spent > limit;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(child: Text(name)),
-                      Text(
-                        '${formatMoney(spent)} / ${formatMoney(limit)}',
-                        style: TextStyle(
-                          color: over ? colors.red : colors.secondaryLabel,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ProgressBar(
-                    value: ratio,
-                    color: over ? colors.red : colors.accent,
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ],
-      if (budgetOverages.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        SectionLabel('Риски бюджета'),
-        ...budgetOverages.map((budget) {
-          final spent = budget.categoryId == null
-              ? totalExpense
-              : (cats[budget.categoryId] ?? 0);
-          final limit = budget.limitAmountMinor;
-          final cat = budget.categoryId == null
-              ? null
-              : store.categoryById(budget.categoryId!);
-          final name = budget.categoryId == null
-              ? 'Общий бюджет'
-              : (cat?.name ?? budget.categoryId!);
-          final over = spent - limit;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(child: Text(name)),
-                      Text(
-                        '${formatMoney(spent)} / ${formatMoney(limit)}',
-                        style: TextStyle(
-                          color: colors.red,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ProgressBar(value: 1.0, color: colors.red),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      'Превышение: ${formatMoney(over)}',
-                      style: TextStyle(color: colors.red, fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ],
+    final income = store.incomeForMonth(now);
+    final expense = store.expensesForMonth(now);
+    final incomeDelta = income - store.incomeForMonth(prevMonth);
+    final expenseDelta = expense - store.expensesForMonth(prevMonth);
 
-      if (true) ...[
-        const SizedBox(height: 16),
-        SectionLabel(
-          '\u041a\u0430\u043b\u0435\u043d\u0434\u0430\u0440\u044c \u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u0441\u0442\u0432',
+    final obligations = <Widget>[
+      for (final payment in plannedPayments)
+        AppListTile(
+          title: payment.title,
+          subtitle: DateFormat('d MMM', 'ru').format(payment.nextDueDate),
+          icon: CupertinoIcons.calendar,
+          iconColor: payment.type == TransactionType.income
+              ? colors.green
+              : colors.red,
+          info: formatMoney(payment.amountMinor),
+          showChevron: false,
         ),
-        AppCard(
-          child: Column(
-            children: [
-              ...store.recurringPayments
-                  .where(
-                    (p) =>
-                        p.isActive &&
-                        p.nextDueDate.year == now.year &&
-                        p.nextDueDate.month == now.month,
-                  )
-                  .map(
-                    (p) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
-                        children: [
-                          Icon(
-                            CupertinoIcons.calendar,
-                            size: 16,
-                            color: colors.accent,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(p.title)),
-                          Text(
-                            formatMoney(p.amountMinor),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              if (focusStore.tasks.any(
-                (t) =>
-                    !t.archived &&
-                    t.deadlineAt != null &&
-                    t.deadlineAt!.year == now.year &&
-                    t.deadlineAt!.month == now.month,
-              ))
-                const SizedBox(height: 6),
-              ...focusStore.tasks
-                  .where(
-                    (t) =>
-                        !t.archived &&
-                        t.deadlineAt != null &&
-                        t.deadlineAt!.year == now.year &&
-                        t.deadlineAt!.month == now.month,
-                  )
-                  .map(
-                    (t) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
-                        children: [
-                          Icon(
-                            CupertinoIcons.checkmark_square,
-                            size: 16,
-                            color: colors.secondaryLabel,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(child: Text(t.title)),
-                          Text(
-                            DateFormat('d MMM', 'ru').format(t.deadlineAt!),
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-            ],
-          ),
+      for (final task in focusStore.tasks.where(
+        (t) =>
+            !t.archived &&
+            t.deadlineAt != null &&
+            t.deadlineAt!.year == now.year &&
+            t.deadlineAt!.month == now.month,
+      ))
+        AppListTile(
+          title: task.title,
+          subtitle: 'Задача',
+          icon: CupertinoIcons.checkmark_square,
+          iconColor: colors.secondaryLabel,
+          info: DateFormat('d MMM', 'ru').format(task.deadlineAt!),
+          showChevron: false,
         ),
-      ],
-      if (plannedPayments.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        SectionLabel(
-          '\u041e\u0436\u0438\u0434\u0430\u0435\u043c\u044b\u0435 \u043f\u043b\u0430\u0442\u0435\u0436\u0438',
-        ),
-        StatTile(
-          label: '\u041e\u0436\u0438\u0434\u0430\u0435\u043c\u044b\u0435 \u0440\u0430\u0441\u0445\u043e\u0434\u044b',
-          value: formatMoney(plannedExpense),
-          icon: CupertinoIcons.minus_circle,
-          tint: colors.red,
-        ),
-        const SizedBox(height: 8),
-        StatTile(
-          label: '\u041e\u0436\u0438\u0434\u0430\u0435\u043c\u044b\u0435 \u0434\u043e\u0445\u043e\u0434\u044b',
-          value: formatMoney(plannedIncome),
-          icon: CupertinoIcons.plus_circle,
-          tint: colors.green,
-        ),
-      ],
-      const SizedBox(height: 16),
-      SectionLabel('Ближайшие 30 дней'),
-      StatTile(
-        label: 'Ожидаемые доходы',
-        value: formatMoney(expectedIncome30),
-        icon: CupertinoIcons.plus_circle,
-        tint: colors.green,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Ожидаемые расходы',
-        value: formatMoney(expectedExpense30),
-        icon: CupertinoIcons.minus_circle,
-        tint: colors.red,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Итог',
-        value: formatMoney(net30),
-        icon: CupertinoIcons.chart_bar_alt_fill,
-        tint: net30 >= 0 ? colors.green : colors.red,
-      ),
-      if (showRemaining30) ...[
-        const SizedBox(height: 8),
-        StatTile(
-          label: 'Остаток vs план',
-          value: formatMoney(planSummary30.remainingToSpend),
-          icon: CupertinoIcons.scope,
-          tint: colors.accent,
-        ),
-      ],
-      if (store.members.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        SectionLabel('По участникам'),
-        ...store.members.map((m) {
-          final memExp = store.transactions
-              .where(
-                (t) =>
-                    t.type == TransactionType.expense &&
-                    t.date.year == now.year &&
-                    t.date.month == now.month &&
-                    t.memberId == m.id,
-              )
-              .fold<int>(0, (s, t) => s + t.amountMinor);
-          final memInc = store.transactions
-              .where(
-                (t) =>
-                    t.type == TransactionType.income &&
-                    t.date.year == now.year &&
-                    t.date.month == now.month &&
-                    t.memberId == m.id,
-              )
-              .fold<int>(0, (s, t) => s + t.amountMinor);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: AppCard(
-              child: Row(
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: Color(m.color),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(m.name)),
-                  Text(
-                    '-${formatMoney(memExp)}  +${formatMoney(memInc)}',
-                    style: TextStyle(
-                      color: colors.secondaryLabel,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ],
-      const SizedBox(height: 16),
-      SectionLabel('Фокус'),
-      StatTile(
-        label: 'Сегодня',
-        value: '${focusStore.minutesForDay(DateTime.now())} мин',
-        icon: CupertinoIcons.timer,
-        tint: colors.accent,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Неделя',
-        value:
-            '${List.generate(7, (i) => focusStore.minutesForDay(DateTime.now().subtract(Duration(days: i)))).fold<int>(0, (s, v) => s + v)} мин',
-        icon: CupertinoIcons.calendar,
-        tint: colors.accent,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Серия',
-        value: '${focusStore.streakDays()} дн.',
-        icon: CupertinoIcons.flame,
-        tint: colors.red,
-      ),
-      const SizedBox(height: 8),
-      StatTile(
-        label: 'Сессий сегодня',
-        value: '${focusStore.sessionsForDay(DateTime.now())}',
-        icon: CupertinoIcons.play_circle,
-        tint: colors.green,
-      ),
     ];
+
+    final weekMinutes = List.generate(
+      7,
+      (i) =>
+          focusStore.minutesForDay(DateTime.now().subtract(Duration(days: i))),
+    ).fold<int>(0, (sum, value) => sum + value);
 
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text('Отчёты · ${_month.month}.${_month.year}'),
+        middle: const Text('Отчёты'),
         backgroundColor: colors.bar,
-        leading: CupertinoButton(
+        border: null,
+        trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.chevron_left),
-          onPressed: () => _shift(-1),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Icon(CupertinoIcons.chevron_right),
-              onPressed: () => _shift(1),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              child: const Text('Экспорт CSV'),
-              onPressed: () async {
-                final filtered = store.transactions
-                    .where(
-                      (t) =>
-                          t.date.year == _month.year &&
-                          t.date.month == _month.month,
-                    )
-                    .toList();
-                try {
-                  final ok = await BackupService.saveTransactionsCsv(
-                    filtered,
-                    accounts: store.accounts,
-                    categories: store.categories,
-                  );
-                  if (ok && context.mounted) {
-                    await showAppAlert(
-                      context,
-                      title: 'Сохранено',
-                      message: 'CSV файл создан',
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    await showAppAlert(
-                      context,
-                      title: 'Ошибка',
-                      message: e.toString(),
-                    );
-                  }
-                }
-              },
-            ),
-          ],
+          onPressed: () => _exportCsv(store),
+          child: const Icon(CupertinoIcons.square_arrow_up, size: 20),
         ),
       ),
       child: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(16), children: children),
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: AppSpacing.page,
+              children: [
+                _MonthSwitcher(
+                  month: now,
+                  onPrevious: () => _shift(-1),
+                  onNext: () => _shift(1),
+                ),
+                AppCard(
+                  child: AppStatRow(
+                    items: [
+                      AppStat(
+                        label: 'Доходы',
+                        value: formatMoney(income),
+                        color: colors.green,
+                      ),
+                      AppStat(
+                        label: 'Расходы',
+                        value: formatMoney(expense),
+                        color: colors.red,
+                      ),
+                      AppStat(
+                        label: 'Баланс',
+                        value: formatMoney(income - expense),
+                        color: income - expense >= 0
+                            ? colors.label
+                            : colors.red,
+                      ),
+                    ],
+                  ),
+                ),
+                if (hasBudgetRisk) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppCard(
+                    color: colors.tint(colors.red, 0.08),
+                    child: Row(
+                      children: [
+                        Icon(
+                          CupertinoIcons.exclamationmark_triangle_fill,
+                          size: 18,
+                          color: colors.red,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Риски бюджета',
+                                style: TextStyle(
+                                  fontSize: AppText.subhead,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.red,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                hasNegativeNet30
+                                    ? 'Прогноз на 30 дней: '
+                                          '${formatMoney(net30)}'
+                                    : 'Превышение бюджета: '
+                                          '${formatMoney(totalOverage)}',
+                                style: TextStyle(
+                                  fontSize: AppText.caption,
+                                  color: colors.secondaryLabel,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                AppSection(
+                  title: 'Показатели',
+                  children: [
+                    AppListTile(
+                      title: 'Безопасный запас на 7 дней',
+                      subtitle: 'Свободные деньги при текущем прогнозе',
+                      icon: CupertinoIcons.shield_fill,
+                      iconColor: safeReserve7 > 0
+                          ? colors.green
+                          : (safeReserve7 == 0 ? colors.orange : colors.red),
+                      info: formatMoney(safeReserve7),
+                      showChevron: false,
+                    ),
+                    AppListTile(
+                      title: 'Доходы к прошлому месяцу',
+                      icon: incomeDelta >= 0
+                          ? CupertinoIcons.arrow_up_right
+                          : CupertinoIcons.arrow_down_right,
+                      iconColor: incomeDelta >= 0 ? colors.green : colors.red,
+                      info:
+                          '${incomeDelta >= 0 ? '+' : ''}'
+                          '${formatMoney(incomeDelta)}',
+                      showChevron: false,
+                    ),
+                    AppListTile(
+                      title: 'Расходы к прошлому месяцу',
+                      icon: expenseDelta >= 0
+                          ? CupertinoIcons.arrow_up_right
+                          : CupertinoIcons.arrow_down_right,
+                      iconColor: expenseDelta >= 0 ? colors.red : colors.green,
+                      info:
+                          '${expenseDelta >= 0 ? '+' : ''}'
+                          '${formatMoney(expenseDelta)}',
+                      showChevron: false,
+                    ),
+                    if (growingCategory != null)
+                      AppListTile(
+                        title: 'Рост расходов',
+                        subtitle: growingCategory,
+                        icon: CupertinoIcons.graph_square,
+                        iconColor: colors.red,
+                        info: '+${formatMoney(topGrowth)}',
+                        showChevron: false,
+                      ),
+                  ],
+                ),
+                AppSection(
+                  title: 'Доходы и расходы по месяцам',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                      ),
+                      child: SizedBox(
+                        height: 168,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            for (final entry in monthly)
+                              Expanded(
+                                child: _MonthBar(
+                                  label: formatMonthShort(entry.key.month),
+                                  income: entry.value.income / maxVal,
+                                  expense: entry.value.expense / maxVal,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (hasPlan)
+                  AppSection(
+                    title: 'План и факт',
+                    trailing: Pill(
+                      plan.freeToSpend >= 0 ? 'в плане' : 'перерасход',
+                      color: plan.freeToSpend >= 0 ? colors.green : colors.red,
+                    ),
+                    children: [
+                      AppListTile(
+                        title: 'Плановый доход',
+                        icon: CupertinoIcons.plus_circle,
+                        iconColor: colors.green,
+                        info: formatMoney(plan.plannedIncome),
+                        showChevron: false,
+                      ),
+                      AppListTile(
+                        title: 'Плановые расходы',
+                        icon: CupertinoIcons.minus_circle,
+                        iconColor: colors.red,
+                        info: formatMoney(
+                          plan.mandatoryPlanned +
+                              plan.categoryPlanned +
+                              plan.savingsPlanned +
+                              plan.reservePlanned,
+                        ),
+                        showChevron: false,
+                      ),
+                      AppListTile(
+                        title: 'Факт расходов',
+                        icon: CupertinoIcons.arrow_down_circle,
+                        iconColor: colors.secondaryLabel,
+                        info: formatMoney(plan.factOutflow),
+                        showChevron: false,
+                      ),
+                      AppListTile(
+                        title: 'Свободно к тратам',
+                        icon: CupertinoIcons.checkmark_seal,
+                        iconColor: plan.freeToSpend >= 0
+                            ? colors.accent
+                            : colors.red,
+                        info: formatMoney(plan.freeToSpend),
+                        showChevron: false,
+                      ),
+                      if (plan.overspent > 0)
+                        AppListTile(
+                          title: 'Перерасход',
+                          icon: CupertinoIcons.exclamationmark_triangle,
+                          iconColor: colors.red,
+                          info: formatMoney(plan.overspent),
+                          showChevron: false,
+                        ),
+                    ],
+                  ),
+                if (totalExpense > 0)
+                  AppSection(
+                    title: 'Расходы по категориям',
+                    trailing: Pill(
+                      formatMoney(totalExpense),
+                      color: colors.red,
+                    ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: SizedBox(
+                          height: 152,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => CustomPaint(
+                              size: Size(constraints.maxWidth, 152),
+                              painter: _PiePainter(
+                                slices: [
+                                  for (final entry in topCats)
+                                    _Slice(
+                                      value: entry.value.toDouble(),
+                                      color: Color(
+                                        store.categoryById(entry.key)?.color ??
+                                            0xFF8E8E93,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      for (final entry in topCats)
+                        _CategoryRow(
+                          name:
+                              store.categoryById(entry.key)?.name ??
+                              'Без категории',
+                          color: Color(
+                            store.categoryById(entry.key)?.color ?? 0xFF8E8E93,
+                          ),
+                          amount: entry.value,
+                          ratio: totalExpense == 0
+                              ? 0
+                              : entry.value / totalExpense,
+                          onTap: () => Navigator.of(context).push(
+                            CupertinoPageRoute<void>(
+                              builder: (_) => TransactionsScreen(
+                                initialCategoryFilter: entry.key,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                if (monthlyBudgets.isNotEmpty)
+                  AppSection(
+                    title: 'Бюджеты',
+                    children: [
+                      for (final budget in monthlyBudgets)
+                        _BudgetRow(
+                          name: budget.categoryId == null
+                              ? 'Общий бюджет'
+                              : (store.categoryById(budget.categoryId!)?.name ??
+                                    budget.categoryId!),
+                          spent: spentFor(budget.categoryId),
+                          limit: budget.limitAmountMinor,
+                        ),
+                    ],
+                  ),
+                if (obligations.isNotEmpty)
+                  AppSection(
+                    title: 'Календарь обязательств',
+                    children: obligations,
+                  ),
+                if (plannedPayments.isNotEmpty)
+                  AppSection(
+                    title: 'Ожидаемые платежи',
+                    footer: 'Регулярные платежи со сроком в этом месяце.',
+                    children: [
+                      AppListTile(
+                        title: 'Ожидаемые расходы',
+                        icon: CupertinoIcons.minus_circle,
+                        iconColor: colors.red,
+                        info: formatMoney(plannedExpense),
+                        showChevron: false,
+                      ),
+                      AppListTile(
+                        title: 'Ожидаемые доходы',
+                        icon: CupertinoIcons.plus_circle,
+                        iconColor: colors.green,
+                        info: formatMoney(plannedIncome),
+                        showChevron: false,
+                      ),
+                    ],
+                  ),
+                AppSection(
+                  title: 'Ближайшие 30 дней',
+                  footer: 'Прогноз по активным регулярным платежам.',
+                  children: [
+                    AppListTile(
+                      title: 'Ожидаемые доходы',
+                      icon: CupertinoIcons.plus_circle,
+                      iconColor: colors.green,
+                      info: formatMoney(expectedIncome30),
+                      showChevron: false,
+                    ),
+                    AppListTile(
+                      title: 'Ожидаемые расходы',
+                      icon: CupertinoIcons.minus_circle,
+                      iconColor: colors.red,
+                      info: formatMoney(expectedExpense30),
+                      showChevron: false,
+                    ),
+                    AppListTile(
+                      title: 'Итог',
+                      icon: CupertinoIcons.chart_bar_alt_fill,
+                      iconColor: net30 >= 0 ? colors.green : colors.red,
+                      info: formatMoney(net30),
+                      showChevron: false,
+                    ),
+                    if (showRemaining30)
+                      AppListTile(
+                        title: 'Остаток по плану',
+                        icon: CupertinoIcons.scope,
+                        iconColor: colors.accent,
+                        info: formatMoney(planSummary30.remainingToSpend),
+                        showChevron: false,
+                      ),
+                  ],
+                ),
+                if (store.members.isNotEmpty)
+                  AppSection(
+                    title: 'По участникам',
+                    footer: store.isFamilyMode
+                        ? 'За месяц и за последние 7 дней.'
+                        : null,
+                    children: [
+                      for (final member in store.members)
+                        _MemberReportTile(
+                          member: member,
+                          store: store,
+                          month: now,
+                        ),
+                    ],
+                  ),
+                if (anomalies.isNotEmpty)
+                  AppSection(
+                    title: 'Аномалии',
+                    footer:
+                        'Категории, где траты больше среднего за 3 месяца '
+                        'более чем в 1,4 раза.',
+                    children: [
+                      for (final anomaly in anomalies)
+                        AppListTile(
+                          title: anomaly.categoryName,
+                          subtitle:
+                              'Обычно ${formatMoney(anomaly.averageMinor)} '
+                              'в месяц',
+                          icon: CupertinoIcons.exclamationmark_triangle,
+                          iconColor: colors.orange,
+                          info:
+                              '${formatMoney(anomaly.spentMinor)} '
+                              '(×${anomaly.ratio.toStringAsFixed(1)})',
+                          showChevron: false,
+                        ),
+                    ],
+                  ),
+                AppSection(
+                  title: 'Фокус',
+                  children: [
+                    AppListTile(
+                      title: 'Сегодня',
+                      icon: CupertinoIcons.timer,
+                      info: '${focusStore.minutesForDay(DateTime.now())} мин',
+                      showChevron: false,
+                    ),
+                    AppListTile(
+                      title: 'За неделю',
+                      icon: CupertinoIcons.calendar,
+                      info: '$weekMinutes мин',
+                      showChevron: false,
+                    ),
+                    AppListTile(
+                      title: 'Серия',
+                      icon: CupertinoIcons.flame,
+                      iconColor: colors.orange,
+                      info: '${focusStore.streakDays()} дн.',
+                      showChevron: false,
+                    ),
+                    AppListTile(
+                      title: 'Сессий сегодня',
+                      icon: CupertinoIcons.play_circle,
+                      iconColor: colors.green,
+                      info: '${focusStore.sessionsForDay(DateTime.now())}',
+                      showChevron: false,
+                    ),
+                  ],
+                ),
+                AppSection(
+                  title: 'Итоги месяца',
+                  children: [
+                    AppListTile(
+                      title: 'Закрытие месяца',
+                      subtitle: 'Неоплаченные платежи, перерасходы и задачи',
+                      icon: CupertinoIcons.calendar_badge_minus,
+                      onTap: () => Navigator.of(context).push(
+                        CupertinoPageRoute<void>(
+                          builder: (_) => const MonthClosingScreen(),
+                        ),
+                      ),
+                    ),
+                    AppListTile(
+                      title: 'Годовой обзор',
+                      subtitle: 'Месяцы и категории за ${now.year} год',
+                      icon: CupertinoIcons.calendar,
+                      onTap: () => Navigator.of(context).push(
+                        CupertinoPageRoute<void>(
+                          builder: (_) => const YearlyOverviewScreen(),
+                        ),
+                      ),
+                    ),
+                    AppListTile(
+                      title: 'Экспорт CSV',
+                      subtitle: 'Операции за ${formatMonthShort(now.month)}',
+                      icon: CupertinoIcons.square_arrow_up,
+                      onTap: () => _exportCsv(store),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+}
+
+class _MemberReportTile extends StatelessWidget {
+  const _MemberReportTile({
+    required this.member,
+    required this.store,
+    required this.month,
+  });
+
+  final Member member;
+  final FinanceStore store;
+  final DateTime month;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final monthStart = DateTime(month.year, month.month, 1);
+    final monthEnd = DateTime(month.year, month.month + 1);
+    final weekStart = now.subtract(const Duration(days: 7));
+
+    // За месяц
+    final monthTx = store.transactions.where((t) {
+      if (t.memberId != member.id) return false;
+      return !t.date.isBefore(monthStart) && t.date.isBefore(monthEnd);
+    });
+    final spent = monthTx.where((t) => t.type == TransactionType.expense)
+        .fold<int>(0, (s, t) => s + t.amountMinor);
+    final earned = monthTx.where((t) => t.type == TransactionType.income)
+        .fold<int>(0, (s, t) => s + t.amountMinor);
+
+    // За неделю
+    final weekTx = store.transactions.where((t) {
+      if (t.memberId != member.id) return false;
+      return !t.date.isBefore(weekStart) && t.date.isBefore(now);
+    });
+    final weekSpent = weekTx.where((t) => t.type == TransactionType.expense)
+        .fold<int>(0, (s, t) => s + t.amountMinor);
+
+    return AppListTile(
+      title: member.name,
+      leading: Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: Color(member.color),
+          shape: BoxShape.circle,
+        ),
+      ),
+      subtitle: store.isFamilyMode
+          ? '−${formatMoney(weekSpent)} за неделю · −${formatMoney(spent)} за месяц'
+          : '−${formatMoney(spent)} · +${formatMoney(earned)}',
+      showChevron: false,
+    );
+  }
+}
+
+class _MonthSwitcher extends StatelessWidget {
+  const _MonthSwitcher({
+    required this.month,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final DateTime month;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final label = DateFormat('LLLL yyyy', 'ru').format(month);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Row(
+        children: [
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 44),
+            onPressed: onPrevious,
+            child: Icon(
+              CupertinoIcons.chevron_left,
+              size: 18,
+              color: colors.accent,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              '${label[0].toUpperCase()}${label.substring(1)}',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: AppText.headline,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.3,
+                color: colors.label,
+              ),
+            ),
+          ),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 44),
+            onPressed: onNext,
+            child: Icon(
+              CupertinoIcons.chevron_right,
+              size: 18,
+              color: colors.accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MonthBar extends StatelessWidget {
+  const _MonthBar({
+    required this.label,
+    required this.income,
+    required this.expense,
+  });
+
+  final String label;
+  final double income;
+  final double expense;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Container(
+                  height: (132 * income).clamp(2, 132),
+                  decoration: BoxDecoration(
+                    color: income <= 0 ? colors.cardElevated : colors.green,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: Container(
+                  height: (132 * expense).clamp(2, 132),
+                  decoration: BoxDecoration(
+                    color: expense <= 0 ? colors.cardElevated : colors.red,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs + 2),
+        Text(
+          label,
+          style: TextStyle(fontSize: 10, color: colors.secondaryLabel),
+        ),
+      ],
+    );
+  }
+}
+
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({
+    required this.name,
+    required this.color,
+    required this.amount,
+    required this.ratio,
+    required this.onTap,
+  });
+
+  final String name;
+  final Color color;
+  final int amount;
+  final double ratio;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      label: '$name, ${formatMoney(amount)}',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        pressedOpacity: 0.7,
+        onPressed: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppText.subhead,
+                        color: colors.label,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    '${formatMoney(amount)} · '
+                    '${(ratio * 100).round()}%',
+                    style: TextStyle(
+                      fontSize: AppText.caption,
+                      fontWeight: FontWeight.w600,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                  Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 12,
+                    color: colors.tertiaryLabel,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ProgressBar(value: ratio, height: 4, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BudgetRow extends StatelessWidget {
+  const _BudgetRow({
+    required this.name,
+    required this.spent,
+    required this.limit,
+  });
+
+  final String name;
+  final int spent;
+  final int limit;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final over = limit > 0 && spent > limit;
+    final ratio = limit <= 0 ? 0.0 : (spent / limit).clamp(0.0, 1.0);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.subhead,
+                    color: colors.label,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                '${formatMoney(spent)} / ${formatMoney(limit)}',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  fontWeight: FontWeight.w600,
+                  color: over ? colors.red : colors.secondaryLabel,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ProgressBar(
+            value: ratio,
+            height: 4,
+            color: over ? colors.red : colors.accent,
+          ),
+          if (over) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Превышение: ${formatMoney(spent - limit)}',
+              style: TextStyle(fontSize: AppText.caption, color: colors.red),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -812,20 +983,19 @@ class _PiePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final total = slices.fold<double>(0, (s, e) => s + e.value);
+    final total = slices.fold<double>(0, (sum, slice) => sum + slice.value);
     if (total == 0) return;
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.shortestSide / 2 - 6;
-    double start = -90 * (3.14159265 / 180);
-    for (final s in slices) {
-      final sweep = (s.value / total) * 2 * 3.14159265;
-      final paint = Paint()..color = s.color;
+    var start = -90 * (3.14159265 / 180);
+    for (final slice in slices) {
+      final sweep = (slice.value / total) * 2 * 3.14159265;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         start,
         sweep,
         true,
-        paint,
+        Paint()..color = slice.color,
       );
       start += sweep;
     }

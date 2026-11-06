@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
+import '../core/app_mode.dart';
+import '../core/calculators/money_scope.dart';
 import '../data/models/category_rule.dart';
 
 enum AppInterfaceMode { simple, standard, advanced }
@@ -72,6 +74,10 @@ class SettingsController extends ChangeNotifier {
   static const _syncNameKey = 'sync_name';
   static const _syncSpaceIdKey = 'sync_space_id';
   static const _syncDeviceIdKey = 'sync_device_id';
+  static const _activeMemberKey = 'active_member_id';
+  static const _appModeKey = 'app_mode';
+  static const _moneyScopeKey = 'money_scope';
+  static const _templatesAppliedKey = 'templates_applied';
 
   /// Default self-hosted server reachable from the home Wi-Fi network.
   static const defaultSyncServerUrl = 'http://192.168.1.112:8080';
@@ -116,6 +122,45 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setInterfaceMode(AppInterfaceMode mode) async {
     await _prefs.setString(_interfaceModeKey, mode.name);
+    notifyListeners();
+  }
+
+  // --- Кто я и как веду дела ------------------------------------------------
+
+  /// Участник, от имени которого работает это устройство.
+  ///
+  /// Хранится локально и не синхронизируется: у каждого телефона свой «я».
+  /// `null` — приложение ведёт себя как соло-режим.
+  String? get activeMemberId {
+    final raw = _prefs.getString(_activeMemberKey);
+    return (raw == null || raw.isEmpty) ? null : raw;
+  }
+
+  Future<void> setActiveMember(String? id) async {
+    if (id == null || id.isEmpty) {
+      await _prefs.remove(_activeMemberKey);
+    } else {
+      await _prefs.setString(_activeMemberKey, id);
+    }
+    notifyListeners();
+  }
+
+  AppMode get appMode => appModeFromDb(_prefs.getString(_appModeKey));
+
+  Future<void> setAppMode(AppMode mode) async {
+    await _prefs.setString(_appModeKey, mode.name);
+    notifyListeners();
+  }
+
+  /// Выбранный фильтр денег: всё / общее / личное.
+  MoneyScope get moneyScope =>
+      MoneyScope.values.firstWhere(
+        (scope) => scope.name == _prefs.getString(_moneyScopeKey),
+        orElse: () => MoneyScope.all,
+      );
+
+  Future<void> setMoneyScope(MoneyScope scope) async {
+    await _prefs.setString(_moneyScopeKey, scope.name);
     notifyListeners();
   }
 
@@ -199,9 +244,7 @@ class SettingsController extends ChangeNotifier {
   }
 
   List<CategoryRule> get categoryRules =>
-      CategoryRule.decodeList(_prefs.getString(_categoryRulesKey));
-
-  Future<void> addCategoryRule(String keyword, String categoryId) async {
+      CategoryRule.decodeList(_prefs.getString(_categoryRulesKey));  Future<void> addCategoryRule(String keyword, String categoryId) async {
     final rules = categoryRules.toList();
     rules.add(CategoryRule(keyword: keyword.trim(), categoryId: categoryId));
     await _prefs.setString(_categoryRulesKey, CategoryRule.encodeList(rules));
@@ -324,6 +367,14 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> recordSuccessfulImport([DateTime? value]) async =>
       markImportAt(value ?? DateTime.now());
+
+  bool get templatesApplied =>
+      _prefs.getBool(_templatesAppliedKey) ?? false;
+
+  Future<void> setTemplatesApplied(bool value) async {
+    await _prefs.setBool(_templatesAppliedKey, value);
+    notifyListeners();
+  }
 
   Map<String, double> get exchangeRates {
     final defaults = <String, double>{'RUB': 1.0, 'USD': 90.0, 'EUR': 98.0};

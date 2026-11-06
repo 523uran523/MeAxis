@@ -57,6 +57,88 @@ extension AppColorsContext on BuildContext {
   AppColors get colors => AppColors(CupertinoTheme.brightnessOf(this));
 }
 
+/// Geometry tokens shared by every screen.
+///
+/// Screens used to hard-code dozens of radii (6, 8, 9, 12, 13, 14, 16, 20, 22)
+/// which made the interface feel inconsistent. Everything now snaps to this
+/// short scale.
+class AppRadius {
+  const AppRadius._();
+
+  /// Chips, small badges and inline value pills.
+  static const double chip = 10;
+
+  /// Inputs, compact buttons, nested surfaces.
+  static const double control = 12;
+
+  /// Standard grouped cards.
+  static const double card = 16;
+
+  /// Hero cards, headers, empty-state art.
+  static const double cardLarge = 20;
+
+  /// Bottom sheets and full-height surfaces.
+  static const double sheet = 24;
+
+  /// Fully rounded pills.
+  static const double pill = 999;
+}
+
+class AppSpacing {
+  const AppSpacing._();
+
+  static const double xxs = 2;
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double xxl = 24;
+  static const double xxxl = 32;
+
+  /// Standard horizontal page padding.
+  static const EdgeInsets page = EdgeInsets.fromLTRB(lg, sm, lg, xxxl);
+  static const EdgeInsets card = EdgeInsets.all(lg);
+  static const EdgeInsets row = EdgeInsets.symmetric(
+    horizontal: md,
+    vertical: 10,
+  );
+}
+
+/// Text styles for content that is not driven by [CupertinoThemeData].
+class AppText {
+  const AppText._();
+
+  static const double caption = 11.5;
+  static const double footnote = 12.5;
+  static const double subhead = 13.5;
+  static const double body = 15;
+  static const double headline = 17;
+  static const double title = 22;
+  static const double largeTitle = 30;
+}
+
+/// Colour swatches offered by editors for projects, tags and habits.
+///
+/// Values are stored as hex strings, so the palette stays comparable with the
+/// records that already live in the database.
+class AppPalette {
+  const AppPalette._();
+
+  static const List<String> colors = <String>[
+    '#007AFF',
+    '#34C759',
+    '#AF52DE',
+    '#FF9500',
+    '#FF3B30',
+    '#5856D6',
+    '#00C7BE',
+    '#FF2D55',
+    '#A2845E',
+    '#32ADE6',
+  ];
+}
+
 /// Parses stored color values (`#RGB`, `#RRGGBB`, `#AARRGGBB`).
 ///
 /// Records come from the sync backend and older local rows, so malformed

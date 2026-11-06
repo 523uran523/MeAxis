@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:sqflite/sqflite.dart';
 
+import '../core/app_mode.dart';
 import '../core/budget_calculator.dart';
+import '../core/calculators/money_scope.dart';
 import '../core/currency.dart';
 import '../data/models/debt.dart';
 import '../data/models/goal.dart';
@@ -22,6 +24,7 @@ import '../data/repositories/sync_repository.dart';
 import '../data/models/account.dart';
 import '../data/models/budget.dart';
 import '../data/models/category.dart';
+import '../data/models/money_visibility.dart';
 import '../data/models/recurring_payment.dart';
 import '../data/models/transaction.dart';
 import '../data/models/member.dart';
@@ -92,6 +95,54 @@ class FinanceStore extends ChangeNotifier {
   int get totalBalanceMinor => accounts
       .where((a) => !a.isArchived)
       .fold(0, (s, a) => s + a.balanceMinor);
+
+  /// Баланс с учётом области: всё / общее / личное.
+  ///
+  /// `all` совпадает с [totalBalanceMinor], поэтому старые вызовы не меняются.
+  int totalBalanceMinorFor(MoneyScope scope) {
+    if (scope == MoneyScope.all) return totalBalanceMinor;
+    final activeMember = settings?.activeMemberId;
+    return accounts
+        .where((a) => !a.isArchived)
+        .where(
+          (a) => MoneyScopeFilter.matches(
+            ownerMemberId: a.ownerMemberId,
+            visibility: a.visibility,
+            scope: scope,
+            activeMemberId: activeMember,
+          ),
+        )
+        .fold(0, (s, a) => s + a.balanceMinor);
+  }
+
+  /// Счета, попадающие в область.
+  List<Account> accountsFor(MoneyScope scope) {
+    if (scope == MoneyScope.all) return activeAccounts;
+    final activeMember = settings?.activeMemberId;
+    return activeAccounts
+        .where(
+          (a) => MoneyScopeFilter.matches(
+            ownerMemberId: a.ownerMemberId,
+            visibility: a.visibility,
+            scope: scope,
+            activeMemberId: activeMember,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Member? get activeMember {
+    final id = settings?.activeMemberId;
+    if (id == null) return null;
+    for (final member in activeMembers) {
+      if (member.id == id) return member;
+    }
+    return null;
+  }
+
+  bool get isFamilyMode => settings?.appMode.isFamily ?? false;
+
+  bool get hasPersonalMoney => settings?.appMode.hasPersonalMoney ?? false;
 
   int totalBalanceInBaseMinor(Map<String, double> rates) => accounts
       .where((a) => !a.isArchived)
@@ -1012,6 +1063,65 @@ class FinanceStore extends ChangeNotifier {
     await loadPlanForMonth(selectedMonthKey);
   }
 
+  /// Перенос неиспользованных остатков бюджетов [periodKey] в следующий месяц.
+  ///
+  /// Идентификатор нового лимита детерминирован по паре «бюджет:месяц»,
+  /// поэтому повторный вызов не удваивает перенос.
+  /// Возвращает сумму, добавленную к лимитам следующего периода.
+  Future<int> rolloverBudgetsFrom(String periodKey) async {
+    final sources = budgets
+        .where((b) => b.rollover && b.period == 'month' && b.periodKey == periodKey)
+        .toList(growable: false);
+    if (sources.isEmpty) return 0;
+
+    final parts = periodKey.split('-');
+    if (parts.length < 2) return 0;
+    final year = int.tryParse(parts[0]) ?? DateTime.now().year;
+    final month = int.tryParse(parts[1]) ?? DateTime.now().month;
+    final next = DateTime(year, month + 1, 1);
+    final nextKey =
+        '${next.year}-${next.month.toString().padLeft(2, '0')}';
+
+    final now = DateTime.now();
+    var moved = 0;
+    for (final source in sources) {
+      final remaining = source.limitAmountMinor - spentForBudget(source);
+      if (remaining <= 0) continue;
+      final id = newDeterministicId('rollover', '${source.id}:$nextKey');
+      if (budgets.any((b) => b.id == id)) continue;
+      await addBudget(
+        Budget(
+          id: id,
+          categoryId: source.categoryId,
+          period: 'month',
+          periodKey: nextKey,
+          limitAmountMinor: source.limitAmountMinor + remaining,
+          ownerMemberId: source.ownerMemberId,
+          visibility: source.visibility,
+          rollover: true,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      moved += remaining;
+    }
+    return moved;
+  }
+
+  /// Остатки бюджетов с переносом, которые уйдут в следующий период.
+  List<({Budget budget, int remainingMinor})> rolloverCandidates(
+    String periodKey,
+  ) {
+    return [
+      for (final b in budgets)
+        if (b.rollover &&
+            b.period == 'month' &&
+            b.periodKey == periodKey &&
+            b.limitAmountMinor - spentForBudget(b) > 0)
+          (budget: b, remainingMinor: b.limitAmountMinor - spentForBudget(b)),
+    ];
+  }
+
   // Loans
   Future<void> addLoan(Loan loan) async {
     await _loans.save(loan);
@@ -1135,6 +1245,63 @@ class FinanceStore extends ChangeNotifier {
     await updateDebt(updated);
   }
 
+  /// Закрыть долг между двумя участниками семьи одной операцией.
+  ///
+  /// Suspend-вариант `payDebt`: закрывает все открытые внутренние долги этой
+  /// пары (в обе стороны) и пишет ровно одну транзакцию на `accountId`.
+  Future<void> settleUp({
+    required String fromMemberId,
+    required String toMemberId,
+    required int amountMinor,
+    required String accountId,
+  }) async {
+    if (amountMinor <= 0 || fromMemberId == toMemberId) return;
+    final now = DateTime.now();
+    final pairDebts = debts
+        .where(
+          (d) =>
+              !d.isClosed &&
+              d.counterpartyMemberId != null &&
+              ((d.ownerMemberId == fromMemberId &&
+                      d.counterpartyMemberId == toMemberId) ||
+                  (d.ownerMemberId == toMemberId &&
+                      d.counterpartyMemberId == fromMemberId)),
+        )
+        .toList(growable: false);
+    final fromName = members
+        .where((m) => m.id == fromMemberId)
+        .firstOrNull
+        ?.name ?? 'участник';
+    final toName = members
+        .where((m) => m.id == toMemberId)
+        .firstOrNull
+        ?.name ?? 'участник';
+    await addTransaction(
+      FinanceTransaction(
+        id: newId(),
+        type: TransactionType.expense,
+        amountMinor: amountMinor,
+        accountId: accountId,
+        memberId: fromMemberId,
+        date: now,
+        note: 'Расчёт: $fromName → $toName',
+        tags: const ['settle'],
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    for (final debt in pairDebts) {
+      await updateDebt(
+        debt.copyWith(
+          remainingMinor: 0,
+          isClosed: true,
+          accountId: debt.accountId ?? accountId,
+          updatedAt: now,
+        ),
+      );
+    }
+  }
+
   Future<void> deleteDebt(String id) async {
     final debt = debts.where((d) => d.id == id).cast<Debt?>().firstOrNull;
     if (debt != null) _deletedDebts.add(debt);
@@ -1254,12 +1421,15 @@ class FinanceStore extends ChangeNotifier {
     final deviceId = await _syncDeviceId();
     final rows = <Map<String, Object?>>[];
     for (final entry in financeSyncTables.entries) {
-      final raw = await _db.query(entry.key);
+      // `entry.key` is the logical server name, the physical table is the value.
+      final raw = await _db.query(entry.value);
       for (final source in raw) {
         final id = source['id']?.toString();
         if (id == null || id.isEmpty) continue;
         final row = <String, Object?>{...source};
-        row['table'] = entry.value;
+        // The transport and the applier both speak logical names; the physical
+        // table only exists locally.
+        row['table'] = entry.key;
         row['device_id'] = deviceId;
         row['updated_at'] =
             _rowEpoch(row['updated_at']) ?? _rowEpoch(row['created_at']) ?? 0;
@@ -1740,28 +1910,75 @@ class FinanceStore extends ChangeNotifier {
     }).toList();
   }
 
-  int expensesForRange(DateTime from, DateTime to, {String? categoryId}) {
+  int expensesForRange(
+    DateTime from,
+    DateTime to, {
+    String? categoryId,
+    String? ownerMemberId,
+  }) {
     return transactions
         .where(
           (t) =>
               t.type == TransactionType.expense &&
               !t.date.isBefore(from) &&
               t.date.isBefore(to) &&
-              (categoryId == null || t.categoryId == categoryId),
+              (categoryId == null || t.categoryId == categoryId) &&
+              (ownerMemberId == null || t.memberId == ownerMemberId),
         )
         .fold(0, (s, t) => s + t.amountMinor);
   }
 
-  int expensesForMonth(DateTime month, {String? categoryId}) {
+  int expensesForMonth(
+    DateTime month, {
+    String? categoryId,
+    String? ownerMemberId,
+  }) {
     return transactions
         .where(
           (t) =>
               t.type == TransactionType.expense &&
               t.date.year == month.year &&
               t.date.month == month.month &&
-              (categoryId == null || t.categoryId == categoryId),
+              (categoryId == null || t.categoryId == categoryId) &&
+              (ownerMemberId == null || t.memberId == ownerMemberId),
         )
         .fold(0, (s, t) => s + t.amountMinor);
+  }
+
+  /// Суммы месяца с учётом области (всё / общее / личное).
+  ({int income, int expense}) monthTotalsFor(
+    DateTime month,
+    MoneyScope scope,
+  ) {
+    if (scope == MoneyScope.all) {
+      return (
+        income: incomeForMonth(month),
+        expense: expensesForMonth(month),
+      );
+    }
+    final activeMember = settings?.activeMemberId;
+    var income = 0;
+    var expense = 0;
+    for (final t in transactions) {
+      if (t.date.year != month.year || t.date.month != month.month) continue;
+      final account = accountById(t.accountId);
+      final owner = account?.ownerMemberId;
+      final visibility = account?.visibility ?? MoneyVisibility.shared;
+      if (!MoneyScopeFilter.matches(
+        ownerMemberId: owner,
+        visibility: visibility,
+        scope: scope,
+        activeMemberId: activeMember,
+      )) {
+        continue;
+      }
+      if (t.type == TransactionType.income) {
+        income += t.amountMinor;
+      } else if (t.type == TransactionType.expense) {
+        expense += t.amountMinor;
+      }
+    }
+    return (income: income, expense: expense);
   }
 
   int incomeForMonth(DateTime month, {String? categoryId}) {
@@ -1809,6 +2026,10 @@ class FinanceStore extends ChangeNotifier {
   int spentForBudget(Budget b) {
     final cat = b.categoryId;
     final period = _normalizeBudgetPeriod(b.period);
+    // Личный бюджет считает только операции своего владельца; общий — всё
+    // общее, но не чужие личные траты.
+    final owner = b.ownerMemberId;
+    final onlyOwner = owner != null && b.visibility != MoneyVisibility.shared;
     switch (period) {
       case 'year':
         final year = _parseBudgetYear(b.periodKey);
@@ -1816,6 +2037,7 @@ class FinanceStore extends ChangeNotifier {
           DateTime(year, 1, 1),
           DateTime(year + 1, 1, 1),
           categoryId: cat,
+          ownerMemberId: onlyOwner ? owner : null,
         );
       case 'week':
         final start = _mondayFromPeriodKey(b.periodKey);
@@ -1823,14 +2045,29 @@ class FinanceStore extends ChangeNotifier {
           start,
           start.add(const Duration(days: 7)),
           categoryId: cat,
+          ownerMemberId: onlyOwner ? owner : null,
         );
       default: // month
         final month = _parseBudgetMonth(b.periodKey);
-        if (cat == null) {
-          return expensesForMonth(month);
-        }
-        return expensesForMonth(month, categoryId: cat);
+        return expensesForMonth(
+          month,
+          categoryId: cat,
+          ownerMemberId: onlyOwner ? owner : null,
+        );
     }
+  }
+
+  /// Собственные траты участника за период — для карманных и личных лимитов.
+  int expensesForMember(DateTime from, DateTime to, String memberId) {
+    return transactions
+        .where(
+          (t) =>
+              t.type == TransactionType.expense &&
+              t.memberId == memberId &&
+              !t.date.isBefore(from) &&
+              t.date.isBefore(to),
+        )
+        .fold(0, (s, t) => s + t.amountMinor);
   }
 
   String _normalizeBudgetPeriod(String period) {

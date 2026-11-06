@@ -5,14 +5,18 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
+import '../../data/models/focus_session.dart';
+import '../../data/models/task.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../../state/settings_controller.dart';
-import '../focus/stats/stats_screen.dart';
 import '../finance/quick_entry/quick_entry_screen.dart';
+import '../focus/stats/stats_screen.dart';
 import '../licensing/limit_checks.dart';
 import '../reports/reports_screen.dart';
+import '../transactions/transactions_screen.dart';
+import 'unified_goals_screen.dart';
 
 enum InsightsPeriod { day, week, month, year }
 
@@ -39,7 +43,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final range = _rangeFor(_period, now);
     final prev = _previousRange(_period, range);
 
-    final sessions = Limits.historyWindow(
+    final sessions = Limits.historyWindow<FocusSession>(
       context,
       focus.sessions,
       (s) => s.startedAt,
@@ -67,421 +71,338 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
     final buckets = _buckets(_period, range);
     final goals = finance.goals.toList();
+    final activeTasks = _activeTasks(focus);
+    final hasData = current.transactions.isNotEmpty || currentSessions > 0;
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Итоги')),
+      backgroundColor: colors.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Итоги'),
+        backgroundColor: colors.bar,
+        border: null,
+      ),
       child: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: AppSpacing.page,
               children: [
-                Expanded(
-                  child: Text(
-                    _rangeLabel(_period, range),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.4,
-                      color: colors.label,
-                    ),
+                Text(
+                  _rangeLabel(_period, range),
+                  style: TextStyle(
+                    fontSize: AppText.title,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
+                    color: colors.label,
                   ),
                 ),
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  onPressed: () => _showPeriodPicker(context),
-                  minimumSize: Size(0, 0),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.cardElevated,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _periodLabel(_period),
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colors.label,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          CupertinoIcons.chevron_down,
-                          size: 12,
-                          color: colors.secondaryLabel,
-                        ),
-                      ],
-                    ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  'Сравнение с прошлым периодом',
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    color: colors.tertiaryLabel,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Сравнение с прошлым периодом',
-              style: TextStyle(fontSize: 12, color: colors.tertiaryLabel),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Деньги',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: colors.secondaryLabel,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Metric(
-                          label: 'Доходы',
-                          value: formatMoney(current.income),
-                          color: colors.green,
-                          delta: _delta(current.income, previous.income),
-                        ),
-                      ),
-                      Expanded(
-                        child: _Metric(
-                          label: 'Расходы',
-                          value: formatMoney(current.expense),
-                          color: colors.red,
-                          delta: _delta(current.expense, previous.expense),
-                          invertDelta: true,
-                        ),
-                      ),
-                      Expanded(
-                        child: _Metric(
-                          label: 'Остаток',
-                          value: formatMoney(current.income - current.expense),
-                          color: colors.label,
-                          delta: _delta(
-                            current.income - current.expense,
-                            previous.income - previous.expense,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            _WeeklyReviewCard(
-              weekIncomeMinor: _weekTotals(finance.transactions, true),
-              weekExpenseMinor: _weekTotals(finance.transactions, false),
-              activeTasksCount: _activeTasks(focus),
-            ),
-            if (detailed) ...[
-              const SizedBox(height: 20),
-              const SectionLabel('Куда уходят деньги'),
-              if (categories.isEmpty)
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'За этот период расходов ещё нет.',
-                        style: TextStyle(
-                          color: colors.secondaryLabel,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
+                AppSegmented<InsightsPeriod>(
+                  values: InsightsPeriod.values,
+                  selected: _period,
+                  labelOf: _periodLabel,
+                  onChanged: (value) => setState(() => _period = value),
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                if (!hasData)
+                  EmptyState(
+                    title: 'За этот период данных нет',
+                    message:
+                        'Добавьте операцию или запустите фокус-сессию — '
+                        'здесь появятся суммы, динамика и прогресс.',
+                    actions: [
                       SecondaryButton(
-                        label: 'Добавить расход',
+                        label: 'Добавить операцию',
                         icon: CupertinoIcons.add,
                         onPressed: () => QuickEntrySheet.show(context),
                       ),
                     ],
+                  )
+                else ...[
+                  AppCard(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _Metric(
+                            label: 'Доходы',
+                            value: formatMoney(current.income),
+                            color: colors.green,
+                            delta: _delta(current.income, previous.income),
+                          ),
+                        ),
+                        Expanded(
+                          child: _Metric(
+                            label: 'Расходы',
+                            value: formatMoney(current.expense),
+                            color: colors.red,
+                            delta: _delta(current.expense, previous.expense),
+                            invertDelta: true,
+                          ),
+                        ),
+                        Expanded(
+                          child: _Metric(
+                            label: 'Остаток',
+                            value: formatMoney(
+                              current.income - current.expense,
+                            ),
+                            color: colors.label,
+                            delta: _delta(
+                              current.income - current.expense,
+                              previous.income - previous.expense,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                )
-              else
-                AppCard(
-                  child: Column(
+                  AppSection(
+                    title: 'Последние 7 дней',
                     children: [
-                      for (var i = 0; i < categories.length && i < 5; i++) ...[
-                        if (i > 0) const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          _categoryName(
-                                            finance,
-                                            categories[i].key,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 13.5,
-                                            color: colors.label,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        formatMoney(categories[i].value),
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          color: colors.secondaryLabel,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  ProgressBar(
-                                    value: categories[i].value / maxCategory,
-                                  ),
-                                ],
-                              ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: AppStatRow(
+                          items: [
+                            AppStat(
+                              label: 'Доходы',
+                              value:
+                                  '+${formatMoney(_weekTotals(finance.transactions, true))}',
+                              color: colors.green,
+                            ),
+                            AppStat(
+                              label: 'Расходы',
+                              value:
+                                  '−${formatMoney(_weekTotals(finance.transactions, false))}',
+                              color: colors.red,
+                            ),
+                            AppStat(
+                              label: 'В работе',
+                              value:
+                                  '$activeTasks ${pluralRu(activeTasks, ['задача', 'задачи', 'задач'])}',
                             ),
                           ],
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-            ],
-            const SizedBox(height: 20),
-            const SectionLabel('Динамика'),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Расходы',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.secondaryLabel,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: colors.red,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        'Фокус',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.secondaryLabel,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: colors.accent,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    height: 96,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        for (final bucket in buckets)
-                          Expanded(
-                            child: _BucketBars(
-                              label: bucket.label,
-                              money: current.expenseIn(
-                                bucket.start,
-                                bucket.end,
-                                finance.transactions,
+                  if (detailed)
+                    AppSection(
+                      title: 'Куда уходят деньги',
+                      trailing: Pill(
+                        formatMoney(current.expense),
+                        color: colors.red,
+                      ),
+                      children: categories.isEmpty
+                          ? [
+                              Padding(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Расходов за период не было.',
+                                      style: TextStyle(
+                                        fontSize: AppText.subhead,
+                                        color: colors.secondaryLabel,
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    SecondaryButton(
+                                      label: 'Добавить расход',
+                                      icon: CupertinoIcons.add,
+                                      onPressed: () =>
+                                          QuickEntrySheet.show(context),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              minutes: _minutesBetween(
-                                sessions,
-                                bucket.start,
-                                bucket.end,
-                              ),
-                              maxMoney: _bucketMaxMoney(
-                                buckets,
-                                current,
-                                finance.transactions,
-                              ),
-                              maxMinutes: _bucketMaxMinutes(buckets, sessions),
-                            ),
-                          ),
-                      ],
+                            ]
+                          : [
+                              for (
+                                var i = 0;
+                                i < categories.length && i < 5;
+                                i++
+                              )
+                                _CategoryRow(
+                                  name: _categoryName(
+                                    finance,
+                                    categories[i].key,
+                                  ),
+                                  color: _categoryColor(
+                                    finance,
+                                    categories[i].key,
+                                  ),
+                                  amount: categories[i].value,
+                                  ratio: categories[i].value / maxCategory,
+                                  onTap: () => _push(
+                                    context,
+                                    TransactionsScreen(
+                                      initialCategoryFilter: categories[i].key,
+                                    ),
+                                  ),
+                                ),
+                            ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            const SectionLabel('Продуктивность'),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                  AppSection(
+                    title: 'Динамика',
                     children: [
-                      Expanded(
-                        child: _Metric(
-                          label: 'Фокус',
-                          value: formatMinutes(currentMinutes),
-                          color: colors.accent,
-                          delta: _delta(currentMinutes, prevMinutes),
-                        ),
-                      ),
-                      Expanded(
-                        child: _Metric(
-                          label: 'Сессии',
-                          value: '$currentSessions',
-                          color: colors.label,
-                          delta: _delta(currentSessions, prevSessions),
-                        ),
-                      ),
-                      Expanded(
-                        child: _Metric(
-                          label: 'Серия',
-                          value: '${focus.streakDays()} дн.',
-                          color: colors.orange,
-                        ),
+                      _DynamicsCard(
+                        buckets: buckets,
+                        totals: current,
+                        transactions: finance.transactions,
+                        sessions: sessions,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Row(
+                  AppSection(
+                    title: 'Продуктивность',
                     children: [
-                      Expanded(
-                        child: _Metric(
-                          label: 'Задач закрыто',
-                          value: '${_completedTasks(focus, range)}',
-                          color: colors.green,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
                         ),
-                      ),
-                      Expanded(
-                        child: _Metric(
-                          label: 'Активных',
-                          value: '${_activeTasks(focus)}',
-                          color: colors.label,
-                        ),
-                      ),
-                      Expanded(
-                        child: _Metric(
-                          label: 'Средний день',
-                          value: formatMinutes(
-                            _avgPerDay(currentMinutes, range),
-                          ),
-                          color: colors.secondaryLabel,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (advanced && goals.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              const SectionLabel('Цели'),
-              AppCard(
-                child: Column(
-                  children: [
-                    for (var i = 0; i < goals.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  goals[i].title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
+                        child: Column(
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: _Metric(
+                                    label: 'Фокус',
+                                    value: formatMinutes(currentMinutes),
+                                    color: colors.accent,
+                                    delta: _delta(currentMinutes, prevMinutes),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _Metric(
+                                    label: 'Сессии',
+                                    value: '$currentSessions',
+                                    color: colors.label,
+                                    delta: _delta(
+                                      currentSessions,
+                                      prevSessions,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _Metric(
+                                    label: 'Серия',
+                                    value: '${focus.streakDays()} дн.',
+                                    color: colors.orange,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: _Metric(
+                                    label: 'Задач закрыто',
+                                    value: '${_completedTasks(focus, range)}',
+                                    color: colors.green,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _Metric(
+                                    label: 'Активных',
+                                    value: '$activeTasks',
                                     color: colors.label,
                                   ),
                                 ),
-                              ),
-                              Text(
-                                '${formatMoney(goals[i].currentMinor)} / '
-                                '${formatMoney(goals[i].targetMinor)}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.secondaryLabel,
+                                Expanded(
+                                  child: _Metric(
+                                    label: 'Средний день',
+                                    value: formatMinutes(
+                                      _avgPerDay(currentMinutes, range),
+                                    ),
+                                    color: colors.secondaryLabel,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          ProgressBar(
-                            value: goals[i].targetMinor == 0
-                                ? 0
-                                : (goals[i].currentMinor / goals[i].targetMinor)
-                                      .clamp(0.0, 1.0),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-            if (detailed) ...[
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: SecondaryButton(
-                      label: 'Отчёты',
-                      icon: CupertinoIcons.chart_bar,
-                      onPressed: () => Navigator.of(context).push(
-                        CupertinoPageRoute(
-                          builder: (_) => const ReportsScreen(),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SecondaryButton(
-                      label: 'Статистика',
-                      icon: CupertinoIcons.graph_square,
-                      onPressed: () => Navigator.of(context).push(
-                        CupertinoPageRoute(builder: (_) => const StatsScreen()),
+                  if (advanced && goals.isNotEmpty)
+                    AppSection(
+                      title: 'Цели',
+                      trailing: CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 32),
+                        onPressed: () =>
+                            _push(context, const UnifiedGoalsScreen()),
+                        child: Text(
+                          'Все',
+                          style: TextStyle(
+                            fontSize: AppText.subhead,
+                            color: colors.accent,
+                          ),
+                        ),
                       ),
+                      children: [
+                        for (final goal in goals.take(4))
+                          _GoalRow(
+                            title: goal.title,
+                            currentMinor: goal.currentMinor,
+                            targetMinor: goal.targetMinor,
+                            progress: goal.progress,
+                            onTap: () =>
+                                _push(context, const UnifiedGoalsScreen()),
+                          ),
+                      ],
                     ),
-                  ),
+                  if (detailed)
+                    AppSection(
+                      title: 'Подробнее',
+                      children: [
+                        AppListTile(
+                          title: 'Отчёты',
+                          subtitle: 'Доходы, расходы и бюджеты по месяцам',
+                          icon: CupertinoIcons.chart_bar,
+                          onTap: () => _push(context, const ReportsScreen()),
+                        ),
+                        AppListTile(
+                          title: 'Статистика фокуса',
+                          subtitle: 'Сессии, теги и недельная цель',
+                          icon: CupertinoIcons.graph_square,
+                          onTap: () => _push(context, const StatsScreen()),
+                        ),
+                      ],
+                    ),
                 ],
-              ),
-            ],
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(CupertinoPageRoute<void>(builder: (_) => screen));
   }
 
   int _weekTotals(List<FinanceTransaction> transactions, bool income) {
@@ -497,52 +418,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
         .fold<int>(0, (sum, tx) => sum + tx.amountMinor);
   }
 
-  void _showPeriodPicker(BuildContext context) {
-    var temp = _period;
-    showCupertinoModalPopup<void>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (mc) => Container(
-        height: 300,
-        color: context.colors.card,
-        child: Column(
-          children: [
-            const SizedBox(height: 6),
-            Expanded(
-              child: CupertinoPicker(
-                itemExtent: 32,
-                scrollController: FixedExtentScrollController(
-                  initialItem: temp.index,
-                ),
-                onSelectedItemChanged: (i) => temp = InsightsPeriod.values[i],
-                children: InsightsPeriod.values
-                    .map(
-                      (p) => Center(
-                        child: Text(
-                          _periodLabel(p),
-                          style: TextStyle(fontSize: 16),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: CupertinoButton(
-                onPressed: () {
-                  setState(() => _period = temp);
-                  Navigator.of(mc).pop();
-                },
-                child: const Text('Готово'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   static String _periodLabel(InsightsPeriod p) => switch (p) {
     InsightsPeriod.day => 'День',
     InsightsPeriod.week => 'Неделя',
@@ -552,10 +427,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   String _categoryName(FinanceStore finance, String id) {
     if (id == 'none') return 'Без категории';
-    for (final category in finance.categories) {
-      if (category.id == id) return category.name;
-    }
-    return 'Без категории';
+    return finance.categoryById(id)?.name ?? 'Без категории';
+  }
+
+  Color _categoryColor(FinanceStore finance, String id) {
+    final category = finance.categoryById(id);
+    return category == null
+        ? context.colors.tertiaryLabel
+        : Color(category.color);
   }
 
   int _completedTasks(FocusStore focus, _Range range) {
@@ -570,35 +449,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   int _activeTasks(FocusStore focus) {
-    return focus.tasks.where((t) => t.status.name != 'done').length;
+    return focus.tasks.where((t) => t.status != TaskStatus.done).length;
   }
 
   int _avgPerDay(int minutes, _Range range) {
     final days = range.end.difference(range.start).inDays;
     if (days <= 0) return minutes;
     return (minutes / days).round();
-  }
-
-  int _bucketMaxMoney(
-    List<_Bucket> buckets,
-    _MoneyTotals totals,
-    List<FinanceTransaction> all,
-  ) {
-    var max = 1;
-    for (final bucket in buckets) {
-      final v = totals.expenseIn(bucket.start, bucket.end, all);
-      if (v > max) max = v;
-    }
-    return max;
-  }
-
-  int _bucketMaxMinutes(List<_Bucket> buckets, List<dynamic> sessions) {
-    var max = 1;
-    for (final bucket in buckets) {
-      final v = _minutesBetween(sessions, bucket.start, bucket.end);
-      if (v > max) max = v;
-    }
-    return max;
   }
 }
 
@@ -649,7 +506,7 @@ _Range _previousRange(InsightsPeriod period, _Range current) {
 }
 
 String _rangeLabel(InsightsPeriod period, _Range range) {
-  final locale = 'ru';
+  const locale = 'ru';
   switch (period) {
     case InsightsPeriod.day:
       return DateFormat('d MMMM yyyy', locale).format(range.start);
@@ -658,7 +515,8 @@ String _rangeLabel(InsightsPeriod period, _Range range) {
       return '${DateFormat('d MMM', locale).format(range.start)} — '
           '${DateFormat('d MMM', locale).format(end)}';
     case InsightsPeriod.month:
-      return DateFormat('LLLL yyyy', locale).format(range.start);
+      final label = DateFormat('LLLL yyyy', locale).format(range.start);
+      return '${label[0].toUpperCase()}${label.substring(1)}';
     case InsightsPeriod.year:
       return '${range.start.year} год';
   }
@@ -714,16 +572,42 @@ List<_Bucket> _buckets(InsightsPeriod period, _Range range) {
   return out;
 }
 
-int _minutesBetween(List<dynamic> sessions, DateTime start, DateTime end) {
+int _minutesBetween(List<FocusSession> sessions, DateTime start, DateTime end) {
   return sessions
       .where((s) => !s.startedAt.isBefore(start) && s.startedAt.isBefore(end))
-      .fold<int>(0, (sum, s) => sum + (s.durationMinutes as int));
+      .fold<int>(0, (sum, s) => sum + s.durationMinutes);
 }
 
-int _sessionsBetween(List<dynamic> sessions, DateTime start, DateTime end) {
+int _sessionsBetween(
+  List<FocusSession> sessions,
+  DateTime start,
+  DateTime end,
+) {
   return sessions
       .where((s) => !s.startedAt.isBefore(start) && s.startedAt.isBefore(end))
       .length;
+}
+
+int _bucketMaxMoney(
+  List<_Bucket> buckets,
+  _MoneyTotals totals,
+  List<FinanceTransaction> all,
+) {
+  var max = 1;
+  for (final bucket in buckets) {
+    final value = totals.expenseIn(bucket.start, bucket.end, all);
+    if (value > max) max = value;
+  }
+  return max;
+}
+
+int _bucketMaxMinutes(List<_Bucket> buckets, List<FocusSession> sessions) {
+  var max = 1;
+  for (final bucket in buckets) {
+    final value = _minutesBetween(sessions, bucket.start, bucket.end);
+    if (value > max) max = value;
+  }
+  return max;
 }
 
 double? _delta(num current, num previous) {
@@ -782,6 +666,330 @@ class _MoneyTotals {
   }
 }
 
+// --- widgets ---
+
+class _DeltaBadge extends StatelessWidget {
+  const _DeltaBadge({required this.delta, this.invert = false});
+
+  final double? delta;
+  final bool invert;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    if (delta == null) return Pill('новое', color: colors.accent);
+    if (delta == 0) return Pill('0%', color: colors.tertiaryLabel);
+    final positive = delta! > 0;
+    final good = invert ? !positive : positive;
+    return Pill(
+      '${positive ? '+' : ''}${(delta! * 100).round()}%',
+      color: good ? colors.green : colors.red,
+      icon: positive ? CupertinoIcons.arrow_up : CupertinoIcons.arrow_down,
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({
+    required this.label,
+    required this.value,
+    required this.color,
+    this.delta,
+    this.invertDelta = false,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+  final double? delta;
+  final bool invertDelta;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      label: '$label, $value',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: AppText.caption,
+              color: colors.secondaryLabel,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: AppText.body,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+              color: color,
+            ),
+          ),
+          if (delta != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            _DeltaBadge(delta: delta, invert: invertDelta),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({
+    required this.name,
+    required this.color,
+    required this.amount,
+    required this.ratio,
+    required this.onTap,
+  });
+
+  final String name;
+  final Color color;
+  final int amount;
+  final double ratio;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      label: '$name, ${formatMoney(amount)}',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        pressedOpacity: 0.7,
+        onPressed: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppText.subhead,
+                        color: colors.label,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    formatMoney(amount),
+                    style: TextStyle(
+                      fontSize: AppText.subhead,
+                      fontWeight: FontWeight.w600,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                  Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 12,
+                    color: colors.tertiaryLabel,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ProgressBar(value: ratio, height: 4, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoalRow extends StatelessWidget {
+  const _GoalRow({
+    required this.title,
+    required this.currentMinor,
+    required this.targetMinor,
+    required this.progress,
+    required this.onTap,
+  });
+
+  final String title;
+  final int currentMinor;
+  final int targetMinor;
+  final double progress;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      label:
+          '$title, ${formatMoney(currentMinor)} из ${formatMoney(targetMinor)}',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        pressedOpacity: 0.7,
+        onPressed: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppText.subhead,
+                        color: colors.label,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    '${formatMoney(currentMinor)} / ${formatMoney(targetMinor)}',
+                    style: TextStyle(
+                      fontSize: AppText.caption,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ProgressBar(
+                value: progress,
+                height: 4,
+                color: progress >= 1 ? colors.green : colors.accent,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DynamicsCard extends StatelessWidget {
+  const _DynamicsCard({
+    required this.buckets,
+    required this.totals,
+    required this.transactions,
+    required this.sessions,
+  });
+
+  final List<_Bucket> buckets;
+  final _MoneyTotals totals;
+  final List<FinanceTransaction> transactions;
+  final List<FocusSession> sessions;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final maxMoney = _bucketMaxMoney(buckets, totals, transactions);
+    final maxMinutes = _bucketMaxMinutes(buckets, sessions);
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _LegendDot(color: colors.red, label: 'Расходы'),
+              const SizedBox(width: AppSpacing.md),
+              _LegendDot(color: colors.accent, label: 'Фокус'),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            height: 104,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final bucket in buckets)
+                  Expanded(
+                    child: _BucketBars(
+                      label: bucket.label,
+                      money: totals.expenseIn(
+                        bucket.start,
+                        bucket.end,
+                        transactions,
+                      ),
+                      minutes: _minutesBetween(
+                        sessions,
+                        bucket.start,
+                        bucket.end,
+                      ),
+                      maxMoney: maxMoney,
+                      maxMinutes: maxMinutes,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: AppText.caption,
+            color: colors.secondaryLabel,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _BucketBars extends StatelessWidget {
   const _BucketBars({
     required this.label,
@@ -822,7 +1030,7 @@ class _BucketBars extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs + 2),
         Text(
           label,
           style: TextStyle(fontSize: 9.5, color: colors.tertiaryLabel),
@@ -841,156 +1049,14 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ratio = max <= 0 ? 0.0 : (value / max).clamp(0.02, 1.0);
+    final ratio = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     return Container(
-      width: 5,
-      height: 60 * ratio,
+      width: 6,
+      height: ratio <= 0 ? 2 : 66 * ratio,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.85),
+        color: ratio <= 0 ? context.colors.cardElevated : color,
         borderRadius: BorderRadius.circular(3),
       ),
-    );
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({
-    required this.label,
-    required this.value,
-    required this.color,
-    this.delta,
-    this.invertDelta = false,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final double? delta;
-  final bool invertDelta;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    String? deltaText;
-    Color? deltaColor;
-    if (delta != null) {
-      final pct = (delta! * 100).round();
-      deltaText = '${pct > 0 ? '+' : ''}$pct%';
-      final positive = delta! >= 0;
-      final good = invertDelta ? !positive : positive;
-      deltaColor = delta == 0
-          ? colors.tertiaryLabel
-          : (good ? colors.green : colors.red);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: color,
-          ),
-        ),
-        if (deltaText != null) ...[
-          const SizedBox(height: 2),
-          Text(deltaText, style: TextStyle(fontSize: 10.5, color: deltaColor)),
-        ],
-      ],
-    );
-  }
-}
-
-class _WeeklyReviewCard extends StatelessWidget {
-  const _WeeklyReviewCard({
-    required this.weekIncomeMinor,
-    required this.weekExpenseMinor,
-    required this.activeTasksCount,
-  });
-
-  final int weekIncomeMinor;
-  final int weekExpenseMinor;
-  final int activeTasksCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Обзор недели',
-            style: TextStyle(fontWeight: FontWeight.w600, color: colors.label),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _weekStat(
-                  context,
-                  'Доходы',
-                  '+${formatMoney(weekIncomeMinor)}',
-                  colors.green,
-                ),
-              ),
-              Expanded(
-                child: _weekStat(
-                  context,
-                  'Расходы',
-                  '-${formatMoney(weekExpenseMinor)}',
-                  colors.red,
-                ),
-              ),
-              Expanded(
-                child: _weekStat(
-                  context,
-                  'Активные',
-                  '$activeTasksCount задач',
-                  colors.label,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _weekStat(
-    BuildContext context,
-    String label,
-    String value,
-    Color color,
-  ) {
-    final colors = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: color,
-          ),
-        ),
-      ],
     );
   }
 }

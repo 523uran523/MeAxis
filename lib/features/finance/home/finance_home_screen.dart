@@ -11,18 +11,18 @@ import '../../../state/settings_controller.dart';
 import '../../accounts/accounts_screen.dart';
 import '../../budgets/budgets_screen.dart';
 import '../../categories/categories_screen.dart';
-import '../../finance/quick_entry/quick_entry_screen.dart';
 import '../../finance/overview/free_balance_widget.dart';
+import '../../finance/quick_entry/quick_entry_screen.dart';
 import '../../goals/goals_screen.dart';
 import '../../loans/debts_screen.dart';
 import '../../loans/loans_screen.dart';
+import '../../meaxis/unified_goals_screen.dart';
+import '../../meaxis/unified_search_screen.dart';
 import '../../members/members_screen.dart';
 import '../../monthly_plan/monthly_plan_screen.dart';
 import '../../recurring/recurring_screen.dart';
 import '../../reports/reports_screen.dart';
 import '../../transactions/transactions_screen.dart';
-import '../../meaxis/unified_goals_screen.dart';
-import '../../meaxis/unified_search_screen.dart';
 
 class FinanceHomeScreen extends StatelessWidget {
   const FinanceHomeScreen({super.key});
@@ -39,201 +39,188 @@ class FinanceHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final finance = context.watch<FinanceStore>();
-    final recent = [...finance.transactions]
-      ..sort((a, b) => b.date.compareTo(a.date));
     final settings = context.watch<SettingsController>();
     final simple = settings.interfaceMode == AppInterfaceMode.simple;
+    final recent = [...finance.transactions]
+      ..sort((a, b) => b.date.compareTo(a.date));
+
+    final activeAccounts = finance.activeAccounts;
+    final openDebts = finance.debts.where((d) => !d.isClosed).length;
 
     return CupertinoPageScaffold(
+      backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Финансы'),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => _push(context, const UnifiedSearchScreen()),
-          child: const Icon(CupertinoIcons.search, size: 20),
+        backgroundColor: colors.bar,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => _push(context, const UnifiedSearchScreen()),
+              child: const Icon(CupertinoIcons.search, size: 20),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => _push(context, const ReportsScreen()),
+              child: const Icon(CupertinoIcons.chart_bar, size: 20),
+            ),
+          ],
         ),
       ),
       child: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: AppSpacing.page,
           children: [
             if (simple) ...[
-              AppCard(
-                child: Text(
-                  'Простой режим: показаны основные разделы. '
-                  'Переключите в Настройках для расширенного вида.',
-                  style: TextStyle(color: colors.secondaryLabel, fontSize: 13),
-                ),
-              ),
-              const SizedBox(height: 12),
+              _SimpleModeNotice(),
+              const SizedBox(height: AppSpacing.md),
             ],
+            _BalanceHero(
+              totalBalanceMinor: finance.totalBalanceMinor,
+              accountsCount: activeAccounts.length,
+              monthIncomeMinor: _monthTotal(finance, income: true),
+              monthExpenseMinor: _monthTotal(finance, income: false),
+              onOpenAccounts: () => _push(context, const AccountsScreen()),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Row(
               children: [
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: colors.card,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'На счетах',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: colors.secondaryLabel,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          formatMoney(finance.totalBalanceMinor),
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.5,
-                            color: colors.label,
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: PrimaryButton(
+                    label: 'Операция',
+                    icon: CupertinoIcons.add,
+                    onPressed: () => _quickEntry(context),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: const FreeBalanceWidget(compact: true),
+                  child: SecondaryButton(
+                    label: 'Операции',
+                    icon: CupertinoIcons.list_bullet,
+                    onPressed: () =>
+                        _push(context, const TransactionsScreen()),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            PrimaryButton(
-              label: 'Добавить операцию',
-              icon: CupertinoIcons.add,
-              onPressed: () => _quickEntry(context),
-            ),
-            const SizedBox(height: 20),
-            const SectionLabel('Деньги'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  _Tile(
-                    icon: CupertinoIcons.list_bullet,
-                    title: 'Операции',
-                    subtitle: '${finance.transactions.length} записей',
-                    onTap: () => _push(context, const TransactionsScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.creditcard,
-                    title: 'Счета',
-                    subtitle: '${finance.activeAccounts.length} активных',
-                    onTap: () => _push(context, const AccountsScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.arrow_2_circlepath,
-                    title: 'Регулярные платежи',
-                    subtitle:
-                        '${finance.recurringPayments.where((p) => p.isActive).length} активных',
-                    onTap: () => _push(context, const RecurringScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.tag,
-                    title: 'Категории',
-                    subtitle: '${finance.categories.length} категорий',
-                    onTap: () => _push(context, const CategoriesScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.person_2,
-                    title: 'Участники',
-                    subtitle: '${finance.members.length} человек',
-                    onTap: () => _push(context, const MembersScreen()),
-                    last: true,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            const SectionLabel('Планы'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  _Tile(
-                    icon: CupertinoIcons.calendar,
-                    title: 'План месяца',
-                    subtitle: 'Доходы, обязательные и лимиты',
-                    onTap: () => _push(context, const MonthlyPlanScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.chart_pie,
-                    title: 'Бюджеты',
-                    subtitle: '${finance.budgets.length} лимитов',
-                    onTap: () => _push(context, const BudgetsScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.compass,
-                    title: 'Цели',
-                    subtitle: '${finance.goals.length} финансовых целей',
-                    onTap: () => _push(context, const GoalsScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.flag,
-                    title: 'Общие цели',
-                    subtitle: 'Деньги + задачи',
-                    onTap: () => _push(context, const UnifiedGoalsScreen()),
-                    last: true,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            const SectionLabel('Обязательства'),
-            AppCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  _Tile(
-                    icon: CupertinoIcons.creditcard,
-                    title: 'Кредиты',
-                    subtitle: '${finance.loans.length} кредитов',
-                    onTap: () => _push(context, const LoansScreen()),
-                  ),
-                  _Tile(
-                    icon: CupertinoIcons.person_crop_circle_badge_minus,
-                    title: 'Долги',
-                    subtitle:
-                        '${finance.debts.where((d) => !d.isClosed).length} открытых',
-                    onTap: () => _push(context, const DebtsScreen()),
-                    last: true,
-                  ),
-                ],
-              ),
-            ),
-            if (recent.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              const SectionLabel('Последние операции'),
-              AppCard(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < recent.take(5).length; i++)
-                      _TransactionRow(
-                        transaction: recent[i],
-                        categoryName: _categoryName(
-                          finance,
-                          recent[i].categoryId,
-                        ),
-                        last: i == recent.take(5).length - 1,
-                      ),
-                  ],
+            const SizedBox(height: AppSpacing.md),
+            const FreeBalanceWidget(),
+            const SizedBox(height: AppSpacing.xl),
+            AppSection(
+              title: 'Деньги',
+              children: [
+                AppListTile(
+                  icon: CupertinoIcons.list_bullet,
+                  title: 'Операции',
+                  subtitle: '${finance.transactions.length} записей',
+                  onTap: () => _push(context, const TransactionsScreen()),
                 ),
+                AppListTile(
+                  icon: CupertinoIcons.creditcard,
+                  title: 'Счета',
+                  subtitle: '${activeAccounts.length} активных',
+                  onTap: () => _push(context, const AccountsScreen()),
+                ),
+                AppListTile(
+                  icon: CupertinoIcons.arrow_2_circlepath,
+                  title: 'Регулярные платежи',
+                  subtitle:
+                      '${finance.recurringPayments.where((p) => p.isActive).length} активных',
+                  onTap: () => _push(context, const RecurringScreen()),
+                ),
+                AppListTile(
+                  icon: CupertinoIcons.tag,
+                  title: 'Категории',
+                  subtitle: '${finance.categories.length} категорий',
+                  onTap: () => _push(context, const CategoriesScreen()),
+                ),
+                AppListTile(
+                  icon: CupertinoIcons.person_2,
+                  title: 'Участники',
+                  subtitle: '${finance.members.length} человек',
+                  onTap: () => _push(context, const MembersScreen()),
+                ),
+              ],
+            ),
+            AppSection(
+              title: 'Планы',
+              children: [
+                AppListTile(
+                  icon: CupertinoIcons.calendar,
+                  title: 'План месяца',
+                  subtitle: 'Доходы, обязательные и лимиты',
+                  onTap: () => _push(context, const MonthlyPlanScreen()),
+                ),
+                AppListTile(
+                  icon: CupertinoIcons.chart_pie,
+                  title: 'Бюджеты',
+                  subtitle: '${finance.budgets.length} лимитов',
+                  onTap: () => _push(context, const BudgetsScreen()),
+                ),
+                AppListTile(
+                  icon: CupertinoIcons.compass,
+                  title: 'Финансовые цели',
+                  subtitle: '${finance.goals.length} целей',
+                  onTap: () => _push(context, const GoalsScreen()),
+                ),
+                AppListTile(
+                  icon: CupertinoIcons.flag,
+                  title: 'Общие цели',
+                  subtitle: 'Деньги и задачи вместе',
+                  onTap: () => _push(context, const UnifiedGoalsScreen()),
+                ),
+              ],
+            ),
+            AppSection(
+              title: 'Обязательства',
+              children: [
+                AppListTile(
+                  icon: CupertinoIcons.creditcard,
+                  title: 'Кредиты',
+                  subtitle: '${finance.loans.length} кредитов',
+                  onTap: () => _push(context, const LoansScreen()),
+                ),
+                AppListTile(
+                  icon: CupertinoIcons.person_crop_circle_badge_minus,
+                  title: 'Долги',
+                  subtitle: '$openDebts открытых',
+                  onTap: () => _push(context, const DebtsScreen()),
+                ),
+              ],
+            ),
+            if (recent.isNotEmpty)
+              AppSection(
+                title: 'Последние операции',
+                trailing: CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 32),
+                  onPressed: () =>
+                      _push(context, const TransactionsScreen()),
+                  child: Text(
+                    'Все',
+                    style: TextStyle(
+                      fontSize: AppText.caption,
+                      fontWeight: FontWeight.w600,
+                      color: colors.accent,
+                    ),
+                  ),
+                ),
+                children: [
+                  for (final transaction in recent.take(4))
+                    _TransactionRow(
+                      transaction: transaction,
+                      categoryName: _categoryName(
+                        finance,
+                        transaction.categoryId,
+                      ),
+                    ),
+                ],
               ),
-            ],
-            const SizedBox(height: 20),
             SecondaryButton(
-              label: 'Отчёты',
+              label: 'Отчёты и статистика',
               icon: CupertinoIcons.chart_bar,
               onPressed: () => _push(context, const ReportsScreen()),
             ),
@@ -241,6 +228,20 @@ class FinanceHomeScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  int _monthTotal(FinanceStore finance, {required bool income}) {
+    final now = DateTime.now();
+    return finance.transactions
+        .where(
+          (t) =>
+              t.date.year == now.year &&
+              t.date.month == now.month &&
+              (income
+                  ? t.type == TransactionType.income
+                  : t.type == TransactionType.expense),
+        )
+        .fold<int>(0, (sum, t) => sum + t.amountMinor);
   }
 
   String _categoryName(FinanceStore finance, String? id) {
@@ -252,117 +253,138 @@ class FinanceHomeScreen extends StatelessWidget {
   }
 }
 
-class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-
+class _SimpleModeNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 11.5, color: colors.secondaryLabel),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: color,
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      color: colors.cardElevated,
+      child: Row(
+        children: [
+          Icon(CupertinoIcons.eye, size: 15, color: colors.secondaryLabel),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              'Простой режим. Расширенный вид — в Настройках.',
+              style: TextStyle(
+                fontSize: AppText.footnote,
+                color: colors.secondaryLabel,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.last = false,
+class _BalanceHero extends StatelessWidget {
+  const _BalanceHero({
+    required this.totalBalanceMinor,
+    required this.accountsCount,
+    required this.monthIncomeMinor,
+    required this.monthExpenseMinor,
+    required this.onOpenAccounts,
   });
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final bool last;
+  final int totalBalanceMinor;
+  final int accountsCount;
+  final int monthIncomeMinor;
+  final int monthExpenseMinor;
+  final VoidCallback onOpenAccounts;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Column(
-      children: [
-        Semantics(
-          button: true,
-          label: title,
-          child: CupertinoButton(
-            padding: EdgeInsets.zero,
-            pressedOpacity: 0.65,
-            onPressed: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: colors.accent.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Icon(icon, size: 18, color: colors.accent),
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+      onTap: onOpenAccounts,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'На счетах',
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    fontWeight: FontWeight.w500,
+                    color: colors.secondaryLabel,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(fontWeight: FontWeight.w500),
-                        ),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: colors.secondaryLabel,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    CupertinoIcons.chevron_forward,
-                    size: 15,
-                    color: colors.tertiaryLabel,
-                  ),
-                ],
+                ),
               ),
+              Text(
+                '$accountsCount ${_accountsWord(accountsCount)}',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  color: colors.tertiaryLabel,
+                ),
+              ),
+              const SizedBox(width: 3),
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 11,
+                color: colors.tertiaryLabel,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            formatMoney(totalBalanceMinor),
+            style: TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.9,
+              color: colors.label,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-        ),
-        if (!last)
-          Padding(
-            padding: const EdgeInsets.only(left: 56),
-            child: Container(height: 0.5, color: colors.separator),
+          const SizedBox(height: AppSpacing.md),
+          const Hairline(),
+          const SizedBox(height: AppSpacing.md),
+          AppStatRow(
+            alignment: MainAxisAlignment.start,
+            items: [
+              AppStat(
+                label: 'Доходы',
+                value: '+${formatMoney(monthIncomeMinor)}',
+                color: colors.green,
+                icon: CupertinoIcons.arrow_down_left,
+              ),
+              AppStat(
+                label: 'Расходы',
+                value: '-${formatMoney(monthExpenseMinor)}',
+                color: colors.red,
+                icon: CupertinoIcons.arrow_up_right,
+              ),
+              AppStat(
+                label: 'Итог',
+                value: formatMoney(monthIncomeMinor - monthExpenseMinor),
+                color: monthIncomeMinor - monthExpenseMinor < 0
+                    ? colors.red
+                    : colors.label,
+                icon: CupertinoIcons.equal,
+              ),
+            ],
           ),
-      ],
+        ],
+      ),
     );
+  }
+
+  static String _accountsWord(int count) {
+    final mod10 = count % 10;
+    final mod100 = count % 100;
+    if (mod10 == 1 && mod100 != 11) return 'счёт';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+      return 'счёта';
+    }
+    return 'счетов';
   }
 }
 
@@ -370,12 +392,10 @@ class _TransactionRow extends StatelessWidget {
   const _TransactionRow({
     required this.transaction,
     required this.categoryName,
-    required this.last,
   });
 
   final FinanceTransaction transaction;
   final String categoryName;
-  final bool last;
 
   @override
   Widget build(BuildContext context) {
@@ -383,48 +403,72 @@ class _TransactionRow extends StatelessWidget {
     final isIncome = transaction.type == TransactionType.income;
     final sign = isIncome ? '+' : '-';
     final color = isIncome ? colors.green : colors.red;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      transaction.note?.trim().isNotEmpty == true
-                          ? transaction.note!
-                          : categoryName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w500),
-                    ),
-                    Text(
-                      '$categoryName · '
-                      '${DateFormat('d MMM, HH:mm', 'ru').format(transaction.date)}',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: colors.secondaryLabel,
-                      ),
-                    ),
-                  ],
+    final title = transaction.note?.trim().isNotEmpty == true
+        ? transaction.note!
+        : categoryName;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 9,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: colors.tint(color, 0.1),
+              borderRadius: BorderRadius.circular(AppRadius.chip - 1),
+            ),
+            child: Icon(
+              isIncome
+                  ? CupertinoIcons.arrow_down_left
+                  : CupertinoIcons.arrow_up_right,
+              size: 15,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.1,
+                  ),
                 ),
-              ),
-              Text(
-                '$sign${formatMoney(transaction.amountMinor)}',
-                style: TextStyle(fontWeight: FontWeight.w600, color: color),
-              ),
-            ],
+                const SizedBox(height: 1),
+                Text(
+                  '$categoryName · '
+                  '${DateFormat('d MMM, HH:mm', 'ru').format(transaction.date)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    color: colors.secondaryLabel,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        if (!last)
-          Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Container(height: 0.5, color: colors.separator),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            '$sign${formatMoney(transaction.amountMinor)}',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: color,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

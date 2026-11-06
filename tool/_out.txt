@@ -1,0 +1,104 @@
+557|class AppStatRow extends StatelessWidget {
+558|  const AppStatRow({
+559|    super.key,
+560|    required this.items,
+561|    this.alignment = MainAxisAlignment.spaceBetween,
+562|  });
+563|
+564|  final List<AppStat> items;
+565|  final MainAxisAlignment alignment;
+566|
+567|  @override
+568|  Widget build(BuildContext context) {
+569|    return Row(
+570|      mainAxisAlignment: alignment,
+571|      children: [
+572|        for (var i = 0; i < items.length; i++) ...[
+573|          if (i > 0) const SizedBox(width: AppSpacing.md),
+574|          Flexible(child: _AppStatCell(stat: items[i])),
+575|        ],
+576|      ],
+577|    );
+578|  }
+579|}
+580|
+581|class AppStat {
+582|  const AppStat({
+583|    required this.label,
+584|    required this.value,
+585|    this.color,
+586|    this.icon,
+587|  });
+588|
+589|  final String label;
+590|  final String value;
+591|  final Color? color;
+592|  final IconData? icon;
+593|}
+594|
+595|class _AppStatCell extends StatelessWidget {
+596|  const _AppStatCell({required this.stat});
+597|
+598|  final AppStat stat;
+599|
+600|  @override
+601|  Widget build(BuildContext context) {
+602|    final colors = context.colors;
+603|    return Semantics(
+604|      label: '${stat.label}, ${stat.value}',
+605|      child: Column(
+606|        crossAxisAlignment: CrossAxisAlignment.start,
+607|        mainAxisSize: MainAxisSize.min,
+608|        children: [
+609|          Row(
+610|            children: [
+611|              if (stat.icon != null) ...[
+612|                Icon(
+613|                  stat.icon,
+614|                  size: 11,
+615|                  color: stat.color ?? colors.tertiaryLabel,
+616|                ),
+617|                const SizedBox(width: 3),
+618|              ],
+619|              Flexible(
+620|                child: Text(
+621|                  stat.label,
+622|                  maxLines: 1,
+623|                  overflow: TextOverflow.ellipsis,
+624|                  style: TextStyle(
+625|                    fontSize: AppText.caption,
+626|                    color: colors.tertiaryLabel,
+627|                  ),
+628|                ),
+629|              ),
+630|            ],
+631|          ),
+632|          const SizedBox(height: AppSpacing.xxs),
+633|          Text(
+634|            stat.value,
+635|            maxLines: 1,
+636|            overflow: TextOverflow.ellipsis,
+637|            style: TextStyle(
+638|              fontSize: AppText.subhead,
+639|              fontWeight: FontWeight.w600,
+640|              color: stat.color ?? colors.label,
+641|              letterSpacing: -0.2,
+642|            ),
+643|          ),
+644|        ],
+645|      ),
+646|    );
+647|  }
+648|}
+649|
+650|class SectionLabel extends StatelessWidget {
+651|  const SectionLabel(
+652|    this.text, {
+653|    super.key,
+654|    this.padding = const EdgeInsets.fromLTRB(4, 0, 4, 8),
+655|  });
+656|
+657|  final String text;
+658|  final EdgeInsetsGeometry padding;
+659|
+660|  @override

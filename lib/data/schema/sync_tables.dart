@@ -14,6 +14,11 @@ const Map<String, String> financeSyncTables = <String, String>{
   'loan_payments': 'fin_loan_payments',
   'debts': 'fin_debts',
   'goals': 'fin_goals',
+  // Cross-module links. Without them a financial task or a unified goal would
+  // never reach the second device.
+  'financial_tasks': 'financial_task',
+  'unified_goals': 'unified_goal',
+  'spending_requests': 'fin_spending_requests',
 };
 
 const Map<String, String> focusSyncTables = <String, String>{
@@ -27,6 +32,9 @@ const Map<String, String> focusSyncTables = <String, String>{
   'focus_goals': 'foc_focus_goals',
   'habits': 'foc_habits',
   'habit_checkins': 'foc_habit_checkins',
+  'lists': 'foc_lists',
+  'list_items': 'foc_list_items',
+  'task_members': 'foc_task_members',
 };
 
 /// Tables that keep tombstones instead of deleting rows outright.
@@ -37,6 +45,9 @@ const Set<String> softDeleteSyncTables = <String>{
   'fin_members',
   'fin_loans',
   'fin_goals',
+  'fin_spending_requests',
+  'financial_task',
+  'unified_goal',
   'foc_projects',
   'foc_subtasks',
   'foc_tags',
@@ -46,6 +57,9 @@ const Set<String> softDeleteSyncTables = <String>{
   'foc_habits',
   'foc_habit_checkins',
   'foc_focus_goals',
+  'foc_lists',
+  'foc_list_items',
+  'foc_task_members',
 };
 
 /// Tables whose primary key is not a single `id` column.
@@ -56,4 +70,5 @@ const Map<String, List<String>> compositeSyncKeys = <String, List<String>>{
   'foc_task_tags': <String>['task_id', 'tag_id'],
   'foc_habit_checkins': <String>['habit_id', 'day'],
   'foc_focus_goals': <String>['period'],
+  'foc_task_members': <String>['task_id', 'member_id'],
 };

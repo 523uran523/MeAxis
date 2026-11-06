@@ -30,6 +30,32 @@ enum TaskPriority {
 
 enum RepeatTrigger { schedule, afterCompletion }
 
+/// Задача или событие.
+///
+/// Событие живёт в календаре и не участвует в канбане, статистике фокуса и
+/// «задачах на сегодня»: иначе день рождения съедал бы очередь дел.
+enum TaskKind {
+  task,
+  event;
+
+  static TaskKind fromDb(String? value) =>
+      value == 'event' ? TaskKind.event : TaskKind.task;
+
+  String get dbValue => name;
+}
+
+extension TaskKindLabel on TaskKind {
+  String get label => switch (this) {
+    TaskKind.task => 'Задача',
+    TaskKind.event => 'Событие',
+  };
+
+  String get hint => switch (this) {
+    TaskKind.task => 'Дело, которое нужно сделать',
+    TaskKind.event => 'Встреча или дата в календаре',
+  };
+}
+
 enum RepeatType {
   daily,
   weekly,
@@ -178,6 +204,8 @@ class Task {
     this.pinned = false,
     this.repeat,
     this.archived = false,
+    this.kind = TaskKind.task,
+    this.rotationMemberIds = const <String>[],
   });
 
   final String id;
@@ -199,6 +227,10 @@ class Task {
   final bool pinned;
   final RepeatRule? repeat;
   final bool archived;
+  final TaskKind kind;
+
+  /// Порядок исполнителей для ротации дел; пусто — обычная задача.
+  final List<String> rotationMemberIds;
 
   Task copyWith({
     Object? id = _unset,
@@ -220,6 +252,8 @@ class Task {
     Object? pinned = _unset,
     Object? repeat = _unset,
     Object? archived = _unset,
+    Object? kind = _unset,
+    Object? rotationMemberIds = _unset,
   }) {
     return Task(
       id: id == _unset ? this.id : id as String,
@@ -249,11 +283,17 @@ class Task {
       pinned: pinned == _unset ? this.pinned : pinned as bool,
       repeat: repeat == _unset ? this.repeat : repeat as RepeatRule?,
       archived: archived == _unset ? this.archived : archived as bool,
+      kind: kind == _unset ? this.kind : kind as TaskKind,
+      rotationMemberIds: rotationMemberIds == _unset
+          ? this.rotationMemberIds
+          : (rotationMemberIds as List<String>),
     );
   }
 
   bool get isDeleted => deletedAt != null;
   bool get isRepeated => repeat != null && !repeat!.isEmpty;
+  bool get isEvent => kind == TaskKind.event;
+  bool get hasRotation => rotationMemberIds.isNotEmpty;
 
   Map<String, Object?> toMap() => {
     'id': id,
@@ -275,6 +315,10 @@ class Task {
     'pinned': pinned ? 1 : 0,
     'repeat_rule': repeat == null ? null : jsonEncode(repeat!.toJson()),
     'archived': archived ? 1 : 0,
+    'kind': kind.dbValue,
+    'rotation_member_ids': rotationMemberIds.isEmpty
+        ? null
+        : jsonEncode(rotationMemberIds),
   };
 
   factory Task.fromMap(Map<String, Object?> m) {
@@ -285,6 +329,16 @@ class Task {
         final decoded = jsonDecode(rawRepeat);
         if (decoded is Map<String, dynamic>) {
           repeat = RepeatRule.fromJson(decoded);
+        }
+      } catch (_) {}
+    }
+    var rotation = const <String>[];
+    final rawRotation = m['rotation_member_ids'] as String?;
+    if (rawRotation != null && rawRotation.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawRotation);
+        if (decoded is List) {
+          rotation = decoded.map((value) => value.toString()).toList();
         }
       } catch (_) {}
     }
@@ -314,6 +368,8 @@ class Task {
       pinned: (m['pinned'] as int? ?? 0) == 1,
       repeat: repeat,
       archived: (m['archived'] as int? ?? 0) == 1,
+      kind: TaskKind.fromDb(m['kind'] as String?),
+      rotationMemberIds: rotation,
     );
   }
 

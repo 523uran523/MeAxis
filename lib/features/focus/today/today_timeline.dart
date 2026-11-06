@@ -5,38 +5,86 @@ import '../../../app/ui.dart';
 import '../../../data/models/task.dart';
 import '../tasks/task_detail_screen.dart';
 
-class TodayTimeline extends StatelessWidget {
-  const TodayTimeline({super.key, required this.tasks, this.onTaskTap});
+class TodayTimeline extends StatefulWidget {
+  const TodayTimeline({
+    super.key,
+    required this.tasks,
+    this.onTaskTap,
+    this.onTaskPlay,
+  });
 
   final List<Task> tasks;
   final ValueChanged<Task>? onTaskTap;
+  final ValueChanged<Task>? onTaskPlay;
 
   static const double hourHeight = 60;
+  static const int startHour = 6;
+  static const int endHour = 23;
 
-  List<_TimelineEntry> _entries() {
-    final result = <_TimelineEntry>[];
+  @override
+  State<TodayTimeline> createState() => _TodayTimelineState();
+}
+
+class _TodayTimelineState extends State<TodayTimeline> {
+  final _scrollController = ScrollController();
+  bool _scrolledToNow = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToNow());
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// The timeline opens near the current hour once, then keeps its position:
+  /// rebuilding on every timer tick must not fight the user's scroll.
+  void _scrollToNow() {
+    if (_scrolledToNow || !_scrollController.hasClients) return;
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    for (final task in tasks) {
+    final offset = _nowLine(now) - 80;
+    final max = _scrollController.position.maxScrollExtent;
+    _scrollController.jumpTo(offset.clamp(0.0, max));
+    _scrolledToNow = true;
+  }
+
+  static double _nowLine(DateTime now) {
+    final hour = now.hour.clamp(
+      TodayTimeline.startHour,
+      TodayTimeline.endHour - 1,
+    );
+    return (hour - TodayTimeline.startHour) * TodayTimeline.hourHeight +
+        (now.minute / 60) * TodayTimeline.hourHeight;
+  }
+
+  List<_TimelineEntry> _entries(DateTime now) {
+    final result = <_TimelineEntry>[];
+    final dayStart = DateTime(now.year, now.month, now.day);
+    final floor = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      TodayTimeline.startHour,
+    );
+    for (final task in widget.tasks) {
       if (task.isDeleted || task.archived || task.status == TaskStatus.done) {
         continue;
       }
       final base = task.startAt ?? task.deadlineAt;
-      DateTime time;
-      if (base != null) {
-        time = DateTime(
-          today.year,
-          today.month,
-          today.day,
-          base.hour,
-          base.minute,
-        );
-      } else {
-        time = DateTime(today.year, today.month, today.day, 9, 0);
-      }
-      if (time.isBefore(DateTime(today.year, today.month, today.day, 6, 0))) {
-        time = DateTime(today.year, today.month, today.day, 6, 0);
-      }
+      var time = base == null
+          ? DateTime(now.year, now.month, now.day, 9, 0)
+          : DateTime(
+              dayStart.year,
+              dayStart.month,
+              dayStart.day,
+              base.hour,
+              base.minute,
+            );
+      if (time.isBefore(floor)) time = floor;
       result.add(
         _TimelineEntry(
           task: task,
@@ -45,136 +93,210 @@ class TodayTimeline extends StatelessWidget {
         ),
       );
     }
+    result.sort((a, b) => a.time.compareTo(b.time));
     return result;
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final entries = _entries();
-    final height = 17 * hourHeight;
-    final nowLine =
-        (DateTime.now().hour.clamp(6, 22) - 6) * hourHeight +
-        ((DateTime.now().minute / 60) * hourHeight);
+    final now = DateTime.now();
+    final entries = _entries(now);
+    final height =
+        (TodayTimeline.endHour - TodayTimeline.startHour) *
+        TodayTimeline.hourHeight;
+    final nowLine = _nowLine(now);
 
     return AppCard(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Временная лента',
-            style: TextStyle(fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              Icon(CupertinoIcons.time, size: 14, color: colors.accent),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  'Расписание дня',
+                  style: TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                    color: colors.label,
+                  ),
+                ),
+              ),
+              Text(
+                entries.length.toString(),
+                style: TextStyle(
+                  fontSize: AppText.footnote,
+                  fontWeight: FontWeight.w600,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.md),
           if (entries.isEmpty)
-            Text(
-              'Нет задач на сегодня.',
-              style: TextStyle(color: colors.secondaryLabel),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Text(
+                'На сегодня задач по времени нет.',
+                style: TextStyle(
+                  fontSize: AppText.footnote,
+                  color: colors.secondaryLabel,
+                ),
+              ),
             )
           else
             SizedBox(
               height: 260,
               child: SingleChildScrollView(
-                controller: ScrollController(
-                  initialScrollOffset: (nowLine - 80).clamp(0, height - 240),
-                ),
+                controller: _scrollController,
                 child: SizedBox(
                   height: height,
                   child: Stack(
                     children: [
-                      ...List.generate(
-                        17,
-                        (i) => Positioned(
-                          top: i * hourHeight,
+                      for (
+                        var i = 0;
+                        i <= TodayTimeline.endHour - TodayTimeline.startHour;
+                        i++
+                      )
+                        Positioned(
+                          top: i * TodayTimeline.hourHeight,
                           left: 0,
                           right: 0,
-                          child: Container(height: 1, color: colors.separator),
-                        ),
-                      ),
-                      ...List.generate(
-                        17,
-                        (i) => Positioned(
-                          top: i * hourHeight,
-                          left: 0,
-                          child: Text(
-                            '${(i + 6).toString().padLeft(2, '0')}:00',
-                            style: TextStyle(
-                              color: colors.tertiaryLabel,
-                              fontSize: 10,
-                            ),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 34,
+                                child: Text(
+                                  (i + TodayTimeline.startHour)
+                                      .toString()
+                                      .padLeft(2, '0'),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    color: colors.tertiaryLabel,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Container(
+                                  height: 0.5,
+                                  color: colors.separator,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
                       Positioned(
                         top: nowLine,
-                        left: 28,
+                        left: 38,
                         right: 0,
-                        child: Container(height: 1, color: colors.red),
+                        child: Container(
+                          height: 1,
+                          color: colors.red.withValues(alpha: 0.85),
+                        ),
                       ),
-                      ...entries.map((entry) {
-                        final blockTop =
-                            (entry.time.hour - 6) * hourHeight +
-                            (entry.time.minute / 60) * hourHeight;
-                        final blockHeight = (entry.minutes / 60) * hourHeight;
-                        return Positioned(
-                          top: blockTop.clamp(0, height - 20),
-                          left: 40,
-                          right: 8,
-                          height: blockHeight.clamp(24, height),
-                          child: GestureDetector(
-                            onTap: () {
-                              onTaskTap?.call(entry.task);
-                              Navigator.of(context).push(
-                                CupertinoPageRoute(
-                                  builder: (_) =>
-                                      TaskDetailScreen(taskId: entry.task.id),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: colors.accent.withValues(alpha: 0.18),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border(
-                                  left: BorderSide(
-                                    color: colors.accent,
-                                    width: 3,
-                                  ),
-                                ),
-                              ),
-                              padding: const EdgeInsets.all(4),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      entry.task.title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () => onTaskTap?.call(entry.task),
-                                    child: const Icon(
-                                      CupertinoIcons.play_fill,
-                                      size: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
+                      for (final entry in entries)
+                        _block(colors, entry, height),
                     ],
                   ),
                 ),
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _block(AppColors colors, _TimelineEntry entry, double height) {
+    final top =
+        (entry.time.hour - TodayTimeline.startHour) * TodayTimeline.hourHeight +
+        (entry.time.minute / 60) * TodayTimeline.hourHeight;
+    final blockHeight = (entry.minutes / 60) * TodayTimeline.hourHeight;
+    final finished = entry.time
+        .add(Duration(minutes: entry.minutes))
+        .isBefore(DateTime.now());
+    final tint = finished ? colors.secondaryLabel : colors.accent;
+
+    return Positioned(
+      top: top.clamp(0, height - 24),
+      left: 38,
+      right: 0,
+      height: blockHeight.clamp(26, height),
+      child: Semantics(
+        button: true,
+        label:
+            '${entry.task.title}, ${entry.time.hour}:'
+            '${entry.time.minute.toString().padLeft(2, '0')}',
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          pressedOpacity: 0.75,
+          onPressed: () {
+            widget.onTaskTap?.call(entry.task);
+            Navigator.of(context).push(
+              CupertinoPageRoute(
+                builder: (_) => TaskDetailScreen(taskId: entry.task.id),
+              ),
+            );
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: colors.tint(tint, 0.14),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+              border: Border(left: BorderSide(color: tint, width: 3)),
+            ),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              AppSpacing.xs,
+              AppSpacing.xxs,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    entry.task.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppText.footnote,
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                      color: colors.label,
+                    ),
+                  ),
+                ),
+                if (widget.onTaskPlay != null)
+                  Semantics(
+                    button: true,
+                    label: 'Начать фокус: ${entry.task.title}',
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(28, 28),
+                      onPressed: () => widget.onTaskPlay!(entry.task),
+                      child: Icon(
+                        CupertinoIcons.play_circle_fill,
+                        size: 18,
+                        color: tint,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

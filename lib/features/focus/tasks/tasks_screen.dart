@@ -8,13 +8,79 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/task_phrase_parser.dart';
-
+import '../../../core/utils/app_utils.dart';
 import '../../../data/models/task.dart';
-import '../../../state/focus_store.dart';
 import '../../../state/finance_store.dart';
+import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
-import '../tasks/task_detail_screen.dart';
 import '../../meaxis/finance_calendar_screen.dart';
+import 'task_detail_screen.dart';
+
+enum _TaskView { process, list, calendar, finance }
+
+extension on _TaskView {
+  String get label => switch (this) {
+    _TaskView.process => 'Процессы',
+    _TaskView.list => 'Список',
+    _TaskView.calendar => 'Календарь',
+    _TaskView.finance => 'Фин. календарь',
+  };
+
+  IconData get icon => switch (this) {
+    _TaskView.process => CupertinoIcons.square_grid_2x2,
+    _TaskView.list => CupertinoIcons.list_bullet,
+    _TaskView.calendar => CupertinoIcons.calendar,
+    _TaskView.finance => CupertinoIcons.creditcard,
+  };
+
+}
+
+_TaskView _taskViewFromKey(String key) => switch (key) {
+  'list' => _TaskView.list,
+  'calendar' => _TaskView.calendar,
+  'financeCalendar' => _TaskView.finance,
+  _ => _TaskView.process,
+};
+
+enum _TaskSort { manual, deadline, priority, project }
+
+extension on _TaskSort {
+  String get label => switch (this) {
+    _TaskSort.manual => 'Как есть',
+    _TaskSort.deadline => 'По дедлайну',
+    _TaskSort.priority => 'По приоритету',
+    _TaskSort.project => 'По проекту',
+  };
+}
+
+enum _DueFilter { all, today, week, overdue, noDate }
+
+extension on _DueFilter {
+  String get label => switch (this) {
+    _DueFilter.all => 'Любой',
+    _DueFilter.today => 'Сегодня',
+    _DueFilter.week => '7 дней',
+    _DueFilter.overdue => 'Просроченные',
+    _DueFilter.noDate => 'Без даты',
+  };
+}
+
+/// Non-nullable wrapper so that [AppDropdown] can hold "all values" options.
+class _Pick<T> {
+  const _Pick(this.value, this.label);
+
+  final T value;
+  final String label;
+
+  @override
+  bool operator ==(Object other) => other is _Pick<T> && other.value == value;
+
+  @override
+  int get hashCode => value.hashCode;
+}
+
+_Pick<T> _pickOf<T>(List<_Pick<T>> options, T value) =>
+    options.firstWhere((o) => o.value == value, orElse: () => options.first);
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key, this.initialView = 'process'});
@@ -26,9 +92,10 @@ class TasksScreen extends StatefulWidget {
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  String _view = 'process';
-  int _statusIndex = 0;
-  int _sortIndex = 0;
+  _TaskView _view = _TaskView.process;
+  TaskStatus? _statusFilter;
+  _TaskSort _sort = _TaskSort.manual;
+  _DueFilter _dueFilter = _DueFilter.all;
   bool _selectionMode = false;
   final Set<String> _selectedTaskIds = <String>{};
   final Set<TaskPriority> _filterPriorities = <TaskPriority>{};
@@ -36,464 +103,332 @@ class _TasksScreenState extends State<TasksScreen> {
   final Set<String> _filterTagIds = <String>{};
   String? _assigneeFilterId;
   String? _assigneeRoleFilter;
-  int _dueFilterIndex = 0;
   DateTime? _calendarMonth;
   Set<String> _undoDeleteIds = const <String>{};
   Map<String, Task> _undoPreviousTasks = const <String, Task>{};
   String _undoKind = '';
   Timer? _undoTimer;
   bool _undoVisible = false;
+  bool _searchOpen = false;
   final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
   String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
-    _view = widget.initialView;
+    _view = _taskViewFromKey(widget.initialView);
   }
 
   @override
   void dispose() {
     _undoTimer?.cancel();
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
-  String _viewLabel(String v) => switch (v) {
-    'list' => 'Список',
-    'process' => 'Процессы',
-    'calendar' => 'Календарь',
-    _ => 'Список',
-  };
+  // --- search ---
 
-  String _statusLabel(TaskStatus s) => switch (s) {
-    TaskStatus.queue => 'Новые',
-    TaskStatus.inProgress => 'В работе',
-    TaskStatus.done => 'Закрытые',
-    TaskStatus.review => 'Проверка',
-  };
+  void _toggleSearch() {
+    setState(() {
+      _searchOpen = !_searchOpen;
+      if (!_searchOpen) {
+        _searchQuery = '';
+        _searchController.clear();
+      }
+    });
+    if (_searchOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
+    }
+  }
 
-  Future<void> _showSearchPopup() async {
-    final previousQuery = _searchQuery;
-    final controller = TextEditingController(text: _searchQuery);
-    await showCupertinoDialog<void>(
-      context: context,
-      builder: (dc) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) {
-          return CupertinoAlertDialog(
-            title: const Text('Поиск'),
-            content: Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: CupertinoSearchTextField(
-                controller: controller,
-                placeholder: 'Название или тег',
-                autofocus: true,
-                onChanged: (v) {
-                  setState(() => _searchQuery = v);
-                },
-                onSubmitted: (v) {
-                  setState(() => _searchQuery = v);
-                  Navigator.of(dc).pop();
-                },
-              ),
-            ),
-            actions: [
-              CupertinoDialogAction(
-                onPressed: () {
-                  setState(() => _searchQuery = previousQuery);
-                  Navigator.of(dc).pop();
-                },
-                child: const Text('Отмена'),
-              ),
-              CupertinoDialogAction(
-                isDefaultAction: true,
-                onPressed: () {
-                  setState(() => _searchQuery = controller.text);
-                  Navigator.of(dc).pop();
-                },
-                child: const Text('Найти'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    controller.dispose();
+  // --- filters ---
+
+  bool get _hasActiveFilters =>
+      _statusFilter != null ||
+      _dueFilter != _DueFilter.all ||
+      _sort != _TaskSort.manual ||
+      _filterPriorities.isNotEmpty ||
+      _filterProjectIds.isNotEmpty ||
+      _filterTagIds.isNotEmpty ||
+      _assigneeFilterId != null ||
+      _assigneeRoleFilter != null;
+
+  int get _activeFilterCount {
+    var count = 0;
+    if (_statusFilter != null) count++;
+    if (_dueFilter != _DueFilter.all) count++;
+    if (_sort != _TaskSort.manual) count++;
+    if (_filterPriorities.isNotEmpty) count++;
+    if (_filterProjectIds.isNotEmpty) count++;
+    if (_filterTagIds.isNotEmpty) count++;
+    if (_assigneeFilterId != null) count++;
+    if (_assigneeRoleFilter != null) count++;
+    return count;
+  }
+
+  void _resetFilters() {
+    setState(() {
+      _statusFilter = null;
+      _dueFilter = _DueFilter.all;
+      _sort = _TaskSort.manual;
+      _filterPriorities.clear();
+      _filterProjectIds.clear();
+      _filterTagIds.clear();
+      _assigneeFilterId = null;
+      _assigneeRoleFilter = null;
+    });
   }
 
   Future<void> _openFilters() async {
-    int due = _dueFilterIndex;
-    int status = _statusIndex;
-    int sort = _sortIndex;
-    String? assignee = _assigneeFilterId;
-    String? assigneeRole = _assigneeRoleFilter;
-    final priorities = Set<TaskPriority>.from(_filterPriorities);
-    final projects = Set<String>.from(_filterProjectIds);
-    final tags = Set<String>.from(_filterTagIds);
+    final store = context.read<FocusStore>();
+    final finance = context.read<FinanceStore>();
+
+    final statusOptions = <_Pick<TaskStatus?>>[
+      const _Pick(null, 'Все статусы'),
+      for (final status in TaskStatus.values) _Pick(status, status.label),
+    ];
+    final dueOptions = <_Pick<_DueFilter>>[
+      for (final value in _DueFilter.values) _Pick(value, value.label),
+    ];
+    final sortOptions = <_Pick<_TaskSort>>[
+      for (final value in _TaskSort.values) _Pick(value, value.label),
+    ];
+    final memberOptions = <_Pick<String?>>[
+      const _Pick(null, 'Все'),
+      for (final member in finance.activeMembers)
+        _Pick(member.id, member.name),
+    ];
+    final roleOptions = <_Pick<String?>>[
+      const _Pick(null, 'Все'),
+      const _Pick('adult', 'Взрослые'),
+      const _Pick('child', 'Дети'),
+    ];
+    final colors = context.colors;
 
     await showCupertinoModalPopup<void>(
       context: context,
-      builder: (mc) {
+      builder: (sheetContext) {
         return StatefulBuilder(
-          builder: (context, setModalState) {
-            final colors = context.colors;
-            final store = context.read<FocusStore>();
-            return Container(
-              height: 560,
-              color: colors.card,
-              padding: const EdgeInsets.all(16),
-              child: SafeArea(
-                child: Column(
-                  children: [
-                    const Text(
-                      'Фильтры',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _FilterDropdownRow(
-                      label: '\u0421\u0442\u0430\u0442\u0443\u0441',
-                      value: status == 0
-                          ? '\u0412\u0441\u0435'
-                          : TaskStatus.values[status - 1].label,
-                      onTap: () async {
-                        final picked = await showCupertinoModalPopup<int>(
-                          context: context,
-                          barrierColor: context.colors.background,
-                          builder: (mc) => CupertinoActionSheet(
-                            title: Text('\u0421\u0442\u0430\u0442\u0443\u0441'),
-                            actions: [
-                              CupertinoActionSheetAction(
-                                onPressed: () => Navigator.of(mc).pop(0),
-                                child: Text('\u0412\u0441\u0435'),
-                              ),
-                              ...TaskStatus.values.asMap().entries.map(
-                                (e) => CupertinoActionSheetAction(
-                                  onPressed: () =>
-                                      Navigator.of(mc).pop(e.key + 1),
-                                  child: Text(e.value.label),
-                                ),
-                              ),
-                            ],
-                            cancelButton: CupertinoActionSheetAction(
-                              onPressed: () => Navigator.of(mc).pop(),
-                              isDestructiveAction: true,
-                              child: Text(
-                                '\u041e\u0442\u043c\u0435\u043d\u0430',
-                              ),
-                            ),
-                          ),
-                        );
-                        if (picked != null)
-                          setModalState(() => status = picked);
-                      },
-                    ),
-                    _FilterDropdownRow(
-                      label: '\u0421\u0440\u043e\u043a',
-                      value: const [
-                        '\u0412\u0441\u0435',
-                        '\u0421\u0435\u0433\u043e\u0434\u043d\u044f',
-                        '7 \u0434\u043d\u0435\u0439',
-                        '\u041f\u0440\u043e\u0441\u0440\u043e\u0447\u0435\u043d\u043d\u044b\u0435',
-                        '\u0411\u0435\u0437 \u0434\u0430\u0442\u044b',
-                      ][due],
-                      onTap: () async {
-                        final picked = await showCupertinoModalPopup<int>(
-                          context: context,
-                          barrierColor: context.colors.background,
-                          builder: (mc) => CupertinoActionSheet(
-                            title: Text('\u0421\u0440\u043e\u043a'),
-                            actions: List.generate(5, (i) {
-                              const labels = [
-                                '\u0412\u0441\u0435',
-                                '\u0421\u0435\u0433\u043e\u0434\u043d\u044f',
-                                '7 \u0434\u043d\u0435\u0439',
-                                '\u041f\u0440\u043e\u0441\u0440\u043e\u0447\u0435\u043d\u043d\u044b\u0435',
-                                '\u0411\u0435\u0437 \u0434\u0430\u0442\u044b',
-                              ];
-                              return CupertinoActionSheetAction(
-                                onPressed: () => Navigator.of(mc).pop(i),
-                                child: Text(labels[i]),
-                              );
-                            }),
-                            cancelButton: CupertinoActionSheetAction(
-                              onPressed: () => Navigator.of(mc).pop(),
-                              isDestructiveAction: true,
-                              child: Text(
-                                '\u041e\u0442\u043c\u0435\u043d\u0430',
-                              ),
-                            ),
-                          ),
-                        );
-                        if (picked != null) setModalState(() => due = picked);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    _FilterDropdownRow(
-                      label: '\u0421\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u043a\u0430',
-                      value: const [
-                        '\u041a\u0430\u043a \u0435\u0441\u0442\u044c',
-                        '\u041f\u043e \u0434\u0435\u0434\u043b\u0430\u0439\u043d\u0443',
-                        '\u041f\u043e \u043f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442\u0443',
-                        '\u041f\u043e \u043f\u0440\u043e\u0435\u043a\u0442\u0443',
-                      ][sort],
-                      onTap: () async {
-                        final picked = await showCupertinoModalPopup<int>(
-                          context: context,
-                          barrierColor: context.colors.background,
-                          builder: (mc) => CupertinoActionSheet(
-                            title: Text(
-                              '\u0421\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u043a\u0430',
-                            ),
-                            actions: List.generate(4, (i) {
-                              const labels = [
-                                '\u041a\u0430\u043a \u0435\u0441\u0442\u044c',
-                                '\u041f\u043e \u0434\u0435\u0434\u043b\u0430\u0439\u043d\u0443',
-                                '\u041f\u043e \u043f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442\u0443',
-                                '\u041f\u043e \u043f\u0440\u043e\u0435\u043a\u0442\u0443',
-                              ];
-                              return CupertinoActionSheetAction(
-                                onPressed: () => Navigator.of(mc).pop(i),
-                                child: Text(labels[i]),
-                              );
-                            }),
-                            cancelButton: CupertinoActionSheetAction(
-                              onPressed: () => Navigator.of(mc).pop(),
-                              isDestructiveAction: true,
-                              child: Text(
-                                '\u041e\u0442\u043c\u0435\u043d\u0430',
-                              ),
-                            ),
-                          ),
-                        );
-                        if (picked != null) setModalState(() => sort = picked);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          const Text(
-                            'Приоритет',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          ...TaskPriority.values.map(
-                            (p) => CupertinoListTile(
-                              title: Text(p.label),
-                              trailing: CupertinoSwitch(
-                                value: priorities.contains(p),
-                                onChanged: (v) => setModalState(() {
-                                  if (v) {
-                                    priorities.add(p);
-                                  } else {
-                                    priorities.remove(p);
-                                  }
-                                }),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          _FilterDropdownRow(
-                            label: '\u041e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439',
-                            value: (assignee == null
-                                ? '\u0412\u0441\u0435'
-                                : (context
-                                          .read<FinanceStore>()
-                                          .members
-                                          .where((m) => m.id == assignee)
-                                          .firstOrNull
-                                          ?.name ??
-                                      assignee!)),
-                            onTap: () async {
-                              final picked =
-                                  await showCupertinoModalPopup<String?>(
-                                    context: context,
-                                    barrierColor: context.colors.background,
-                                    builder: (mc) {
-                                      final members = context
-                                          .read<FinanceStore>()
-                                          .members;
-                                      return CupertinoActionSheet(
-                                        title: const Text(
-                                          '\u041e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439',
-                                        ),
-                                        actions: [
-                                          CupertinoActionSheetAction(
-                                            onPressed: () =>
-                                                Navigator.of(mc).pop('__all__'),
-                                            child: const Text(
-                                              '\u0412\u0441\u0435',
-                                            ),
-                                          ),
-                                          ...members.map(
-                                            (m) => CupertinoActionSheetAction(
-                                              onPressed: () =>
-                                                  Navigator.of(mc).pop(m.id),
-                                              child: Text(m.name),
-                                            ),
-                                          ),
-                                        ],
-                                        cancelButton:
-                                            CupertinoActionSheetAction(
-                                              onPressed: () =>
-                                                  Navigator.of(mc).pop(),
-                                              isDestructiveAction: true,
-                                              child: const Text(
-                                                '\u041e\u0442\u043c\u0435\u043d\u0430',
-                                              ),
-                                            ),
-                                      );
-                                    },
-                                  );
-                              if (picked == null) return;
-                              setModalState(
-                                () => assignee = picked == '__all__'
-                                    ? null
-                                    : picked,
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          _FilterDropdownRow(
-                            label: 'Роль участника',
-                            value: assigneeRole == null
-                                ? 'Все'
-                                : (assigneeRole == 'child'
-                                      ? 'Дети'
-                                      : 'Взрослые'),
-                            onTap: () async {
-                              final picked =
-                                  await showCupertinoModalPopup<String?>(
-                                    context: context,
-                                    barrierColor: context.colors.background,
-                                    builder: (mc) => CupertinoActionSheet(
-                                      title: const Text('Роль участника'),
-                                      actions: [
-                                        CupertinoActionSheetAction(
-                                          onPressed: () =>
-                                              Navigator.of(mc).pop('__all__'),
-                                          child: const Text('Все'),
-                                        ),
-                                        CupertinoActionSheetAction(
-                                          onPressed: () =>
-                                              Navigator.of(mc).pop('child'),
-                                          child: const Text('Дети'),
-                                        ),
-                                        CupertinoActionSheetAction(
-                                          onPressed: () =>
-                                              Navigator.of(mc).pop('adult'),
-                                          child: const Text('Взрослые'),
-                                        ),
-                                      ],
-                                      cancelButton: CupertinoActionSheetAction(
-                                        onPressed: () => Navigator.of(mc).pop(),
-                                        isDestructiveAction: true,
-                                        child: const Text('Отмена'),
-                                      ),
-                                    ),
-                                  );
-                              if (picked == null) return;
-                              setModalState(() {
-                                assigneeRole = picked == '__all__'
-                                    ? null
-                                    : picked;
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Проекты',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          ...store.projects.map(
-                            (p) => CupertinoListTile(
-                              title: Text(p.name),
-                              trailing: CupertinoSwitch(
-                                value: projects.contains(p.id),
-                                onChanged: (v) => setModalState(() {
-                                  if (v) {
-                                    projects.add(p.id);
-                                  } else {
-                                    projects.remove(p.id);
-                                  }
-                                }),
-                              ),
-                            ),
-                          ),
+          builder: (context, setSheetState) {
+            void update(VoidCallback fn) {
+              fn();
+              setSheetState(() {});
+              setState(() {});
+            }
 
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Теги',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          ...store.tags.map(
-                            (t) => CupertinoListTile(
-                              title: Text(t.name),
-                              trailing: CupertinoSwitch(
-                                value: tags.contains(t.id),
-                                onChanged: (v) => setModalState(() {
-                                  if (v) {
-                                    tags.add(t.id);
-                                  } else {
-                                    tags.remove(t.id);
-                                  }
-                                }),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.82,
+              decoration: BoxDecoration(
+                color: colors.card,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.sheet),
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                0,
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: SheetHandle()),
+                    const SizedBox(height: AppSpacing.lg),
                     Row(
                       children: [
                         Expanded(
-                          child: SecondaryButton(
-                            label: 'Сбросить',
-                            onPressed: () {
-                              setState(() {
-                                _dueFilterIndex = 0;
-                                _statusIndex = 0;
-                                _sortIndex = 0;
-                                _filterPriorities.clear();
-                                _filterProjectIds.clear();
-                                _filterTagIds.clear();
-                                _assigneeFilterId = null;
-                                _assigneeRoleFilter = null;
-                              });
-                              Navigator.of(mc).pop();
-                            },
+                          child: Text(
+                            'Фильтры и сортировка',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                              color: colors.label,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Применить',
-                            onPressed: () {
-                              setState(() {
-                                _dueFilterIndex = due;
-                                _statusIndex = status;
-                                _sortIndex = sort;
-                                _filterPriorities
-                                  ..clear()
-                                  ..addAll(priorities);
-                                _filterProjectIds
-                                  ..clear()
-                                  ..addAll(projects);
-                                _filterTagIds
-                                  ..clear()
-                                  ..addAll(tags);
-                                _assigneeFilterId = assignee;
-                                _assigneeRoleFilter = assigneeRole;
-                              });
-                              Navigator.of(mc).pop();
-                            },
+                        if (_hasActiveFilters)
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () => update(_resetFilters),
+                            child: Text(
+                              'Сбросить',
+                              style: TextStyle(
+                                fontSize: AppText.body,
+                                color: colors.accent,
+                              ),
+                            ),
                           ),
-                        ),
                       ],
                     ),
+                    const SizedBox(height: AppSpacing.md),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: AppDropdown<_Pick<TaskStatus?>>(
+                                  label: 'Статус',
+                                  icon: CupertinoIcons.circle_grid_hex,
+                                  options: statusOptions,
+                                  selected: _pickOf(
+                                    statusOptions,
+                                    _statusFilter,
+                                  ),
+                                  labelOf: (option) => option.label,
+                                  onChanged: (option) => update(
+                                    () => _statusFilter = option.value,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: AppDropdown<_Pick<_DueFilter>>(
+                                  label: 'Срок',
+                                  icon: CupertinoIcons.clock,
+                                  options: dueOptions,
+                                  selected: _pickOf(dueOptions, _dueFilter),
+                                  labelOf: (option) => option.label,
+                                  onChanged: (option) => update(
+                                    () => _dueFilter = option.value,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: AppDropdown<_Pick<String?>>(
+                                  label: 'Ответственный',
+                                  icon: CupertinoIcons.person,
+                                  options: memberOptions,
+                                  selected: _pickOf(
+                                    memberOptions,
+                                    _assigneeFilterId,
+                                  ),
+                                  labelOf: (option) => option.label,
+                                  onChanged: (option) => update(
+                                    () => _assigneeFilterId = option.value,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: AppDropdown<_Pick<String?>>(
+                                  label: 'Роль',
+                                  icon: CupertinoIcons.person_2,
+                                  options: roleOptions,
+                                  selected: _pickOf(
+                                    roleOptions,
+                                    _assigneeRoleFilter,
+                                  ),
+                                  labelOf: (option) => option.label,
+                                  onChanged: (option) => update(
+                                    () => _assigneeRoleFilter = option.value,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          AppDropdown<_Pick<_TaskSort>>(
+                            label: 'Сортировка',
+                            icon: CupertinoIcons.sort_down,
+                            options: sortOptions,
+                            selected: _pickOf(sortOptions, _sort),
+                            labelOf: (option) => option.label,
+                            onChanged: (option) =>
+                                update(() => _sort = option.value),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          const SectionLabel('Приоритет'),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              for (final priority in TaskPriority.values)
+                                AppChip(
+                                  label: priority.label,
+                                  selected: _filterPriorities.contains(
+                                    priority,
+                                  ),
+                                  color: _priorityColor(colors, priority),
+                                  onTap: () => update(() {
+                                    if (!_filterPriorities.remove(priority)) {
+                                      _filterPriorities.add(priority);
+                                    }
+                                  }),
+                                ),
+                            ],
+                          ),
+                          if (store.projects.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xl),
+                            const SectionLabel('Проекты'),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.sm,
+                              children: [
+                                for (final project in store.projects)
+                                  AppChip(
+                                    label: project.name,
+                                    icon: CupertinoIcons.folder,
+                                    selected: _filterProjectIds.contains(
+                                      project.id,
+                                    ),
+                                    color: colorFromHex(project.colorHex),
+                                    onTap: () => update(() {
+                                      if (!_filterProjectIds.remove(
+                                        project.id,
+                                      )) {
+                                        _filterProjectIds.add(project.id);
+                                      }
+                                    }),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          if (store.tags.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xl),
+                            const SectionLabel('Теги'),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.sm,
+                              children: [
+                                for (final tag in store.tags)
+                                  AppChip(
+                                    label: tag.name,
+                                    icon: CupertinoIcons.tag,
+                                    selected: _filterTagIds.contains(tag.id),
+                                    color: colorFromHex(tag.colorHex),
+                                    onTap: () => update(() {
+                                      if (!_filterTagIds.remove(tag.id)) {
+                                        _filterTagIds.add(tag.id);
+                                      }
+                                    }),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    PrimaryButton(
+                      label: 'Готово',
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                   ],
                 ),
               ),
@@ -504,166 +439,284 @@ class _TasksScreenState extends State<TasksScreen> {
     );
   }
 
-  Future<void> _runMassAction(String action) async {
-    final store = context.read<FocusStore>();
-    final selected = _selectedTaskIds.toList();
-    if (selected.isEmpty) return;
-    if (action == 'done') {
-      final previous = <String, Task>{};
-      for (final id in selected) {
-        final task = store.taskById(id);
-        if (task != null) previous[id] = task;
-      }
-      for (final id in selected) {
-        await store.moveTaskStatus(id, TaskStatus.done);
-      }
-      _showCompleteUndo(previous);
-    } else if (action == 'delete') {
-      final ok = await showAppConfirm(
-        context,
-        title: 'Удалить задачи?',
-        message: 'Выбранные задачи попадут в корзину.',
-        destructive: true,
-        confirmLabel: 'Удалить',
-      );
-      if (!ok) return;
-      final undoIds = List<String>.from(_selectedTaskIds);
-      for (final id in selected) {
-        await store.deleteTask(id);
-      }
-      _showDeleteUndo(undoIds);
-    } else if (action == 'move') {
-      final status = await showCupertinoModalPopup<TaskStatus?>(
-        context: context,
-        builder: (mc) => CupertinoActionSheet(
-          title: const Text('Новый статус'),
-          actions: TaskStatus.values
-              .map(
-                (s) => CupertinoActionSheetAction(
-                  onPressed: () => Navigator.of(mc).pop(s),
-                  child: Text(s.label),
-                ),
-              )
-              .toList(),
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop(),
-            isDestructiveAction: true,
-            child: const Text('Отмена'),
-          ),
-        ),
-      );
-      if (status == null) return;
-      for (final id in selected) {
-        await store.moveTaskStatus(id, status);
-      }
-    } else if (action == 'project') {
-      final pid = await showCupertinoModalPopup<String?>(
-        context: context,
-        builder: (mc) => CupertinoActionSheet(
-          title: const Text('Проект'),
-          actions: [
+  Future<void> _showViewPicker() async {
+    final colors = context.colors;
+    final picked = await showCupertinoModalPopup<_TaskView>(
+      context: context,
+      builder: (sheetContext) => CupertinoActionSheet(
+        title: const Text('Вид'),
+        actions: [
+          for (final view in _TaskView.values)
             CupertinoActionSheetAction(
-              onPressed: () => Navigator.of(mc).pop('__none__'),
-              child: const Text('Без проекта'),
-            ),
-            ...store.projects.map(
-              (p) => CupertinoActionSheetAction(
-                onPressed: () => Navigator.of(mc).pop(p.id),
-                child: Text(p.name),
+              onPressed: () => Navigator.of(sheetContext).pop(view),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    view.icon,
+                    size: 16,
+                    color: view == _view ? colors.accent : colors.label,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    view.label,
+                    style: TextStyle(
+                      fontWeight: view == _view
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                      color: view == _view ? colors.accent : colors.label,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop(),
-            isDestructiveAction: true,
-            child: const Text('Отмена'),
-          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(sheetContext).pop(),
+          child: const Text('Отмена'),
         ),
-      );
-      if (pid == null) return;
-      for (final id in selected) {
-        final task = store.taskById(id);
-        if (task != null) {
-          await store.updateTask(
-            task.copyWith(projectId: pid == '__none__' ? null : pid),
-          );
-        }
-      }
-    } else if (action == 'tomorrow') {
-      final now = DateTime.now();
-      final next = DateTime(now.year, now.month, now.day + 1, 18, 0);
-      for (final id in selected) {
-        final task = store.taskById(id);
-        if (task != null) {
-          await store.updateTask(task.copyWith(deadlineAt: next));
-        }
-      }
+      ),
+    );
+    if (picked != null && mounted) setState(() => _view = picked);
+  }
+
+  // --- task helpers ---
+
+  List<Task> _filteredTasks(
+    FocusStore store, {
+    bool applyStatus = true,
+    TaskKind? kind,
+  }) {
+    var list = store.tasks.where((t) => !t.archived).toList();
+    if (kind != null) {
+      list = list.where((t) => t.kind == kind).toList();
     }
-    if (mounted) {
-      setState(() {
-        _selectedTaskIds.clear();
-        _selectionMode = false;
-      });
+    if (applyStatus && _statusFilter != null) {
+      list = list.where((t) => t.status == _statusFilter).toList();
+    }
+    if (_assigneeFilterId != null) {
+      list = list.where((t) => t.memberId == _assigneeFilterId).toList();
+    }
+    if (_assigneeRoleFilter != null) {
+      list = list
+          .where((t) => _memberHasRole(t.memberId, _assigneeRoleFilter!))
+          .toList();
+    }
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final weekEnd = start.add(const Duration(days: 7));
+    switch (_dueFilter) {
+      case _DueFilter.today:
+        list = list
+            .where(
+              (t) =>
+                  t.deadlineAt != null &&
+                  t.deadlineAt!.isAfter(
+                    start.subtract(const Duration(seconds: 1)),
+                  ) &&
+                  t.deadlineAt!.isBefore(start.add(const Duration(days: 1))),
+            )
+            .toList();
+        break;
+      case _DueFilter.week:
+        list = list
+            .where(
+              (t) => t.deadlineAt != null && t.deadlineAt!.isBefore(weekEnd),
+            )
+            .toList();
+        break;
+      case _DueFilter.overdue:
+        list = list
+            .where((t) => t.deadlineAt != null && t.deadlineAt!.isBefore(start))
+            .toList();
+        break;
+      case _DueFilter.noDate:
+        list = list.where((t) => t.deadlineAt == null).toList();
+        break;
+      case _DueFilter.all:
+        break;
+    }
+    if (_filterPriorities.isNotEmpty) {
+      list = list.where((t) => _filterPriorities.contains(t.priority)).toList();
+    }
+    if (_filterProjectIds.isNotEmpty) {
+      list = list
+          .where(
+            (t) =>
+                t.projectId != null && _filterProjectIds.contains(t.projectId),
+          )
+          .toList();
+    }
+    if (_filterTagIds.isNotEmpty) {
+      list = list.where((t) {
+        final ids = store.taskTagIdsForTask(t.id);
+        return _filterTagIds.any(ids.contains);
+      }).toList();
+    }
+    final query = _searchQuery.trim();
+    if (query.isNotEmpty) {
+      list = list.where((t) => _taskMatchesSearch(t, store)).toList();
+    }
+    switch (_sort) {
+      case _TaskSort.deadline:
+        list.sort((a, b) {
+          final ad = a.deadlineAt;
+          final bd = b.deadlineAt;
+          if (ad == null && bd == null) {
+            return a.sortOrder.compareTo(b.sortOrder);
+          }
+          if (ad == null) return 1;
+          if (bd == null) return -1;
+          return ad.compareTo(bd);
+        });
+        break;
+      case _TaskSort.priority:
+        list.sort((a, b) {
+          final byPriority = b.priority.index.compareTo(a.priority.index);
+          if (byPriority != 0) return byPriority;
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        });
+        break;
+      case _TaskSort.project:
+        list.sort((a, b) {
+          final an = store.projectById(a.projectId)?.name ?? '';
+          final bn = store.projectById(b.projectId)?.name ?? '';
+          final byProject = an.toLowerCase().compareTo(bn.toLowerCase());
+          if (byProject != 0) return byProject;
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        });
+        break;
+      case _TaskSort.manual:
+        list.sort((a, b) {
+          if (a.status != b.status) {
+            return a.status.index.compareTo(b.status.index);
+          }
+          return a.sortOrder.compareTo(b.sortOrder);
+        });
+    }
+    return list;
+  }
+
+  bool _memberHasRole(String? memberId, String role) {
+    if (memberId == null) return false;
+    final finance = context.read<FinanceStore>();
+    final member = [...finance.members, ...finance.archivedMembers]
+        .where((m) => m.id == memberId)
+        .firstOrNull;
+    return member?.role == role;
+  }
+
+  bool _taskMatchesSearch(Task task, FocusStore store) {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return true;
+    if (task.title.toLowerCase().contains(query)) return true;
+    if (task.description.toLowerCase().contains(query)) return true;
+    final project = store.projectById(task.projectId);
+    if (project != null && project.name.toLowerCase().contains(query)) {
+      return true;
+    }
+    final tagIds = store.taskTagIdsForTask(task.id);
+    return store.tags.any(
+      (tag) => tagIds.contains(tag.id) && tag.name.toLowerCase().contains(query),
+    );
+  }
+
+  Future<void> _openTask(Task task) async {
+    await Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => TaskDetailScreen(taskId: task.id),
+      ),
+    );
+  }
+
+  Future<void> _toggleDone(Task task) async {
+    final store = context.read<FocusStore>();
+    await store.moveTaskStatus(
+      task.id,
+      task.status == TaskStatus.done ? TaskStatus.queue : TaskStatus.done,
+    );
+  }
+
+  void _toggleSelection(String taskId) {
+    setState(() {
+      if (!_selectedTaskIds.remove(taskId)) _selectedTaskIds.add(taskId);
+    });
+  }
+
+  Future<void> _showTaskActions(Task task) async {
+    final store = context.read<FocusStore>();
+    final action = await showAppActionSheet<String>(
+      context,
+      title: task.title,
+      options: const [
+        'open',
+        'progress',
+        'done',
+        'pin',
+        'move',
+        'delete',
+      ],
+      labelOf: (value) => switch (value) {
+        'open' => 'Открыть',
+        'progress' => 'Взять в работу',
+        'done' => 'Завершить',
+        'pin' => task.pinned ? 'Открепить' : 'Закрепить',
+        'move' => 'Переместить',
+        _ => 'Удалить',
+      },
+    );
+    if (action == null || !mounted) return;
+    switch (action) {
+      case 'open':
+        await _openTask(task);
+        break;
+      case 'progress':
+        await store.moveTaskStatus(task.id, TaskStatus.inProgress);
+        break;
+      case 'done':
+        await store.moveTaskStatus(task.id, TaskStatus.done);
+        break;
+      case 'pin':
+        await store.updateTask(task.copyWith(pinned: !task.pinned));
+        break;
+      case 'move':
+        await _moveTask(task);
+        break;
+      case 'delete':
+        await _deleteTask(task);
+        break;
     }
   }
 
-  Future<void> _mergeSelected() async {
-    final controller = TextEditingController();
-    final title = await showCupertinoDialog<String?>(
-      context: context,
-      builder: (dc) => CupertinoAlertDialog(
-        title: const Text('Объединить задачи'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            placeholder: 'Название',
-            autofocus: true,
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(dc).pop(),
-            child: const Text('Отмена'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-    if (title == null || title.isEmpty) {
-      controller.dispose();
-      return;
-    }
-    controller.dispose();
-    if (!mounted) return;
+  Future<void> _moveTask(Task task) async {
     final store = context.read<FocusStore>();
-    final selectedTasks = _selectedTaskIds
-        .map((id) => store.taskById(id))
-        .whereType<Task>()
-        .toList();
-    final parent = await store.createTask(
-      title: title,
-      priority: TaskPriority.medium,
-      deadlineAt: null,
+    final status = await showAppActionSheet<TaskStatus>(
+      context,
+      title: 'Переместить задачу',
+      options: TaskStatus.values,
+      selected: task.status,
+      labelOf: (value) => value.label,
     );
-    if (!mounted) return;
-    for (final task in selectedTasks) {
-      await store.addSubtask(parent.id, task.title);
-    }
-    for (final task in selectedTasks) {
-      await store.archiveTask(task.id, true);
-    }
-    if (mounted) {
-      setState(() {
-        _selectedTaskIds.clear();
-        _selectionMode = false;
-      });
-    }
+    if (status == null || !mounted) return;
+    await store.moveTaskStatus(task.id, status);
   }
+
+  Future<void> _deleteTask(Task task) async {
+    final store = context.read<FocusStore>();
+    final ok = await showAppConfirm(
+      context,
+      title: 'Удалить задачу?',
+      message: '«${task.title}» попадёт в корзину.',
+      destructive: true,
+      confirmLabel: 'Удалить',
+    );
+    if (!ok) return;
+    await store.deleteTask(task.id);
+    if (!mounted) return;
+    _showDeleteUndo([task.id]);
+  }
+
+  // --- undo ---
 
   void _showDeleteUndo(List<String> ids) {
     _undoTimer?.cancel();
@@ -719,167 +772,138 @@ class _TasksScreenState extends State<TasksScreen> {
     });
   }
 
-  bool get _hasActiveTaskFilters =>
-      _statusIndex != 0 ||
-      _dueFilterIndex != 0 ||
-      _sortIndex != 0 ||
-      _filterPriorities.isNotEmpty ||
-      _filterProjectIds.isNotEmpty ||
-      _filterTagIds.isNotEmpty ||
-      _assigneeFilterId != null ||
-      _assigneeRoleFilter != null;
+  // --- mass actions ---
 
-  bool _memberHasRole(String? memberId, String role) {
-    if (memberId == null) return false;
-    final financeStore = context.read<FinanceStore>();
-    final member = [
-      ...financeStore.members,
-      ...financeStore.archivedMembers,
-    ].where((m) => m.id == memberId).firstOrNull;
-    if (member == null) return false;
-    return member.role == role;
-  }
-
-  List<Task> _filteredTasks(FocusStore store) {
-    var list = store.tasks.where((t) => !t.archived).toList();
-    if (_statusIndex > 0) {
-      list = list
-          .where((t) => t.status == TaskStatus.values[_statusIndex - 1])
-          .toList();
-    }
-    if (_assigneeFilterId != null) {
-      list = list.where((t) => t.memberId == _assigneeFilterId).toList();
-    }
-    if (_assigneeRoleFilter != null) {
-      list = list
-          .where((t) => _memberHasRole(t.memberId, _assigneeRoleFilter!))
-          .toList();
-    }
-    final now = DateTime.now();
-    final start = DateTime(now.year, now.month, now.day);
-    final weekEnd = start.add(const Duration(days: 7));
-    if (_dueFilterIndex == 1) {
-      list = list
-          .where(
-            (t) =>
-                t.deadlineAt != null &&
-                t.deadlineAt!.isAfter(
-                  start.subtract(const Duration(seconds: 1)),
-                ) &&
-                t.deadlineAt!.isBefore(start.add(const Duration(days: 1))),
-          )
-          .toList();
-    } else if (_dueFilterIndex == 2) {
-      list = list
-          .where((t) => t.deadlineAt != null && t.deadlineAt!.isBefore(weekEnd))
-          .toList();
-    } else if (_dueFilterIndex == 3) {
-      list = list
-          .where((t) => t.deadlineAt != null && t.deadlineAt!.isBefore(start))
-          .toList();
-    } else if (_dueFilterIndex == 4) {
-      list = list.where((t) => t.deadlineAt == null).toList();
-    }
-    if (_filterPriorities.isNotEmpty) {
-      list = list.where((t) => _filterPriorities.contains(t.priority)).toList();
-    }
-    if (_filterProjectIds.isNotEmpty) {
-      list = list
-          .where(
-            (t) =>
-                t.projectId != null && _filterProjectIds.contains(t.projectId),
-          )
-          .toList();
-    }
-    if (_filterTagIds.isNotEmpty) {
-      list = list.where((t) {
-        final ids = store.taskTagIdsForTask(t.id);
-        return _filterTagIds.any(ids.contains);
-      }).toList();
-    }
-    final q = _searchQuery.trim().toLowerCase();
-    if (q.isNotEmpty) {
-      list = list.where((t) => _taskMatchesSearch(t, store)).toList();
-    }
-    switch (_sortIndex) {
-      case 1:
-        list.sort((a, b) {
-          final ad = a.deadlineAt;
-          final bd = b.deadlineAt;
-          if (ad == null && bd == null)
-            return a.sortOrder.compareTo(b.sortOrder);
-          if (ad == null) return 1;
-          if (bd == null) return -1;
-          return ad.compareTo(bd);
-        });
-        break;
-      case 2:
-        list.sort((a, b) {
-          final c = b.priority.index.compareTo(a.priority.index);
-          if (c != 0) return c;
-          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-        });
-        break;
-      case 3:
-        list.sort((a, b) {
-          final an = store.projectById(a.projectId)?.name ?? '';
-          final bn = store.projectById(b.projectId)?.name ?? '';
-          final c = an.toLowerCase().compareTo(bn.toLowerCase());
-          if (c != 0) return c;
-          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-        });
-        break;
-      default:
-        list.sort((a, b) {
-          if (a.status != b.status) {
-            return a.status.index.compareTo(b.status.index);
-          }
-          return a.sortOrder.compareTo(b.sortOrder);
-        });
-    }
-    return list;
-  }
-
-  bool _taskMatchesSearch(Task task, FocusStore store) {
-    final q = _searchQuery.trim().toLowerCase();
-    if (q.isEmpty) return true;
-    if (task.title.toLowerCase().contains(q)) return true;
-    if ((task.description ?? '').toLowerCase().contains(q)) return true;
-    final project = store.projectById(task.projectId);
-    if (project != null && project.name.toLowerCase().contains(q)) return true;
-    final tagIds = store.taskTagIdsForTask(task.id);
-    return store.tags.any(
-      (tag) => tagIds.contains(tag.id) && tag.name.toLowerCase().contains(q),
-    );
-  }
-
-  Future<void> _moveTaskQuick(Task task) async {
+  Future<void> _runMassAction(String action) async {
     final store = context.read<FocusStore>();
-    final status = await showCupertinoModalPopup<TaskStatus?>(
+    final selected = _selectedTaskIds.toList();
+    if (selected.isEmpty) return;
+
+    switch (action) {
+      case 'done':
+        final previous = <String, Task>{};
+        for (final id in selected) {
+          final task = store.taskById(id);
+          if (task != null) previous[id] = task;
+        }
+        for (final id in selected) {
+          await store.moveTaskStatus(id, TaskStatus.done);
+        }
+        _showCompleteUndo(previous);
+        break;
+      case 'delete':
+        final ok = await showAppConfirm(
+          context,
+          title: 'Удалить задачи?',
+          message: 'Выбранные задачи попадут в корзину.',
+          destructive: true,
+          confirmLabel: 'Удалить',
+        );
+        if (!ok) return;
+        for (final id in selected) {
+          await store.deleteTask(id);
+        }
+        _showDeleteUndo(selected);
+        break;
+      case 'move':
+        final status = await showAppActionSheet<TaskStatus>(
+          context,
+          title: 'Новый статус',
+          options: TaskStatus.values,
+          labelOf: (value) => value.label,
+        );
+        if (status == null) return;
+        for (final id in selected) {
+          await store.moveTaskStatus(id, status);
+        }
+        break;
+      case 'project':
+        final projects = store.projects;
+        final picked = await showAppActionSheet<_Pick<String?>>(
+          context,
+          title: 'Проект',
+          options: [
+            const _Pick(null, 'Без проекта'),
+            for (final project in projects) _Pick(project.id, project.name),
+          ],
+          labelOf: (option) => option.label,
+        );
+        if (picked == null) return;
+        for (final id in selected) {
+          final task = store.taskById(id);
+          if (task != null) {
+            await store.updateTask(task.copyWith(projectId: picked.value));
+          }
+        }
+        break;
+      case 'tomorrow':
+        final now = DateTime.now();
+        final next = DateTime(now.year, now.month, now.day + 1, 18);
+        for (final id in selected) {
+          final task = store.taskById(id);
+          if (task != null) {
+            await store.updateTask(task.copyWith(deadlineAt: next));
+          }
+        }
+        break;
+      case 'merge':
+        await _mergeSelected(store);
+        break;
+    }
+    if (mounted) {
+      setState(() {
+        _selectedTaskIds.clear();
+        _selectionMode = false;
+      });
+    }
+  }
+
+  Future<void> _mergeSelected(FocusStore store) async {
+    if (_selectedTaskIds.length < 2) return;
+    final controller = TextEditingController();
+    final title = await showCupertinoDialog<String>(
       context: context,
-      builder: (mc) => CupertinoActionSheet(
-        title: const Text('Переместить задачу'),
-        actions: TaskStatus.values
-            .map((s) => CupertinoActionSheetAction(
-                  onPressed: () => Navigator.of(mc).pop(s),
-                  child: Text(s.label),
-                ))
-            .toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(mc).pop(),
-          isDestructiveAction: true,
-          child: const Text('Отмена'),
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('Объединить задачи'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: CupertinoTextField(
+            controller: controller,
+            placeholder: 'Название новой задачи',
+            autofocus: true,
+            onSubmitted: (value) =>
+                Navigator.of(dialogContext).pop(value.trim()),
+          ),
         ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Отмена'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('Создать'),
+          ),
+        ],
       ),
     );
-    if (status == null) return;
-    await store.moveTaskStatus(task.id, status);
-    await _refreshTasks();
+    controller.dispose();
+    if (title == null || title.isEmpty || !mounted) return;
+
+    final selectedTasks = _selectedTaskIds
+        .map(store.taskById)
+        .whereType<Task>()
+        .toList();
+    final parent = await store.createTask(title: title);
+    for (final task in selectedTasks) {
+      await store.addSubtask(parent.id, task.title);
+      await store.archiveTask(task.id, true);
+    }
   }
 
-  Future<void> _refreshTasks() async {
-    if (mounted) setState(() {});
-  }
+  // --- quick add ---
 
   Future<void> _quickAdd() async {
     final store = context.read<FocusStore>();
@@ -889,13 +913,29 @@ class _TasksScreenState extends State<TasksScreen> {
       builder: (dialogContext) => CupertinoAlertDialog(
         title: const Text('Новая задача'),
         content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            autofocus: true,
-            placeholder: 'Что нужно сделать?',
-            textCapitalization: TextCapitalization.sentences,
-            onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CupertinoTextField(
+                controller: controller,
+                autofocus: true,
+                placeholder: 'Что нужно сделать?',
+                textCapitalization: TextCapitalization.sentences,
+                onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                'Подсказки: «завтра», «в 18:00», «!!важно», «#дом», '
+                '«на 30 мин», «каждый день».',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  height: 1.3,
+                  color: context.colors.secondaryLabel,
+                ),
+              ),
+            ],
           ),
         ),
         actions: [
@@ -926,45 +966,47 @@ class _TasksScreenState extends State<TasksScreen> {
       tagNames: parsed.tags,
     );
     if (!mounted) return;
-    // ignore: use_build_context_synchronously
-    Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => TaskDetailScreen(taskId: task.id)),
+    await Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => TaskDetailScreen(taskId: task.id),
+      ),
     );
   }
+
+  // --- build ---
 
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FocusStore>();
+    final colors = context.colors;
+    final total = _filteredTasks(store, kind: TaskKind.task).length;
 
     return CupertinoPageScaffold(
+      backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('Задачи'),
+        backgroundColor: colors.bar,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _NavIconButton(
-              icon: CupertinoIcons.viewfinder,
-              label: 'Вид списка',
-              onPressed: _showViewPicker,
+              icon: _searchOpen
+                  ? CupertinoIcons.xmark
+                  : CupertinoIcons.search,
+              label: _searchOpen ? 'Закрыть поиск' : 'Поиск',
+              onPressed: _toggleSearch,
             ),
             _NavIconButton(
               icon: CupertinoIcons.slider_horizontal_3,
               label: 'Фильтры',
               onPressed: _openFilters,
-              showDot: _hasActiveTaskFilters,
-            ),
-            _NavIconButton(
-              icon: CupertinoIcons.search,
-              label: 'Поиск',
-              onPressed: _showSearchDialog,
+              showDot: _hasActiveFilters,
             ),
             _NavIconButton(
               icon: _selectionMode
                   ? CupertinoIcons.xmark
                   : CupertinoIcons.checkmark_square,
-              label: _selectionMode
-                  ? 'Выйти из выбора'
-                  : 'Выбрать несколько',
+              label: _selectionMode ? 'Выйти из выбора' : 'Выбрать несколько',
               onPressed: () => setState(() {
                 _selectionMode = !_selectionMode;
                 if (!_selectionMode) _selectedTaskIds.clear();
@@ -979,37 +1021,71 @@ class _TasksScreenState extends State<TasksScreen> {
         ),
       ),
       child: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            if (_undoVisible)
-              Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: AppCard(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _undoKind == 'delete'
-                                ? 'Удалено: ${_undoDeleteIds.length}'
-                                : 'Завершено: ${_undoDeleteIds.length}',
-                          ),
-                        ),
-                        CupertinoButton(
-                          padding: EdgeInsets.zero,
-                          onPressed: _performUndo,
-                          child: const Text('Отменить'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+            if (_undoVisible) _buildUndoBanner(colors),
+            if (_searchOpen) _buildSearchBar(colors),
+            if (_view != _TaskView.finance) _buildToolbar(colors, total),
             Expanded(
               child: switch (_view) {
-                'list' => _buildListView(store),
-                'calendar' => _buildCalendarView(store),
-                'financeCalendar' => const FinanceCalendarScreen(),
-                _ => _buildProcessView(store),
+                _TaskView.list => _buildListView(store),
+                _TaskView.calendar => _buildCalendarView(store),
+                _TaskView.finance => const FinanceCalendarScreen(),
+                _TaskView.process => _buildProcessView(store),
               },
+            ),
+            if (_selectionMode && _selectedTaskIds.isNotEmpty)
+              _buildSelectionBar(colors),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUndoBanner(AppColors colors) {
+    final count = _undoDeleteIds.length;
+    final label = _undoKind == 'delete'
+        ? 'Удалено: $count'
+        : 'Завершено: $count';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: AppCard(
+        color: colors.cardElevated,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              CupertinoIcons.arrow_uturn_left,
+              size: 15,
+              color: colors.secondaryLabel,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(fontSize: AppText.subhead, color: colors.label),
+              ),
+            ),
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              onPressed: _performUndo,
+              child: Text(
+                'Отменить',
+                style: TextStyle(
+                  fontSize: AppText.subhead,
+                  fontWeight: FontWeight.w600,
+                  color: colors.accent,
+                ),
+              ),
             ),
           ],
         ),
@@ -1017,441 +1093,558 @@ class _TasksScreenState extends State<TasksScreen> {
     );
   }
 
-  Widget _buildListView(FocusStore store) {
-    final colors = context.colors;
-    return Column(
-      children: [
-        Expanded(
-          child: Builder(
-            builder: (context) {
-              final tasks = _filteredTasks(store);
-              if (tasks.isEmpty) {
-                return EmptyState(
-                  title: 'Нет задач',
-                  message: _searchQuery.isEmpty
-                      ? 'Нажмите +, чтобы создать задачу.'
-                      : 'Ничего не найдено.',
-                  tip: 'Нажмите +, чтобы создать задачу.',
-                  art: Icon(
-                    CupertinoIcons.checkmark_square,
-                    size: 48,
-                    color: colors.tertiaryLabel,
-                  ),
-                  actions: [
-                    PrimaryButton(
-                      label: '\\u0421\\u043e\\u0437\\u0434\\u0430\\u0442\\u044c \\u0437\\u0430\\u0434\\u0430\\u0447\\u0443',
-                      onPressed: _quickAdd,
-                    ),
-                  ],
-                );
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
-                itemCount: tasks.length,
-                itemBuilder: (context, index) {
-                  final task = tasks[index];
-                  final selected = _selectedTaskIds.contains(task.id);
-                  final row = _TaskRow(
-                    task: task,
-                    store: store,
-                    hexColor: colorFromHex,
-                    onTap: _selectionMode
-                        ? () => setState(() {
-                            if (selected) {
-                              _selectedTaskIds.remove(task.id);
-                            } else {
-                              _selectedTaskIds.add(task.id);
-                            }
-                          })
-                        : () => Navigator.of(context).push(
-                            CupertinoPageRoute(
-                              builder: (_) => TaskDetailScreen(taskId: task.id),
-                            ),
-                          ),
-                    onSwipeDone: () =>
-                        store.moveTaskStatus(task.id, TaskStatus.done),
-                    onSwipeProgress: () =>
-                        store.moveTaskStatus(task.id, TaskStatus.inProgress),
-                  );
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        if (_selectionMode)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: CupertinoButton(
-                              padding: EdgeInsets.zero,
-                              onPressed: () => setState(() {
-                                if (selected) {
-                                  _selectedTaskIds.remove(task.id);
-                                } else {
-                                  _selectedTaskIds.add(task.id);
-                                }
-                              }),
-                              child: Icon(
-                                selected
-                                    ? CupertinoIcons.checkmark_circle_fill
-                                    : CupertinoIcons.circle,
-                                color: selected
-                                    ? colors.accent
-                                    : colors.tertiaryLabel,
-                              ),
-                            ),
-                          ),
-                        Expanded(
-                          child: _selectionMode
-                              ? row
-                              : GestureDetector(
-                                  onLongPress: () => setState(() {
-                                    _selectionMode = true;
-                                    _selectedTaskIds.add(task.id);
-                                  }),
-                                  child: Dismissible(
-                                    key: ValueKey(task.id),
-                                    direction:
-                                        (_isChildRestricted(context) ||
-                                            (context
-                                                    .read<FinanceStore>()
-                                                    .members
-                                                    .where(
-                                                      (m) =>
-                                                          m.id == task.memberId,
-                                                    )
-                                                    .firstOrNull
-                                                    ?.isChild ??
-                                                false))
-                                        ? DismissDirection.none
-                                        : DismissDirection.endToStart,
-                                    background: Container(
-                                      alignment: Alignment.centerRight,
-                                      padding: const EdgeInsets.only(right: 16),
-                                      decoration: BoxDecoration(
-                                        color: colors.red.withValues(
-                                          alpha: 0.12,
-                                        ),
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Icon(
-                                        CupertinoIcons.delete,
-                                        color: colors.red,
-                                      ),
-                                    ),
-                                    confirmDismiss: (_) => showAppConfirm(
-                                      context,
-                                      title: 'Удалить задачу?',
-                                      message:
-                                          'Подзадачи и связи будут удалены.',
-                                      destructive: true,
-                                      confirmLabel: 'Удалить',
-                                    ),
-                                    onDismissed: (_) {
-                                      context.read<FocusStore>().deleteTask(
-                                        task.id,
-                                      );
-                                      _showDeleteUndo([task.id]);
-                                    },
-                                    child: row,
-                                  ),
-                                ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
+  Widget _buildSearchBar(AppColors colors) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.sm,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: CupertinoSearchTextField(
+              controller: _searchController,
+              focusNode: _searchFocus,
+              placeholder: 'Название, тег или проект',
+              prefixIcon: const Icon(CupertinoIcons.search, size: 18),
+              onChanged: (value) => setState(() => _searchQuery = value),
+            ),
           ),
-        ),
-        if (_selectionMode && _selectedTaskIds.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 16),
-            child: SingleChildScrollView(
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            onPressed: _toggleSearch,
+            child: Text(
+              'Отмена',
+              style: TextStyle(fontSize: AppText.body, color: colors.accent),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToolbar(AppColors colors, int total) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          AppChip(
+            label: _view.label,
+            icon: _view.icon,
+            onTap: _showViewPicker,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          AppChip(
+            label: _activeFilterCount == 0
+                ? 'Фильтры'
+                : 'Фильтры · $_activeFilterCount',
+            icon: CupertinoIcons.slider_horizontal_3,
+            selected: _hasActiveFilters,
+            onTap: _openFilters,
+          ),
+          const Spacer(),
+          Text(
+            '$total ${pluralRu(total, ['задача', 'задачи', 'задач'])}',
+            style: TextStyle(
+              fontSize: AppText.caption,
+              color: colors.secondaryLabel,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSelectionBar(AppColors colors) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: colors.bar,
+        border: Border(top: BorderSide(color: colors.separator, width: 0.5)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Text(
+                  'Выбрано: ${_selectedTaskIds.length}',
+                  style: TextStyle(
+                    fontSize: AppText.subhead,
+                    fontWeight: FontWeight.w600,
+                    color: colors.label,
+                  ),
+                ),
+                const Spacer(),
+                CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => setState(_selectedTaskIds.clear),
+                  child: Text(
+                    'Снять выбор',
+                    style: TextStyle(
+                      fontSize: AppText.subhead,
+                      color: colors.accent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _MassChip(
+                  _MassAction(
                     label: 'Готово',
+                    icon: CupertinoIcons.checkmark_alt,
                     onTap: () => _runMassAction('done'),
                   ),
-                  const SizedBox(width: 8),
-                  _MassChip(
-                    label: 'Перенести',
+                  const SizedBox(width: AppSpacing.sm),
+                  _MassAction(
+                    label: 'Статус',
+                    icon: CupertinoIcons.arrow_right_arrow_left,
                     onTap: () => _runMassAction('move'),
                   ),
-                  const SizedBox(width: 8),
-                  _MassChip(
+                  const SizedBox(width: AppSpacing.sm),
+                  _MassAction(
                     label: 'Проект',
+                    icon: CupertinoIcons.folder,
                     onTap: () => _runMassAction('project'),
                   ),
-                  const SizedBox(width: 8),
-                  _MassChip(
+                  const SizedBox(width: AppSpacing.sm),
+                  _MassAction(
                     label: 'Завтра',
+                    icon: CupertinoIcons.calendar,
                     onTap: () => _runMassAction('tomorrow'),
                   ),
                   if (_selectedTaskIds.length >= 2) ...[
-                    const SizedBox(width: 8),
-                    _MassChip(label: 'Объединить', onTap: _mergeSelectedTasks),
+                    const SizedBox(width: AppSpacing.sm),
+                    _MassAction(
+                      label: 'Объединить',
+                      icon: CupertinoIcons.link,
+                      onTap: () => _runMassAction('merge'),
+                    ),
                   ],
-                  if (!_isChildRestricted(context)) const SizedBox(width: 8),
-                  _MassChip(
+                  const SizedBox(width: AppSpacing.sm),
+                  _MassAction(
                     label: 'Удалить',
-                    onTap: () => _runMassAction('delete'),
+                    icon: CupertinoIcons.trash,
                     destructive: true,
+                    onTap: () => _runMassAction('delete'),
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- list ---
+
+  Widget _buildListView(FocusStore store) {
+    final colors = context.colors;
+    final tasks = _filteredTasks(store, kind: TaskKind.task);
+
+    if (tasks.isEmpty) {
+      return EmptyState(
+        title: _hasActiveFilters || _searchQuery.isNotEmpty
+            ? 'Ничего не найдено'
+            : 'Задач пока нет',
+        message: _hasActiveFilters || _searchQuery.isNotEmpty
+            ? 'Измените фильтры или поисковый запрос.'
+            : 'Добавьте задачу — можно одной фразой: '
+                  '«Позвонить маме завтра в 18:00».',
+        art: Icon(
+          CupertinoIcons.checkmark_square,
+          size: 46,
+          color: colors.tertiaryLabel,
+        ),
+        actions: [
+          PrimaryButton(
+            label: 'Создать задачу',
+            icon: CupertinoIcons.plus,
+            onPressed: _quickAdd,
+          ),
+        ],
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.xxxl,
+      ),
+      itemCount: tasks.length,
+      itemBuilder: (context, index) {
+        final task = tasks[index];
+        final row = _TaskRow(
+          task: task,
+          store: store,
+          selectionMode: _selectionMode,
+          selected: _selectedTaskIds.contains(task.id),
+          onTap: _selectionMode
+              ? () => _toggleSelection(task.id)
+              : () => _openTask(task),
+          onToggleDone: () => _toggleDone(task),
+          onActions: () => _showTaskActions(task),
+        );
+
+        final card = _selectionMode
+            ? row
+            : Dismissible(
+                key: ValueKey(task.id),
+                direction:
+                    (_isChildRestricted(context) ||
+                        _taskBelongsToChild(context, task))
+                    ? DismissDirection.none
+                    : DismissDirection.endToStart,
+                background: Container(
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.only(right: AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: colors.tint(colors.red, 0.12),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                  child: Icon(CupertinoIcons.trash, color: colors.red),
+                ),
+                confirmDismiss: (_) => showAppConfirm(
+                  context,
+                  title: 'Удалить задачу?',
+                  message: 'Подзадачи и связи тоже будут удалены.',
+                  destructive: true,
+                  confirmLabel: 'Удалить',
+                ),
+                onDismissed: (_) async {
+                  await store.deleteTask(task.id);
+                  if (mounted) _showDeleteUndo([task.id]);
+                },
+                child: GestureDetector(
+                  onLongPress: () => setState(() {
+                    _selectionMode = true;
+                    _selectedTaskIds.add(task.id);
+                  }),
+                  child: row,
+                ),
+              );
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: card,
+        );
+      },
+    );
+  }
+
+  // --- kanban ---
+
+  Widget _buildProcessView(FocusStore store) {
+    final colors = context.colors;
+    final tasks = _filteredTasks(
+      store,
+      applyStatus: false,
+      kind: TaskKind.task,
+    );
+    final isWide = MediaQuery.of(context).size.width >= 720;
+
+    if (isWide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final status in TaskStatus.values)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: _buildKanbanColumn(
+                  store,
+                  status,
+                  tasks.where((t) => t.status == status).toList(),
+                  colors,
+                  scrollable: true,
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.xxxl,
+      ),
+      children: [
+        for (final status in TaskStatus.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            child: _buildKanbanColumn(
+              store,
+              status,
+              tasks.where((t) => t.status == status).toList(),
+              colors,
+              scrollable: false,
+            ),
           ),
       ],
     );
   }
 
-  Widget _buildProcessView(FocusStore store) {
-    final colors = context.colors;
-    final isWide = MediaQuery.of(context).size.width >= 720;
-    final columns =
-        const [TaskStatus.queue, TaskStatus.inProgress, TaskStatus.done].map((
-          status,
-        ) {
-          final tasks =
-              store.tasks
-                  .where(
-                    (t) =>
-                        !t.archived &&
-                        t.status == status &&
-                        _taskMatchesSearch(t, store),
-                  )
-                  .toList()
-                ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-          return Container(
-            width: isWide ? null : double.infinity,
-            margin: const EdgeInsets.only(right: 10),
-            child: DragTarget<Task>(
-              onWillAcceptWithDetails: (_) => true,
-              onAcceptWithDetails: (details) {
-                store.moveTaskStatus(details.data.id, status);
-              },
-              builder: (context, candidateData, rejectedData) {
-                final highlight = candidateData.isNotEmpty;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: highlight
-                            ? colors.accent.withValues(alpha: 0.12)
-                            : colors.cardElevated,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Text(
-                            _statusLabel(status),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${tasks.length}',
-                            style: TextStyle(
-                              color: context.colors.secondaryLabel,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: tasks.isEmpty
-                          ? Center(
-                              child: Text(
-                                'Нет задач',
-                                style: TextStyle(color: colors.tertiaryLabel),
-                              ),
-                            )
-                          : ListView.builder(
-                              scrollDirection: Axis.vertical,
-                              physics: const ClampingScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: tasks.length,
-                              itemBuilder: (context, i) {
-                                final task = tasks[i];
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: LongPressDraggable<Task>(
-                                    data: task,
-                                    feedback: Material(
-                                      elevation: 4,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: SizedBox(
-                                        width: 260,
-                                        child: _TaskCard(
-                                          task: task,
-                                          store: store,
-                                          hexColor: colorFromHex,
-                                        ),
-                                      ),
-                                    ),
-                                    childWhenDragging: Opacity(
-                                      opacity: 0.35,
-                                      child: _TaskCard(
-                                        task: task,
-                                        store: store,
-                                        hexColor: colorFromHex,
-                                      ),
-                                    ),
-                                    child: _TaskCard(
-                                      task: task,
-                                      store: store,
-                                      hexColor: colorFromHex,
-                                      onTap: () => Navigator.of(context).push(
-                                        CupertinoPageRoute(
-                                          builder: (_) =>
-                                              TaskDetailScreen(taskId: task.id),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          );
-        }).toList();
+  Widget _buildKanbanColumn(
+    FocusStore store,
+    TaskStatus status,
+    List<Task> tasks,
+    AppColors colors, {
+    required bool scrollable,
+  }) {
+    tasks.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
-    if (isWide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [for (final column in columns) Expanded(child: column)],
-      );
-    }
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
-      children: [
-        for (final column in columns) ...[
-          SizedBox(height: 260, child: column),
-          const SizedBox(height: 16),
-        ],
-      ],
+    return DragTarget<Task>(
+      onWillAcceptWithDetails: (details) => details.data.status != status,
+      onAcceptWithDetails: (details) {
+        store.moveTaskStatus(details.data.id, status);
+      },
+      builder: (context, candidateData, rejectedData) {
+        final highlighted = candidateData.isNotEmpty;
+        final header = Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            color: highlighted
+                ? colors.tint(_statusColor(colors, status), 0.16)
+                : colors.cardElevated,
+            borderRadius: BorderRadius.circular(AppRadius.control),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: _statusColor(colors, status),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  _statusLabel(status),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.subhead,
+                    fontWeight: FontWeight.w600,
+                    color: colors.label,
+                  ),
+                ),
+              ),
+              Text(
+                '${tasks.length}',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ],
+          ),
+        );
+
+        final body = tasks.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                child: Text(
+                  'Пусто',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    color: colors.tertiaryLabel,
+                  ),
+                ),
+              )
+            : Column(
+                children: [
+                  for (final task in tasks)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: LongPressDraggable<Task>(
+                        data: task,
+                        feedback: Material(
+                          color: Colors.transparent,
+                          child: SizedBox(
+                            width: 260,
+                            child: _TaskCard(task: task, store: store),
+                          ),
+                        ),
+                        childWhenDragging: Opacity(
+                          opacity: 0.35,
+                          child: _TaskCard(task: task, store: store),
+                        ),
+                        child: _TaskCard(
+                          task: task,
+                          store: store,
+                          onTap: () => _openTask(task),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            if (scrollable)
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: body,
+                ),
+              )
+            else
+              body,
+          ],
+        );
+      },
     );
   }
 
+  // --- calendar ---
+
   Widget _buildCalendarView(FocusStore store) {
     final colors = context.colors;
-    final tasks = store.tasks
-        .where((t) => !t.archived && _taskMatchesSearch(t, store))
-        .toList();
+    final tasks = _filteredTasks(store);
     final withoutDate = tasks.where((t) => t.deadlineAt == null).toList();
 
-    DateTime month = _calendarMonth ?? DateTime.now();
+    var month = _calendarMonth ?? DateTime.now();
     month = DateTime(month.year, month.month, 1);
-    final firstWeekday = month.weekday; // 1 Monday
-    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final cells = <DateTime?>[];
-    for (var i = 1; i < firstWeekday; i++) {
+    for (var i = 1; i < month.weekday; i++) {
       cells.add(null);
     }
-    for (var d = 1; d <= daysInMonth; d++) {
-      cells.add(DateTime(month.year, month.month, d));
+    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    for (var day = 1; day <= daysInMonth; day++) {
+      cells.add(DateTime(month.year, month.month, day));
     }
     while (cells.length % 7 != 0) {
       cells.add(null);
     }
 
-    return Column(
+    final monthLabel = DateFormat('LLLL yyyy', 'ru').format(month);
+    final today = DateTime.now();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.xxxl,
+      ),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Row(
-            children: [
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => setState(
-                  () =>
-                      _calendarMonth = DateTime(month.year, month.month - 1, 1),
-                ),
-                child: const Icon(CupertinoIcons.chevron_left),
+        Row(
+          children: [
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => setState(
+                () => _calendarMonth = DateTime(month.year, month.month - 1),
               ),
+              child: Icon(
+                CupertinoIcons.chevron_left,
+                size: 18,
+                color: colors.accent,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                '${monthLabel[0].toUpperCase()}${monthLabel.substring(1)}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: AppText.headline,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.3,
+                  color: colors.label,
+                ),
+              ),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => setState(
+                () => _calendarMonth = DateTime(month.year, month.month + 1),
+              ),
+              child: Icon(
+                CupertinoIcons.chevron_right,
+                size: 18,
+                color: colors.accent,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            for (final name in const ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'])
               Expanded(
-                child: Center(
-                  child: Text(
-                    DateFormat('LLLL yyyy', 'ru').format(month),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
+                child: Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    fontWeight: FontWeight.w600,
+                    color: colors.tertiaryLabel,
                   ),
                 ),
               ),
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => setState(
-                  () =>
-                      _calendarMonth = DateTime(month.year, month.month + 1, 1),
-                ),
-                child: const Icon(CupertinoIcons.chevron_right),
-              ),
-            ],
-          ),
+          ],
         ),
-        if (withoutDate.isNotEmpty)
-          SizedBox(
-            height: 46,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: withoutDate
-                  .map(
-                    (t) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(context).push(
-                          CupertinoPageRoute(
-                            builder: (_) => TaskDetailScreen(taskId: t.id),
-                          ),
-                        ),
-                        child: LongPressDraggable<Task>(
-                          data: t,
-                          feedback: _CalendarTaskChip(task: t, dragging: true),
-                          child: _CalendarTaskChip(task: t),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ),
-        const SizedBox(height: 6),
-        Expanded(
+        const SizedBox(height: AppSpacing.xs),
+        AppCard(
+          padding: const EdgeInsets.all(AppSpacing.xs),
           child: GridView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              childAspectRatio: MediaQuery.of(context).size.width > 720
-                  ? 1.15
-                  : 0.78,
+              childAspectRatio: 0.66,
+              mainAxisSpacing: 2,
+              crossAxisSpacing: 2,
             ),
             itemCount: cells.length,
             itemBuilder: (context, index) {
               final day = cells[index];
               if (day == null) return const SizedBox.shrink();
-              final dayTasks = tasks.where((t) {
-                final d = t.deadlineAt;
-                if (d == null) return false;
-                return d.year == day.year &&
-                    d.month == day.month &&
-                    d.day == day.day;
-              }).toList();
+              final dayTasks = tasks
+                  .where(
+                    (t) =>
+                        t.deadlineAt != null &&
+                        t.deadlineAt!.year == day.year &&
+                        t.deadlineAt!.month == day.month &&
+                        t.deadlineAt!.day == day.day,
+                  )
+                  .toList();
+              final isToday =
+                  day.year == today.year &&
+                  day.month == today.month &&
+                  day.day == today.day;
+
               return DragTarget<Task>(
                 onWillAcceptWithDetails: (_) => true,
                 onAcceptWithDetails: (details) {
@@ -1464,27 +1657,19 @@ class _TasksScreenState extends State<TasksScreen> {
                     oldTime?.hour ?? 18,
                     oldTime?.minute ?? 0,
                   );
-                  context.read<FocusStore>().updateTask(
-                    task.copyWith(deadlineAt: newDeadline),
-                  );
+                  store.updateTask(task.copyWith(deadlineAt: newDeadline));
                 },
                 builder: (context, candidateData, rejectedData) {
-                  final highlight = candidateData.isNotEmpty;
-                  final now = DateTime.now();
-                  final isToday =
-                      day.year == now.year &&
-                      day.month == now.month &&
-                      day.day == now.day;
+                  final highlighted = candidateData.isNotEmpty;
                   return Container(
-                    margin: const EdgeInsets.all(2),
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
-                      color: highlight
-                          ? colors.accent.withValues(alpha: 0.12)
+                      color: highlighted
+                          ? colors.tint(colors.accent, 0.14)
                           : (isToday
-                                ? colors.accent.withValues(alpha: 0.06)
+                                ? colors.tint(colors.accent, 0.07)
                                 : Colors.transparent),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.chip - 2),
                       border: Border.all(
                         color: isToday ? colors.accent : colors.separator,
                         width: isToday ? 1.2 : 0.5,
@@ -1496,7 +1681,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         Text(
                           '${day.day}',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppText.caption,
                             fontWeight: isToday
                                 ? FontWeight.w700
                                 : FontWeight.w500,
@@ -1504,35 +1689,27 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        ...dayTasks
-                            .take(3)
-                            .map(
-                              (t) => Padding(
-                                padding: const EdgeInsets.only(bottom: 2),
-                                child: GestureDetector(
-                                  onTap: () => Navigator.of(context).push(
-                                    CupertinoPageRoute(
-                                      builder: (_) =>
-                                          TaskDetailScreen(taskId: t.id),
-                                    ),
-                                  ),
-                                  child: LongPressDraggable<Task>(
-                                    data: t,
-                                    feedback: _CalendarTaskChip(
-                                      task: t,
-                                      dragging: true,
-                                    ),
-                                    child: _CalendarTaskChip(task: t),
-                                  ),
+                        for (final task in dayTasks.take(2))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: GestureDetector(
+                              onTap: () => _openTask(task),
+                              child: LongPressDraggable<Task>(
+                                data: task,
+                                feedback: _CalendarTaskChip(
+                                  task: task,
+                                  dragging: true,
                                 ),
+                                child: _CalendarTaskChip(task: task),
                               ),
                             ),
-                        if (dayTasks.length > 3)
+                          ),
+                        if (dayTasks.length > 2)
                           Text(
-                            '+${dayTasks.length - 3}',
+                            '+${dayTasks.length - 2}',
                             style: TextStyle(
                               fontSize: 9,
-                              color: context.colors.secondaryLabel,
+                              color: colors.secondaryLabel,
                             ),
                           ),
                       ],
@@ -1543,159 +1720,81 @@ class _TasksScreenState extends State<TasksScreen> {
             },
           ),
         ),
+        if (withoutDate.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xl),
+          const SectionLabel('Без даты'),
+          SizedBox(
+            height: 34,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final task in withoutDate)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: GestureDetector(
+                      onTap: () => _openTask(task),
+                      child: LongPressDraggable<Task>(
+                        data: task,
+                        feedback: _CalendarTaskChip(task: task, dragging: true),
+                        child: _CalendarTaskChip(task: task),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
+}
 
-  // --- Filter & View Helpers (P.5, 7) ---
+// --- shared helpers ---
 
-  Future<void> _showViewPicker() async {
-    final colors = context.colors;
-    final result = await showCupertinoModalPopup<String?>(
-      context: context,
-      builder: (mc) => CupertinoActionSheet(
-        title: const Text('Вид списка'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop('process'),
-            child: Text(
-              'Канбан (процессы)',
-              style: TextStyle(
-                color: _view == 'process' ? colors.accent : colors.label,
-              ),
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop('list'),
-            child: Text(
-              'Простой список',
-              style: TextStyle(
-                color: _view == 'list' ? colors.accent : colors.label,
-              ),
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop('calendar'),
-            child: Text(
-              'Календарь задач',
-              style: TextStyle(
-                color: _view == 'calendar' ? colors.accent : colors.label,
-              ),
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.of(mc).pop('financeCalendar'),
-            child: Text(
-              'Финансовый календарь',
-              style: TextStyle(
-                color: _view == 'financeCalendar' ? colors.accent : colors.label,
-              ),
-            ),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(mc).pop(),
-          isDestructiveAction: true,
-          child: const Text('Отмена'),
-        ),
-      ),
-    );
-    if (result != null) setState(() => _view = result);
-  }
+String _statusLabel(TaskStatus status) => switch (status) {
+  TaskStatus.queue => 'Новые',
+  TaskStatus.inProgress => 'В работе',
+  TaskStatus.review => 'Проверка',
+  TaskStatus.done => 'Закрытые',
+};
 
-  // --- Search Logic (P.6) ---
+Color _statusColor(AppColors colors, TaskStatus status) => switch (status) {
+  TaskStatus.queue => colors.tertiaryLabel,
+  TaskStatus.inProgress => colors.accent,
+  TaskStatus.review => colors.orange,
+  TaskStatus.done => colors.green,
+};
 
-  Future<void> _showSearchDialog() async {
-    final controller = TextEditingController();
-    await showCupertinoDialog<void>(
-      context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Поиск'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            autofocus: true,
-            placeholder: 'Название или тег...',
-            onSubmitted: (value) {
-              setState(() {
-                _searchQuery = value.trim().toLowerCase();
-              });
-              Navigator.of(ctx).pop();
-            },
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Отмена'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () {
-              setState(() {
-                _searchQuery = controller.text.trim().toLowerCase();
-              });
-              Navigator.of(ctx).pop();
-            },
-            child: const Text('Найти'),
-          ),
-        ],
-      ),
-    );
-  }
+Color _priorityColor(AppColors colors, TaskPriority priority) =>
+    switch (priority) {
+      TaskPriority.low => colors.secondaryLabel,
+      TaskPriority.medium => colors.accent,
+      TaskPriority.high => colors.orange,
+      TaskPriority.urgent => colors.red,
+    };
 
-  // --- Multi-selection & Merge (P.8, 28) ---
-
-  Future<void> _mergeSelectedTasks() async {
-    if (_selectedTaskIds.isEmpty) return;
-
-    final controller = TextEditingController();
-    final name = await showCupertinoDialog<String?>(
-      context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Объединить задачи'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(
-            controller: controller,
-            placeholder: 'Имя родительской задачи',
-            autofocus: true,
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Отмена'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Создать'),
-          ),
-        ],
-      ),
-    );
-
-    if (name == null || name.isEmpty) return;
-
-    final store = context.read<FocusStore>();
-    final parentTask = await store.createTask(title: name);
-
-    for (final id in _selectedTaskIds) {
-      final task = store.taskById(id);
-      if (task != null) {
-        await store.addSubtask(parentTask.id, task.title);
-        await store.deleteTask(id);
-      }
-    }
-
-    setState(() {
-      _selectedTaskIds.clear();
-      _selectionMode = false;
-    });
+bool _isChildRestricted(BuildContext context) {
+  try {
+    final store = context.read<FinanceStore>();
+    final active = store.members.where((m) => m.deletedAt == null).toList();
+    if (active.isEmpty) return false;
+    return active.every((m) => m.isChild);
+  } catch (_) {
+    return false;
   }
 }
+
+bool _taskBelongsToChild(BuildContext context, Task task) {
+  if (task.memberId == null) return false;
+  final member = context
+      .read<FinanceStore>()
+      .members
+      .where((m) => m.id == task.memberId)
+      .firstOrNull;
+  return member?.isChild ?? false;
+}
+
+// --- widgets ---
 
 class _NavIconButton extends StatelessWidget {
   const _NavIconButton({
@@ -1712,16 +1811,17 @@ class _NavIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Semantics(
       button: true,
       label: label,
       child: CupertinoButton(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 5),
         onPressed: onPressed,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Icon(icon),
+            Icon(icon, size: 22, color: colors.accent),
             if (showDot)
               Positioned(
                 right: -2,
@@ -1729,8 +1829,8 @@ class _NavIconButton extends StatelessWidget {
                 child: Container(
                   width: 7,
                   height: 7,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFF3B30),
+                  decoration: BoxDecoration(
+                    color: colors.red,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -1742,32 +1842,58 @@ class _NavIconButton extends StatelessWidget {
   }
 }
 
-class _MassChip extends StatelessWidget {
-  const _MassChip({
+class _MassAction extends StatelessWidget {
+  const _MassAction({
     required this.label,
+    required this.icon,
     required this.onTap,
     this.destructive = false,
   });
 
   final String label;
+  final IconData icon;
   final VoidCallback onTap;
   final bool destructive;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      color: destructive
-          ? colors.red.withValues(alpha: 0.12)
-          : colors.cardElevated,
-      borderRadius: BorderRadius.circular(99),
-      onPressed: onTap,
-      child: Text(
-        label,
-        style: TextStyle(
-          color: destructive ? colors.red : colors.label,
-          fontWeight: FontWeight.w600,
+    final tint = destructive ? colors.red : colors.label;
+    return Semantics(
+      button: true,
+      label: label,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 44),
+        pressedOpacity: 0.7,
+        onPressed: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 6,
+          ),
+          decoration: BoxDecoration(
+            color: destructive
+                ? colors.tint(colors.red, 0.1)
+                : colors.tint(colors.secondaryLabel, 0.09),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: tint),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: AppText.footnote,
+                  fontWeight: FontWeight.w500,
+                  color: tint,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1778,226 +1904,293 @@ class _TaskRow extends StatelessWidget {
   const _TaskRow({
     required this.task,
     required this.store,
-    required this.hexColor,
+    required this.selectionMode,
+    required this.selected,
     required this.onTap,
-    required this.onSwipeDone,
-    required this.onSwipeProgress,
+    required this.onToggleDone,
+    required this.onActions,
   });
 
   final Task task;
   final FocusStore store;
-  final Color Function(String) hexColor;
+  final bool selectionMode;
+  final bool selected;
   final VoidCallback onTap;
-  final VoidCallback onSwipeDone;
-  final VoidCallback onSwipeProgress;
+  final VoidCallback onToggleDone;
+  final VoidCallback onActions;
 
-  Future<void> _handleFocusToggle(BuildContext context) async {
-    if (task.status == TaskStatus.done) return;
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final done = task.status == TaskStatus.done;
+    final project = store.projectById(task.projectId);
+    final total = store.subtasksForTask(task.id).length;
+    final doneSubtasks = store.subtaskDoneCount(task.id);
+    final deadline = task.deadlineAt;
+    final overdue =
+        deadline != null && deadline.isBefore(DateTime.now()) && !done;
+    final member = task.memberId == null
+        ? null
+        : context
+              .read<FinanceStore>()
+              .members
+              .where((m) => m.id == task.memberId)
+              .firstOrNull;
 
-    if (task.status == TaskStatus.inProgress) {
-      final ok = await showAppConfirm(
-        context,
-        title: 'Завершить задачу?',
-        message: 'Вы закончили работу над «${task.title}»?',
-        confirmLabel: 'Да, закончил',
-      );
-      if (ok == true) {
-        await store.moveTaskStatus(task.id, TaskStatus.done);
-      }
-    } else {
-      await store.moveTaskStatus(task.id, TaskStatus.inProgress);
-    }
+    final leading = selectionMode
+        ? Icon(
+            selected
+                ? CupertinoIcons.checkmark_circle_fill
+                : CupertinoIcons.circle,
+            size: 22,
+            color: selected ? colors.accent : colors.tertiaryLabel,
+          )
+        : Semantics(
+            button: true,
+            label: done ? 'Вернуть в работу' : 'Завершить задачу',
+            child: CupertinoButton(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(28, 44),
+              onPressed: onToggleDone,
+              child: Icon(
+                done
+                    ? CupertinoIcons.checkmark_circle_fill
+                    : (task.status == TaskStatus.inProgress
+                          ? CupertinoIcons.play_circle
+                          : CupertinoIcons.circle),
+                size: 24,
+                color: done
+                    ? colors.green
+                    : _statusColor(colors, task.status),
+              ),
+            ),
+          );
+
+    final subtitleParts = <String>[
+      if (project != null) project.name,
+      if (total > 0) '$doneSubtasks из $total',
+      if (task.pinned) 'Закреплено',
+    ];
+
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 34, child: Center(child: leading)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  task.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                    height: 1.25,
+                    decoration: done ? TextDecoration.lineThrough : null,
+                    color: done ? colors.secondaryLabel : colors.label,
+                  ),
+                ),
+                if (subtitleParts.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitleParts.join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppText.caption,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                ],
+                if (deadline != null ||
+                    task.priority == TaskPriority.high ||
+                    task.priority == TaskPriority.urgent ||
+                    member != null) ...[
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (deadline != null)
+                        Pill(
+                          overdue
+                              ? 'Просрочено · ${formatDay(deadline)}'
+                              : formatDay(deadline),
+                          color: overdue ? colors.red : colors.accent,
+                          icon: overdue
+                              ? CupertinoIcons.exclamationmark
+                              : CupertinoIcons.clock,
+                        ),
+                      if (task.priority == TaskPriority.high ||
+                          task.priority == TaskPriority.urgent)
+                        Pill(
+                          task.priority.label,
+                          color: _priorityColor(colors, task.priority),
+                        ),
+                      if (member != null)
+                        Pill(member.name, color: Color(member.color)),
+                    ],
+                  ),
+                ],
+                if (total > 0) ...[
+                  const SizedBox(height: 6),
+                  ProgressBar(
+                    value: doneSubtasks / total,
+                    height: 4,
+                    color: doneSubtasks == total ? colors.green : colors.accent,
+                    semanticLabel: 'Подзадачи',
+                  ),
+                ],
+              ],
+            ),
+          ),
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            minimumSize: const Size(32, 44),
+            onPressed: onActions,
+            child: Icon(
+              CupertinoIcons.ellipsis_vertical,
+              size: 16,
+              color: colors.tertiaryLabel,
+            ),
+          ),
+        ],
+      ),
+    );
   }
+}
+
+class _TaskCard extends StatelessWidget {
+  const _TaskCard({required this.task, required this.store, this.onTap});
+
+  final Task task;
+  final FocusStore store;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final project = store.projectById(task.projectId);
     final total = store.subtasksForTask(task.id).length;
-    final done = store.subtaskDoneCount(task.id);
-    final statusColor = switch (task.status) {
-      TaskStatus.queue => colors.tertiaryLabel,
-      TaskStatus.inProgress => colors.accent,
-      TaskStatus.review => colors.orange,
-      TaskStatus.done => colors.green,
-    };
+    final doneSubtasks = store.subtaskDoneCount(task.id);
+    final done = task.status == TaskStatus.done;
+    final deadline = task.deadlineAt;
     final overdue =
-        task.deadlineAt != null &&
-        task.deadlineAt!.isBefore(DateTime.now()) &&
-        task.status != TaskStatus.done;
+        deadline != null && deadline.isBefore(DateTime.now()) && !done;
 
     return AppCard(
       onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (project != null)
-            Container(
-              width: double.infinity,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: hexColor(project.colorHex),
-                borderRadius: BorderRadius.circular(2),
-              ),
+          if (project != null) ...[
+            Row(
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: colorFromHex(project.colorHex),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs + 1),
+                Expanded(
+                  child: Text(
+                    project.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppText.caption,
+                      color: colors.secondaryLabel,
+                    ),
+                  ),
+                ),
+                if (task.pinned)
+                  Icon(
+                    CupertinoIcons.paperclip,
+                    size: 11,
+                    color: colors.accent,
+                  ),
+              ],
             ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Deadline indicator circle (P.18)
-              if (task.deadlineAt != null)
-                Container(
-                  width: 18,
-                  height: 18,
-                  margin: const EdgeInsets.only(right: 10),
-                  decoration: BoxDecoration(
-                    color: (overdue ? colors.red : colors.accent).withValues(
-                      alpha: 0.2,
-                    ),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: overdue ? colors.red : colors.accent,
-                      width: 1.5,
-                    ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          Text(
+            task.title,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
+              letterSpacing: -0.2,
+              decoration: done ? TextDecoration.lineThrough : null,
+              color: done ? colors.secondaryLabel : colors.label,
+            ),
+          ),
+          if (deadline != null ||
+              task.priority == TaskPriority.high ||
+              task.priority == TaskPriority.urgent) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                if (deadline != null)
+                  Pill(
+                    formatDay(deadline),
+                    color: overdue ? colors.red : colors.accent,
+                    icon: overdue
+                        ? CupertinoIcons.exclamationmark
+                        : CupertinoIcons.clock,
                   ),
-                  child: Center(
-                    child: Text(
-                      DateFormat('d', 'ru').format(task.deadlineAt!),
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: overdue ? colors.red : colors.accent,
-                      ),
-                    ),
+                if (task.priority == TaskPriority.high ||
+                    task.priority == TaskPriority.urgent)
+                  Pill(
+                    task.priority.label,
+                    color: _priorityColor(colors, task.priority),
                   ),
-                )
-              else
-                Container(
-                  width: 18,
-                  height: 18,
-                  margin: const EdgeInsets.only(right: 10),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: statusColor),
-                  ),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      task.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        decoration: task.status == TaskStatus.done
-                            ? TextDecoration.lineThrough
-                            : null,
-                        color: task.status == TaskStatus.done
-                            ? colors.secondaryLabel
-                            : colors.label,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (project != null)
-                          Text(
-                            project.name,
-                            style: TextStyle(
-                              color: colors.secondaryLabel,
-                              fontSize: 12,
-                            ),
-                          ),
-                        if (task.deadlineAt != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: (overdue ? colors.red : colors.accent)
-                                  .withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: Text(
-                              DateFormat(
-                                'd MMM',
-                                'ru',
-                              ).format(task.deadlineAt!),
-                              style: TextStyle(
-                                color: overdue ? colors.red : colors.accent,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        if (total > 0)
-                          Text(
-                            '$done/$total',
-                            style: TextStyle(
-                              color: colors.secondaryLabel,
-                              fontSize: 12,
-                            ),
-                          ),
-                        if (task.pinned)
-                          Icon(
-                            CupertinoIcons.paperclip,
-                            size: 12,
-                            color: colors.accent,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              // Pinned button (P.12)
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () =>
-                    store.updateTask(task.copyWith(pinned: !task.pinned)),
-                child: Icon(
-                  task.pinned
-                      ? CupertinoIcons.paperclip
-                      : CupertinoIcons.paperclip,
-                  size: 16,
-                  color: task.pinned ? colors.accent : colors.tertiaryLabel,
-                ),
-              ),
-              // Focus Toggle Button (P.4)
-              if (task.status != TaskStatus.done)
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => _handleFocusToggle(context),
-                  child: Icon(
-                    task.status == TaskStatus.inProgress
-                        ? CupertinoIcons.checkmark_circle_fill
-                        : CupertinoIcons.play_circle_fill,
-                    size: 22,
-                    color: task.status == TaskStatus.inProgress
+              ],
+            ),
+          ],
+          if (total > 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: ProgressBar(
+                    value: doneSubtasks / total,
+                    height: 4,
+                    color: doneSubtasks == total
                         ? colors.green
                         : colors.accent,
                   ),
                 ),
-              if (task.priority == TaskPriority.high ||
-                  task.priority == TaskPriority.urgent)
-                Icon(
-                  CupertinoIcons.exclamationmark,
-                  size: 14,
-                  color: colors.red,
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  '$doneSubtasks/$total',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: colors.secondaryLabel,
+                  ),
                 ),
-              Icon(
-                CupertinoIcons.chevron_forward,
-                size: 16,
-                color: colors.tertiaryLabel,
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -2013,300 +2206,40 @@ class _CalendarTaskChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    // Событие в календаре визуально отличается от дела: своя иконка и цвет.
+    final tint = task.isEvent ? colors.purple : colors.accent;
     return Material(
+      color: Colors.transparent,
       elevation: dragging ? 4 : 0,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(AppRadius.chip - 4),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: colors.accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(6),
+          color: colors.tint(tint, 0.14),
+          borderRadius: BorderRadius.circular(AppRadius.chip - 4),
         ),
-        child: Text(
-          task.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 10,
-            color: colors.accent,
-            fontWeight: FontWeight.w600,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (task.isEvent) ...[
+              Icon(CupertinoIcons.calendar, size: 8, color: tint),
+              const SizedBox(width: 2),
+            ],
+            Flexible(
+              child: Text(
+                task.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: tint,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
-  }
-}
-
-class _TaskCard extends StatelessWidget {
-  const _TaskCard({
-    required this.task,
-    required this.store,
-    required this.hexColor,
-    this.onTap,
-  });
-
-  final Task task;
-  final FocusStore store;
-  final Color Function(String) hexColor;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final project = store.projectById(task.projectId);
-    final total = store.subtasksForTask(task.id).length;
-    final done = store.subtaskDoneCount(task.id);
-    final overdue =
-        task.deadlineAt != null &&
-        task.deadlineAt!.isBefore(DateTime.now()) &&
-        task.status != TaskStatus.done;
-
-    final member = (task.memberId == null)
-        ? null
-        : (context
-              .read<FinanceStore>()
-              .members
-              .where((m) => m.id == task.memberId)
-              .firstOrNull);
-
-    return AppCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (project != null)
-            Container(
-              width: double.infinity,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: hexColor(project.colorHex),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  task.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    decoration: task.status == TaskStatus.done
-                        ? TextDecoration.lineThrough
-                        : null,
-                    color: task.status == TaskStatus.done
-                        ? colors.secondaryLabel
-                        : colors.label,
-                  ),
-                ),
-              ),
-              if (member != null)
-                Container(
-                  width: 20,
-                  height: 20,
-                  margin: const EdgeInsets.only(right: 6),
-                  decoration: BoxDecoration(
-                    color: Color(member.color),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      member.name.isNotEmpty
-                          ? member.name.substring(0, 1).toUpperCase()
-                          : '?',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              if (member != null)
-                Container(
-                  margin: const EdgeInsets.only(right: 6),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: member.isChild
-                        ? colors.orange.withValues(alpha: 0.15)
-                        : colors.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    member.isChild ? 'Ребёнок' : 'Взрослый',
-                    style: TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w600,
-                      color: member.isChild ? colors.orange : colors.accent,
-                    ),
-                  ),
-                ),
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () =>
-                    store.updateTask(task.copyWith(pinned: !task.pinned)),
-                child: Icon(
-                  task.pinned
-                      ? CupertinoIcons.paperclip
-                      : CupertinoIcons.paperclip,
-                  size: 14,
-                  color: task.pinned ? colors.accent : colors.tertiaryLabel,
-                ),
-              ),
-              if (task.status != TaskStatus.done)
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () async {
-                    if (task.status == TaskStatus.inProgress) {
-                      final ok = await showAppConfirm(
-                        context,
-                        title: 'Завершить задачу?',
-                        message: task.title,
-                        confirmLabel: 'Готово',
-                      );
-                      if (!ok || !context.mounted) return;
-                      await store.moveTaskStatus(task.id, TaskStatus.done);
-                    } else {
-                      await store.moveTaskStatus(
-                        task.id,
-                        TaskStatus.inProgress,
-                      );
-                    }
-                  },
-                  child: Icon(
-                    task.status == TaskStatus.inProgress
-                        ? CupertinoIcons.checkmark_circle
-                        : CupertinoIcons.play_fill,
-                    size: 16,
-                    color: colors.accent,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              if (task.priority == TaskPriority.high ||
-                  task.priority == TaskPriority.urgent) ...[
-                Icon(
-                  CupertinoIcons.exclamationmark,
-                  size: 12,
-                  color: colors.red,
-                ),
-                const SizedBox(width: 4),
-              ],
-              if (task.deadlineAt != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: (overdue ? colors.red : colors.accent).withValues(
-                      alpha: 0.12,
-                    ),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    DateFormat('d MMM', 'ru').format(task.deadlineAt!),
-                    style: TextStyle(
-                      color: overdue ? colors.red : colors.accent,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              const Spacer(),
-              if (total > 0)
-                Text(
-                  '$done/$total',
-                  style: TextStyle(
-                    color: context.colors.secondaryLabel,
-                    fontSize: 11,
-                  ),
-                ),
-            ],
-          ),
-          if (total > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: ProgressBar(value: total > 0 ? done / total : 0),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FilterDropdownRow extends StatelessWidget {
-  const _FilterDropdownRow({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 88,
-            child: Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-          Expanded(
-            child: CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              color: colors.cardElevated,
-              borderRadius: BorderRadius.circular(10),
-              onPressed: onTap,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      value,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: colors.label),
-                    ),
-                  ),
-                  Icon(
-                    CupertinoIcons.chevron_down,
-                    size: 14,
-                    color: colors.secondaryLabel,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-bool _isChildRestricted(BuildContext context) {
-  try {
-    final store = context.read<FinanceStore>();
-    final active = store.members.where((m) => m.deletedAt == null).toList();
-    if (active.isEmpty) return false;
-    return active.every((m) => m.isChild);
-  } catch (_) {
-    return false;
   }
 }

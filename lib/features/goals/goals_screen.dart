@@ -76,11 +76,25 @@ class GoalsScreen extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    g.title,
-                                    style: TextStyle(
-                                      color: colors.label,
-                                      fontWeight: FontWeight.w600,
+                                  Expanded(
+                                    child: Text(
+                                      g.title,
+                                      style: TextStyle(
+                                        color: colors.label,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  CupertinoButton(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(32, 32),
+                                    onPressed: () =>
+                                        _showGoalActions(context, store, g),
+                                    child: Icon(
+                                      CupertinoIcons.ellipsis,
+                                      size: 18,
+                                      color: colors.tertiaryLabel,
+                                      semanticLabel: 'Действия с целью',
                                     ),
                                   ),
                                   Text(
@@ -165,8 +179,40 @@ class GoalsScreen extends StatelessWidget {
   }
 }
 
-int _forecastMonths(Goal g) {
-  final remaining = g.targetMinor - g.currentMinor;
+/// Действия с целью: удаление было реализовано в сторе, но недоступно из UI.
+Future<void> _showGoalActions(
+  BuildContext context,
+  FinanceStore store,
+  Goal goal,
+) async {
+  final choice = await showAppActionSheet<String>(
+    context,
+    title: goal.title,
+    options: const <String>['edit', 'delete'],
+    labelOf: (value) => value == 'edit' ? 'Изменить' : 'Удалить',
+  );
+  if (!context.mounted) return;
+  switch (choice) {
+    case 'edit':
+      await Navigator.of(context).push(
+        CupertinoPageRoute<void>(
+          builder: (_) => GoalFormScreen(goal: goal),
+          fullscreenDialog: true,
+        ),
+      );
+    case 'delete':
+      final ok = await showAppConfirm(
+        context,
+        title: 'Удалить цель?',
+        message: '«${goal.title}» больше не будет учитываться в накоплениях.',
+        destructive: true,
+      );
+      if (!ok) return;
+      await store.deleteGoal(goal.id);
+  }
+}
+
+int _forecastMonths(Goal g) {  final remaining = g.targetMinor - g.currentMinor;
   if (remaining <= 0) return 0;
   if (g.monthlyContributionMinor <= 0) return 0;
   return (remaining + g.monthlyContributionMinor - 1) ~/

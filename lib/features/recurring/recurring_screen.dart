@@ -6,9 +6,11 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/recurring_payment.dart';
+import '../../data/models/task.dart';
 import '../../data/models/transaction.dart';
 import '../recurring/recurring_form_screen.dart';
 import '../../state/finance_store.dart';
+import '../../state/focus_store.dart';
 
 class RecurringScreen extends StatefulWidget {
   const RecurringScreen({super.key});
@@ -365,6 +367,18 @@ class _RecurringTileState extends State<_RecurringTile> {
               onPressed: () => Navigator.of(mc).pop('pay'),
               child: const Text('Отметить оплаченным'),
             ),
+          if (p.isSubscription) ...[
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.of(mc).pop('cancel'),
+              child: const Text('Отменить подписку'),
+            ),
+            if (p.cancelDeadline != null)
+              CupertinoActionSheetAction(
+                onPressed: () => Navigator.of(mc).pop('remind_cancel'),
+                child: Text('Напомнить отменить до '
+                    '${formatDay(p.cancelDeadline!)}'),
+              ),
+          ],
           CupertinoActionSheetAction(
             onPressed: () => Navigator.of(mc).pop('snooze_1'),
             child: const Text('Отложить на 1 день'),
@@ -383,8 +397,49 @@ class _RecurringTileState extends State<_RecurringTile> {
     );
     if (!mounted || result == null) return;
     if (result == 'pay') await _pay();
+    if (result == 'cancel') await _cancelSubscription();
+    if (result == 'remind_cancel') await _remindCancel();
     if (result == 'snooze_1') await _snooze(1);
     if (result == 'snooze_7') await _snooze(7);
+  }
+
+  Future<void> _cancelSubscription() async {
+    final ok = await showAppConfirm(
+      context,
+      title: 'Отменить подписку?',
+      message: 'Подписка «${p.title}» будет отключена и больше не списывается.',
+      confirmLabel: 'Отменить',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    await store.updateRecurring(p.copyWith(isActive: false, updatedAt: DateTime.now()));
+    if (mounted) {
+      await showAppAlert(context, title: 'Готово', message: 'Подписка отменена');
+    }
+  }
+
+  Future<void> _remindCancel() async {
+    final focus = context.read<FocusStore>();
+    if (p.cancelDeadline == null) return;
+    // Проверяем, нет ли уже задачи
+    final existing = focus.tasks.where((t) {
+      return t.description.contains('remind_cancel:${p.id}');
+    }).firstOrNull;
+    if (existing != null) {
+      await showAppAlert(context, title: 'Готово', message: 'Напоминание уже создано');
+      return;
+    }
+    await focus.createTask(
+      title: 'Отменить подписку: ${p.title}',
+      priority: TaskPriority.high,
+      deadlineAt: p.cancelDeadline,
+      description: 'Не забудьте отменить подписку до списания.\n'
+          'Сумма: ${formatMoney(p.amountMinor)}.\n'
+          'remind_cancel:${p.id}',
+    );
+    if (mounted) {
+      await showAppAlert(context, title: 'Готово', message: 'Напоминание создано');
+    }
   }
 
   @override
@@ -498,6 +553,18 @@ class _RecurringTileState extends State<_RecurringTile> {
                           else if (status != null) ...[
                             Pill(status, color: _statusColor()),
                           ],
+                          if (p.isSubscription)
+                            Pill(
+                              'Подписка',
+                              color: p.autoRenew ? colors.purple : colors.orange,
+                            ),
+                          if (p.isSubscription &&
+                              p.isActive &&
+                              p.cancelDeadline != null)
+                            Pill(
+                              'Отменить до ${formatDay(p.cancelDeadline!)}',
+                              color: colors.orange,
+                            ),
                           if (p.remind && p.isActive)
                             Icon(
                               CupertinoIcons.bell,

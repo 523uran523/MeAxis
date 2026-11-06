@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
+import '../../data/models/money_visibility.dart';
 import '../../data/models/plan_item.dart';
 import '../../state/finance_store.dart';
 
@@ -23,6 +24,10 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
   late final TextEditingController _noteController;
   late String _kind;
   String? _categoryId;
+  String? _memberId;
+  String? _visibility;
+
+  static const _sharedMemberValue = '__shared__';
 
   static const _kinds = [
     ('income', 'Ожидаемый доход'),
@@ -31,6 +36,13 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
     ('saving', 'Накопление'),
     ('reserve', 'Резерв'),
   ];
+
+  String _kindLabel(String kind) {
+    for (final k in _kinds) {
+      if (k.$1 == kind) return k.$2;
+    }
+    return kind;
+  }
 
   @override
   void initState() {
@@ -43,6 +55,8 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
     _noteController = TextEditingController(text: i?.note ?? '');
     _kind = i?.kind ?? 'income';
     _categoryId = i?.categoryId;
+    _memberId = i?.memberId;
+    _visibility = i?.visibility.name;
   }
 
   @override
@@ -86,118 +100,111 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                SectionLabel('Вид'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: _kinds.map((k) {
-                    final sel = _kind == k.$1;
-                    return CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () => setState(() => _kind = k.$1),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: sel
-                              ? context.colors.accent
-                              : context.colors.cardElevated,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          k.$2,
-                          style: TextStyle(
-                            color: sel
-                                ? const Color(0xFFFFFFFF)
-                                : context.colors.label,
-                            fontSize: 13,
-                          ),
-                        ),
+                AppSection(
+                  title: 'Вид',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
                       ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _titleController,
-                    autofocus: true,
-                    textInputAction: TextInputAction.done,
-                    placeholder: 'Название',
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _amountController,
-                    textInputAction: TextInputAction.done,
-                    placeholder: 'Плановая сумма',
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
-                    ),
-                    decoration: const BoxDecoration(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (_kind == 'categoryLimit') ...[
-                  SectionLabel('Категория'),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: cats.map((c) {
-                      final sel = _categoryId == c.id;
-                      return CupertinoButton(
+                      child: AppChipBar<String>(
+                        values: _kinds.map((k) => k.$1).toList(),
+                        selected: _kind,
+                        labelOf: (k) => _kindLabel(k),
+                        onSelected: (k) => setState(() => _kind = k),
                         padding: EdgeInsets.zero,
-                        onPressed: () => setState(() => _categoryId = c.id),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: sel
-                                ? context.colors.accent
-                                : context.colors.cardElevated,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Text(
-                            c.name,
-                            style: TextStyle(
-                              color: sel
-                                  ? const Color(0xFFFFFFFF)
-                                  : context.colors.label,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                AppCard(
-                  child: CupertinoTextField(
-                    controller: _noteController,
-                    textInputAction: TextInputAction.done,
-                    placeholder: 'Заметка',
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 14,
+                      ),
                     ),
-                    decoration: const BoxDecoration(),
-                  ),
+                  ],
                 ),
+                AppField(
+                  controller: _titleController,
+                  hint: 'Название',
+                  icon: CupertinoIcons.number,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  controller: _amountController,
+                  hint: 'Плановая сумма',
+                  icon: CupertinoIcons.money_dollar,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (_kind == 'categoryLimit' && cats.isNotEmpty)
+                  AppSection(
+                    title: 'Категория',
+                    children: [
+                      AppPickerTile<String>(
+                        title: 'Категория',
+                        icon: CupertinoIcons.tag,
+                        iconColor: colors.secondaryLabel,
+                        options: cats.map((c) => c.id).toList(),
+                        selected: _categoryId ?? cats.first.id,
+                        labelOf: (id) =>
+                            cats.where((c) => c.id == id).firstOrNull?.name ??
+                            'Категория',
+                        onChanged: (id) => setState(() => _categoryId = id),
+                      ),
+                    ],
+                  ),
+                AppField(
+                  controller: _noteController,
+                  hint: 'Заметка',
+                  icon: CupertinoIcons.pencil,
+                  textInputAction: TextInputAction.done,
+                ),
+                if (store.isFamilyMode && store.activeMembers.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppSection(
+                    title: 'Чья строка',
+                    footer:
+                        '«Личная» строка не входит в семейный котёл, но видна '
+                        'в вашем плане.',
+                    children: [
+                      AppPickerTile<String>(
+                        title: 'Участник',
+                        icon: CupertinoIcons.person,
+                        iconColor: colors.secondaryLabel,
+                        options: <String>[
+                          _sharedMemberValue,
+                          ...store.activeMembers.map((m) => m.id),
+                        ],
+                        selected: _memberId ?? _sharedMemberValue,
+                        labelOf: (id) => id == _sharedMemberValue
+                            ? 'Общая строка'
+                            : store.activeMembers
+                                      .where((m) => m.id == id)
+                                      .firstOrNull
+                                      ?.name ??
+                                  'Участник',
+                        onChanged: (id) => setState(() {
+                          _memberId = id == _sharedMemberValue ? null : id;
+                          _visibility = _memberId == null
+                              ? MoneyVisibility.shared.name
+                              : MoneyVisibility.personal.name;
+                        }),
+                      ),
+                      if (_memberId != null)
+                        AppPickerTile<String>(
+                          title: 'Видимость',
+                          icon: CupertinoIcons.eye,
+                          iconColor: colors.secondaryLabel,
+                          options: const ['personal', 'hidden'],
+                          selected: _visibility ?? 'personal',
+                          labelOf: (value) =>
+                              value == 'hidden' ? 'Скрытое' : 'Личное',
+                          onChanged: (value) =>
+                              setState(() => _visibility = value),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -227,13 +234,16 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
       monthKey: widget.monthKey,
       kind: _kind,
       categoryId: _kind == 'categoryLimit' ? _categoryId : null,
+      memberId: _memberId,
+      visibility: _memberId == null
+          ? MoneyVisibility.shared
+          : moneyVisibilityFromDb(_visibility),
       title: title,
       plannedMinor: amount,
       note: _noteController.text.trim().isEmpty
           ? null
           : _noteController.text.trim(),
-      sortOrder: 0,
-      createdAt: widget.item?.createdAt ?? now,
+      sortOrder: widget.item?.sortOrder ?? 0,      createdAt: widget.item?.createdAt ?? now,
       updatedAt: now,
     );
     if (widget.item == null) {

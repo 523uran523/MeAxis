@@ -84,116 +84,114 @@ class _LicenseScreenState extends State<LicenseScreen> {
       builder: (context, _) {
         final colors = context.colors;
         final content = SafeArea(
+          top: false,
           bottom: false,
           child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (widget.gate) ...[
-                      _Logo(),
-                      const SizedBox(height: 18),
-                      Text(
-                        'MeAxis',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.8,
-                          color: colors.label,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Задачи, время и деньги',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: colors.secondaryLabel,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                    ],
-                    _StatusCard(service: widget.service),
-                    const SizedBox(height: 20),
-                    const SectionLabel('Лицензионный ключ'),
-                    AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          CupertinoTextField(
-                            controller: _keyController,
-                            placeholder: 'MEAXIS1.…',
-                            minLines: 2,
-                            maxLines: 4,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            keyboardType: TextInputType.multiline,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: colors.cardElevated,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            style: TextStyle(
-                              fontSize: 13,
-                              height: 1.35,
-                              color: colors.label,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          PrimaryButton(
-                            label: _busy ? 'Проверяем…' : 'Активировать',
-                            icon: CupertinoIcons.checkmark_seal,
-                            enabled: !_busy,
-                            onPressed: _busy ? null : _activate,
-                          ),
-                          const SizedBox(height: 8),
-                          SecondaryButton(
-                            label: 'Как получить ключ?',
-                            icon: CupertinoIcons.question_circle,
-                            onPressed: _showHowToGetKey,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg + 4,
+                  AppSpacing.xxl,
+                  AppSpacing.lg + 4,
+                  AppSpacing.xxxl + 8,
+                ),
+                children: [
+                  if (widget.gate) ...[
+                    const _Logo(),
+                    const SizedBox(height: AppSpacing.lg + 2),
                     Text(
-                      'Ключ проверяется офлайн по подписи Ed25519. '
-                      'Данные устройства никуда не отправляются.',
+                      'MeAxis',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 12,
-                        height: 1.35,
-                        color: colors.tertiaryLabel,
+                        fontSize: AppText.largeTitle,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.8,
+                        color: colors.label,
                       ),
                     ),
-                    if (widget.service.isPremium && !widget.gate) ...[
-                      const SizedBox(height: 24),
-                      SecondaryButton(
-                        label: 'Удалить лицензию с устройства',
-                        icon: CupertinoIcons.delete,
-                        onPressed: _deactivate,
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Задачи, время и деньги',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: AppText.body,
+                        color: colors.secondaryLabel,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl + 4),
+                  ],
+                  _StatusCard(service: widget.service),
+                  const SizedBox(height: AppSpacing.xl),
+                  AppSection(
+                    title: 'Лицензионный ключ',
+                    footer:
+                        'Ключ проверяется офлайн по подписи Ed25519. Данные '
+                        'устройства никуда не отправляются.',
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: AppField(
+                          controller: _keyController,
+                          hint: 'MEAXIS1.…',
+                          maxLines: 3,
+                          keyboardType: TextInputType.multiline,
+                          semanticLabel: 'Лицензионный ключ',
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          AppSpacing.xs,
+                          AppSpacing.md,
+                          AppSpacing.sm,
+                        ),
+                        child: Column(
+                          children: [
+                            PrimaryButton(
+                              label: _busy ? 'Проверяем…' : 'Активировать',
+                              icon: CupertinoIcons.checkmark_seal,
+                              enabled: !_busy,
+                              onPressed: _busy ? null : _activate,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            SecondaryButton(
+                              label: 'Как получить ключ?',
+                              icon: CupertinoIcons.question_circle,
+                              onPressed: _showHowToGetKey,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
-                    if (widget.gate && kDebugMode) ...[
-                      const SizedBox(height: 24),
-                      CupertinoButton(
+                  ),
+                  if (widget.service.isPremium && !widget.gate)
+                    SecondaryButton(
+                      label: 'Удалить лицензию с устройства',
+                      icon: CupertinoIcons.delete,
+                      destructive: true,
+                      onPressed: _deactivate,
+                    ),
+                  if (widget.gate && kDebugMode) ...[
+                    const SizedBox(height: AppSpacing.xxl),
+                    Center(
+                      child: CupertinoButton(
                         padding: EdgeInsets.zero,
                         onPressed: widget.service.debugUnlock,
                         child: Text(
                           'Продолжить в режиме разработки',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.subhead,
                             color: colors.tertiaryLabel,
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
           ),
@@ -207,7 +205,12 @@ class _LicenseScreenState extends State<LicenseScreen> {
         }
 
         return CupertinoPageScaffold(
-          navigationBar: const CupertinoNavigationBar(middle: Text('Лицензия')),
+          backgroundColor: colors.background,
+          navigationBar: CupertinoNavigationBar(
+            middle: const Text('Лицензия'),
+            backgroundColor: colors.bar,
+            border: null,
+          ),
           child: content,
         );
       },
@@ -216,6 +219,8 @@ class _LicenseScreenState extends State<LicenseScreen> {
 }
 
 class _Logo extends StatelessWidget {
+  const _Logo();
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -223,7 +228,7 @@ class _Logo extends StatelessWidget {
         width: 76,
         height: 76,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppRadius.cardLarge + 2),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -290,7 +295,8 @@ class _StatusCard extends StatelessWidget {
     };
 
     return AppCard(
-      padding: const EdgeInsets.all(18),
+      radius: AppRadius.cardLarge,
+      padding: const EdgeInsets.all(AppSpacing.lg + 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -299,11 +305,11 @@ class _StatusCard extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               color: colors.tint(tint, 0.14),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.control),
             ),
             child: Icon(icon, color: tint, size: 22),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpacing.md + 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,7 +320,7 @@ class _StatusCard extends StatelessWidget {
                       child: Text(
                         title,
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: AppText.headline,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
                           color: colors.label,
@@ -329,21 +335,21 @@ class _StatusCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: AppSpacing.xs + 1),
                 Text(
                   message,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.subhead,
                     height: 1.35,
                     color: colors.secondaryLabel,
                   ),
                 ),
                 if (payload != null && state != LicenseState.demoExpired) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm + 2),
                   Text(
                     '${payload.name} · ${payload.typeLabel}',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.footnote,
                       fontWeight: FontWeight.w500,
                       color: colors.tertiaryLabel,
                     ),
@@ -352,7 +358,7 @@ class _StatusCard extends StatelessWidget {
                     Text(
                       payload.email!,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.footnote,
                         color: colors.tertiaryLabel,
                       ),
                     ),

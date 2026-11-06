@@ -57,6 +57,8 @@ String pagesWord(int value) =>
 String sessionsWord(int value) =>
     pluralRu(value, ['сессия', 'сессии', 'сессий']);
 String daysWord(int value) => pluralRu(value, ['день', 'дня', 'дней']);
+String weeksWord(int value) => pluralRu(value, ['неделя', 'недели', 'недель']);
+String monthsWord(int value) => pluralRu(value, ['месяц', 'месяца', 'месяцев']);
 
 DateTime? parseDateOrNull(String? value) {
   if (value == null || value.trim().isEmpty) return null;

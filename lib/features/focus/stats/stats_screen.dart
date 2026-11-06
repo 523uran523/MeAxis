@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
-import '../../../core/utils/app_utils.dart';
 import '../../../core/licensing/license_service.dart';
+import '../../../core/utils/app_utils.dart';
 import '../../../data/models/focus_session.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
@@ -25,385 +25,334 @@ class _StatsScreenState extends State<StatsScreen> {
     final store = context.watch<FocusStore>();
     final now = DateTime.now();
     final today = store.minutesForDay(now);
-    final weekMinutes = List.generate(7, (i) {
-      final day = now.subtract(Duration(days: i));
-      return store.minutesForDay(day);
-    }).fold<int>(0, (s, v) => s + v);
+    final weekMinutes = List.generate(
+      7,
+      (i) => store.minutesForDay(now.subtract(Duration(days: i))),
+    ).fold<int>(0, (sum, value) => sum + value);
     final weekGoal = store.goalFor('week');
     final weekProgress = weekGoal > 0
         ? (weekMinutes / weekGoal).clamp(0.0, 1.0)
         : 0.0;
     final streak = store.streakDays();
-    final tags = store.topTags();
-    final maxTag = tags.isEmpty
-        ? 1
-        : tags.values.reduce((a, b) => a > b ? a : b);
+    final tags = store.topTags().entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final maxTag = tags.isEmpty ? 1 : tags.first.value;
+    final completed = store.sessions.where((s) => s.completed).length;
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Статистика и история'),
+      backgroundColor: colors.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Статистика'),
+        backgroundColor: colors.bar,
+        border: null,
       ),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          // Stats section (П. 22: Добавить Play кнопку)
-          // Stat tiles
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  label: 'Сегодня',
-                  value: formatMinutes(today),
-                  icon: CupertinoIcons.timer,
-                  tint: colors.accent,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: StatTile(
-                  label: 'За неделю',
-                  value: formatMinutes(weekMinutes),
-                  icon: CupertinoIcons.calendar,
-                  tint: colors.green,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  label: 'Серия',
-                  value: '$streak',
-                  unit: 'дней подряд',
-                  icon: CupertinoIcons.flame_fill,
-                  tint: colors.orange,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: StatTile(
-                  label: 'Сессий',
-                  value: '${store.sessions.length}',
-                  unit: 'всего',
-                  icon: CupertinoIcons.checkmark_circle,
-                  tint: colors.purple,
-                ),
-              ),
-            ],
-          ),
-          // Play button for quick focus session (П. 22)
-          const SizedBox(height: 16),
-          PrimaryButton(
-            label: 'Старт фокуса',
-            icon: CupertinoIcons.play_fill,
-            onPressed: () {
-              Navigator.of(
-                context,
-                rootNavigator: true,
-              ).pop(); // go back to today
-            },
-          ),
-          const SizedBox(height: 16),
-          // Weekly goal
-          SectionLabel('Недельная цель'),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: AppSpacing.page,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Expanded(child: Text('Сессий всего')),
-                    Text(
-                      '${store.sessions.length}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Expanded(
+                      child: StatTile(
+                        label: 'Сегодня',
+                        value: formatMinutes(today),
+                        icon: CupertinoIcons.timer,
+                        tint: colors.accent,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: StatTile(
+                        label: 'За неделю',
+                        value: formatMinutes(weekMinutes),
+                        icon: CupertinoIcons.calendar,
+                        tint: colors.green,
+                      ),
                     ),
                   ],
                 ),
-                if (weekGoal > 0) ...[
-                  const SizedBox(height: 8),
-                  _ProgressBar(
-                    value: weekProgress,
-                    backgroundColor: colors.separator,
-                    semanticLabel: 'Прогресс к недельной цели',
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '${(weekProgress * 100).toInt()}% от цели',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.secondaryLabel,
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: StatTile(
+                        label: 'Серия',
+                        value: '$streak',
+                        unit: daysWord(streak),
+                        icon: CupertinoIcons.flame_fill,
+                        tint: colors.orange,
                       ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: StatTile(
+                        label: 'Сессий',
+                        value: '${store.sessions.length}',
+                        unit: 'завершено $completed',
+                        icon: CupertinoIcons.checkmark_circle,
+                        tint: colors.purple,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                AppSection(
+                  title: 'Недельная цель',
+                  footer: weekGoal == 0
+                      ? 'Цель можно задать в настройках фокуса.'
+                      : null,
+                  children: [
+                    AppListTile(
+                      title: 'Отработано',
+                      icon: CupertinoIcons.hourglass,
+                      iconColor: colors.accent,
+                      info:
+                          '${formatMinutes(weekMinutes)} / '
+                          '${formatMinutes(weekGoal)}',
+                      showChevron: false,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                        AppSpacing.md,
+                        AppSpacing.md,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ProgressBar(
+                            value: weekProgress,
+                            height: 6,
+                            color: weekProgress >= 1
+                                ? colors.green
+                                : colors.accent,
+                            semanticLabel: 'Прогресс к недельной цели',
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  weekGoal == 0
+                                      ? 'Цель не задана'
+                                      : '${(weekProgress * 100).round()}% от цели',
+                                  style: TextStyle(
+                                    fontSize: AppText.caption,
+                                    color: colors.secondaryLabel,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${store.sessions.length} сессий',
+                                style: TextStyle(
+                                  fontSize: AppText.caption,
+                                  color: colors.tertiaryLabel,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (tags.isNotEmpty) ...[
+                  const SectionLabel('Топ тегов'),
+                  AppCard(
+                    margin: const EdgeInsets.only(bottom: AppSpacing.xl),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < tags.length; i++) ...[
+                          if (i > 0) const SizedBox(height: AppSpacing.md),
+                          _TagRow(
+                            name: tags[i].key,
+                            minutes: tags[i].value,
+                            ratio: tags[i].value / maxTag,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
+                const SectionLabel('История сессий'),
+                _History(store: store),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          // Tags
-          if (tags.isNotEmpty) ...[
-            SectionLabel('Топ тегов'),
-            ...tags.entries.map((e) {
-              final pct = e.value / maxTag;
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(e.key)),
-                      SizedBox(
-                        width: 110,
-                        height: 6,
-                        child: _ProgressBar(
-                          value: pct,
-                          backgroundColor: colors.separator,
-                        ),
-                      ),
-                      Text('${e.value}', style: const TextStyle(fontSize: 12)),
-                    ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TagRow extends StatelessWidget {
+  const _TagRow({
+    required this.name,
+    required this.minutes,
+    required this.ratio,
+  });
+
+  final String name;
+  final int minutes;
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      label: '$name, ${formatMinutes(minutes)}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w500,
+                    color: colors.label,
                   ),
-                  const SizedBox(height: 4),
-                ],
-              );
-            }),
-            const SizedBox(height: 16),
-          ],
-          // History section (П. 31-32)
-          SectionLabel('История сессий'),
-          _HistoryContent(store: store),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                formatMinutes(minutes),
+                style: TextStyle(
+                  fontSize: AppText.footnote,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          ProgressBar(value: ratio, height: 4),
         ],
       ),
     );
   }
 }
 
-class _StatsContent extends StatelessWidget {
-  const _StatsContent({
-    required this.colors,
-    required this.store,
-    required this.today,
-    required this.weekMinutes,
-    required this.weekGoal,
-    required this.weekProgress,
-    required this.streak,
-    required this.tags,
-    required this.maxTag,
-  });
+class _History extends StatelessWidget {
+  const _History({required this.store});
 
-  final AppColors colors;
   final FocusStore store;
-  final int today;
-  final int weekMinutes;
-  final int weekGoal;
-  final double weekProgress;
-  final int streak;
-  final Map<String, int> tags;
-  final int maxTag;
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+    final colors = context.colors;
+    final sessions = Limits.historyWindow(
+      context,
+      store.sessions,
+      (session) => session.startedAt,
+    );
+    final licensed = context.watch<LicenseService>().isPremium;
+    final hidden = store.sessions.length - sessions.length;
+
+    if (sessions.isEmpty) {
+      return EmptyState(
+        title: 'Пока нет сессий',
+        message:
+            'Запустите таймер на экране «Сегодня» — сессии появятся здесь.',
+        art: Icon(CupertinoIcons.timer, size: 44, color: colors.tertiaryLabel),
+      );
+    }
+
+    final groups = <DateTime, List<FocusSession>>{};
+    for (final session in sessions) {
+      final day = DateTime(
+        session.startedAt.year,
+        session.startedAt.month,
+        session.startedAt.day,
+      );
+      groups.putIfAbsent(day, () => []).add(session);
+    }
+    final days = groups.keys.toList()..sort((a, b) => b.compareTo(a));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: StatTile(
-                label: 'Сегодня',
-                value: formatMinutes(today),
-                icon: CupertinoIcons.timer,
-                tint: colors.accent,
+        if (hidden > 0 && !licensed)
+          _HistoryLimitBanner(hidden: hidden)
+        else
+          const SizedBox.shrink(),
+        for (final day in days)
+          AppSection(
+            title: formatDay(day),
+            trailing: Text(
+              formatMinutes(
+                groups[day]!.fold<int>(
+                  0,
+                  (sum, session) => sum + session.durationMinutes,
+                ),
+              ),
+              style: TextStyle(
+                fontSize: AppText.footnote,
+                fontWeight: FontWeight.w600,
+                color: colors.secondaryLabel,
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: StatTile(
-                label: 'За неделю',
-                value: formatMinutes(weekMinutes),
-                icon: CupertinoIcons.calendar,
-                tint: colors.green,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: StatTile(
-                label: 'Серия',
-                value: '$streak',
-                unit: 'дней подряд',
-                icon: CupertinoIcons.flame_fill,
-                tint: colors.orange,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: StatTile(
-                label: 'Сессий',
-                value: '${store.sessions.length}',
-                unit: 'всего',
-                icon: CupertinoIcons.checkmark_circle,
-                tint: colors.purple,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SectionLabel('Недельная цель'),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Expanded(child: Text('Сессий всего')),
-                  Text(
-                    '${store.sessions.length}',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (weekGoal > 0) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: CupertinoSlider(
-                        value: weekMinutes.toDouble(),
-                        min: 0,
-                        max: weekGoal.toDouble(),
-                        divisions: weekGoal,
-                        onChanged: null,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      '${weekMinutes ~/ 60} ч ${weekMinutes % 60} мин / '
-                      '${weekGoal ~/ 60} ч ${weekGoal % 60} мин',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                _ProgressBar(
-                  value: weekProgress,
-                  backgroundColor: colors.separator,
-                  semanticLabel: 'Прогресс к недельной цели',
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    '${(weekProgress * 100).toInt()}% от цели',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.secondaryLabel,
-                    ),
-                  ),
-                ),
-              ],
+              for (final session
+                  in (groups[day]!
+                    ..sort((a, b) => b.startedAt.compareTo(a.startedAt))))
+                _SessionTile(session: session, store: store),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-        if (tags.isNotEmpty) ...[
-          SectionLabel('Топ тегов'),
-          ...tags.entries.map((e) {
-            final pct = e.value / maxTag;
-            return Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(e.key)),
-                    SizedBox(
-                      width: 110,
-                      height: 6,
-                      child: _ProgressBar(
-                        value: pct,
-                        backgroundColor: colors.separator,
-                      ),
-                    ),
-                    Text('${e.value}', style: const TextStyle(fontSize: 12)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-              ],
-            );
-          }),
-        ],
       ],
     );
   }
 }
 
-class _HistoryContent extends StatefulWidget {
-  const _HistoryContent({required this.store});
+class _SessionTile extends StatelessWidget {
+  const _SessionTile({required this.session, required this.store});
 
+  final FocusSession session;
   final FocusStore store;
 
   @override
-  State<_HistoryContent> createState() => _HistoryContentState();
-}
-
-class _HistoryContentState extends State<_HistoryContent> {
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final store = widget.store;
-    final sessions = Limits.historyWindow(
-      context,
-      store.sessions,
-      (s) => s.startedAt,
+    final task = session.taskId == null
+        ? null
+        : store.taskById(session.taskId!);
+    final details = <String>[
+      DateFormat('HH:mm').format(session.startedAt),
+      if (session.tag != null && session.tag!.isNotEmpty) session.tag!,
+      if (task != null) task.title,
+    ];
+
+    return Dismissible(
+      key: ValueKey(session.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        color: colors.red,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: AppSpacing.xl),
+        child: const Icon(CupertinoIcons.delete, color: Color(0xFFFFFFFF)),
+      ),
+      onDismissed: (_) => store.deleteSession(session.id),
+      child: AppListTile(
+        title: session.title?.trim().isNotEmpty == true
+            ? session.title!.trim()
+            : 'Фокус',
+        subtitle: details.join(' · '),
+        icon: CupertinoIcons.timer,
+        iconColor: session.completed ? colors.accent : colors.orange,
+        showChevron: false,
+        info: formatMinutes(session.durationMinutes),
+      ),
     );
-    final licensed = context.watch<LicenseService>().isPremium;
-    final trimmed = store.sessions.length - sessions.length;
-
-    final groups = <DateTime, List<FocusSession>>{};
-    for (final s in sessions) {
-      final day = DateTime(
-        s.startedAt.year,
-        s.startedAt.month,
-        s.startedAt.day,
-      );
-      groups.putIfAbsent(day, () => []).add(s);
-    }
-    final sortedDays = groups.keys.toList()..sort((a, b) => b.compareTo(a));
-
-    return sessions.isEmpty
-        ? EmptyState(
-            title: 'Пока нет сессий',
-            message: 'Запустите таймер на вкладке «Сегодня».',
-            art: Icon(
-              CupertinoIcons.timer,
-              size: 48,
-              color: colors.tertiaryLabel,
-            ),
-          )
-        : trimmed > 0 && !licensed
-        ? Column(
-            children: [
-              _HistoryLimitBanner(hidden: trimmed),
-              Expanded(
-                child: _HistoryList(
-                  groups: groups,
-                  sortedDays: sortedDays,
-                  store: store,
-                  onDelete: () => setState(() {}),
-                ),
-              ),
-            ],
-          )
-        : _HistoryList(
-            groups: groups,
-            sortedDays: sortedDays,
-            store: store,
-            onDelete: () => setState(() {}),
-          );
   }
 }
 
@@ -415,189 +364,52 @@ class _HistoryLimitBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: AppCard(
-        child: Row(
-          children: [
-            Icon(CupertinoIcons.lock, size: 18, color: colors.secondaryLabel),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Скрыто $hidden сессий старше 30 дней. '
-                'Premium открывает всю историю.',
-                style: TextStyle(fontSize: 12.5, color: colors.secondaryLabel),
-              ),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () => Navigator.of(context, rootNavigator: true).push(
-                CupertinoPageRoute(
-                  builder: (_) =>
-                      PaywallScreen(service: context.read<LicenseService>()),
-                ),
-              ),
-              child: const Text('Премиум'),
-            ),
-          ],
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xl),
+      onTap: () => Navigator.of(context, rootNavigator: true).push(
+        CupertinoPageRoute(
+          builder: (_) =>
+              PaywallScreen(service: context.read<LicenseService>()),
         ),
       ),
-    );
-  }
-}
-
-class _HistoryList extends StatefulWidget {
-  const _HistoryList({
-    required this.groups,
-    required this.sortedDays,
-    required this.store,
-    required this.onDelete,
-  });
-
-  final Map<DateTime, List<FocusSession>> groups;
-  final List<DateTime> sortedDays;
-  final FocusStore store;
-  final VoidCallback onDelete;
-
-  @override
-  State<_HistoryList> createState() => _HistoryListState();
-}
-
-class _HistoryListState extends State<_HistoryList> {
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ListView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      itemCount: widget.sortedDays.length,
-      itemBuilder: (context, dayIdx) {
-        final day = widget.sortedDays[dayIdx];
-        final sessions = widget.groups[day]!
-          ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-        final label = DateFormat('dd.MM, EEEE', 'ru_RU').format(day);
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Row(
-                children: [
-                  Icon(
-                    CupertinoIcons.clock,
-                    size: 16,
-                    color: colors.tertiaryLabel,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: colors.secondaryLabel,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            ...sessions.map((session) {
-              return Dismissible(
-                key: ValueKey(session.id),
-                background: Container(
-                  color: colors.red,
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 20),
-                  child: const Icon(
-                    CupertinoIcons.delete,
-                    color: CupertinoColors.white,
+      child: Row(
+        children: [
+          IconBadge(icon: CupertinoIcons.lock, color: colors.orange),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Скрыто $hidden ${pluralRu(hidden, ['сессия', 'сессии', 'сессий'])}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w500,
+                    color: colors.label,
                   ),
                 ),
-                onDismissed: (_) async {
-                  await widget.store.deleteSession(session.id);
-                  if (!mounted) return;
-                  widget.onDelete();
-                },
-                child: CupertinoListTile(
-                  leading: ClipOval(
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      color: colors.accent.withValues(alpha: 0.12),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        CupertinoIcons.timer,
-                        size: 16,
-                        color: colors.accent,
-                      ),
-                    ),
-                  ),
-                  title: Text(
-                    session.title ?? 'Фокус',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
-                  subtitle: Text(
-                    '${DateFormat('HH:mm').format(session.startedAt)}'
-                    '${session.tag != null ? ' • ${session.tag}' : ''}'
-                    '${session.taskId == null ? '' : (widget.store.taskById(session.taskId!) != null ? ' • ${widget.store.taskById(session.taskId!)!.title}' : '')}',
-                    style: TextStyle(
-                      color: colors.secondaryLabel,
-                      fontSize: 13,
-                    ),
-                  ),
-                  trailing: Text(
-                    '${session.durationMinutes ~/ 60} ч ${session.durationMinutes % 60} мин',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                const SizedBox(height: 1),
+                Text(
+                  'Premium открывает всю историю',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    color: colors.secondaryLabel,
                   ),
                 ),
-              );
-            }),
-            if (dayIdx == widget.sortedDays.length - 1)
-              const SizedBox(height: 24),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({
-    required this.value,
-    required this.backgroundColor,
-    this.semanticLabel,
-  });
-
-  final double value;
-  final Color backgroundColor;
-  final String? semanticLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final bar = ClipRRect(
-      borderRadius: BorderRadius.circular(3),
-      child: SizedBox(
-        height: 6,
-        child: Stack(
-          children: [
-            Container(color: backgroundColor),
-            FractionallySizedBox(
-              widthFactor: value.clamp(0.0, 1.0),
-              child: Container(color: context.colors.accent),
+              ],
             ),
-          ],
-        ),
+          ),
+          Icon(
+            CupertinoIcons.chevron_forward,
+            size: 14,
+            color: colors.tertiaryLabel,
+          ),
+        ],
       ),
-    );
-    if (semanticLabel == null) return bar;
-    return Semantics(
-      label: semanticLabel,
-      value: '${(value.clamp(0.0, 1.0) * 100).round()}%',
-      child: bar,
     );
   }
 }

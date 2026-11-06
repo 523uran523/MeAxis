@@ -3,11 +3,19 @@ import 'package:provider/provider.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
-
-import '../../../data/models/tag.dart';
+import '../../../core/calculators/habit_quant_calculator.dart';
+import '../../../core/utils/app_utils.dart';
 import '../../../data/models/habit.dart';
+import '../../../data/models/project.dart';
+import '../../../data/models/tag.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
+import '../habits/habit_form_sheet.dart';
+
+const _tabs = <String>['projects', 'tags', 'habits', 'trash'];
+
+/// Weekday captions for the seven-day habit strip, Monday first.
+const _weekdays = <String>['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({super.key, this.initialTab = 'projects'});
@@ -18,123 +26,173 @@ class ManagementScreen extends StatefulWidget {
 }
 
 class _ManagementScreenState extends State<ManagementScreen> {
-  String _tab = 'projects';
+  late String _tab;
   bool _showArchivedHabits = false;
 
   @override
   void initState() {
     super.initState();
-    _tab = widget.initialTab;
+    _tab = _tabs.contains(widget.initialTab) ? widget.initialTab : 'projects';
   }
 
-  Future<void> _addProject() async {
-    final store = context.read<FocusStore>();
-    final controller = TextEditingController();
-    final usedColors = store.projects
-        .map((p) => p.colorHex.toUpperCase())
-        .toSet();
-    final colorPalette = <String>[
-      '#007AFF',
-      '#34C759',
-      '#AF52DE',
-      '#FF9500',
-      '#FF3B30',
-      '#5856D6',
-    ];
-    String selectedColor = colorPalette.first;
-    for (final color in colorPalette) {
-      if (!usedColors.contains(color.toUpperCase())) {
-        selectedColor = color;
-        break;
-      }
-    }
-    final colors = <String, String>{
-      'Небесный': '#007AFF',
-      'Зелёный': '#34C759',
-      'Оранжевый': '#FF9500',
-      'Фиолетовый': '#AF52DE',
-      'Красный': '#FF3B30',
-      'Серый': '#8E8E93',
-    };
+  // --- shared editor ---
 
-    final name = await showCupertinoModalPopup<String?>(
+  /// Bottom sheet that edits a name and a palette colour in one place.
+  ///
+  /// Six copies of this sheet used to live in the file with their own palette,
+  /// fixed height and bare [CupertinoTextField]; projects, tags and habits now
+  /// share this single implementation.
+  Future<({String name, String color})?> _showNameColorSheet({
+    required String title,
+    required String confirmLabel,
+    required String hint,
+    String initialName = '',
+    String? initialColor,
+  }) {
+    final controller = TextEditingController(text: initialName);
+    var selected = (initialColor ?? AppPalette.colors.first).toUpperCase();
+    if (!AppPalette.colors.any((c) => c.toUpperCase() == selected)) {
+      selected = AppPalette.colors.first;
+    }
+
+    return showCupertinoModalPopup<({String name, String color})>(
       context: context,
-      barrierColor: context.colors.background,
-      builder: (dc) {
+      builder: (sheetContext) {
+        final colors = AppColors(CupertinoTheme.brightnessOf(sheetContext));
+
+        void submit() {
+          final name = controller.text.trim();
+          if (name.isEmpty) return;
+          Navigator.of(sheetContext).pop((name: name, color: selected));
+        }
+
         return StatefulBuilder(
-          builder: (stateContext, setState) {
+          builder: (stateContext, setSheetState) {
+            final canSave = controller.text.trim().isNotEmpty;
             return Container(
-              height: 360,
-              color: stateContext.colors.card,
-              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: colors.card,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.sheet),
+                ),
+              ),
+              padding: EdgeInsets.only(
+                top: AppSpacing.sm,
+                bottom: MediaQuery.viewInsetsOf(stateContext).bottom,
+              ),
               child: SafeArea(
+                top: false,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Новый проект',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                    const SheetHandle(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                        AppSpacing.lg,
+                        AppSpacing.md,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    CupertinoTextField(
-                      controller: controller,
-                      placeholder: 'Название',
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Цвет',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (final entry in colors.entries)
-                          GestureDetector(
-                            onTap: () =>
-                                setState(() => selectedColor = entry.value),
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: colorFromHex(entry.value),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: selectedColor == entry.value
-                                      ? const Color(0xFF000000)
-                                      : const Color(0x00000000),
-                                  width: 3,
-                                ),
+                      child: Row(
+                        children: [
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                            child: Text(
+                              'Отмена',
+                              style: TextStyle(
+                                fontSize: AppText.body,
+                                color: colors.secondaryLabel,
                               ),
                             ),
                           ),
-                      ],
+                          Expanded(
+                            child: Text(
+                              title,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: AppText.headline,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                                color: colors.label,
+                              ),
+                            ),
+                          ),
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: canSave ? submit : null,
+                            child: Text(
+                              confirmLabel,
+                              style: TextStyle(
+                                fontSize: AppText.body,
+                                fontWeight: FontWeight.w600,
+                                color: canSave
+                                    ? colors.accent
+                                    : colors.tertiaryLabel,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SecondaryButton(
-                            label: 'Отмена',
-                            onPressed: () => Navigator.of(dc).pop(),
-                          ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.only(
+                          bottom:
+                              MediaQuery.paddingOf(stateContext).bottom +
+                              AppSpacing.lg,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Создать',
-                            onPressed: () =>
-                                Navigator.of(dc).pop(controller.text.trim()),
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg,
+                              ),
+                              child: AppField(
+                                controller: controller,
+                                hint: hint,
+                                autofocus: true,
+                                background: colors.cardElevated,
+                                textInputAction: TextInputAction.done,
+                                onChanged: (_) => setSheetState(() {}),
+                                onSubmitted: (_) => submit(),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            const SectionLabel(
+                              'Цвет',
+                              padding: EdgeInsets.fromLTRB(
+                                AppSpacing.lg,
+                                0,
+                                AppSpacing.lg,
+                                AppSpacing.sm,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg,
+                              ),
+                              child: Wrap(
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.sm,
+                                children: [
+                                  for (final hex in AppPalette.colors)
+                                    _ColorSwatch(
+                                      hex: hex,
+                                      selected: hex.toUpperCase() == selected,
+                                      onTap: () => setSheetState(
+                                        () => selected = hex.toUpperCase(),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -143,358 +201,155 @@ class _ManagementScreenState extends State<ManagementScreen> {
           },
         );
       },
-    );
-
-    if (name == null || name.isEmpty) return;
-    if (!await Limits.project(context)) return;
-    if (!context.mounted) return;
-    await store.createProject(name, colorHex: selectedColor);
-    if (context.mounted) setState(() {});
+    ).whenComplete(controller.dispose);
   }
 
-  Future<void> _renameProject(String id, String current) async {
+  // --- projects ---
+
+  Future<void> _addProject() async {
     final store = context.read<FocusStore>();
-    final controller = TextEditingController(text: current);
-    final name = await showCupertinoDialog<String?>(
-      context: context,
-      builder: (dc) => CupertinoAlertDialog(
-        title: const Text('Переименовать проект'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: CupertinoTextField(controller: controller),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(dc).pop(),
-            child: const Text('Отмена'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(dc).pop(controller.text.trim()),
-            child: const Text('Сохранить'),
-          ),
-        ],
-      ),
+    final used = store.projects.map((p) => p.colorHex.toUpperCase()).toSet();
+    final suggestion = AppPalette.colors.firstWhere(
+      (color) => !used.contains(color.toUpperCase()),
+      orElse: () =>
+          AppPalette.colors[store.projects.length % AppPalette.colors.length],
     );
-    if (name == null || name.isEmpty) return;
-    await store.renameProject(id, name);
-    if (context.mounted) setState(() {});
+
+    final result = await _showNameColorSheet(
+      title: 'Новый проект',
+      confirmLabel: 'Создать',
+      hint: 'Например, Работа',
+      initialColor: suggestion,
+    );
+    if (result == null) return;
+    if (!await Limits.project(context)) return;
+    if (!mounted) return;
+    await store.createProject(result.name, colorHex: result.color);
   }
 
-  Future<void> _deleteProject(String id) async {
+  Future<void> _editProject(Project project) async {
+    final store = context.read<FocusStore>();
+    final result = await _showNameColorSheet(
+      title: 'Проект',
+      confirmLabel: 'Сохранить',
+      hint: 'Название проекта',
+      initialName: project.name,
+      initialColor: project.colorHex,
+    );
+    if (result == null) return;
+    if (!mounted) return;
+    await store.updateProject(
+      project.id,
+      name: result.name,
+      colorHex: result.color,
+    );
+  }
+
+  Future<void> _deleteProject(Project project) async {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
       title: 'Удалить проект?',
-      message: 'Задачи останутся без проекта.',
+      message: 'Задачи из «${project.name}» останутся без проекта.',
       destructive: true,
       confirmLabel: 'Удалить',
     );
     if (!ok) return;
-    await store.deleteProject(id);
-    if (context.mounted) setState(() {});
+    await store.deleteProject(project.id);
   }
 
-  Future<void> _archiveProject(String id, bool value) async {
+  Future<void> _archiveProject(Project project, bool archived) async {
     final store = context.read<FocusStore>();
-    await store.archiveProject(id, value);
-    if (context.mounted) setState(() {});
+    await store.archiveProject(project.id, archived);
   }
 
-  Future<void> _mergeProject(String sourceId, String sourceName) async {
+  Future<void> _mergeProject(Project source) async {
     final store = context.read<FocusStore>();
     final candidates = store.projects
-        .where((p) => p.id != sourceId && !p.archived)
+        .where((p) => p.id != source.id && !p.archived)
         .toList();
     if (candidates.isEmpty) {
       await showAppAlert(
         context,
         title: 'Нет целевого проекта',
-        message: 'Создайте или выберите другой проект.',
+        message:
+            'Создайте другой проект, чтобы объединить с ним «${source.name}».',
       );
       return;
     }
-    String targetId = candidates.first.id;
-    final ok = await showCupertinoModalPopup<bool>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (dc) => Container(
-        height: 300,
-        color: dc.colors.card,
-        child: Column(
-          children: [
-            CupertinoPicker(
-              itemExtent: 32,
-              onSelectedItemChanged: (i) => targetId = candidates[i].id,
-              children: candidates
-                  .map((p) => Center(child: Text(p.name)))
-                  .toList(),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: SecondaryButton(
-                      label: 'Отмена',
-                      onPressed: () => Navigator.of(dc).pop(false),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: PrimaryButton(
-                      label: 'Объединить',
-                      onPressed: () => Navigator.of(dc).pop(true),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+
+    final targetId = await showAppActionSheet<String>(
+      context,
+      title: 'Объединить «${source.name}» с',
+      options: [for (final project in candidates) project.id],
+      labelOf: (id) => candidates.firstWhere((p) => p.id == id).name,
     );
-    if (ok != true) return;
-    final confirm = await showAppConfirm(
+    if (targetId == null) return;
+    final target = candidates.firstWhere((p) => p.id == targetId);
+
+    final ok = await showAppConfirm(
       context,
       title: 'Объединить проекты?',
       message:
-          'Все задачи из "$sourceName" перейдут в выбранный проект, а "$sourceName" будет удалён.',
+          'Все задачи из «${source.name}» перейдут в «${target.name}», '
+          'а «${source.name}» будет удалён.',
       confirmLabel: 'Объединить',
+      destructive: true,
     );
-    if (!confirm) return;
-    await store.mergeProjects(sourceId, targetId);
-    if (context.mounted) setState(() {});
+    if (!ok) return;
+    await store.mergeProjects(source.id, targetId);
   }
+
+  Future<void> _showProjectActions(Project project) async {
+    final actions = <String, Future<void> Function()>{
+      'Редактировать': () => _editProject(project),
+      'Объединить с…': () => _mergeProject(project),
+      if (project.archived)
+        'Вернуть из архива': () => _archiveProject(project, false)
+      else
+        'В архив': () => _archiveProject(project, true),
+      'Удалить': () => _deleteProject(project),
+    };
+
+    final choice = await showAppActionSheet<String>(
+      context,
+      title: project.name,
+      options: actions.keys.toList(),
+      labelOf: (value) => value,
+    );
+    if (choice == null) return;
+    await actions[choice]!.call();
+  }
+
+  // --- tags ---
 
   Future<void> _addTag() async {
     final store = context.read<FocusStore>();
-    final controller = TextEditingController();
-    const palette = <String, String>{
-      'Небесный': '#007AFF',
-      'Зелёный': '#34C759',
-      'Оранжевый': '#FF9500',
-      'Фиолетовый': '#AF52DE',
-      'Красный': '#FF3B30',
-      'Серый': '#8E8E93',
-    };
-    String selectedColor = palette.values.first;
-    bool saved = false;
-    await showCupertinoModalPopup<void>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (dc) {
-        return StatefulBuilder(
-          builder: (stateContext, setState) {
-            return Container(
-              height: 360,
-              color: stateContext.colors.card,
-              padding: const EdgeInsets.all(16),
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Новый тег',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    CupertinoTextField(
-                      controller: controller,
-                      placeholder: 'Название',
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Цвет',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (final entry in palette.entries)
-                          GestureDetector(
-                            onTap: () =>
-                                setState(() => selectedColor = entry.value),
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: colorFromHex(entry.value),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: selectedColor == entry.value
-                                      ? const Color(0xFF000000)
-                                      : const Color(0x00000000),
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SecondaryButton(
-                            label: 'Отмена',
-                            onPressed: () => Navigator.of(dc).pop(),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Создать',
-                            onPressed: () {
-                              saved = true;
-                              Navigator.of(dc).pop();
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+    final result = await _showNameColorSheet(
+      title: 'Новый тег',
+      confirmLabel: 'Создать',
+      hint: 'Например, Срочно',
     );
-
-    if (!saved) return;
-    final name = controller.text.trim();
-    if (name.isEmpty) return;
-    if (!context.mounted) return;
-    await store.createTag(name, colorHex: selectedColor);
-    if (context.mounted) setState(() {});
+    if (result == null) return;
+    if (!mounted) return;
+    await store.createTag(result.name, colorHex: result.color);
   }
 
   Future<void> _editTag(Tag tag) async {
     final store = context.read<FocusStore>();
-    final controller = TextEditingController(text: tag.name);
-    const palette = <String, String>{
-      'Небесный': '#007AFF',
-      'Зелёный': '#34C759',
-      'Оранжевый': '#FF9500',
-      'Фиолетовый': '#AF52DE',
-      'Красный': '#FF3B30',
-      'Серый': '#8E8E93',
-    };
-    String selectedColor = tag.colorHex;
-    if (!palette.values.contains(selectedColor.toUpperCase())) {
-      selectedColor = palette.values.first;
-    }
-    bool saved = false;
-    await showCupertinoModalPopup<void>(
-      context: context,
-      barrierColor: context.colors.background,
-      builder: (dc) {
-        return StatefulBuilder(
-          builder: (stateContext, setState) {
-            return Container(
-              height: 360,
-              color: stateContext.colors.card,
-              padding: const EdgeInsets.all(16),
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Редактировать тег',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    CupertinoTextField(
-                      controller: controller,
-                      placeholder: 'Название',
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Цвет',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (final entry in palette.entries)
-                          GestureDetector(
-                            onTap: () =>
-                                setState(() => selectedColor = entry.value),
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: colorFromHex(entry.value),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color:
-                                      selectedColor.toUpperCase() ==
-                                          entry.value.toUpperCase()
-                                      ? const Color(0xFF000000)
-                                      : const Color(0x00000000),
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SecondaryButton(
-                            label: 'Отмена',
-                            onPressed: () => Navigator.of(dc).pop(),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Сохранить',
-                            onPressed: () {
-                              saved = true;
-                              Navigator.of(dc).pop();
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+    final result = await _showNameColorSheet(
+      title: 'Тег',
+      confirmLabel: 'Сохранить',
+      hint: 'Название тега',
+      initialName: tag.name,
+      initialColor: tag.colorHex,
     );
-
-    if (!saved) return;
-    final name = controller.text.trim();
-    if (name.isEmpty) return;
-    if (!context.mounted) return;
-    await store.updateTag(tag.id, name, colorHex: selectedColor);
-    if (context.mounted) setState(() {});
+    if (result == null) return;
+    if (!mounted) return;
+    await store.updateTag(tag.id, result.name, colorHex: result.color);
   }
 
-  Future<void> _deleteTag(String id) async {
+  Future<void> _deleteTag(Tag tag) async {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
@@ -504,239 +359,560 @@ class _ManagementScreenState extends State<ManagementScreen> {
       confirmLabel: 'Удалить',
     );
     if (!ok) return;
-    await store.deleteTag(id);
-    if (context.mounted) setState(() {});
+    await store.deleteTag(tag.id);
   }
+
+  Future<void> _showTagActions(Tag tag) async {
+    final actions = <String, Future<void> Function()>{
+      'Редактировать': () => _editTag(tag),
+      'Удалить': () => _deleteTag(tag),
+    };
+
+    final choice = await showAppActionSheet<String>(
+      context,
+      title: tag.name,
+      options: actions.keys.toList(),
+      labelOf: (value) => value,
+    );
+    if (choice == null) return;
+    await actions[choice]!.call();
+  }
+
+  // --- habits ---
 
   Future<void> _addHabit() async {
     final store = context.read<FocusStore>();
-    final controller = TextEditingController();
-    const palette = <String, String>{
-      'Небесный': '#007AFF',
-      'Зелёный': '#34C759',
-      'Оранжевый': '#FF9500',
-      'Фиолетовый': '#AF52DE',
-      'Красный': '#FF3B30',
-      'Серый': '#8E8E93',
-    };
-    String selectedColor = palette.values.first;
-    bool saved = false;
-    await showCupertinoModalPopup<void>(
+    final result = await showCupertinoModalPopup<HabitFormResult>(
       context: context,
-      barrierColor: context.colors.background,
-      builder: (dc) {
-        return StatefulBuilder(
-          builder: (stateContext, setState) {
-            return Container(
-              height: 360,
-              color: stateContext.colors.card,
-              padding: const EdgeInsets.all(16),
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Новая привычка',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    CupertinoTextField(
-                      controller: controller,
-                      placeholder: 'Название',
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Цвет',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (final entry in palette.entries)
-                          GestureDetector(
-                            onTap: () =>
-                                setState(() => selectedColor = entry.value),
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: colorFromHex(entry.value),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: selectedColor == entry.value
-                                      ? const Color(0xFF000000)
-                                      : const Color(0x00000000),
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SecondaryButton(
-                            label: 'Отмена',
-                            onPressed: () => Navigator.of(dc).pop(),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Добавить',
-                            onPressed: () {
-                              saved = true;
-                              Navigator.of(dc).pop();
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      builder: (_) => const HabitFormSheet(),
     );
-
-    if (!saved) return;
-    final title = controller.text.trim();
-    if (title.isEmpty) return;
-    if (!context.mounted) return;
+    if (result == null) return;
     if (!await Limits.habit(context)) return;
-    if (!context.mounted) return;
-    await store.createHabit(title, colorHex: selectedColor);
-    if (context.mounted) setState(() {});
+    if (!mounted) return;
+    await store.createHabit(
+      result.title,
+      colorHex: result.colorHex,
+      targetCount: result.targetCount,
+      period: result.period,
+      unit: result.unit,
+      fixedWeekdays: result.fixedWeekdays,
+      minPerWeek: result.minPerWeek,
+    );
   }
 
   Future<void> _editHabit(Habit habit) async {
     final store = context.read<FocusStore>();
-    final controller = TextEditingController(text: habit.title);
-    const palette = <String, String>{
-      'Небесный': '#007AFF',
-      'Зелёный': '#34C759',
-      'Оранжевый': '#FF9500',
-      'Фиолетовый': '#AF52DE',
-      'Красный': '#FF3B30',
-      'Серый': '#8E8E93',
-    };
-    String selectedColor = habit.colorHex;
-    if (!palette.values.any(
-      (c) => c.toUpperCase() == selectedColor.toUpperCase(),
-    )) {
-      selectedColor = palette.values.first;
-    }
-    bool saved = false;
-    await showCupertinoModalPopup<void>(
+    final result = await showCupertinoModalPopup<HabitFormResult>(
       context: context,
-      barrierColor: context.colors.background,
-      builder: (dc) {
-        return StatefulBuilder(
-          builder: (stateContext, setState) {
-            return Container(
-              height: 360,
-              color: stateContext.colors.card,
-              padding: const EdgeInsets.all(16),
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (_) => HabitFormSheet(habit: habit),
+    );
+    if (result == null) return;
+    if (!mounted) return;
+    await store.updateHabit(
+      habit.id,
+      title: result.title,
+      colorHex: result.colorHex,
+      targetCount: result.targetCount,
+      period: result.period,
+      unit: result.unit,
+      fixedWeekdays: result.fixedWeekdays,
+      minPerWeek: result.minPerWeek,
+    );
+  }
+
+  Future<void> _deleteHabit(Habit habit) async {
+    final store = context.read<FocusStore>();
+    final ok = await showAppConfirm(
+      context,
+      title: 'Удалить привычку?',
+      message: 'Привычка и её отметки будут удалены.',
+      destructive: true,
+      confirmLabel: 'Удалить',
+    );
+    if (!ok) return;
+    await store.deleteHabit(habit.id);
+  }
+
+  Future<void> _archiveHabit(Habit habit, bool archived) async {
+    final store = context.read<FocusStore>();
+    await store.archiveHabit(habit.id, archived);
+  }
+
+  Future<void> _showHabitActions(Habit habit) async {
+    final actions = <String, Future<void> Function()>{
+      'Редактировать': () => _editHabit(habit),
+      if (habit.archived)
+        'Вернуть из архива': () => _archiveHabit(habit, false)
+      else
+        'В архив': () => _archiveHabit(habit, true),
+      'Удалить': () => _deleteHabit(habit),
+    };
+
+    final choice = await showAppActionSheet<String>(
+      context,
+      title: habit.title,
+      options: actions.keys.toList(),
+      labelOf: (value) => value,
+    );
+    if (choice == null) return;
+    await actions[choice]!.call();
+  }
+
+  // --- trash ---
+
+  Future<void> _restoreTask(String id) async {
+    final store = context.read<FocusStore>();
+    await store.restoreTask(id);
+  }
+
+  Future<void> _purgeTask(String id) async {
+    final store = context.read<FocusStore>();
+    final ok = await showAppConfirm(
+      context,
+      title: 'Удалить навсегда?',
+      message: 'Задача будет удалена без возможности восстановления.',
+      destructive: true,
+      confirmLabel: 'Удалить',
+    );
+    if (!ok) return;
+    await store.purgeTask(id);
+  }
+
+  // --- build ---
+
+  String _tabLabel(String tab) => switch (tab) {
+    'tags' => 'Теги',
+    'habits' => 'Привычки',
+    'trash' => 'Корзина',
+    _ => 'Проекты',
+  };
+
+  Future<void> _addCurrent() async {
+    if (_tab == 'tags') return _addTag();
+    if (_tab == 'habits') return _addHabit();
+    return _addProject();
+  }
+
+  Widget? _addButton() {
+    if (_tab == 'trash') return null;
+    return Semantics(
+      button: true,
+      label: 'Добавить',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: _addCurrent,
+        child: const Icon(CupertinoIcons.add),
+      ),
+    );
+  }
+
+  Widget _rowMenu({required String label, required VoidCallback onPressed}) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(32, 32),
+        onPressed: onPressed,
+        child: Icon(
+          CupertinoIcons.ellipsis,
+          size: 16,
+          color: context.colors.tertiaryLabel,
+        ),
+      ),
+    );
+  }
+
+  Widget _empty({
+    required String title,
+    required String message,
+    String? tip,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: AppSpacing.page,
+        child: EmptyState(
+          title: title,
+          message: message,
+          tip: tip,
+          actions: [
+            if (actionLabel != null && onAction != null)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: PrimaryButton(
+                  label: actionLabel,
+                  icon: CupertinoIcons.plus,
+                  onPressed: onAction,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _projectSubtitle(FocusStore store, Project project) {
+    final count = store.tasks.where((t) => t.projectId == project.id).length;
+    final tasks = count == 0
+        ? 'Нет задач'
+        : '$count ${pluralRu(count, ['задача', 'задачи', 'задач'])}';
+    return project.archived ? 'В архиве · $tasks' : tasks;
+  }
+
+  Map<String, int> _tagUsage(FocusStore store) {
+    final counts = <String, int>{};
+    for (final task in store.tasks) {
+      for (final id in store.taskTagIdsForTask(task.id)) {
+        counts[id] = (counts[id] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  Widget _buildProjects(FocusStore store) {
+    final projects = store.projects;
+    if (projects.isEmpty) {
+      return _empty(
+        title: 'Нет проектов',
+        message: 'Проекты группируют задачи по направлениям.',
+        tip: 'Нажмите «+», чтобы создать первый проект.',
+        actionLabel: 'Создать проект',
+        onAction: _addProject,
+      );
+    }
+
+    return ListView(
+      padding: AppSpacing.page,
+      children: [
+        AppSection(
+          title: 'Проекты',
+          margin: EdgeInsets.zero,
+          children: [
+            for (final project in projects)
+              AppListTile(
+                title: project.name,
+                subtitle: _projectSubtitle(store, project),
+                leading: Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.md),
+                  child: IconBadge(
+                    icon: CupertinoIcons.folder_fill,
+                    color: colorFromHex(project.colorHex),
+                    size: 30,
+                  ),
+                ),
+                showChevron: false,
+                trailing: _rowMenu(
+                  label: 'Действия с проектом ${project.name}',
+                  onPressed: () => _showProjectActions(project),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        SecondaryButton(
+          label: 'Новый проект',
+          icon: CupertinoIcons.plus,
+          onPressed: _addProject,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTags(FocusStore store) {
+    final tags = store.tags;
+    if (tags.isEmpty) {
+      return _empty(
+        title: 'Нет тегов',
+        message: 'Теги помогают быстро находить похожие задачи.',
+        tip: 'Нажмите «+», чтобы создать первый тег.',
+        actionLabel: 'Создать тег',
+        onAction: _addTag,
+      );
+    }
+
+    final usage = _tagUsage(store);
+    return ListView(
+      padding: AppSpacing.page,
+      children: [
+        AppSection(
+          title: 'Теги',
+          margin: EdgeInsets.zero,
+          children: [
+            for (final tag in tags)
+              AppListTile(
+                title: tag.name,
+                subtitle: switch (usage[tag.id] ?? 0) {
+                  0 => 'Пока не используется',
+                  1 => 'Используется в 1 задаче',
+                  final count => 'Используется в $count задачах',
+                },
+                leading: Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.md),
+                  child: IconBadge(
+                    icon: CupertinoIcons.tag_fill,
+                    color: colorFromHex(tag.colorHex),
+                    size: 30,
+                  ),
+                ),
+                showChevron: false,
+                trailing: _rowMenu(
+                  label: 'Действия с тегом ${tag.name}',
+                  onPressed: () => _showTagActions(tag),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        SecondaryButton(
+          label: 'Новый тег',
+          icon: CupertinoIcons.plus,
+          onPressed: _addTag,
+        ),
+      ],
+    );
+  }
+
+  Widget _habitRow(FocusStore store, Habit habit) {
+    final colors = context.colors;
+    final checkins = store.habitCheckinsSync(habit.id);
+    final values = <int, int>{
+      for (final checkin in store.habitValuesSync(habit.id).entries)
+        checkin.key: checkin.value,
+    };
+    final today = DateTime.now();
+    final tint = colorFromHex(habit.colorHex);
+    final quantified = habit.isQuantified;
+    final periodProgress = quantified
+        ? HabitQuantCalculator.progressFor(habit, values, today)
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconBadge(icon: CupertinoIcons.flame_fill, color: tint, size: 30),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  habit.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.1,
+                    color: colors.label,
+                  ),
+                ),
+              ),
+              if (habit.archived) ...[
+                Pill('Архив', color: colors.secondaryLabel),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+              if (periodProgress != null)
+                Pill(
+                  '${periodProgress.value}/${periodProgress.target}',
+                  color: periodProgress.isDone ? colors.green : colors.orange,
+                  icon: periodProgress.isDone
+                      ? CupertinoIcons.checkmark
+                      : CupertinoIcons.timer,
+                ),
+              if (periodProgress != null)
+                const SizedBox(width: AppSpacing.xs),
+              _HabitStreak(habitId: habit.id, checkinsCount: checkins.length),
+              const SizedBox(width: AppSpacing.xxs),
+              _rowMenu(
+                label: 'Действия с привычкой ${habit.title}',
+                onPressed: () => _showHabitActions(habit),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              for (var index = 0; index < 7; index++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 1.5,
+                      vertical: AppSpacing.xxs,
+                    ),
+                    child: Builder(
+                      builder: (context) {
+                        final day = today.subtract(Duration(days: 6 - index));
+                        final stamp = DateTime.utc(
+                          day.year,
+                          day.month,
+                          day.day,
+                        ).millisecondsSinceEpoch;
+                        final dayValue = HabitQuantCalculator.dayValue(
+                          habit,
+                          values,
+                          day,
+                        );
+                        final checked = checkins.contains(stamp);
+                        return _DayToggle(
+                          day: day,
+                          checked: checked,
+                          color: tint,
+                          progressLabel: quantified && checked
+                              ? '$dayValue/${habit.targetCount}'
+                              : null,
+                          onTap: () => _onHabitDayTap(
+                            store,
+                            habit,
+                            day,
+                            dayValue,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Тап по дню: обычная привычка переключается, квантованная прибавляет шаг
+  /// и сбрасывается в ноль, когда цель дня набрана.
+  Future<void> _onHabitDayTap(
+    FocusStore store,
+    Habit habit,
+    DateTime day,
+    int currentValue,
+  ) async {
+    if (!habit.isQuantified) {
+      await store.toggleHabitCheckin(habit.id, day);
+      return;
+    }
+    final next = currentValue >= habit.targetCount ? 0 : currentValue + 1;
+    await store.setHabitCheckinValue(habit.id, day, next);
+  }
+
+  Widget _buildHabits(FocusStore store) {
+    final archived = store.archivedHabits;
+    final visible = _showArchivedHabits ? store.allHabits : store.habits;
+
+    if (store.allHabits.isEmpty) {
+      return _empty(
+        title: 'Нет привычек',
+        message: 'Отмечайте прогресс каждый день, чтобы не потерять ритм.',
+        tip: 'Нажмите «+», чтобы завести первую привычку.',
+        actionLabel: 'Создать привычку',
+        onAction: _addHabit,
+      );
+    }
+
+    return ListView(
+      padding: AppSpacing.page,
+      children: [
+        AppSection(
+          title: 'Привычки',
+          margin: EdgeInsets.zero,
+          children: [for (final habit in visible) _habitRow(store, habit)],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (archived.isNotEmpty) ...[
+          SecondaryButton(
+            label: _showArchivedHabits
+                ? 'Скрыть архив'
+                : 'Показать архив (${archived.length})',
+            icon: _showArchivedHabits
+                ? CupertinoIcons.chevron_up
+                : CupertinoIcons.archivebox,
+            onPressed: () =>
+                setState(() => _showArchivedHabits = !_showArchivedHabits),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        SecondaryButton(
+          label: 'Новая привычка',
+          icon: CupertinoIcons.plus,
+          onPressed: _addHabit,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTrash(FocusStore store) {
+    final trashed = store.trashedTasks;
+    if (trashed.isEmpty) {
+      return _empty(
+        title: 'Корзина пуста',
+        message: 'Удалённые задачи будут храниться здесь 30 дней.',
+      );
+    }
+
+    final colors = context.colors;
+    return ListView(
+      padding: AppSpacing.page,
+      children: [
+        AppSection(
+          title: 'Удалённые задачи',
+          margin: EdgeInsets.zero,
+          footer: 'Задачи в корзине можно восстановить или удалить навсегда.',
+          children: [
+            for (final task in trashed)
+              AppListTile(
+                title: task.title,
+                subtitle: task.deletedAt == null
+                    ? null
+                    : 'Удалено ${formatFullDate(task.deletedAt!)}',
+                icon: CupertinoIcons.trash,
+                iconColor: colors.red,
+                showChevron: false,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Редактировать привычку',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                    Semantics(
+                      button: true,
+                      label: 'Восстановить задачу ${task.title}',
+                      child: CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(32, 32),
+                        onPressed: () => _restoreTask(task.id),
+                        child: Icon(
+                          CupertinoIcons.arrow_counterclockwise,
+                          size: 17,
+                          color: colors.accent,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    CupertinoTextField(
-                      controller: controller,
-                      placeholder: 'Название',
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Цвет',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: AppSpacing.xs),
+                    Semantics(
+                      button: true,
+                      label: 'Удалить задачу ${task.title} навсегда',
+                      child: CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(32, 32),
+                        onPressed: () => _purgeTask(task.id),
+                        child: Icon(
+                          CupertinoIcons.trash,
+                          size: 17,
+                          color: colors.red,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (final entry in palette.entries)
-                          GestureDetector(
-                            onTap: () =>
-                                setState(() => selectedColor = entry.value),
-                            child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                color: colorFromHex(entry.value),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color:
-                                      selectedColor.toUpperCase() ==
-                                          entry.value.toUpperCase()
-                                      ? const Color(0xFF000000)
-                                      : const Color(0x00000000),
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SecondaryButton(
-                            label: 'Отмена',
-                            onPressed: () => Navigator.of(dc).pop(),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Сохранить',
-                            onPressed: () {
-                              saved = true;
-                              Navigator.of(dc).pop();
-                            },
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
-            );
-          },
-        );
-      },
+          ],
+        ),
+      ],
     );
-
-    if (!saved) return;
-    final title = controller.text.trim();
-    if (title.isEmpty) return;
-    if (!context.mounted) return;
-    await store.updateHabit(habit.id, title: title, colorHex: selectedColor);
-    if (context.mounted) setState(() {});
   }
 
   @override
@@ -745,443 +921,237 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final store = context.watch<FocusStore>();
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Органайзер')),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: CupertinoSlidingSegmentedControl<String>(
-              groupValue: _tab,
-              onValueChanged: (v) => setState(() => _tab = v ?? 'projects'),
-              children: const {
-                'projects': Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Text('Проекты'),
-                ),
-                'tags': Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Text('Теги'),
-                ),
-                'habits': Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Text('Привычки'),
-                ),
-                'trash': Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Text('Корзина'),
-                ),
-              },
+      backgroundColor: colors.background,
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('Органайзер'),
+        backgroundColor: colors.bar,
+        border: null,
+        trailing: _addButton(),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            AppSegmented<String>(
+              values: _tabs,
+              selected: _tab,
+              labelOf: _tabLabel,
+              onChanged: (value) => setState(() => _tab = value),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
             ),
-          ),
-          Expanded(
-            child: _tab == 'projects'
-                ? ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    children: [
-                      ...store.projects.map(
-                        (p) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: AppCard(
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 12,
-                                  height: 12,
-                                  margin: const EdgeInsets.only(right: 8),
-                                  decoration: BoxDecoration(
-                                    color: colorFromHex(p.colorHex),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    p.archived ? '${p.name} (архив)' : p.name,
-                                    style: TextStyle(
-                                      color: p.archived
-                                          ? colors.secondaryLabel
-                                          : colors.label,
-                                    ),
-                                  ),
-                                ),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () => _renameProject(p.id, p.name),
-                                  child: const Icon(
-                                    CupertinoIcons.pencil,
-                                    size: 18,
-                                  ),
-                                ),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () => _mergeProject(p.id, p.name),
-                                  child: const Icon(
-                                    CupertinoIcons.arrow_merge,
-                                    size: 18,
-                                  ),
-                                ),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () =>
-                                      _archiveProject(p.id, !p.archived),
-                                  child: Icon(
-                                    p.archived
-                                        ? CupertinoIcons.arrow_up_circle
-                                        : CupertinoIcons.archivebox,
-                                    size: 18,
-                                    color: colors.accent,
-                                  ),
-                                ),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () => _deleteProject(p.id),
-                                  child: Icon(
-                                    CupertinoIcons.trash,
-                                    size: 18,
-                                    color: colors.red,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (store.projects.isEmpty)
-                        EmptyState(
-                          title: 'Нет проектов',
-                          message: 'Создайте первый проект для задач.',
-                          actions: [
-                            SecondaryButton(
-                              label: 'Добавить проект',
-                              icon: CupertinoIcons.plus,
-                              onPressed: _addProject,
-                            ),
-                          ],
-                        )
-                      else
-                        SecondaryButton(
-                          label: 'Добавить проект',
-                          icon: CupertinoIcons.plus,
-                          onPressed: _addProject,
-                        ),
-                    ],
-                  )
-                : _tab == 'habits'
-                ? ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    children: [
-                      if (store.archivedHabits.isNotEmpty)
-                        SecondaryButton(
-                          label: _showArchivedHabits
-                              ? 'Скрыть архив (${store.archivedHabits.length})'
-                              : 'Показать архив (${store.archivedHabits.length})',
-                          icon: _showArchivedHabits
-                              ? CupertinoIcons.eye_slash
-                              : CupertinoIcons.eye,
-                          onPressed: () => setState(
-                            () => _showArchivedHabits = !_showArchivedHabits,
-                          ),
-                        ),
-                      if (store.archivedHabits.isNotEmpty)
-                        const SizedBox(height: 8),
-                      ...((_showArchivedHabits ? store.allHabits : store.habits)
-                          .map(
-                            (h) => Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: AppCard(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(child: Text(h.title)),
-                                        if (h.archived)
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              right: 8,
-                                            ),
-                                            child: Text(
-                                              'Архив',
-                                              style: TextStyle(
-                                                color: context
-                                                    .colors
-                                                    .secondaryLabel,
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                          ),
-                                        _HabitStreak(habitId: h.id),
-                                        const SizedBox(width: 4),
-                                        CupertinoButton(
-                                          padding: EdgeInsets.zero,
-                                          child: const Icon(
-                                            CupertinoIcons.pencil,
-                                            size: 18,
-                                          ),
-                                          onPressed: () => _editHabit(h),
-                                        ),
-                                        CupertinoButton(
-                                          padding: EdgeInsets.zero,
-                                          child: Icon(
-                                            h.archived
-                                                ? CupertinoIcons.arrow_up_circle
-                                                : CupertinoIcons.archivebox,
-                                            size: 18,
-                                          ),
-                                          onPressed: () async {
-                                            await store.archiveHabit(
-                                              h.id,
-                                              !h.archived,
-                                            );
-                                            if (context.mounted)
-                                              setState(() {});
-                                          },
-                                        ),
-                                        CupertinoButton(
-                                          padding: EdgeInsets.zero,
-                                          child: Icon(
-                                            CupertinoIcons.trash,
-                                            size: 18,
-                                            color: context.colors.red,
-                                          ),
-                                          onPressed: () async {
-                                            final ok = await showAppConfirm(
-                                              context,
-                                              title: 'Удалить привычку?',
-                                              message: 'Привычка и её отметки будут удалены.',
-                                              destructive: true,
-                                              confirmLabel: 'Удалить',
-                                            );
-                                            if (!ok) return;
-                                            await store.deleteHabit(h.id);
-                                            if (context.mounted)
-                                              setState(() {});
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      children: List.generate(7, (index) {
-                                        final day = DateTime.now().subtract(
-                                          Duration(days: 6 - index),
-                                        );
-                                        final checked = store
-                                            .habitCheckinsSync(h.id)
-                                            .contains(
-                                              DateTime.utc(
-                                                day.year,
-                                                day.month,
-                                                day.day,
-                                              ).millisecondsSinceEpoch,
-                                            );
-                                        return Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 2,
-                                            ),
-                                            child: CupertinoButton(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    vertical: 4,
-                                                  ),
-                                              color: checked
-                                                  ? context.colors.accent
-                                                  : context.colors.cardElevated,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              onPressed: () async {
-                                                await store.toggleHabitCheckin(
-                                                  h.id,
-                                                  day,
-                                                );
-                                                if (context.mounted) {
-                                                  setState(() {});
-                                                }
-                                              },
-                                              child: Text(
-                                                '${day.day}',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  color: checked
-                                                      ? const Color(0xFFFFFFFF)
-                                                      : context.colors.label,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          )),
-                      if (store.habits.isEmpty && !_showArchivedHabits)
-                        EmptyState(
-                          title: 'Нет привычек',
-                          message:
-                              'Создайте привычку и отмечайте прогресс каждый день.',
-                          tip:
-                              'Отмечайте выполнение нажатием на день в строке привычки.',
-                          actions: [
-                            SecondaryButton(
-                              label: 'Добавить привычку',
-                              icon: CupertinoIcons.plus,
-                              onPressed: _addHabit,
-                            ),
-                          ],
-                        )
-                      else
-                        SecondaryButton(
-                          label: 'Добавить привычку',
-                          icon: CupertinoIcons.plus,
-                          onPressed: _addHabit,
-                        ),
-                    ],
-                  )
-                : _tab == 'tags'
-                ? ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    children: [
-                      ...store.tags.map(
-                        (t) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: AppCard(
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 12,
-                                  height: 12,
-                                  margin: const EdgeInsets.only(right: 8),
-                                  decoration: BoxDecoration(
-                                    color: colorFromHex(t.colorHex),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                Expanded(child: Text(t.name)),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () => _editTag(t),
-                                  child: const Icon(
-                                    CupertinoIcons.pencil,
-                                    size: 18,
-                                  ),
-                                ),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () => _deleteTag(t.id),
-                                  child: Icon(
-                                    CupertinoIcons.trash,
-                                    size: 18,
-                                    color: colors.red,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (store.tags.isEmpty)
-                        EmptyState(
-                          title: 'Нет тегов',
-                          message: 'Создайте тег для группировки задач.',
-                          actions: [
-                            SecondaryButton(
-                              label: 'Добавить тег',
-                              icon: CupertinoIcons.plus,
-                              onPressed: _addTag,
-                            ),
-                          ],
-                        )
-                      else
-                        SecondaryButton(
-                          label: 'Добавить тег',
-                          icon: CupertinoIcons.plus,
-                          onPressed: _addTag,
-                        ),
-                    ],
-                  )
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    children: [
-                      ...store.trashedTasks.map(
-                        (t) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: AppCard(
-                            child: Row(
-                              children: [
-                                Expanded(child: Text(t.title)),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () async {
-                                    await store.restoreTask(t.id);
-                                    if (context.mounted) setState(() {});
-                                  },
-                                  child: const Text('Восстановить'),
-                                ),
-                                CupertinoButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () async {
-                                    final ok = await showAppConfirm(
-                                      context,
-                                      title: 'Удалить навсегда?',
-                                      message:
-                                          'Задача будет удалена без возможности восстановления.',
-                                      destructive: true,
-                                      confirmLabel: 'Удалить',
-                                    );
-                                    if (!ok) return;
-                                    await store.purgeTask(t.id);
-                                    if (context.mounted) setState(() {});
-                                  },
-                                  child: Icon(
-                                    CupertinoIcons.trash,
-                                    size: 18,
-                                    color: colors.red,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (store.trashedTasks.isEmpty)
-                        EmptyState(
-                          title: 'Корзина пуста',
-                          message:
-                              'Удаленные задачи будут храниться здесь 30 дней.',
-                        ),
-                    ],
-                  ),
-          ),
-        ],
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: switch (_tab) {
+                    'tags' => _buildTags(store),
+                    'habits' => _buildHabits(store),
+                    'trash' => _buildTrash(store),
+                    _ => _buildProjects(store),
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _HabitStreak extends StatelessWidget {
-  const _HabitStreak({required this.habitId});
+/// Circular palette swatch with a checkmark on the selected colour.
+class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({
+    required this.hex,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final String habitId;
+  final String hex;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final store = context.read<FocusStore>();
-    return FutureBuilder<int>(
-      future: store.habitStreak(habitId),
-      builder: (context, snapshot) {
-        final streak = snapshot.data ?? 0;
-        return Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: Text(
-            '$streak д',
-            style: TextStyle(
-              color: context.colors.secondaryLabel,
-              fontSize: 12,
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Цвет $hex',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(40, 40),
+        pressedOpacity: 0.75,
+        onPressed: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: colorFromHex(hex),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? colors.label : const Color(0x00000000),
+              width: 2,
             ),
           ),
+          child: selected
+              ? const Icon(
+                  CupertinoIcons.checkmark,
+                  size: 16,
+                  color: Color(0xFFFFFFFF),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// One day of the habit strip: weekday caption above the day number.
+class _DayToggle extends StatelessWidget {
+  const _DayToggle({
+    required this.day,
+    required this.checked,
+    required this.color,
+    required this.onTap,
+    this.progressLabel,
+  });
+
+  final DateTime day;
+  final bool checked;
+  final Color color;
+  final VoidCallback onTap;
+
+  /// «2/3» для квантованной привычки; null — обычная отметка.
+  final String? progressLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final caption = _weekdays[day.weekday - 1];
+    final progress = progressLabel;
+
+    return Semantics(
+      button: true,
+      selected: checked,
+      label:
+          '$caption ${formatDay(day)}, ${checked ? 'выполнено' : 'не отмечено'}'
+          '${progress == null ? '' : ', $progress'}',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 44),
+        pressedOpacity: 0.7,
+        onPressed: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          height: 46,
+          decoration: BoxDecoration(
+            color: checked ? color : colors.cardElevated,
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                caption,
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.2,
+                  color: checked
+                      ? const Color(0xCCFFFFFF)
+                      : colors.tertiaryLabel,
+                ),
+              ),
+              Text(
+                progress ?? '${day.day}',
+                style: TextStyle(
+                  fontSize: progress == null
+                      ? AppText.footnote
+                      : AppText.caption,
+                  fontWeight: FontWeight.w600,
+                  color: checked ? const Color(0xFFFFFFFF) : colors.label,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Current streak badge. Caches the future so a rebuild does not hit the
+/// database again, but refreshes when the visible check-ins change.
+class _HabitStreak extends StatefulWidget {
+  const _HabitStreak({required this.habitId, required this.checkinsCount});
+
+  final String habitId;
+  final int checkinsCount;
+
+  @override
+  State<_HabitStreak> createState() => _HabitStreakState();
+}
+
+class _HabitStreakState extends State<_HabitStreak> {
+  late Future<int> _streak;
+
+  @override
+  void initState() {
+    super.initState();
+    _streak = _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _HabitStreak oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.habitId != widget.habitId ||
+        oldWidget.checkinsCount != widget.checkinsCount) {
+      _streak = _load();
+    }
+  }
+
+  Future<int> _load() {
+    final store = context.read<FocusStore>();
+    final habit = store.allHabits.firstWhere(
+      (h) => h.id == widget.habitId,
+      orElse: () => store.allHabits.first,
+    );
+    // Недельные и месячные привычки считают серию по периодам, дневные — по дням.
+    return habit.period == 'day'
+        ? store.habitStreak(widget.habitId)
+        : store.habitPeriodStreak(widget.habitId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<int>(
+      future: _streak,
+      builder: (context, snapshot) {
+        final streak = snapshot.data ?? 0;
+        if (streak <= 0) return const SizedBox.shrink();
+        final store = context.read<FocusStore>();
+        final habit = store.allHabits.firstWhere(
+          (h) => h.id == widget.habitId,
+          orElse: () => store.allHabits.first,
+        );
+        final unit = switch (habit.period) {
+          'week' => weeksWord(streak),
+          'month' => monthsWord(streak),
+          _ => daysWord(streak),
+        };
+        return Pill(
+          '$streak $unit',
+          color: context.colors.orange,
+          icon: CupertinoIcons.flame_fill,
         );
       },
     );

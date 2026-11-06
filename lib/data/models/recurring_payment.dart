@@ -1,4 +1,5 @@
 // Reuse transaction type enums.
+import 'money_visibility.dart';
 import 'transaction.dart';
 
 enum PaymentFrequency { daily, weekly, monthly, yearly }
@@ -21,6 +22,23 @@ extension PaymentFrequencyLabel on PaymentFrequency {
   }
 }
 
+/// Тип регулярного платежа: обычный счёт, подписка или доход.
+enum RecurringKind { bill, subscription, income }
+
+extension RecurringKindLabel on RecurringKind {
+  String get label => switch (this) {
+    RecurringKind.bill => 'Платёж',
+    RecurringKind.subscription => 'Подписка',
+    RecurringKind.income => 'Доход',
+  };
+
+  static RecurringKind fromDb(String? value) => switch (value) {
+    'subscription' => RecurringKind.subscription,
+    'income' => RecurringKind.income,
+    _ => RecurringKind.bill,
+  };
+}
+
 const Object _unset = Object();
 
 class RecurringPayment {
@@ -39,6 +57,14 @@ class RecurringPayment {
     this.note,
     required this.createdAt,
     required this.updatedAt,
+    this.ownerMemberId,
+    this.visibility = MoneyVisibility.shared,
+    this.kind = RecurringKind.bill,
+    this.trialEndsAt,
+    this.cancelBeforeDays,
+    this.vendorUrl,
+    this.autoRenew = true,
+    this.listId,
   });
 
   final String id;
@@ -56,6 +82,40 @@ class RecurringPayment {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// Чей это платёж. `null` = общий.
+  final String? ownerMemberId;
+
+  final MoneyVisibility visibility;
+
+  final RecurringKind kind;
+
+  /// Конец пробного периода подписки.
+  final DateTime? trialEndsAt;
+
+  /// За сколько дней предупредить об отмене.
+  final int? cancelBeforeDays;
+
+  /// Ссылка на страницу отмены/управления подпиской.
+  final String? vendorUrl;
+
+  final bool autoRenew;
+
+  /// «Корзина» регулярного платежа: список, который превращается в операцию.
+  final String? listId;
+
+  bool get isSubscription => kind == RecurringKind.subscription;
+
+  /// Дата, до которой нужно отменить подписку, чтобы не списали.
+  DateTime? get cancelDeadline {
+    final days = cancelBeforeDays;
+    if (days == null || days <= 0) return null;
+    return DateTime(
+      nextDueDate.year,
+      nextDueDate.month,
+      nextDueDate.day,
+    ).subtract(Duration(days: days));
+  }
+
   RecurringPayment copyWith({
     Object? title = _unset,
     Object? amountMinor = _unset,
@@ -70,6 +130,14 @@ class RecurringPayment {
     Object? note = _unset,
     Object? createdAt = _unset,
     Object? updatedAt = _unset,
+    Object? ownerMemberId = _unset,
+    Object? visibility = _unset,
+    Object? kind = _unset,
+    Object? trialEndsAt = _unset,
+    Object? cancelBeforeDays = _unset,
+    Object? vendorUrl = _unset,
+    Object? autoRenew = _unset,
+    Object? listId = _unset,
   }) {
     return RecurringPayment(
       id: id,
@@ -94,6 +162,22 @@ class RecurringPayment {
       note: note == _unset ? this.note : note as String?,
       createdAt: createdAt == _unset ? this.createdAt : createdAt as DateTime,
       updatedAt: updatedAt == _unset ? this.updatedAt : updatedAt as DateTime,
+      ownerMemberId: ownerMemberId == _unset
+          ? this.ownerMemberId
+          : ownerMemberId as String?,
+      visibility: visibility == _unset
+          ? this.visibility
+          : visibility as MoneyVisibility,
+      kind: kind == _unset ? this.kind : kind as RecurringKind,
+      trialEndsAt: trialEndsAt == _unset
+          ? this.trialEndsAt
+          : trialEndsAt as DateTime?,
+      cancelBeforeDays: cancelBeforeDays == _unset
+          ? this.cancelBeforeDays
+          : cancelBeforeDays as int?,
+      vendorUrl: vendorUrl == _unset ? this.vendorUrl : vendorUrl as String?,
+      autoRenew: autoRenew == _unset ? this.autoRenew : autoRenew as bool,
+      listId: listId == _unset ? this.listId : listId as String?,
     );
   }
 
@@ -112,6 +196,14 @@ class RecurringPayment {
     'note': note,
     'created_at': createdAt.millisecondsSinceEpoch,
     'updated_at': updatedAt.millisecondsSinceEpoch,
+    'owner_member_id': ownerMemberId,
+    'visibility': visibility.name,
+    'kind': kind.name,
+    'trial_ends_at': trialEndsAt?.millisecondsSinceEpoch,
+    'cancel_before_days': cancelBeforeDays,
+    'vendor_url': vendorUrl,
+    'auto_renew': autoRenew ? 1 : 0,
+    'list_id': listId,
   };
 
   static RecurringPayment fromMap(Map<String, dynamic> map) => RecurringPayment(
@@ -135,6 +227,18 @@ class RecurringPayment {
     updatedAt: DateTime.fromMillisecondsSinceEpoch(
       (map['updated_at'] as num).toInt(),
     ),
+    ownerMemberId: map['owner_member_id'] as String?,
+    visibility: moneyVisibilityFromDb(map['visibility'] as String?),
+    kind: RecurringKindLabel.fromDb(map['kind'] as String?),
+    trialEndsAt: (map['trial_ends_at'] as num?) == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(
+            (map['trial_ends_at'] as num).toInt(),
+          ),
+    cancelBeforeDays: (map['cancel_before_days'] as num?)?.toInt(),
+    vendorUrl: map['vendor_url'] as String?,
+    autoRenew: (map['auto_renew'] as num?)?.toInt() != 0,
+    listId: map['list_id'] as String?,
   );
 
   Map<String, dynamic> toJson() => toMap();

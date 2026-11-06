@@ -8,6 +8,7 @@ import 'package:meaxis/data/models/category.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../state/finance_store.dart';
+import '../../../state/settings_controller.dart';
 import '../../../core/utils/app_utils.dart';
 
 class QuickEntrySheet extends StatefulWidget {
@@ -146,6 +147,9 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       amountMinor: amount,
       accountId: _selectedAccountId!,
       categoryId: _selectedCategoryId,
+      // «Кто потратил»: без этого в семейном режиме все операции «ничейные»
+      // и разбивка по участникам не работает.
+      memberId: context.read<SettingsController>().activeMemberId,
       date: now,
       note: null,
       tags: const [],
@@ -170,13 +174,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FinanceStore>();
-    Brightness brightness;
-    try {
-      brightness = CupertinoTheme.brightnessOf(context);
-    } catch (_) {
-      brightness = Theme.of(context).brightness;
-    }
-    final colors = AppColors(brightness);
+    final colors = context.colors;
     final accounts = store.activeAccounts.isNotEmpty
         ? store.activeAccounts
         : store.accounts;
@@ -209,236 +207,189 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     return Container(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
       ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-            top: 12,
-            left: 20,
-            right: 20,
+            bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
+            top: AppSpacing.sm,
+            left: AppSpacing.lg,
+            right: AppSpacing.lg,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SheetHandle(),
-              const SizedBox(height: 16),
-              Text(
-                'Быстрый ввод',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: colors.label,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Clear income/expense toggle.
-              CupertinoSlidingSegmentedControl<TransactionType>(
-                groupValue: _type,
-                onValueChanged: (value) {
-                  if (value == null) return;
-                  setState(() {
-                    _type = value;
-                    _selectedCategoryId = null;
-                  });
-                },
-                children: const {
-                  TransactionType.income: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    child: Text('Доход'),
-                  ),
-                  TransactionType.expense: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    child: Text('Расход'),
-                  ),
-                },
-              ),
-              const SizedBox(height: 16),
-
-              // Amount field.
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: CupertinoTextField(
-                  controller: _amountController,
-                  focusNode: _amountFocusNode,
-                  autofocus: true,
-
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  placeholder: 'Сумма',
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _save(store),
-                  prefix: Padding(
-                    padding: const EdgeInsets.only(left: 12),
+              const Center(child: SheetHandle()),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  Expanded(
                     child: Text(
-                      '₽',
-                      style: TextStyle(color: colors.secondaryLabel),
+                      'Быстрый ввод',
+                      style: TextStyle(
+                        fontSize: AppText.title,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
+                        color: colors.label,
+                      ),
                     ),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Icon(
+                      CupertinoIcons.xmark_circle_fill,
+                      size: 24,
+                      color: colors.tertiaryLabel,
+                    ),
                   ),
-                  style: TextStyle(color: colors.label, fontSize: 18),
-                  placeholderStyle: TextStyle(color: colors.secondaryLabel),
-                  decoration: const BoxDecoration(),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppSegmented<TransactionType>(
+                values: const [
+                  TransactionType.expense,
+                  TransactionType.income,
+                ],
+                selected: _type,
+                labelOf: (value) => value.label,
+                padding: EdgeInsets.zero,
+                onChanged: (value) => setState(() {
+                  _type = value;
+                  _selectedCategoryId = null;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      '₽',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w600,
+                        color: colors.tertiaryLabel,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: CupertinoTextField(
+                        controller: _amountController,
+                        focusNode: _amountFocusNode,
+                        autofocus: true,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        placeholder: '0',
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _save(store),
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.8,
+                          color: colors.label,
+                        ),
+                        placeholderStyle: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.8,
+                          color: colors.tertiaryLabel,
+                        ),
+                        padding: EdgeInsets.zero,
+                        decoration: const BoxDecoration(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [100, 300, 500, 1000, 3000, 5000].map((amount) {
-                  return CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {
-                      _amountController.text = '$amount';
-                      _amountFocusNode.requestFocus();
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.cardElevated,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        '$amount',
-                        style: TextStyle(
-                          color: colors.label,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+              const SizedBox(height: AppSpacing.sm),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final amount in const [100, 300, 500, 1000, 3000, 5000])
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.sm),
+                        child: AppChip(
+                          label: '$amount',
+                          onTap: () {
+                            _amountController.text = '$amount';
+                            _amountFocusNode.requestFocus();
+                          },
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-
-              // Optional account selection.
-              SectionLabel('Счёт (необязательно)'),
+              const SizedBox(height: AppSpacing.lg),
+              SectionLabel('Счёт', padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
               if (accounts.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: Text(
                     'Сначала добавьте счёт в разделе «Финансы».',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.subhead,
                       color: colors.secondaryLabel,
                     ),
                   ),
                 )
               else
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: accounts.map((account) {
-                    final selected = _selectedAccountId == account.id;
-                    return CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () =>
-                          setState(() => _selectedAccountId = account.id),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected ? colors.accent : colors.cardElevated,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          account.name,
-                          style: TextStyle(
-                            color: selected
-                                ? const Color(0xFFFFFFFF)
-                                : colors.label,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                  spacing: AppSpacing.sm,
+                  runSpacing: 0,
+                  children: [
+                    for (final account in accounts)
+                      AppChip(
+                        label: account.name,
+                        selected: _selectedAccountId == account.id,
+                        onTap: () =>
+                            setState(() => _selectedAccountId = account.id),
                       ),
-                    );
-                  }).toList(),
+                  ],
                 ),
-              const SizedBox(height: 16),
-
-              // Optional category selection.
-              SectionLabel('Категория (необязательно)'),
+              const SizedBox(height: AppSpacing.lg),
+              SectionLabel(
+                'Категория',
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              ),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppSpacing.sm,
+                runSpacing: 0,
                 children: [
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () => setState(() => _selectedCategoryId = null),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _selectedCategoryId == null
-                            ? colors.accent
-                            : colors.cardElevated,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        'Без категории',
-                        style: TextStyle(
-                          color: _selectedCategoryId == null
-                              ? const Color(0xFFFFFFFF)
-                              : colors.label,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
+                  AppChip(
+                    label: 'Без категории',
+                    selected: _selectedCategoryId == null,
+                    onTap: () => setState(() => _selectedCategoryId = null),
                   ),
-                  ...categories.map((category) {
-                    final selected = _selectedCategoryId == category.id;
-                    return CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () =>
+                  for (final category in categories)
+                    AppChip(
+                      label: category.name,
+                      color: Color(category.color),
+                      selected: _selectedCategoryId == category.id,
+                      onTap: () =>
                           setState(() => _selectedCategoryId = category.id),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected ? colors.accent : colors.cardElevated,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          category.name,
-                          style: TextStyle(
-                            color: selected
-                                ? const Color(0xFFFFFFFF)
-                                : colors.label,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
+                    ),
                 ],
               ),
-              const SizedBox(height: 16),
-
-              const SizedBox(height: 20),
-
-              PrimaryButton(label: 'Сохранить', onPressed: () => _save(store)),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.xxl),
+              PrimaryButton(
+                label: 'Сохранить',
+                icon: CupertinoIcons.checkmark,
+                onPressed: () => _save(store),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               SecondaryButton(
                 label: 'Отмена',
                 onPressed: () => Navigator.of(context).pop(),

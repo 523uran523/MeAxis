@@ -1,3 +1,5 @@
+import 'money_visibility.dart';
+
 class PlanItem {
   const PlanItem({
     required this.id,
@@ -13,6 +15,7 @@ class PlanItem {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.visibility = MoneyVisibility.shared,
   });
 
   final String id;
@@ -29,6 +32,9 @@ class PlanItem {
   final DateTime updatedAt;
   final DateTime? deletedAt;
 
+  /// Строка плана тоже бывает личной (карманные ребёнку, личный лимит).
+  final MoneyVisibility visibility;
+
   bool get isDeleted => deletedAt != null;
 
   PlanItem copyWith({
@@ -42,6 +48,7 @@ class PlanItem {
     Object? sortOrder = const Object(),
     Object? updatedAt = const Object(),
     Object? deletedAt = const Object(),
+    Object? visibility = const Object(),
   }) {
     // Use sentinels not trivial; keep simple overriding optional
     return PlanItem(
@@ -66,6 +73,9 @@ class PlanItem {
       deletedAt: deletedAt == const Object()
           ? this.deletedAt
           : (deletedAt as DateTime?),
+      visibility: visibility == const Object()
+          ? this.visibility
+          : visibility as MoneyVisibility,
     );
   }
 
@@ -83,6 +93,7 @@ class PlanItem {
     'created_at': createdAt.millisecondsSinceEpoch,
     'updated_at': updatedAt.millisecondsSinceEpoch,
     'deleted_at': deletedAt?.millisecondsSinceEpoch,
+    'visibility': visibility.name,
   };
 
   static PlanItem fromMap(Map<String, dynamic> map) => PlanItem(
@@ -107,7 +118,7 @@ class PlanItem {
         : DateTime.fromMillisecondsSinceEpoch(
             (map['deleted_at'] as num).toInt(),
           ),
-  );
+    visibility: moneyVisibilityFromDb(map['visibility'] as String?),  );
 
   Map<String, dynamic> toJson() => toMap();
   static PlanItem fromJson(Map<String, dynamic> json) => fromMap(json);

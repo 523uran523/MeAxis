@@ -71,6 +71,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
           widget.category == null ? 'Новая категория' : 'Редактировать',
         ),
         backgroundColor: colors.bar,
+        border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           child: const Text('Отмена'),
@@ -118,95 +119,71 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            AppCard(
-              child: CupertinoTextField(
-                controller: _nameController,
-                placeholder: 'Название',
-                textInputAction: TextInputAction.done,
-                autofocus: true,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: ListView(
+              padding: AppSpacing.page,
+              children: [
+                AppField(
+                  controller: _nameController,
+                  hint: 'Название',
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
                 ),
-                decoration: const BoxDecoration(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            AppCard(
-              child: CupertinoSlidingSegmentedControl<CategoryType>(
-                groupValue: _type,
-                onValueChanged: (v) {
-                  if (v != null) setState(() => _type = v);
-                },
-                children: const {
-                  CategoryType.expense: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Text('Расход'),
-                  ),
-                  CategoryType.income: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: Text('Доход'),
-                  ),
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-            SectionLabel('Цвет'),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: _colors
-                  .map(
-                    (c) => GestureDetector(
-                      onTap: () => setState(() => _color = c),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Color(c),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: _color == c
-                                ? colors.label
-                                : colors.separator,
-                            width: 2,
-                          ),
-                        ),
+                const SizedBox(height: AppSpacing.md),
+                AppSegmented<CategoryType>(
+                  values: CategoryType.values,
+                  selected: _type,
+                  labelOf: (t) =>
+                      t == CategoryType.expense ? 'Расход' : 'Доход',
+                  onChanged: (v) => setState(() => _type = v),
+                  padding: EdgeInsets.zero,
+                ),
+                AppSection(
+                  title: 'Цвет',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          for (final c in _colors)
+                            _PaletteDot(
+                              color: Color(c),
+                              selected: _color == c,
+                              onTap: () => setState(() => _color = c),
+                            ),
+                        ],
                       ),
                     ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 12),
-            SectionLabel('Иконка'),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: _icons.map((ic) {
-                return GestureDetector(
-                  onTap: () => setState(() => _icon = ic.codePoint),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: colors.card,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: _icon == ic.codePoint
-                            ? colors.label
-                            : colors.separator,
-                        width: 2,
+                  ],
+                ),
+                AppSection(
+                  title: 'Иконка',
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          for (final ic in _icons)
+                            _IconChoice(
+                              icon: ic,
+                              selected: _icon == ic.codePoint,
+                              onTap: () => setState(() => _icon = ic.codePoint),
+                            ),
+                        ],
                       ),
                     ),
-                    child: Icon(ic, size: 20, color: colors.label),
-                  ),
-                );
-              }).toList(),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -238,5 +215,95 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
       await store.updateCategory(cat);
     }
     if (context.mounted) Navigator.of(context).pop();
+  }
+}
+
+class _PaletteDot extends StatelessWidget {
+  const _PaletteDot({
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Цвет',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 0),
+        onPressed: onTap,
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? colors.label : colors.separator,
+              width: 2,
+            ),
+          ),
+          child: selected
+              ? const Icon(
+                  CupertinoIcons.checkmark,
+                  size: 16,
+                  color: Color(0xFFFFFFFF),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+class _IconChoice extends StatelessWidget {
+  const _IconChoice({
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Иконка',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 0),
+        onPressed: onTap,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: selected ? colors.tint(colors.accent, 0.12) : colors.card,
+            borderRadius: BorderRadius.circular(AppRadius.control - 2),
+            border: Border.all(
+              color: selected ? colors.accent : colors.separator,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: selected ? colors.accent : colors.label,
+          ),
+        ),
+      ),
+    );
   }
 }

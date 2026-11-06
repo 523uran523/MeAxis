@@ -1,3 +1,5 @@
+import 'money_visibility.dart';
+
 const Object _unset = Object();
 
 class Debt {
@@ -14,6 +16,9 @@ class Debt {
     this.note,
     required this.createdAt,
     required this.updatedAt,
+    this.ownerMemberId,
+    this.counterpartyMemberId,
+    this.visibility = MoneyVisibility.shared,
   });
 
   final String id;
@@ -29,6 +34,14 @@ class Debt {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// Чей долг: «я должен» / «мне должны» с точки зрения этого участника.
+  final String? ownerMemberId;
+
+  /// Контрагент внутри семьи — нужен для settle-up между участниками.
+  final String? counterpartyMemberId;
+
+  final MoneyVisibility visibility;
+
   Debt copyWith({
     Object? title = _unset,
     Object? counterparty = _unset,
@@ -40,6 +53,9 @@ class Debt {
     Object? isClosed = _unset,
     Object? note = _unset,
     Object? updatedAt = _unset,
+    Object? ownerMemberId = _unset,
+    Object? counterpartyMemberId = _unset,
+    Object? visibility = _unset,
   }) {
     return Debt(
       id: id,
@@ -60,6 +76,15 @@ class Debt {
       note: note == _unset ? this.note : note as String?,
       createdAt: createdAt,
       updatedAt: updatedAt == _unset ? this.updatedAt : updatedAt as DateTime,
+      ownerMemberId: ownerMemberId == _unset
+          ? this.ownerMemberId
+          : ownerMemberId as String?,
+      counterpartyMemberId: counterpartyMemberId == _unset
+          ? this.counterpartyMemberId
+          : counterpartyMemberId as String?,
+      visibility: visibility == _unset
+          ? this.visibility
+          : visibility as MoneyVisibility,
     );
   }
 
@@ -76,6 +101,9 @@ class Debt {
     'note': note,
     'created_at': createdAt.millisecondsSinceEpoch,
     'updated_at': updatedAt.millisecondsSinceEpoch,
+    'owner_member_id': ownerMemberId,
+    'counterparty_member_id': counterpartyMemberId,
+    'visibility': visibility.name,
   };
 
   static Debt fromMap(Map<String, dynamic> map) => Debt(
@@ -97,6 +125,9 @@ class Debt {
     updatedAt: DateTime.fromMillisecondsSinceEpoch(
       (map['updated_at'] as num).toInt(),
     ),
+    ownerMemberId: map['owner_member_id'] as String?,
+    counterpartyMemberId: map['counterparty_member_id'] as String?,
+    visibility: moneyVisibilityFromDb(map['visibility'] as String?),
   );
 
   Map<String, dynamic> toJson() => toMap();
