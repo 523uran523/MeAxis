@@ -370,6 +370,8 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
             if (context.watch<FinanceStore>().isFamilyMode) ...[
               const SizedBox(height: AppSpacing.md),
               const _PotPersonalCard(),
+              const SizedBox(height: AppSpacing.sm),
+              const _MembersSpendCard(),
             ],
             if (snapshot.reminders.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
@@ -926,6 +928,78 @@ class _PotPersonalCard extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             column('Личное', personal, personalMonth.expense, MoneyScope.personal),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Расход каждого участника за текущий месяц — «кто сколько потратил».
+class _MembersSpendCard extends StatelessWidget {
+  const _MembersSpendCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final finance = context.watch<FinanceStore>();
+    final colors = context.colors;
+    final members = finance.activeMembers;
+    if (members.length < 2) return const SizedBox.shrink();
+
+    final now = DateTime.now();
+    final from = DateTime(now.year, now.month);
+    final to = DateTime(now.year, now.month + 1);
+
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(CupertinoIcons.person_2, size: 15, color: colors.accent),
+              const SizedBox(width: 5),
+              Text(
+                'Расход за месяц',
+                style: TextStyle(
+                  fontSize: AppText.caption,
+                  fontWeight: FontWeight.w600,
+                  color: colors.secondaryLabel,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final member in members)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      member.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AppText.footnote,
+                        color: colors.label,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    formatMoney(
+                      finance.expensesForMember(from, to, member.id),
+                    ),
+                    style: TextStyle(
+                      fontSize: AppText.footnote,
+                      fontWeight: FontWeight.w600,
+                      color: colors.label,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

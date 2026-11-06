@@ -11,6 +11,7 @@ import 'core/licensing/license_service.dart';
 import 'core/meaxis/meaxis_sync_transport.dart';
 import 'core/reminder_service.dart';
 import 'core/sync_coordinator.dart';
+import 'core/task_reminder_service.dart';
 import 'data/app_database.dart';
 import 'data/repositories/sync_repository.dart';
 import 'state/finance_store.dart';
@@ -39,6 +40,9 @@ Future<void> main() async {
   final settings = await SettingsController.load();
   final license = await LicenseService.load();
   await ReminderService.init();
+  // Registers the tap-action handler (done/snooze) on the same plugin, so it
+  // must run after the plain init above.
+  await TaskReminderService.init();
   if (settings.reminderEnabled) {
     await ReminderService.scheduleDaily(
       settings.reminderHour,
@@ -99,6 +103,9 @@ Future<void> main() async {
   await listsStore.load();
   await requestsStore.load();
   await store.processRecurring();
+  // Re-arm the task notifications after a reboot: Android drops scheduled
+  // alarms when the device restarts, the rows in the database stay valid.
+  await focusStore.rescheduleTaskNotifications();
 
   PackageInfo? packageInfo;
   try {

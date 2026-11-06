@@ -11,11 +11,14 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-    private val channelName = "meaxis/update"
+    private val updateChannelName = "meaxis/update"
+    private val dndHandler = DndAndAlarmHandler(this)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
+        
+        // Update channel
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updateChannelName).setMethodCallHandler { call, result ->
             when (call.method) {
                 "installApk" -> {
                     val path = call.argument<String>("path")
@@ -48,6 +51,11 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+
+        // DND + exact alarm channel
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "focus/dnd").setMethodCallHandler { call, result ->
+            dndHandler.handle(call.method, result)
         }
     }
 }

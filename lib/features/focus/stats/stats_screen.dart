@@ -5,11 +5,12 @@ import 'package:provider/provider.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/licensing/license_service.dart';
+import '../../../core/licensing/plan_limits.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../data/models/focus_session.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
-import '../../licensing/paywall_screen.dart';
+import '../../licensing/premium_gate.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
@@ -366,11 +367,9 @@ class _HistoryLimitBanner extends StatelessWidget {
     final colors = context.colors;
     return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.xl),
-      onTap: () => Navigator.of(context, rootNavigator: true).push(
-        CupertinoPageRoute(
-          builder: (_) =>
-              PaywallScreen(service: context.read<LicenseService>()),
-        ),
+      onTap: () => PremiumGate.pushPaywall(
+        context,
+        reason: PlanLimits.historyLimitMessage,
       ),
       child: Row(
         children: [

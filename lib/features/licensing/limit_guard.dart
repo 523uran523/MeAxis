@@ -32,7 +32,10 @@ class LimitGuard {
     );
     if (upgrade && context.mounted) {
       await Navigator.of(context, rootNavigator: true).push(
-        CupertinoPageRoute(builder: (_) => PaywallScreen(service: license)),
+        CupertinoPageRoute(
+          builder: (_) =>
+              PaywallScreen(service: license, reason: PlanLimits.limitMessage(what, limit)),
+        ),
       );
     }
     return false;

@@ -6,6 +6,8 @@ import '../../core/licensing/plan_limits.dart';
 import '../../data/models/task.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
+import '../../state/lists_store.dart';
+import '../../state/requests_store.dart';
 import 'limit_guard.dart';
 
 /// Quota checks for the free tier, wired to the live stores.
@@ -59,6 +61,26 @@ class Limits {
     );
   }
 
+  static Future<bool> list(BuildContext context) {
+    final store = context.read<ListsStore>();
+    return LimitGuard.check(
+      context,
+      what: 'списков',
+      current: store.lists.length,
+      limit: PlanLimits.freeLists,
+    );
+  }
+
+  static Future<bool> request(BuildContext context) {
+    final store = context.read<RequestsStore>();
+    return LimitGuard.check(
+      context,
+      what: 'запросов',
+      current: store.all.length,
+      limit: PlanLimits.freeRequests,
+    );
+  }
+
   static Future<bool> account(BuildContext context) {
     final finance = context.read<FinanceStore>();
     return LimitGuard.check(
@@ -109,5 +131,11 @@ class Limits {
     final cutoff = PlanLimits.historyCutoff(license, DateTime.now());
     if (cutoff == null) return items;
     return items.where((item) => !at(item).isBefore(cutoff)).toList();
+  }
+
+  /// Lower bound of the visible history, `null` when everything is visible.
+  static DateTime? historyCutoff(BuildContext context) {
+    final license = context.read<LicenseService>();
+    return PlanLimits.historyCutoff(license, DateTime.now());
   }
 }

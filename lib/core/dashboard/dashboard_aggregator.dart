@@ -284,7 +284,10 @@ class DashboardAggregator {
       unpaidBudgetCount: unpaidBudgetCount,
       unpaidBudgetMinor: unpaidBudgetMinor,
       goals: goals,
-      reminders: reminders,
+      // Critical first: the dashboard has little room and the most urgent
+      // hint must be the one the user actually sees.
+      reminders: <SmartReminder>[...reminders]
+        ..sort((a, b) => a.sortWeight.compareTo(b.sortWeight)),
     );
   }
 

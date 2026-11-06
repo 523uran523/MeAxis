@@ -5,6 +5,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../data/models/task_list.dart';
 import '../../state/lists_store.dart';
+import '../licensing/limit_checks.dart';
 import 'list_detail_screen.dart';
 
 /// Все списки: продукты, сборы, чек-листы, «хочу купить».
@@ -19,6 +20,8 @@ class _ListsScreenState extends State<ListsScreen> {
   bool _showArchived = false;
 
   Future<void> _create(ListsStore store) async {
+    if (!await Limits.list(context)) return;
+    if (!mounted) return;
     final kind = await showAppActionSheet<ListKind>(
       context,
       title: 'Новый список',

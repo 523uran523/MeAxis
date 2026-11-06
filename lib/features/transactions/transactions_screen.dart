@@ -8,6 +8,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
+import '../licensing/limit_checks.dart';
 import 'transaction_form_screen.dart';
 
 /// Non-nullable wrapper around an optional identifier so that [AppDropdown]
@@ -137,11 +138,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
-  List<FinanceTransaction> _applyFilters(FinanceStore store) {
+  List<FinanceTransaction> _applyFilters(
+    FinanceStore store, {
+    DateTime? cutoff,
+  }) {
     final query = _searchController.text.trim().toLowerCase();
     final type = _typeFilter.type;
 
     return store.transactions.where((t) {
+      if (cutoff != null && t.date.isBefore(cutoff)) return false;
       if (_accountFilter != null && t.accountId != _accountFilter) {
         return false;
       }
@@ -175,7 +180,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final store = context.watch<FinanceStore>();
     final colors = context.colors;
     final wide = MediaQuery.of(context).size.width >= 700;
-    final filtered = _applyFilters(store);
+    final cutoff = Limits.historyCutoff(context);
+    final filtered = _applyFilters(store, cutoff: cutoff);
 
     if (filtered.isEmpty) {
       _selectedId = null;

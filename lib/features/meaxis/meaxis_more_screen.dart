@@ -18,6 +18,7 @@ import '../templates/templates_screen.dart';
 import '../recurring/recurring_screen.dart';
 import '../licensing/license_screen.dart';
 import '../licensing/paywall_screen.dart';
+import '../licensing/premium_gate.dart';
 import '../reports/month_closing_screen.dart';
 import '../settings/settings_screen.dart' as app_settings;
 import 'unified_search_screen.dart';
@@ -50,7 +51,7 @@ class MeAxisMoreScreen extends StatelessWidget {
           children: [
             _ProfileCard(
               license: license,
-              onTap: () => _push(
+              onTap: () => PremiumGate.pushForPremium(
                 context,
                 license.isPremium
                     ? LicenseScreen(service: license)

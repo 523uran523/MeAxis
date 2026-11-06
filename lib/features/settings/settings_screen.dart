@@ -19,6 +19,7 @@ import '../../core/auto_backup_service.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/reminder_service.dart';
+import '../../core/exact_alarm_service.dart';
 import '../categories/categories_screen.dart';
 import 'csv_import.dart';
 import '../goals/goals_screen.dart';
@@ -827,6 +828,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onChanged: (v) async {
                             await settings.setReminder(v);
                             if (v) {
+                              if (!await ExactAlarmService
+                                  .canScheduleExactAlarms()) {
+                                await ExactAlarmService
+                                    .requestExactAlarmPermission();
+                              }
                               await ReminderService.scheduleDaily(
                                 settings.reminderHour,
                                 settings.reminderMinute,
@@ -836,6 +842,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             }
                           },
                         ),
+                      ),
+                      AppListTile(
+                        title: 'Точные будильники',
+                        subtitle: 'Нужны, чтобы напоминание приходило ровно в срок',
+                        onTap: () async {
+                          if (await ExactAlarmService.canScheduleExactAlarms()) {
+                            if (!mounted) return;
+                            await showAppAlert(
+                              context,
+                              title: 'Доступ выдан',
+                              message: 'Приложение может ставить точные будильники.',
+                            );
+                          } else {
+                            await ExactAlarmService.requestExactAlarmPermission();
+                          }
+                        },
                       ),
                       AppListTile(
                         title: 'Время',

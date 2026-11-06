@@ -8,6 +8,7 @@ import '../../../core/utils/app_utils.dart';
 import '../../../data/models/transaction.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/settings_controller.dart';
+import '../../licensing/limit_checks.dart';
 import '../../accounts/accounts_screen.dart';
 import '../../budgets/budgets_screen.dart';
 import '../../categories/categories_screen.dart';
@@ -43,6 +44,10 @@ class FinanceHomeScreen extends StatelessWidget {
     final simple = settings.interfaceMode == AppInterfaceMode.simple;
     final recent = [...finance.transactions]
       ..sort((a, b) => b.date.compareTo(a.date));
+    final cutoff = Limits.historyCutoff(context);
+    final recentVisible = cutoff == null
+        ? recent
+        : recent.where((t) => !t.date.isBefore(cutoff)).toList();
 
     final activeAccounts = finance.activeAccounts;
     final openDebts = finance.debts.where((d) => !d.isClosed).length;
@@ -191,7 +196,7 @@ class FinanceHomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            if (recent.isNotEmpty)
+            if (recentVisible.isNotEmpty)
               AppSection(
                 title: 'Последние операции',
                 trailing: CupertinoButton(
@@ -209,7 +214,7 @@ class FinanceHomeScreen extends StatelessWidget {
                   ),
                 ),
                 children: [
-                  for (final transaction in recent.take(4))
+                  for (final transaction in recentVisible.take(4))
                     _TransactionRow(
                       transaction: transaction,
                       categoryName: _categoryName(

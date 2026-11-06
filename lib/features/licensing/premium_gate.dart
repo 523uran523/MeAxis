@@ -5,6 +5,7 @@ import '../../app/ui.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/licensing/license_service.dart';
 import 'license_screen.dart';
+import 'paywall_screen.dart';
 
 /// Guard for features that require an active Premium license.
 ///
@@ -44,6 +45,37 @@ class PremiumGate extends StatelessWidget {
       context,
       rootNavigator: true,
     ).push(CupertinoPageRoute(builder: (_) => LicenseScreen(service: service)));
+  }
+
+  /// Opens the paywall, optionally explaining what limit was hit.
+  static Future<void> pushPaywall(
+    BuildContext context, {
+    String? reason,
+  }) {
+    final service = context.read<LicenseService>();
+    return Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => PaywallScreen(service: service, reason: reason),
+      ),
+    );
+  }
+
+  /// Opens premium screen for licensed users, or paywall for free-tier.
+  static void pushForPremium(
+    BuildContext context,
+    Widget screen,
+  ) {
+    final service = context.read<LicenseService>();
+    if (service.isPremium || service.state == LicenseState.demo) {
+      Navigator.of(context, rootNavigator: true)
+          .push(CupertinoPageRoute<void>(builder: (_) => screen));
+      return;
+    }
+    Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => PaywallScreen(service: service),
+      ),
+    );
   }
 
   @override

@@ -8,6 +8,7 @@ import '../../data/models/account.dart';
 import '../../data/models/spending_request.dart';
 import '../../state/finance_store.dart';
 import '../../state/requests_store.dart';
+import '../licensing/limit_checks.dart';
 import 'request_sheet.dart';
 
 /// Табы экран запросов.
@@ -25,6 +26,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
   _ReqTab _tab = _ReqTab.pending;
 
   Future<void> _create(RequestsStore store) async {
+    if (!await Limits.request(context)) return;
+    if (!mounted) return;
     final request = await showCupertinoModalPopup<SpendingRequest?>(
       context: context,
       builder: (sheetContext) => RequestSheet(store: store),

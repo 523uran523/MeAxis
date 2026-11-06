@@ -1,20 +1,20 @@
 # MeAxis — состояние сборки
 
-Состояние на 3 ноября 2026 (релиз 0.4.31+46).
+Состояние на 6 ноября 2026 (релиз 0.4.34+49).
 
 ## Версия
-- `pubspec.yaml`: `0.4.31+46`
+- `pubspec.yaml`: `0.4.34+49`
 - package: `com.meaxis.app`
 - targetSdk 36 / minSdk 24
 
 ## Проверки
 - `flutter analyze --no-pub` → **No issues found**
-- `flutter test` → **37/37 all passed**
+- `flutter test` → **52/52 all passed**
 
 ## APK
-- `build/app/outputs/flutter-apk/app-release.apk`: 68 926 792 байт
-- sha256: `7a3f3667e325edfb94e7370fc4384282ce809f8c31e659d17c4a8f563482a64e`
-- Копия: `C:\Users\523ur\Documents\MyPro\MeAxis-v0.4.31-release.apk`
+- `build/app/outputs/flutter-apk/app-release.apk`: 69 306 996 байт
+- sha256: `8f9e50c6afffdb786ba124269b2ce114004874a0bdae85a8726819bae6d24d46`
+- Копия: `C:\Users\523ur\Documents\MyPro\MeAxis-v0.4.34-release.apk`
 
 ## Устройство (TECNO AD11)
 - Серийный: 1054325396000818 / Wi-Fi 192.168.1.112:5555

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 
 import '../core/sync_row_applier.dart';
+import '../core/task_reminder_service.dart';
 import '../core/calculators/habit_quant_calculator.dart';
 import '../core/utils/app_utils.dart';
 import '../data/app_database.dart';
@@ -867,6 +868,21 @@ class FocusStore extends ChangeNotifier {
   }
 
   // --- task reminders ---
+  /// Pushes the current reminder set into the notification scheduler.
+  ///
+  /// Failures are swallowed: a missing exact-alarm permission must not break
+  /// saving the task, and the diagnostics screen reports the real reason.
+  Future<void> _rescheduleReminders() async {
+    try {
+      await TaskReminderService.scheduleAll(this);
+    } catch (_) {
+      // ignored on purpose
+    }
+  }
+
+  /// Public entry for app start: re-arms task notifications after a reboot.
+  Future<void> rescheduleTaskNotifications() => _rescheduleReminders();
+
   List<TaskReminder> remindersForTask(String taskId) {
     final list = _taskReminders.where((r) => r.taskId == taskId).toList()
       ..sort((a, b) => a.triggerAt.compareTo(b.triggerAt));
@@ -888,6 +904,7 @@ class FocusStore extends ChangeNotifier {
     await _taskReminderRepository.save(reminder);
     _taskReminders = [reminder, ..._taskReminders];
     notifyListeners();
+    _rescheduleReminders();
     return reminder;
   }
 
@@ -900,12 +917,14 @@ class FocusStore extends ChangeNotifier {
     await _taskReminderRepository.save(updated);
     _taskReminders[idx] = updated;
     notifyListeners();
+    _rescheduleReminders();
   }
 
   Future<void> deleteTaskReminder(String id) async {
     await _taskReminderRepository.delete(id);
     _taskReminders = _taskReminders.where((r) => r.id != id).toList();
     notifyListeners();
+    _rescheduleReminders();
   }
 
   void _rebuildTaskSearchText(String taskId) {

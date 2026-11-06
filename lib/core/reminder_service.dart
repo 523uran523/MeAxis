@@ -7,6 +7,8 @@ import '../data/models/recurring_payment.dart';
 import 'utils/app_utils.dart';
 
 class ReminderService {
+  static const int _dailyId = 0;
+
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
@@ -26,7 +28,9 @@ class ReminderService {
   }
 
   static Future<void> scheduleDaily(int hour, int minute) async {
-    await _plugin.cancelAll();
+    // Only the daily reading reminder lives under id 0. Cancelling everything
+    // would silently drop task, payment and debt notifications.
+    await _plugin.cancel(_dailyId);
     final now = tz.TZDateTime.now(tz.local);
     var scheduled = tz.TZDateTime(
       tz.local,

@@ -15,6 +15,8 @@ class PlanLimits {
   static const int freeDebts = 3;
   static const int freeGoals = 1;
   static const int freeReminders = 5;
+  static const int freeLists = 10;
+  static const int freeRequests = 20;
   static const int freeHistoryDays = 30;
 
   /// True when quotas are enforced (free tier after the demo ended).
@@ -37,6 +39,11 @@ class PlanLimits {
   /// Human readable reason shown on the paywall.
   static String limitMessage(String what, int limit) =>
       'На бесплатном тарифе $what — ${limitLabel(limit)}. '
+      'Premium снимает это ограничение.';
+
+  /// Message for the history window limit.
+  static String get historyLimitMessage =>
+      'На бесплатном тарифе видна только история за $freeHistoryDays дней. '
       'Premium снимает это ограничение.';
 
   /// How many days of history the free tier shows.
