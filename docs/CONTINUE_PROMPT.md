@@ -1,113 +1,105 @@
-# MeAxis — prompt для продолжения разработки (новая сессия)
+# MeAxis — стартовый промпт для нового чата (Релиз 0.5)
 
-Используй этот текст как стартовый промпт в новом чате.
+Скопируй текст между линиями ниже первым сообщением в новый чат.
 
-## Роль и стиль
-Ты — инженер, продолжает сливать Finance+Focus в MeAxis (единое приложение:
-задачи+время+деньги, offline-first, русский UI). Работай автономно большими
-кусками; после каждой итерации — коммит + push в origin/master и короткая
-заметка в `docs/DEVELOPMENT_LOG.md`.
+---
 
-После крупной правки обязательно:
-- `flutter analyze` → 0 errors / 0 warnings
-- `flutter test` → all passing (старт 36/36)
-- после каждого APK-релиза — копировать артефакт в `C:\\Users\\523ur\\Documents\\MyPro`
-  с именем `MeAxis-v0.2.x[-debug].apk`.
+## Задача
+
+Работай по плану `docs/ROADMAP_PLAN_V1.md` — это единственный источник приоритетов.
+Начни с **Фазы 1** (блокеры релиза), задача за задачей, по ID.
+
+Стартовая точка: **T1.1 — платёжный канал и выдача лицензий** (`PaywallScreen` → `url_launcher` на страницу покупки).
+Если T1.1 требует внешних действий (ИП, ЮKassa, SMTP), которые ты не можешь выполнить из кода —
+сделай всю кодовую часть (кнопка Buy → ссылка, экран «У меня есть ключ», `web/buy/index.html` в репо,
+`server/license_webhook.*` скелет) и явно перечисли, что осталось сделать руками.
+
+Дальнейший порядок: T1.3 (разрешения + экран проверки) → T1.4 (баннер «экспериментальный синк») →
+T2.2 (`canSpendPerDay` на главной) → T2.3 (QuickEntry ≤3 касаний) → T2.1 (CSV-импорт) →
+T2.5 (группировка «Ещё») → T3.1 (health card) → T3.2 (Survival Mode) → T4.1 (onboarding).
 
 ## Окружение
-- Repo: `C:\Users\523ur\Documents\MyProjects\MeAxis` (master:
-  `git@github.com:523uran523/MeAxis.git`)
-- Windows 11, PowerShell (без `&&`, `grep`, `head`, `tail`, `/dev/null`)
-- Flutter stable 3.47.6; Windows-desktop требует Visual Studio (MSVC), локально
-  не собирается (CI на windows-latest собирается).
-- Android SDK доступен (`adb` работает, телефон TECNO AE11).
 
-## Текущее состояние
+- Repo: `C:\Users\523ur\Documents\MyProjects\MeAxis` → `origin/master` (`git@github.com:523uran523/MeAxis.git`)
+- HEAD на старте: `568c990`, версия `0.4.34+49`, package `com.meaxis.app`, БД **v10**
+- Flutter: `/c/Users/523ur/dev/flutter`; Windows 11, bash-оболочка (в путях используй `C:/...` или кавычки — `cd C:\...` ломается на обратных слэшах)
+- Стек: Dart + Provider + **только Cupertino**, UI полностью на русском
+- Точка входа вкладок: `lib/app/root_shell.dart` — 5 табов (Главная / Задачи / Финансы / Итоги / Ещё), sidebar при ширине ≥700
 
-### HEAD
-- `03db007` (на старт сессии, до поздних closes — фактическая версия
-  с коммитами по interface/pagination/UI/limit/pricing/docs).
-- Version `0.2.0+1`.
-- БД v7 (SQLite).
-- 36 тестов, analyze 0/0.
+## Режим работы (важно)
 
-### Сделано (основной мерж + P1)
-- Единая БД v7 (Finance + Focus, shared tables), миграции, импорт старого
-  `focus.db`, fix FTS5 fallback + sqflite_ffi init.
-- 5-вкладочный shell + sidebar, восстановленный Today таймер
-- Интеграции: FinancialTask, UnifiedGoal, SmartReminder, DashboardAggregator,
-  unified search, finance calendar, free-balance widget
-- Licensing: 30-демо + Ed25519 gate, clock rollback defense, gating,
-  paywall, free tier limits
-- Insights: периоды day/week/month/year + сравнение + динамика + цели
-- Настройки: interface mode, theme, lock, backup, Yandex sync, currency,
-  category rules, license, legal, onboarding
-- Массовые действия + undo (single + bulk)
-- Проекты+цвет picker, повторения + endAt/endCount UI
-- Android: виджет scaffold + icon rebrand, release scaffolding
-- CI; docs; архивы Finance/Focus в `OLD/`
+1. **Пакетные правки.** Не по одной строке, а целиком задача: модель → репозиторий → store → экран → тест.
+2. **Проверки редко, на контрольных точках.** `flutter analyze --no-pub` и `flutter test` запускай только
+   когда закрыл задачу или группу задач, а не после каждой правки. `flutter build apk --release` — только
+   перед выкладкой артефакта (~340 с).
+3. **После каждого закрытого T-пункта:** обнови чекбокс в `docs/ROADMAP_PLAN_V1.md`, поднимай версию в
+   `pubspec.yaml` + `CHANGELOG.md`, коммит и **пуш в origin/master** (не оставляй локально).
+4. **Комментарии в коде** — только «зачем», минимум. Не описывай изменения через комментарии.
+5. **Не расширяй скоуп.** Если видишь соседний баг вне текущего T-пункта — запиши его в «Бэклог находок»
+   внизу этого файла, не чини сразу.
 
-### Остаётся (P0–P2)
+## Артефакты сборки (обязательное правило, `docs/BUILD_ARTIFACT_RULE.md`)
 
-P0 (блокирует релиз; вручную):
-1. Keystore + signing для Android (шаблон `android/key.properties.example`).
-2. Device-test на TECNO (Android 13+ permissions, DND, exact alarms,
-   widget, notifications).
-3. Юридические тексты (placeholder в `docs/PRIVACY.md`).
-4. Paywall/оплата на сайте + выдача ключа (UI есть).
-5. iOS scaffold (если нужно).
+- Каждый релизный APK копировать в `C:\Users\523ur\Documents\MyPro`
+- Имя строго: `MeAxis-v<version>-release.apk` (например `MeAxis-v0.5.0-release.apk`)
+- После копирования — `sha256sum` и запись хэша/размера в `docs/BUILD_STATE.md`
+- Никаких ссылок на `build/app/outputs/...` в отчётах пользователю
 
-P1 (кодовые доработки):
-- A11y sweep (Semantics/labels)
-- Interface-mode wiring across Home/Finance (stable guidance visible)
-- Project icons/archive/merge UI
-- Repeat-end UI polish (endAt/endCount already)
-- Missed-reminder recovery surface orchestrations
-- Yandex sync e2e
-- Financial calendar polish
-- Import presets (bank CSV)
+## В конце работы (финальный пункт, всегда)
 
-P2 (после релиза):
-- iOS Platform
-- Store materials (screenshots/listing/changelog)
-- Cold start optimization / размер APK
-- Crash/analytics (privacy review)
+1. `git status` + `git log --oneline -n 5` — убедиться, что рабочее дерево чистое и ветка не в ahead
+   (`## master...origin/master`, без локальных коммитов).
+2. Проверить, что ни один изменённый файл не остался незакоммиченным.
+3. Собрать `flutter build apk --release`, положить артефакт в `MyPro` по правилу выше, обновить
+   `docs/BUILD_STATE.md`, закоммитить и запушить это тоже.
 
-## 9. Команды (Windows PowerShell, без `&&`, `head`, `tail`, `/dev/null`)
+## Команды
 
-```powershell
-cd C:\Users\523ur\Documents\MyProjects\MeAxis
-flutter pub get
-flutter analyze          # 0 errors / 0 warnings
-flutter test             # all
-flutter build apk --release --split-per-abi   # рабочая сборка (быстрее)
-# финальный universal APK перед копированием:
-flutter build apk --release
-# Copy release artifact:
-Copy-Item build\app\outputs\flutter-apk\app-release.apk C:\Users\523ur\Documents\MyPro\MeAxis-v0.2.x.apk
-flutter build web --release
+```bash
+flutter analyze --no-pub          # 0 issues
+flutter test                      # сейчас 52 passed
+flutter build apk --release       # ~340 с
 dart run tool/license_tool.dart generate
-dart run tool/license_tool.dart sign --name "…" --days 365
+dart run tool/license_tool.dart sign --name "Имя" --email "a@b.c" --days 3650
 ```
 
-## 10. Верификация на устройстве
+## Ключевые точки в коде (ориентиры)
 
-```powershell
-adb logcat -c
-adb shell am start -n com.meaxis.app/.MainActivity   # install via File manager manual
-adb logcat -d | Select-String "flutter|measis|Fatal|Exception" | Select-Object -Last 25
-```
+- **Лимиты Free:** `lib/core/licensing/plan_limits.dart` (`enforced`, `canAdd`, `historyCutoff`, `limitMessage`)
+- **Гейки вызова:** `lib/features/licensing/limit_checks.dart` (`Limits.list/request/historyCutoff`)
+- **Единый вход на paywall:** `lib/features/licensing/premium_gate.dart` (`pushPaywall`, `pushForPremium`)
+- **Лицензии:** `lib/core/licensing/license_service.dart` (Ed25519, demo 30 дней, clock-rollback defense)
+- **Главная/агрегация:** `lib/core/dashboard/dashboard_aggregator.dart`, `lib/features/meaxis/meaxis_dashboard_screen.dart`
+- **Smart-напоминания (4 правила):** `lib/core/smart_reminder_service.dart`
+- **Математика:** `budget_calculator.dart` (`canSpendPerDay`), `loan_calculator.dart` (annuity/diff),
+  `recurring_schedule.dart` (`shiftRecurringDate`), `calculators/free_balance_calculator.dart`
+- **Напоминания/разрешения:** `reminder_service.dart` (id 0 = daily, точечный `cancel`),
+  `task_reminder_service.dart` (`scheduleAll`), `exact_alarm_service.dart`, `dnd_service.dart`,
+  Kotlin: `android/app/src/main/kotlin/com/meaxis/app/DndAndAlarmHandler.kt`
+- **Синк:** `sync_coordinator.dart`, `sync_conflict_resolver.dart` (LWW + `device_id` tie-break),
+  `sync_row_applier.dart`, `sync_outbox`
+- **NLP задач:** `lib/core/task_phrase_parser.dart` (hors)
 
-## 11. Правила (что не трогать / что соблюдать)
+## Соглашения проекта
 
-- Не удаляй `sqflite_common_ffi` (нужен для FTS5; на Android он обходит `no such module: fts5`).
-- Артефакты после релиз-сборки копируются в `C:\Users\523ur\Documents\MyPro`.
-- Старые папки `Apps/Finance` и `Apps/Focus` archived под `MeAxis/OLD/`; всё перенесено, можно удалить (после бэкапа).
-- Работаешь большими партиями, не просишь разрешения на очевидные правки.
+- Деньги — только целые копейки (`*Minor`); форматирование через `formatMoney`.
+- Даты: Finance — epoch ms; Focus — UTC epoch ms; `unified_goal.deadline` — ISO-8601 строка.
+- Все таблицы: `created_at`, `updated_at`, `deleted_at`, `device_id`; soft-delete по умолчанию.
+- Миграции — идемпотентные, тест в `test/migrations_test.dart`.
+- Не удаляй `sqflite_common_ffi` (обходит `no such module: fts5` на Android).
 
-## 12. Режим работы
-Слияние считается завершённым ценностью. Пользователь просит "закрывать план" — т.е. делать все код-улучшения и до релиза (tests later, just close the main plan step-by-step), затем deploy packaging. Следующий конкретный high-value шаг, по моей оценке: а11y sweep, full repeats/endi UX, interface-mode wiring, лимит-гейтинг. Пользователь сказал: "делай что считаешь нужным", так что эволюционно closing linear.
+## Что уже сделано — не переделывать
 
+P0-2 (лимиты + paywall-гейки + история 30 дней) · P0-6 (разрешения в манифесте, DND/exact-alarm канал,
+автоперепланирование напоминаний задач) · P1-7 (сортировка напоминаний, карта расходов участников) ·
+Итоги с периодами · массовые действия + undo · repeat endAt/endCount · экран пропущенных напоминаний ·
+режимы интерфейса · self-hosted синк · автообновление клиента · подпись релиза · onboarding-шит.
 
-## Workflow note
-- Do not run flutter analyze or flutter test automatically; run tests only on explicit user request to save time.
+## Бэклог находок
+
+(сюда дописывать мелкие баги, замеченные вне текущего T-пункта)
+
+- `freeRequests` в `plan_limits.dart` = 20; обсуждалось значение 5 — уточнить у пользователя.
+- `ReminderService.cancel()` по-прежнему делает `_plugin.cancelAll()` (убивает чужие напоминания);
+  вызывать осторожно, лучше перевести на точечный cancel.
+- `docs/APP_OVERVIEW.md` и `docs/MEAXIS_COMPLETE_DOCS.md` частично устарели по номеру схемы/версии.
