@@ -64,6 +64,7 @@ Future<void> createFinanceSchema(DatabaseExecutor db) async {
       note TEXT,
       tags TEXT,
       receipt_path TEXT,
+      import_batch_id TEXT,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
       deleted_at INTEGER,
@@ -431,6 +432,7 @@ Future<void> migrateFinanceV6ToV7(DatabaseExecutor db) async {
   }
 
   await addColumnIfMissing(db, 'fin_transactions', 'receipt_path', 'TEXT');
+addColumnIfMissing(db, 'fin_transactions', 'import_batch_id', 'TEXT');
   await _ensureSyncColumnsV7(db);
   await createFinanceSchema(db);
 }
@@ -450,6 +452,7 @@ Future<void> _ensureSyncColumnsV7(DatabaseExecutor db) async {
     'fin_transactions': [
       ['member_id', 'TEXT'],
       ['receipt_path', 'TEXT'],
+      ['import_batch_id', 'TEXT'],
       ['deleted_at', 'INTEGER'],
       ['device_id', 'TEXT'],
     ],

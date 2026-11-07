@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:path_provider/path_provider.dart'
+    if (dart.library.html) 'package:meaxis/data/path_provider_stub.dart'
+        show getApplicationSupportDirectory;
 import 'package:sqflite/sqflite.dart';
 
 import 'migrations/legacy_focus_importer.dart';
@@ -20,13 +23,17 @@ class AppDatabase {
   ///
   /// v9 adds ownership/visibility columns, habit quanta, task events and the
   /// lists / spending-request tables. v10 adds the account reconcile date.
-  static const int schemaVersion = 10;
+  static const int schemaVersion = 11;
 
   static Future<AppDatabase> open() async {
-    final directory = await getApplicationSupportDirectory();
-    final path = p.join(directory.path, 'finance.db');
-
-    await shadowBackupBeforeUpgrade(path);
+    String path;
+    if (kIsWeb) {
+      path = 'finance.db';
+    } else {
+      final directory = await getApplicationSupportDirectory();
+      path = p.join(directory.path, 'finance.db');
+      await shadowBackupBeforeUpgrade(path);
+    }
 
     final database = await openDatabase(
       path,
@@ -42,7 +49,14 @@ class AppDatabase {
       },
     );
 
-    await LegacyFocusImporter.importIfPresent(database, directory.path);
+    if (!kIsWeb) {
+      await LegacyFocusImporter.importIfPresent(
+        database,
+        await getApplicationSupportDirectory()
+            .then((dir) => dir.path)
+            .catchError((_) => '.'),
+      );
+    }
     return AppDatabase._(database);
   }
 
@@ -88,6 +102,8 @@ class AppDatabase {
     await createSharedSchema(db);
     await migrateV8ToV9(db);
     await migrateV9ToV10(db);
+      await migrateV10ToV11(db);
+      await migrateV10ToV11(db);
   }
 
   static Future<void> _upgradeSchema(
@@ -122,6 +138,8 @@ class AppDatabase {
 
     if (oldVersion < 10) {
       await migrateV9ToV10(db);
+      await migrateV10ToV11(db);
+      await migrateV10ToV11(db);
     }
   }
 

@@ -287,3 +287,9 @@ Future<void> migrateV8ToV9(DatabaseExecutor db) async {
 Future<void> migrateV9ToV10(DatabaseExecutor db) async {
   await addColumnIfMissing(db, 'fin_accounts', 'reconciled_at', 'INTEGER');
 }
+
+/// v10 -> v11: батч импорта транзакций.
+/// v10 -> v11: батч импорта транзакций.
+Future<void> migrateV10ToV11(DatabaseExecutor db) async {
+  await addColumnIfMissing(db, 'fin_transactions', 'import_batch_id', 'TEXT');
+}

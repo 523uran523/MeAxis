@@ -32,6 +32,7 @@ class FinanceTransaction {
     this.note,
     this.tags = const [],
     this.receiptPath,
+    this.importBatchId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -46,6 +47,7 @@ class FinanceTransaction {
   final DateTime date;
   final String? note;
   final List<String> tags;
+  final String? importBatchId;
   final String? receiptPath;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -64,6 +66,7 @@ class FinanceTransaction {
     Object? date = _unset,
     Object? note = _unset,
     Object? tags = _unset,
+    Object? importBatchId = _unset,
     Object? receiptPath = _unset,
     Object? createdAt = _unset,
     Object? updatedAt = _unset,
@@ -85,6 +88,7 @@ class FinanceTransaction {
       date: date == _unset ? this.date : date as DateTime,
       note: note == _unset ? this.note : note as String?,
       tags: tags == _unset ? this.tags : tags as List<String>,
+      importBatchId: importBatchId == _unset ? this.importBatchId : importBatchId as String?,
       receiptPath: receiptPath == _unset
           ? this.receiptPath
           : receiptPath as String?,
@@ -105,6 +109,7 @@ class FinanceTransaction {
     'note': note,
     'tags': tags.isEmpty ? null : tags.join(','),
     'receipt_path': receiptPath,
+    'import_batch_id': importBatchId,
     'created_at': createdAt.millisecondsSinceEpoch,
     'updated_at': updatedAt.millisecondsSinceEpoch,
   };
@@ -121,6 +126,7 @@ class FinanceTransaction {
         date: DateTime.fromMillisecondsSinceEpoch((map['date'] as num).toInt()),
         note: map['note'] as String?,
         receiptPath: map['receipt_path'] as String?,
+        importBatchId: map['import_batch_id'] as String?,
         tags:
             (map['tags'] as String?)
                 ?.split(',')

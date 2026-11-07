@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -5,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'app/app.dart';
 import 'core/licensing/license_service.dart';
@@ -30,8 +32,12 @@ Future<void> main() async {
   ]);
 
   // Initialize sqflite_ffi for all platforms to get full SQLite with FTS5
-  sqfliteFfiInit();
-  databaseFactory = databaseFactoryFfi;
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWebNoWebWorker;
+  } else {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
 
   await initializeDateFormatting('ru');
   Intl.defaultLocale = 'ru';
@@ -39,15 +45,17 @@ Future<void> main() async {
   final database = await AppDatabase.open();
   final settings = await SettingsController.load();
   final license = await LicenseService.load();
-  await ReminderService.init();
-  // Registers the tap-action handler (done/snooze) on the same plugin, so it
-  // must run after the plain init above.
-  await TaskReminderService.init();
-  if (settings.reminderEnabled) {
-    await ReminderService.scheduleDaily(
-      settings.reminderHour,
-      settings.reminderMinute,
-    );
+  if (!kIsWeb) {
+    await ReminderService.init();
+    // Registers the tap-action handler (done/snooze) on the same plugin, so it
+    // must run after the plain init above.
+    await TaskReminderService.init();
+    if (settings.reminderEnabled) {
+      await ReminderService.scheduleDaily(
+        settings.reminderHour,
+        settings.reminderMinute,
+      );
+    }
   }
   final syncRepository = SyncRepository(database.database);
   final transport = MeAxisSyncTransport(
@@ -103,9 +111,11 @@ Future<void> main() async {
   await listsStore.load();
   await requestsStore.load();
   await store.processRecurring();
-  // Re-arm the task notifications after a reboot: Android drops scheduled
-  // alarms when the device restarts, the rows in the database stay valid.
-  await focusStore.rescheduleTaskNotifications();
+  if (!kIsWeb) {
+    // Re-arm the task notifications after a reboot: Android drops scheduled
+    // alarms when the device restarts, the rows in the database stay valid.
+    await focusStore.rescheduleTaskNotifications();
+  }
 
   PackageInfo? packageInfo;
   try {
