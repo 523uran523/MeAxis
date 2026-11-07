@@ -155,6 +155,15 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
+          const SizedBox(height: 6),
+          Text(
+            '≈ ${formatMoney((_freeBalance / _daysLeftInMonth()).round())} в день'
+            ' · до конца месяца осталось ${_daysLeftInMonth()} дн.',
+            style: TextStyle(
+              fontSize: AppText.footnote,
+              color: colors.secondaryLabel,
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
@@ -178,6 +187,12 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
       ),
     );
   }
+}
+
+int _daysLeftInMonth() {
+  final now = DateTime.now();
+  final last = DateTime(now.year, now.month + 1, 0);
+  return last.day - now.day + 1;
 }
 
 String _currentMonthKey() {
