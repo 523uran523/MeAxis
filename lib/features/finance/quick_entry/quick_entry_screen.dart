@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -43,6 +45,8 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
   TransactionType _type = TransactionType.expense;
   String? _selectedCategoryId;
   String? _selectedAccountId;
+  String? _pendingUndoId;
+  Timer? _undoTimer;
 
   static String? _rememberedAccountId;
 
@@ -98,13 +102,18 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
 
   @override
   void dispose() {
+    _undoTimer?.cancel();
     _amountController.dispose();
     _amountFocusNode.dispose();
     super.dispose();
   }
 
   Future<void> _save(FinanceStore store) async {
-    final amount = parseMoneyToMinor(_amountController.text);
+    final raw = _amountController.text.trimLeft();
+    final digits = raw.startsWith('-') || raw.startsWith('+') || raw.startsWith('=')
+        ? raw.substring(1)
+        : raw;
+    final amount = parseMoneyToMinor(digits);
     if (amount <= 0) {
       await showAppAlert(context, title: 'Введите сумму больше нуля');
       return;
@@ -168,7 +177,41 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         }
       }
     } catch (_) {}
+    _pendingUndoId = transaction.id;
+    _undoTimer?.cancel();
+    _undoTimer = Timer(const Duration(seconds: 5), () {
+      if (_pendingUndoId == transaction.id) {
+        _pendingUndoId = null;
+        if (mounted) Navigator.of(context).pop();
+      }
+    });
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _undoSave(FinanceStore store) async {
+    final id = _pendingUndoId;
+    if (id == null) return;
+    _pendingUndoId = null;
+    _undoTimer?.cancel();
+    await store.deleteTransaction(id);
     if (mounted) Navigator.of(context).pop();
+  }
+
+  void _onAmountChanged(String text) {
+    final t = text.trimLeft();
+    final first = t.isEmpty ? '' : t.substring(0, 1);
+    final next = switch (first) {
+      '-' => TransactionType.expense,
+      '+' => TransactionType.income,
+      '=' => TransactionType.transfer,
+      _ => _type,
+    };
+    if (next != _type) {
+      setState(() {
+        _type = next;
+        _selectedCategoryId = null;
+      });
+    }
   }
 
   @override
@@ -180,14 +223,38 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         : store.accounts;
 
     if (_selectedAccountId == null && _prefsLoaded) {
-      if (_prefsAccountId != null &&
-          accounts.any((a) => a.id == _prefsAccountId)) {
-        _selectedAccountId = _prefsAccountId;
-      } else if (_rememberedAccountId != null &&
-          accounts.any((a) => a.id == _rememberedAccountId)) {
-        _selectedAccountId = _rememberedAccountId;
-      } else if (accounts.isNotEmpty) {
-        _selectedAccountId = accounts.first.id;
+      // Smart defaults: top recent (category, account) pairs for the current type.
+      if (_selectedCategoryId == null && _type == TransactionType.expense) {
+        for (final pair in store.recentCategoryAccountPairs) {
+          if (pair.categoryId == null) continue;
+          if (!accounts.any((a) => a.id == pair.accountId)) continue;
+          Category? match;
+          for (final c in store.categories) {
+            if (c.id != pair.categoryId) continue;
+            match = c;
+            break;
+          }
+          if (match == null ||
+              match.isArchived ||
+              match.type != CategoryType.expense) {
+            continue;
+          }
+          _selectedAccountId = pair.accountId;
+          _selectedCategoryId = pair.categoryId;
+          break;
+        }
+      }
+      if (_selectedAccountId == null &&
+          _selectedCategoryId == null) {
+        if (_prefsAccountId != null &&
+            accounts.any((a) => a.id == _prefsAccountId)) {
+          _selectedAccountId = _prefsAccountId;
+        } else if (_rememberedAccountId != null &&
+            accounts.any((a) => a.id == _rememberedAccountId)) {
+          _selectedAccountId = _rememberedAccountId;
+        } else if (accounts.isNotEmpty) {
+          _selectedAccountId = accounts.first.id;
+        }
       }
     }
 
@@ -289,9 +356,11 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                         focusNode: _amountFocusNode,
                         autofocus: true,
                         keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
+                            signed: true,
+                            decimal: true,
+                          ),
                         placeholder: '0',
+                        onChanged: _onAmountChanged,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _save(store),
                         style: TextStyle(
@@ -384,8 +453,37 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 ],
               ),
               const SizedBox(height: AppSpacing.xxl),
+              if (_pendingUndoId != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.checkmark_circle,
+                        size: 17,
+                        color: colors.green,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          'Сохранено · отменить в течение 5 секунд',
+                          style: TextStyle(
+                            fontSize: AppText.footnote,
+                            color: colors.secondaryLabel,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      SecondaryButton(
+                        label: 'Отменить',
+                        icon: CupertinoIcons.arrow_uturn_left,
+                        onPressed: () => _undoSave(store),
+                      ),
+                    ],
+                  ),
+                ),
               PrimaryButton(
-                label: 'Сохранить',
+                label: _pendingUndoId != null ? 'Далее' : 'Сохранить',
                 icon: CupertinoIcons.checkmark,
                 onPressed: () => _save(store),
               ),

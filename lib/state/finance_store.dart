@@ -418,6 +418,28 @@ class FinanceStore extends ChangeNotifier {
   }
 
   // Transactions
+  /// Top-5 (category, account) pairs by recency over the last 30 days.
+  List<({String? categoryId, String accountId})> get recentCategoryAccountPairs {
+    final cutoff = DateTime.now().subtract(const Duration(days: 30));
+    final byPair = <String, DateTime>{};
+    final order = <String>[];
+    for (final t in transactions) {
+      if (t.type == TransactionType.transfer) continue;
+      if (!t.date.isAfter(cutoff)) continue;
+      if (t.accountId.isEmpty) continue;
+      final key = '${t.categoryId ?? ''}|${t.accountId}';
+      final prev = byPair[key];
+      if (prev == null || t.createdAt.isAfter(prev)) byPair[key] = t.createdAt;
+      if (prev == null) order.add(key);
+    }
+    final keys = order.toList()
+      ..sort((a, b) => byPair[b]!.compareTo(byPair[a]!));
+    return [
+      for (final key in keys.take(5))
+        (categoryId: key.split('|').first.isEmpty ? null : key.split('|').first, accountId: key.split('|').last),
+    ];
+  }
+
   Future<void> addTransaction(FinanceTransaction tx) async {
     // Auto-apply category rules from text when no category is provided.
     final effectiveTx = (tx.categoryId != null && tx.categoryId!.isNotEmpty)
