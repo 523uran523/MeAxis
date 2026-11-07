@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
+import '../../core/dnd_service.dart';
 import '../../core/exact_alarm_service.dart';
 import '../../core/task_reminder_service.dart';
 
@@ -16,6 +17,7 @@ class PermissionHealthScreen extends StatefulWidget {
 class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
   bool _notifications = true;
   bool _exactAlarm = true;
+  bool _dnd = true;
   bool _loading = true;
 
   @override
@@ -27,10 +29,12 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
   Future<void> _refresh() async {
     final notif = await TaskReminderService.areNotificationsEnabled();
     final exact = await ExactAlarmService.canScheduleExactAlarms();
+    final dnd = await DndService.isAccessGranted();
     if (!mounted) return;
     setState(() {
       _notifications = notif;
       _exactAlarm = exact;
+      _dnd = dnd;
       _loading = false;
     });
   }
@@ -41,6 +45,11 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
 
   Future<void> _requestExactAlarm() async {
     await ExactAlarmService.requestExactAlarmPermission();
+    await _refresh();
+  }
+
+  Future<void> _requestDnd() async {
+    await DndService.requestAccess();
     await _refresh();
   }
 
@@ -82,6 +91,18 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               AppSection(
+                title: 'Do Not Disturb',
+                children: [
+                  AppListTile(
+                    title: 'Право на DND-режим',
+                    subtitle: 'Нужно для автоматического включения тишины.',
+                    info: _dnd ? 'Выдано' : 'Не выдано',
+                    onTap: _dnd ? null : _requestDnd,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+  AppSection(
                 title: 'Точный запуск будильников',
                 children: [
                   AppListTile(
