@@ -86,6 +86,8 @@
 
 ---
 
+
+- [x] T1.1 DoD: pricing hint added to PaywallScreen, YooKassa endpoint switched to v3, ledger gitignore, version bump 0.4.35+50
 ### T1.2 — Верификация LWW-синхронизации на двух устройствах (3 дня) 🔴 P0
 
 **Проблема:** документация прямо признаёт «LWW conflict resolution — не проверен на 2 реальных устройствах». Это **риск тихой потери данных**.

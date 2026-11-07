@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оплата принята — MeAxis</title>
+  <style>
+    :root {
+      --bg: #0e1014;
+      --card: #171a21;
+      --label: #f2f4f8;
+      --secondary: #9aa3b2;
+      --green: #34c759;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--label);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 56px 20px 64px; text-align: center; }
+    .check {
+      width: 76px; height: 76px; margin: 0 auto 20px; border-radius: 50%;
+      background: rgba(52,199,89,.15); color: var(--green);
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
+    }
+    h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: -0.5px; }
+    p { color: var(--secondary); font-size: 14px; }
+    .card {
+      background: var(--card); border-radius: 18px;
+      padding: 18px 20px; margin-top: 24px; text-align: left;
+    }
+    .card p { margin: 6px 0; color: var(--label); font-size: 14px; }
+    .hint { color: var(--secondary) !important; font-size: 12.5px !important; }
+    .mail { color: #7da2ff; text-decoration: none; }
+    .btn {
+      display: inline-block; margin-top: 24px; text-decoration: none;
+      padding: 13px 24px; border-radius: 13px;
+      background: linear-gradient(135deg, #2f6bff, #7a5cff);
+      color: #fff; font-weight: 700; font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="check">✓</div>
+    <h1>Оплата принята</h1>
+    <p id="session-line">Мы получим уведомление об оплате автоматически и вышлем лицензионный ключ на email из чека.</p>
+
+    <div class="card">
+      <p><strong>Дальше:</strong> ключ в виде строки <code>MEAXIS1.…</code> придёт на email в течение 24 часов (обычно — за пару минут, когда автоматическая выдача активна).</p>
+      <p class="hint">Активация: MeAxis → Premium → «У меня уже есть ключ». Проверка офлайн, интернет не нужен.</p>
+      <p class="hint">Ключ так и не пришёл? Напишите на <a class="mail" id="support" href="mailto:support@meaxis.app">support@meaxis.app</a> с email, указанным при оплате.</p>
+    </div>
+
+    <a class="btn" href="./">На страницу покупки</a>
+  </div>
+  <script>
+    // Если оплата проведена автоматически через вебхук, в метаданных может быть
+    // session_id — показываем его для поддержки (сообщение об автоматической выдаче).
+    const params = new URLSearchParams(location.search);
+    const session = params.get("session_id");
+    if (session) {
+      document.getElementById("session-line").textContent =
+        "Оплата №" + session.slice(0, 8) + " зафиксирована. Ключ будет выслан на email из вашего чека автоматически.";
+    }
+  </script>
+</body>
+</html>

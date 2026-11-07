@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MeAxis Premium — разовая покупка</title>
+  <meta name="description" content="MeAxis Premium: снять все ограничения за разовую оплату. 3 900 ₽ или $39, навсегда.">
+  <style>
+    :root {
+      --accent: #2f6bff;
+      --accent2: #7a5cff;
+      --bg: #0e1014;
+      --card: #171a21;
+      --label: #f2f4f8;
+      --secondary: #9aa3b2;
+      --green: #34c759;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--label);
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 40px 20px 64px; }
+    .hero {
+      border-radius: 24px;
+      padding: 28px 26px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.5px; }
+    .hero p { margin: 0; color: rgba(255,255,255,.85); font-size: 14px; }
+    .price { margin-top: 18px; font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+    .price small { font-size: 15px; font-weight: 400; color: rgba(255,255,255,.8); }
+    .forever {
+      display: inline-block; margin-top: 8px; padding: 4px 10px;
+      background: rgba(255,255,255,.2); border-radius: 10px;
+      font-size: 12.5px; font-weight: 600;
+    }
+    h2 { font-size: 17px; margin: 34px 0 12px; }
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      padding: 18px 20px; margin-bottom: 12px;
+    }
+    .card ul { margin: 0; padding-left: 18px; color: var(--secondary); }
+    .card li { margin-bottom: 6px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step .num {
+      flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(47,107,255,.18); color: #7da2ff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .btn {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      padding: 14px 18px; border-radius: 14px; margin-top: 10px;
+      font-size: 15px; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn.secondary {
+      background: transparent; color: var(--label);
+      border: 1.5px solid #2c3140;
+    }
+    .hint { font-size: 12.5px; color: var(--secondary); margin-top: 10px; }
+    .manual { border: 1.5px dashed #3a4152; }
+    .manual strong { color: var(--label); }
+    a.mail { color: #7da2ff; text-decoration: none; }
+    a.mail:hover { text-decoration: underline; }
+    footer { margin-top: 40px; font-size: 12px; color: #5b6472; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>MeAxis Premium</h1>
+      <p>Задачи, время и деньги — без ограничений. One-time покупка, без подписки.</p>
+      <div class="price">3 900 ₽ <small>/ $39</small></div>
+      <span class="forever">платите один раз — пользоваться вечно</span>
+    </div>
+
+    <h2>Что входит</h2>
+    <div class="card">
+      <ul>
+        <li>Неограниченные задачи, проекты, теги и канбан</li>
+        <li>Все счета, регулярные платежи, долги и цели</li>
+        <li>Вся история и годовые отчёты (Free — 30 дней)</li>
+        <li>Синхронизация и бэкапы без ограничений</li>
+        <li>Обновления навсегда, без повторных платежей</li>
+      </ul>
+    </div>
+
+    <h2>Как это работает</h2>
+    <div class="card step">
+      <div class="num">1</div>
+      <div>Оплатите удобным способом ниже.</div>
+    </div>
+    <div class="card step">
+      <div class="num">2</div>
+      <div>В течение 24 часов на указанную email придёт лицензионный ключ <code>MEAXIS1.…</code>.</div>
+    </div>
+    <div class="card step">
+      <div class="num">3</div>
+      <div>Откройте MeAxis → Premium → «У меня уже есть ключ» и вставьте ключ. Проверка офлайн, интернет не нужен.</div>
+    </div>
+
+    <h2>Оплата</h2>
+    <a class="btn" id="btn-rf" href="#manual">Оплатить картой (РФ, ЮKassa)</a>
+    <a class="btn secondary" id="btn-world" href="#manual">Pay with card (world, Stripe)</a>
+    <a class="btn secondary" id="btn-crypto" href="#manual">Pay with crypto</a>
+
+    <div class="card manual" id="manual" style="margin-top: 14px;">
+      <p><strong>Ранняя покупка (пока автоматическая выдача ключей не подключена):</strong></p>
+      <p>Перейдите по кнопке выше или оплатите напрямую и напишите на
+        <a class="mail" id="support-mail" href="mailto:support@meaxis.app">support@meaxis.app</a>
+        с темой «Покупка MeAxis Premium» и email, на который прислать ключ.
+        Ключ будет выслан в течение 24 часов. Оплата не повторяется — покупка разовая.</p>
+      <p class="hint">Данные карты приложение не видит и не хранит: платёж проходит на стороне платёжной системы.</p>
+    </div>
+
+    <div class="card">
+      <p style="margin:0;"><strong>О приложении</strong></p>
+      <p class="hint" style="margin-top:6px;">MeAxis — offline-планировщик: задачи, привычки, финансы и отчёты в одном устройстве. Данные не покидают телефон, кроме явного бэкапа на Яндекс.Диск или ваш собственный sync-сервер. Мы не собираем телеметрию.</p>
+    </div>
+
+    <footer>MeAxis © 2026 · <a class="mail" href="mailto:support@meaxis.app">поддержка</a></footer>
+  </div>
+
+  <script>
+    // Заполните URL при подключении платёжных систем (см. server/README.md).
+    // metadata.email передаётся платёжке, чтобы вебхук знал, на какой email
+    // выдать ключ.
+    const CONFIG = {
+      rfUrl: "",      // ЮKassa: payment link с metadata {email, plan: "premium"}
+      worldUrl: "",   // Stripe Payment Link
+      cryptoUrl: "",  // опционально
+      supportEmail: "support@meaxis.app"
+    };
+
+    function wire(id, url, subject) {
+      const el = document.getElementById(id);
+      if (url) {
+        el.href = url;
+      } else {
+        el.href = `mailto:${CONFIG.supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+          "Email для ключа MeAxis Premium:\n"
+        )}`;
+      }
+    }
+    wire("btn-rf", CONFIG.rfUrl, "Запрос оплаты MeAxis Premium (РФ)");
+    wire("btn-world", CONFIG.worldUrl, "Запрос оплаты MeAxis Premium (world)");
+    wire("btn-crypto", CONFIG.cryptoUrl, "Запрос оплаты MeAxis Premium (crypto)");
+    document.getElementById("support-mail").href = `mailto:${CONFIG.supportEmail}`;
+  </script>
+</body>
+</html>

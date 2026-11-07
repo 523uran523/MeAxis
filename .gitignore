@@ -45,3 +45,8 @@ build_*.txt
 android/key.properties
 
 OLD/
+
+# Server ledger / secrets
+server/*_ledger.jsonl
+server/*_queue.txt
+server/*.key

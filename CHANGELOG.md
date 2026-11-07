@@ -1,5 +1,13 @@
 # MeAxis — Changelog
 
+## 0.4.35+50 (7 ноября 2026) — T1.1: платёжный канал
+
+- **Paywall:** добавлена цена `3 900 ₽ · $39, разово` над кнопкой «Купить Premium на сайте».
+- **Web-покупка:** `web/buy/index.html` + `web/buy/success.html` (ЮKassa / Stripe / крипто, mailto-fallback).
+- **Server:** `server/license_webhook.mjs` — `GET /health`, `POST /webhook`, anti-double, Ed25519-лицензия (совместимо с `tool/license_tool.dart sign`), ledger jsonl, SMTP-клиент, healing.
+- Endpoint ЮKassa приведён к `https://api.yookassa.ru/v3/payments/{id}`.
+- `.gitignore`: `server/*_ledger.jsonl`, `server/*_queue.txt`, `server/*.key`, `*.env.local` вне git.
+
 ## 0.4.34+49 (6 ноября 2026) — secondary release
 
 ### Уведомления, лимиты и дашборд

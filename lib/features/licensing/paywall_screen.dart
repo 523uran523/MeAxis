@@ -183,6 +183,28 @@ class PaywallScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             if (!isPremium) ...[
+              Center(
+                child: Text(
+                  '3 900 ₽ · \$39',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    color: colors.label,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Center(
+                child: Text(
+                  'разово, без подписки — пожизненная лицензия',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: colors.secondaryLabel,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               PrimaryButton(
                 label: 'Купить Premium на сайте',
                 icon: CupertinoIcons.cart,
