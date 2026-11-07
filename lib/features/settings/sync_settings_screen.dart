@@ -362,6 +362,34 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                   const SizedBox(height: AppSpacing.md),
                 ],
                 _statusCard(settings),
+                if (settings.hasSyncAccount) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppCard(
+                    radius: AppRadius.card,
+                    child: Row(
+                      children: [
+                        Icon(
+                          CupertinoIcons.exclamationmark_triangle,
+                          size: 16,
+                          color: colors.orange,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'Синхронизация — экспериментальная функция. '
+                            'Целостность данных не гарантирована, '
+                            'делайте регулярные бэкапы.',
+                            style: TextStyle(
+                              fontSize: AppText.footnote,
+                              height: 1.35,
+                              color: colors.secondaryLabel,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 AppSection(
                   title: 'Сервер',
