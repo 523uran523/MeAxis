@@ -31,6 +31,7 @@ import '../onboarding/onboarding_sheet.dart';
 import '../licensing/license_screen.dart';
 import '../licensing/legal_screen.dart';
 import 'sync_settings_screen.dart';
+import 'permission_health_screen.dart';
 import '../../core/sync_service.dart';
 import '../../core/licensing/license_service.dart';
 import '../../core/update/update_service.dart';
@@ -933,6 +934,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ),
                       ],
+                      AppListTile(
+                        title: 'Проверка разрешений',
+                        subtitle:
+                            'Уведомления, точные будильники, Do Not Disturb',
+                        onTap: () => Navigator.of(context).push(
+                          CupertinoPageRoute(
+                            builder: (_) =>
+                                const PermissionHealthScreen(),
+                          ),
+                        ),
+                      ),
                       AppListTile(
                         title: 'Онбординг',
                         subtitle: 'Показать снова',
