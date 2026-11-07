@@ -498,6 +498,18 @@ class FinanceStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> importTransactions(List<FinanceTransaction> txs, String batchId) async {
+    await _transactions.bulkInsert(txs, batchId: batchId);
+    transactions = await _transactions.getAll();
+    notifyListeners();
+  }
+
+  Future<void> deleteImportBatch(String batchId) async {
+    await _transactions.deleteBatch(batchId);
+    transactions = await _transactions.getAll();
+    notifyListeners();
+  }
+
   Future<void> _revertTransaction(FinanceTransaction tx) async {
     final acc = accountById(tx.accountId);
     if (tx.type == TransactionType.income) {

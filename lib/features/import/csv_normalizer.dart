@@ -7,7 +7,7 @@ String normalizeAmount(String input) {
   if (s.isEmpty) return '';
   // Handle (123.45) negative
   if (input.trim().startsWith('(') && input.trim().endsWith(')')) {
-    s = '-' + s.replaceAll('(', '').replaceAll(')', '');
+    s = '-${s.replaceAll('(', '').replaceAll(')', '')}';
   }
   if (s.contains(',') && s.contains('.')) {
     if (s.indexOf(',') > s.indexOf('.')) {

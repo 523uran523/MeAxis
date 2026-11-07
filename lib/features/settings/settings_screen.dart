@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -21,7 +22,7 @@ import 'package:intl/intl.dart';
 import '../../core/reminder_service.dart';
 import '../../core/exact_alarm_service.dart';
 import '../categories/categories_screen.dart';
-import 'csv_import.dart';
+import '../import/csv_import_screen.dart';
 import '../goals/goals_screen.dart';
 import '../members/members_screen.dart';
 import '../loans/loans_screen.dart';
@@ -489,7 +490,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         AppListTile(
                           title: 'Импорт операций (CSV)',
                           onTap: () =>
-                              importTransactionsFromCsv(context, store),
+                              Navigator.push(context, MaterialPageRoute(builder: (_) => CsvImportScreen(store: store))),
                         ),
                       AppListTile(
                         title: 'Пересчитать балансы по операциям',
