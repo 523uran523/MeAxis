@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -365,6 +366,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                   snapshot.freeBalanceMinor +
                   upcomingRecurringIncome -
                   upcomingRecurringExpense,
+              canSpendPerDayMinor: snapshot.canSpendPerDayMinor,
               onOpenBudget: _openBudget,
             ),
             if (context.watch<FinanceStore>().isFamilyMode) ...[
@@ -732,12 +734,14 @@ class _FreeBalanceCard extends StatelessWidget {
     required this.snapshot,
     required this.reserveDays,
     required this.reserveBalanceMinor,
+    required this.canSpendPerDayMinor,
     required this.onOpenBudget,
   });
 
   final DashboardSnapshot snapshot;
   final int reserveDays;
   final int reserveBalanceMinor;
+  final int canSpendPerDayMinor;
   final VoidCallback onOpenBudget;
 
   @override
@@ -793,6 +797,27 @@ class _FreeBalanceCard extends StatelessWidget {
                         color: reserveTint,
                       ),
                     ),
+                    if (canSpendPerDayMinor > 0)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.attach_money,
+                              size: 10,
+                              color: Colors.green,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'день ${formatMoney(canSpendPerDayMinor).trim()}',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),

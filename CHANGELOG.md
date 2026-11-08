@@ -1,4 +1,13 @@
-﻿## 0.4.36+51 (7 ноября 2026) - T2.3: QuickEntry ≤3 тапов
+## [0.4.37+52] - 2026-11-08
+
+### Добавлено
+- `canSpendPerDay` карточка на главной (T2.2). Показывает дневной лимит трат из свободного баланса, со скрытием при нуле.
+- QuickEntry: чипы недавних пар категория+счёт, smart-дефолты, учёт знака «-/+/=», 5-секUndo (T2.3).
+
+### Исправлено
+- `BudgetCalculator.canSpendPerDay` подключён к Dashboard через `DashboardSnapshot.canSpendPerDayMinor`.
+
+## 0.4.36+51 (7 ноября 2026) - T2.3: QuickEntry ≤3 тапов
 
 - Smart defaults из recentCategoryAccountPairs (top-5 pair).
 - Знак ввода задаёт тип (- расход / + доход / = перевод).

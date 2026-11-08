@@ -100,6 +100,12 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
     }
   }
 
+  String _recentPairLabel(FinanceStore s, ({String? categoryId, String accountId}) pair) {
+    final cat = (pair.categoryId != null) ? (s.categoryById(pair.categoryId!)!.name) : 'Без кат.';
+    final acc = s.accountById(pair.accountId)!.name;
+    return '$cat · $acc';
+  }
+
   @override
   void dispose() {
     _undoTimer?.cancel();
@@ -292,6 +298,22 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Center(child: SheetHandle()),
+              const SizedBox(height: AppSpacing.lg),
+              SectionLabel('Nedavnie pary', padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: 0,
+                children: [
+                  for (final pair in store.recentCategoryAccountPairs.take(3))
+                    AppChip(
+                      label: _recentPairLabel(store, pair),
+                      onTap: () => setState(() {
+                        _selectedCategoryId = pair.categoryId;
+                        _selectedAccountId = pair.accountId;
+                      }),
+                    ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.lg),
               Row(
                 children: [

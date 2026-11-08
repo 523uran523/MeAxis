@@ -4,6 +4,7 @@ import '../../data/models/unified_goal.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../calculators/free_balance_calculator.dart';
+import '../budget_calculator.dart';
 import '../smart_reminder_service.dart';
 
 /// One Focus task plus its optional money budget.
@@ -86,6 +87,7 @@ class DashboardSnapshot {
     required this.upcomingPayments,
     required this.unpaidBudgetCount,
     required this.unpaidBudgetMinor,
+    required this.canSpendPerDayMinor,
     required this.goals,
     required this.reminders,
   });
@@ -103,6 +105,7 @@ class DashboardSnapshot {
   final List<DashboardPaymentItem> upcomingPayments;
   final int unpaidBudgetCount;
   final int unpaidBudgetMinor;
+  final int canSpendPerDayMinor;
   final List<DashboardGoalItem> goals;
   final List<SmartReminder> reminders;
 
@@ -269,6 +272,14 @@ class DashboardAggregator {
 
     final overdue = todayTasks.where((t) => t.isOverdue).length;
 
+    final daysInMonth = DateTime(moment.year, moment.month + 1, 0).day;
+    final daysLeft = daysInMonth - moment.day + 1;
+    final canSpendPerDayMinor = BudgetCalculator.canSpendPerDay(
+      remainingToSpend: freeBalance,
+      upcomingMandatory: 0, // Placeholder as aggregator doesn't have upcoming mandatory logic
+      daysLeft: daysLeft,
+    );
+
     return DashboardSnapshot(
       totalBalanceMinor: finance.totalBalanceMinor,
       freeBalanceMinor: freeBalance,
@@ -283,6 +294,7 @@ class DashboardAggregator {
       upcomingPayments: payments,
       unpaidBudgetCount: unpaidBudgetCount,
       unpaidBudgetMinor: unpaidBudgetMinor,
+      canSpendPerDayMinor: canSpendPerDayMinor,
       goals: goals,
       // Critical first: the dashboard has little room and the most urgent
       // hint must be the one the user actually sees.
