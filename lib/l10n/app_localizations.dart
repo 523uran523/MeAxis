@@ -1399,6 +1399,204 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Напоминания'**
   String get commonReminders;
+
+  /// No description provided for @btIncomingSnapshot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Входящий снапшот'**
+  String get btIncomingSnapshot;
+
+  /// No description provided for @btPasswordForDecrypt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль для расшифровки'**
+  String get btPasswordForDecrypt;
+
+  /// No description provided for @btReject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонить'**
+  String get btReject;
+
+  /// No description provided for @btAccept.
+  ///
+  /// In ru, this message translates to:
+  /// **'Принять'**
+  String get btAccept;
+
+  /// No description provided for @btDecryptingAndImporting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расшифровка и импорт...'**
+  String get btDecryptingAndImporting;
+
+  /// No description provided for @btSearchError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка поиска: {error}'**
+  String btSearchError(String error);
+
+  /// No description provided for @btPasswordNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль нужен'**
+  String get btPasswordNeeded;
+
+  /// No description provided for @btEnterPasswordEncryptBt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите пароль для шифрования'**
+  String get btEnterPasswordEncryptBt;
+
+  /// No description provided for @btConnectingTransferring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подключение и передача...'**
+  String get btConnectingTransferring;
+
+  /// No description provided for @btUnknownError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестная ошибка'**
+  String get btUnknownError;
+
+  /// No description provided for @btSyncTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Bluetooth синхронизация'**
+  String get btSyncTitle;
+
+  /// No description provided for @btSending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправка...'**
+  String get btSending;
+
+  /// No description provided for @btReceivingData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прием данных...'**
+  String get btReceivingData;
+
+  /// No description provided for @btReadyToSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готов к синхронизации по Bluetooth'**
+  String get btReadyToSync;
+
+  /// No description provided for @btPasswordSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль шифрования'**
+  String get btPasswordSection;
+
+  /// No description provided for @btPasswordMin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль (мин. 4 символа)'**
+  String get btPasswordMin;
+
+  /// No description provided for @btSamePasswordBoth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Один и тот же пароль должен быть на обоих устройствах'**
+  String get btSamePasswordBoth;
+
+  /// No description provided for @btFindDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти устройства'**
+  String get btFindDevices;
+
+  /// No description provided for @btFoundDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найденные устройства'**
+  String get btFoundDevices;
+
+  /// No description provided for @btSendSnapshotSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить снапшот'**
+  String get btSendSnapshotSection;
+
+  /// No description provided for @btSelected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрано: {selected}'**
+  String btSelected(String selected);
+
+  /// No description provided for @btSendMySnapshot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить мой снапшот'**
+  String get btSendMySnapshot;
+
+  /// No description provided for @btHowItWorks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как это работает'**
+  String get btHowItWorks;
+
+  /// No description provided for @btInfoStep1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оба устройства открывают этот экран'**
+  String get btInfoStep1;
+
+  /// No description provided for @btInfoStep2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Один нажимает «Найти устройства», выбирает другое'**
+  String get btInfoStep2;
+
+  /// No description provided for @btInfoStep3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вводят одинаковый пароль на обоих устройствах'**
+  String get btInfoStep3;
+
+  /// No description provided for @btInfoStep4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажимают «Отправить мой снапшот»'**
+  String get btInfoStep4;
+
+  /// No description provided for @btInfoStep5.
+  ///
+  /// In ru, this message translates to:
+  /// **'На принимающем устройстве вводят пароль и подтверждают'**
+  String get btInfoStep5;
+
+  /// No description provided for @btLeLimitWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Bluetooth LE имеет ограничение по скорости. Передача полного снапшота может занять 10–30 секунд. Держите устройства рядом.'**
+  String get btLeLimitWarning;
+
+  /// No description provided for @btPeerWantsData.
+  ///
+  /// In ru, this message translates to:
+  /// **'{peerName} хочет передать данные'**
+  String btPeerWantsData(String peerName);
+
+  /// No description provided for @btSnapshotSentBytes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снапшот отправлен ({bytes} байт)'**
+  String btSnapshotSentBytes(int bytes);
+
+  /// No description provided for @btSnapshotImported.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снапшот импортирован'**
+  String get btSnapshotImported;
+
+  /// No description provided for @btSearchingDevices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск устройств...'**
+  String get btSearchingDevices;
 }
 
 class _AppLocalizationsDelegate

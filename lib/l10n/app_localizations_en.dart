@@ -677,4 +677,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonReminders => 'Reminders';
+
+  @override
+  String get btIncomingSnapshot => 'Incoming snapshot';
+
+  @override
+  String get btPasswordForDecrypt => 'Password to decrypt';
+
+  @override
+  String get btReject => 'Reject';
+
+  @override
+  String get btAccept => 'Accept';
+
+  @override
+  String get btDecryptingAndImporting => 'Decrypting and importing...';
+
+  @override
+  String btSearchError(String error) {
+    return 'Search error: $error';
+  }
+
+  @override
+  String get btPasswordNeeded => 'Password needed';
+
+  @override
+  String get btEnterPasswordEncryptBt => 'Enter password to encrypt';
+
+  @override
+  String get btConnectingTransferring => 'Connecting and transferring...';
+
+  @override
+  String get btUnknownError => 'Unknown error';
+
+  @override
+  String get btSyncTitle => 'Bluetooth sync';
+
+  @override
+  String get btSending => 'Sending...';
+
+  @override
+  String get btReceivingData => 'Receiving data...';
+
+  @override
+  String get btReadyToSync => 'Ready for Bluetooth sync';
+
+  @override
+  String get btPasswordSection => 'Encryption password';
+
+  @override
+  String get btPasswordMin => 'Password (min. 4 chars)';
+
+  @override
+  String get btSamePasswordBoth =>
+      'Same password must be entered on both devices';
+
+  @override
+  String get btFindDevices => 'Find devices';
+
+  @override
+  String get btFoundDevices => 'Found devices';
+
+  @override
+  String get btSendSnapshotSection => 'Send snapshot';
+
+  @override
+  String btSelected(String selected) {
+    return 'Selected: $selected';
+  }
+
+  @override
+  String get btSendMySnapshot => 'Send my snapshot';
+
+  @override
+  String get btHowItWorks => 'How it works';
+
+  @override
+  String get btInfoStep1 => 'Both devices open this screen';
+
+  @override
+  String get btInfoStep2 => 'One taps \"Find devices\" and picks the other';
+
+  @override
+  String get btInfoStep3 => 'Both enter the same password';
+
+  @override
+  String get btInfoStep4 => 'Tap “Send my snapshot”';
+
+  @override
+  String get btInfoStep5 =>
+      'On the receiving device enter the password and confirm';
+
+  @override
+  String get btLeLimitWarning =>
+      'Bluetooth LE is speed-limited. A full snapshot may take 10-30 seconds. Keep devices close.';
+
+  @override
+  String btPeerWantsData(String peerName) {
+    return '$peerName wants to send data';
+  }
+
+  @override
+  String btSnapshotSentBytes(int bytes) {
+    return 'Snapshot sent ($bytes bytes)';
+  }
+
+  @override
+  String get btSnapshotImported => 'Snapshot imported';
+
+  @override
+  String get btSearchingDevices => 'Searching devices...';
 }

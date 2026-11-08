@@ -220,5 +220,66 @@
   "labelTransactions": "Транзакции",
   "labelRecurring": "Регулярные платежи",
   "commonReminder": "Напоминание",
-  "commonReminders": "Напоминания"
+  "commonReminders": "Напоминания",
+  "btIncomingSnapshot": "Входящий снапшот",
+  "btPasswordForDecrypt": "Пароль для расшифровки",
+  "btReject": "Отклонить",
+  "btAccept": "Принять",
+  "btDecryptingAndImporting": "Расшифровка и импорт...",
+  "btSearchError": "Ошибка поиска: {error}",
+  "@btSearchError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "btPasswordNeeded": "Пароль нужен",
+  "btEnterPasswordEncryptBt": "Введите пароль для шифрования",
+  "btConnectingTransferring": "Подключение и передача...",
+  "btUnknownError": "Неизвестная ошибка",
+  "btSyncTitle": "Bluetooth синхронизация",
+  "btSending": "Отправка...",
+  "btReceivingData": "Прием данных...",
+  "btReadyToSync": "Готов к синхронизации по Bluetooth",
+  "btPasswordSection": "Пароль шифрования",
+  "btPasswordMin": "Пароль (мин. 4 символа)",
+  "btSamePasswordBoth": "Один и тот же пароль должен быть на обоих устройствах",
+  "btFindDevices": "Найти устройства",
+  "btFoundDevices": "Найденные устройства",
+  "btSendSnapshotSection": "Отправить снапшот",
+  "btSelected": "Выбрано: {selected}",
+  "@btSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "btSendMySnapshot": "Отправить мой снапшот",
+  "btHowItWorks": "Как это работает",
+  "btInfoStep1": "Оба устройства открывают этот экран",
+  "btInfoStep2": "Один нажимает «Найти устройства», выбирает другое",
+  "btInfoStep3": "Вводят одинаковый пароль на обоих устройствах",
+  "btInfoStep4": "Нажимают «Отправить мой снапшот»",
+  "btInfoStep5": "На принимающем устройстве вводят пароль и подтверждают",
+  "btLeLimitWarning": "Bluetooth LE имеет ограничение по скорости. Передача полного снапшота может занять 10–30 секунд. Держите устройства рядом.",
+  "btPeerWantsData": "{peerName} хочет передать данные",
+  "@btPeerWantsData": {
+    "placeholders": {
+      "peerName": {
+        "type": "String"
+      }
+    }
+  },
+  "btSnapshotSentBytes": "Снапшот отправлен ({bytes} байт)",
+  "@btSnapshotSentBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "btSnapshotImported": "Снапшот импортирован",
+  "btSearchingDevices": "Поиск устройств..."
 }

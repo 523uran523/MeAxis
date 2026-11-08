@@ -681,4 +681,114 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonReminders => 'Напоминания';
+
+  @override
+  String get btIncomingSnapshot => 'Входящий снапшот';
+
+  @override
+  String get btPasswordForDecrypt => 'Пароль для расшифровки';
+
+  @override
+  String get btReject => 'Отклонить';
+
+  @override
+  String get btAccept => 'Принять';
+
+  @override
+  String get btDecryptingAndImporting => 'Расшифровка и импорт...';
+
+  @override
+  String btSearchError(String error) {
+    return 'Ошибка поиска: $error';
+  }
+
+  @override
+  String get btPasswordNeeded => 'Пароль нужен';
+
+  @override
+  String get btEnterPasswordEncryptBt => 'Введите пароль для шифрования';
+
+  @override
+  String get btConnectingTransferring => 'Подключение и передача...';
+
+  @override
+  String get btUnknownError => 'Неизвестная ошибка';
+
+  @override
+  String get btSyncTitle => 'Bluetooth синхронизация';
+
+  @override
+  String get btSending => 'Отправка...';
+
+  @override
+  String get btReceivingData => 'Прием данных...';
+
+  @override
+  String get btReadyToSync => 'Готов к синхронизации по Bluetooth';
+
+  @override
+  String get btPasswordSection => 'Пароль шифрования';
+
+  @override
+  String get btPasswordMin => 'Пароль (мин. 4 символа)';
+
+  @override
+  String get btSamePasswordBoth =>
+      'Один и тот же пароль должен быть на обоих устройствах';
+
+  @override
+  String get btFindDevices => 'Найти устройства';
+
+  @override
+  String get btFoundDevices => 'Найденные устройства';
+
+  @override
+  String get btSendSnapshotSection => 'Отправить снапшот';
+
+  @override
+  String btSelected(String selected) {
+    return 'Выбрано: $selected';
+  }
+
+  @override
+  String get btSendMySnapshot => 'Отправить мой снапшот';
+
+  @override
+  String get btHowItWorks => 'Как это работает';
+
+  @override
+  String get btInfoStep1 => 'Оба устройства открывают этот экран';
+
+  @override
+  String get btInfoStep2 => 'Один нажимает «Найти устройства», выбирает другое';
+
+  @override
+  String get btInfoStep3 => 'Вводят одинаковый пароль на обоих устройствах';
+
+  @override
+  String get btInfoStep4 => 'Нажимают «Отправить мой снапшот»';
+
+  @override
+  String get btInfoStep5 =>
+      'На принимающем устройстве вводят пароль и подтверждают';
+
+  @override
+  String get btLeLimitWarning =>
+      'Bluetooth LE имеет ограничение по скорости. Передача полного снапшота может занять 10–30 секунд. Держите устройства рядом.';
+
+  @override
+  String btPeerWantsData(String peerName) {
+    return '$peerName хочет передать данные';
+  }
+
+  @override
+  String btSnapshotSentBytes(int bytes) {
+    return 'Снапшот отправлен ($bytes байт)';
+  }
+
+  @override
+  String get btSnapshotImported => 'Снапшот импортирован';
+
+  @override
+  String get btSearchingDevices => 'Поиск устройств...';
 }

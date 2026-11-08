@@ -216,5 +216,66 @@
   "labelTransactions": "Transactions",
   "labelRecurring": "Recurring payments",
   "commonReminder": "Reminder",
-  "commonReminders": "Reminders"
+  "commonReminders": "Reminders",
+  "btIncomingSnapshot": "Incoming snapshot",
+  "btPasswordForDecrypt": "Password to decrypt",
+  "btReject": "Reject",
+  "btAccept": "Accept",
+  "btDecryptingAndImporting": "Decrypting and importing...",
+  "btSearchError": "Search error: {error}",
+  "@btSearchError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "btPasswordNeeded": "Password needed",
+  "btEnterPasswordEncryptBt": "Enter password to encrypt",
+  "btConnectingTransferring": "Connecting and transferring...",
+  "btUnknownError": "Unknown error",
+  "btSyncTitle": "Bluetooth sync",
+  "btSending": "Sending...",
+  "btReceivingData": "Receiving data...",
+  "btReadyToSync": "Ready for Bluetooth sync",
+  "btPasswordSection": "Encryption password",
+  "btPasswordMin": "Password (min. 4 chars)",
+  "btSamePasswordBoth": "Same password must be entered on both devices",
+  "btFindDevices": "Find devices",
+  "btFoundDevices": "Found devices",
+  "btSendSnapshotSection": "Send snapshot",
+  "btSelected": "Selected: {selected}",
+  "@btSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "btSendMySnapshot": "Send my snapshot",
+  "btHowItWorks": "How it works",
+  "btInfoStep1": "Both devices open this screen",
+  "btInfoStep2": "One taps \"Find devices\" and picks the other",
+  "btInfoStep3": "Both enter the same password",
+  "btInfoStep4": "Tap “Send my snapshot”",
+  "btInfoStep5": "On the receiving device enter the password and confirm",
+  "btLeLimitWarning": "Bluetooth LE is speed-limited. A full snapshot may take 10-30 seconds. Keep devices close.",
+  "btPeerWantsData": "{peerName} wants to send data",
+  "@btPeerWantsData": {
+    "placeholders": {
+      "peerName": {
+        "type": "String"
+      }
+    }
+  },
+  "btSnapshotSentBytes": "Snapshot sent ({bytes} bytes)",
+  "@btSnapshotSentBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "btSnapshotImported": "Snapshot imported",
+  "btSearchingDevices": "Searching devices..."
 }
