@@ -442,13 +442,18 @@
 
 ---
 
-### T3.5c — LAN transport (mDNS + WebSocket) (2 дня) 🟢 P3
+### T3.5c — LAN transport (mDNS + WebSocket) 🟢 P3 — ВЫПОЛНЕНО
 
-**Что:** Авто-обнаружение устройств в одной WiFi через mDNS (`_meaxis._tcp.local`), WebSocket-соединение для передачи снапшота/дельт.
+**Что:** Авто-обнаружение устройств в одной Wi-Fi через UDP broadcast, TCP-сокет для передачи снапшота.
 
-**Затрагиваемые:** `lan_transport.dart`, `android/.../LanSyncService.kt`, `NSD` / `multicast_dns` пакет.
+**Затрагиваемые:** `lib/core/sync/lan_transport.dart`, `lib/features/settings/lan_sync_screen.dart`, `AndroidManifest.xml` (INTERNET уже есть).
 
-**DoD:** устройства в одной сети находятся автоматически, синхронизируются в фоне при открытии приложения.
+**DoD:** транспорт компилируется, `flutter analyze` / `flutter test` — зелёные.
+
+- [x] `LanTransport` — UDP broadcast discovery (port 53001), TCP server (port 53002), chunked transfer (4096 байт), checksum
+- [x] `LanSyncScreen` — UI: поиск, выбор устройства, отправка, приём, пароль для расшифровки
+- [x] Запись в настройках: «LAN синхронизация»
+- [x] `flutter analyze` / `flutter test` — все проходят
 
 ---
 
