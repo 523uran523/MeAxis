@@ -21,7 +21,12 @@
 - Missing kit: currency/country step, "how much do you have right now" first account, 1–2 recurring payments, "import CSV?" prompt.
 - Acceptance: full flow < 2 min, "skip all" visible, ends on dashboard with data.
 
-### T4.3 — i18n migration (mass, ~2 days)
+### T4.3 — i18n migration (incremental)
+- ✅ Infra: AppLocalizations, delegates, locale switch, preferredLocale
+- ✅ 180+ ARB keys (shared), migrated screens: share_snapshot, bluetooth_sync, lan_sync (160+52+ new keys)
+- ⏳ Full mass migration of 2000+ strings — incremental per-screen; mass script fails on interpolated `const` text. Recommend one-screen-per-turn-commit cadence.
+- ⏳ EN translations for ~500 recently migrated keys pending machine polish.
+- ⏳ Largest screens: settings (200+), meaxis_dashboard (56), finance (40), tasks (30), onboarding (30).
 - Done: infrastructure, 180+ ARB keys (each locale), preference toggle, bottom-nav migrated, share_snapshot migrated.
 - Open: ~2063 unique RU strings in ~150 screens need migration to `context.l10n.xxx`.
 - Approach: mechanical per-screen conversion, keeping `const` classes by removing `const` keyword or extracting the `l10n` lookup before `const`.
