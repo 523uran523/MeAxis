@@ -500,5 +500,16 @@
   "historyActionCannotUndo": "This action cannot be undone.",
   "commonDeleteCap": "Delete",
   "documentsTitle": "Documents",
-  "termsOfService": "Terms of Service"
+  "termsOfService": "Terms of Service",
+  "categoriesAddCategory": "Add category",
+  "categoriesEmpty": "No categories",
+  "categoriesAddFirstDesc": "Add your first expense or income category.",
+  "categoriesArchiveCanBeRestored": "Categories can be archived and restored.",
+  "categoriesGroupEmpty": "This group has no categories yet.",
+  "categoriesActiveNoneSeeArchive": "No active categories — check the archive.",
+  "categoriesShowArchive": "Show archive",
+  "categoriesExpenseGroup": "Expense categories",
+  "categoriesIncomeGroup": "Income categories",
+  "defaultCategoryLabel": "Default",
+  "emptyGroup": "Empty"
 }

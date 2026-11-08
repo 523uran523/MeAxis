@@ -1173,4 +1173,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsOfService => 'Terms of Service';
+
+  @override
+  String get categoriesAddCategory => 'Add category';
+
+  @override
+  String get categoriesEmpty => 'No categories';
+
+  @override
+  String get categoriesAddFirstDesc =>
+      'Add your first expense or income category.';
+
+  @override
+  String get categoriesArchiveCanBeRestored =>
+      'Categories can be archived and restored.';
+
+  @override
+  String get categoriesGroupEmpty => 'This group has no categories yet.';
+
+  @override
+  String get categoriesActiveNoneSeeArchive =>
+      'No active categories — check the archive.';
+
+  @override
+  String get categoriesShowArchive => 'Show archive';
+
+  @override
+  String get categoriesExpenseGroup => 'Expense categories';
+
+  @override
+  String get categoriesIncomeGroup => 'Income categories';
+
+  @override
+  String get defaultCategoryLabel => 'Default';
+
+  @override
+  String get emptyGroup => 'Empty';
 }

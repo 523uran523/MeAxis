@@ -2297,6 +2297,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пользовательское соглашение'**
   String get termsOfService;
+
+  /// No description provided for @categoriesAddCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить категорию'**
+  String get categoriesAddCategory;
+
+  /// No description provided for @categoriesEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет категорий'**
+  String get categoriesEmpty;
+
+  /// No description provided for @categoriesAddFirstDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте первую категорию расходов или доходов.'**
+  String get categoriesAddFirstDesc;
+
+  /// No description provided for @categoriesArchiveCanBeRestored.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории можно архивировать и восстанавливать.'**
+  String get categoriesArchiveCanBeRestored;
+
+  /// No description provided for @categoriesGroupEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'В этой группе пока нет категорий.'**
+  String get categoriesGroupEmpty;
+
+  /// No description provided for @categoriesActiveNoneSeeArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активных категорий нет — загляните в архив.'**
+  String get categoriesActiveNoneSeeArchive;
+
+  /// No description provided for @categoriesShowArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать архив'**
+  String get categoriesShowArchive;
+
+  /// No description provided for @categoriesExpenseGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории расходов'**
+  String get categoriesExpenseGroup;
+
+  /// No description provided for @categoriesIncomeGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории доходов'**
+  String get categoriesIncomeGroup;
+
+  /// No description provided for @defaultCategoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'По умолчанию'**
+  String get defaultCategoryLabel;
+
+  /// No description provided for @emptyGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пусто'**
+  String get emptyGroup;
 }
 
 class _AppLocalizationsDelegate

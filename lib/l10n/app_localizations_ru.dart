@@ -1178,4 +1178,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get termsOfService => 'Пользовательское соглашение';
+
+  @override
+  String get categoriesAddCategory => 'Добавить категорию';
+
+  @override
+  String get categoriesEmpty => 'Нет категорий';
+
+  @override
+  String get categoriesAddFirstDesc =>
+      'Добавьте первую категорию расходов или доходов.';
+
+  @override
+  String get categoriesArchiveCanBeRestored =>
+      'Категории можно архивировать и восстанавливать.';
+
+  @override
+  String get categoriesGroupEmpty => 'В этой группе пока нет категорий.';
+
+  @override
+  String get categoriesActiveNoneSeeArchive =>
+      'Активных категорий нет — загляните в архив.';
+
+  @override
+  String get categoriesShowArchive => 'Показать архив';
+
+  @override
+  String get categoriesExpenseGroup => 'Категории расходов';
+
+  @override
+  String get categoriesIncomeGroup => 'Категории доходов';
+
+  @override
+  String get defaultCategoryLabel => 'По умолчанию';
+
+  @override
+  String get emptyGroup => 'Пусто';
 }

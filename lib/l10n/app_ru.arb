@@ -504,5 +504,16 @@
   "historyActionCannotUndo": "Действие нельзя отменить.",
   "commonDeleteCap": "Удалить",
   "documentsTitle": "Документы",
-  "termsOfService": "Пользовательское соглашение"
+  "termsOfService": "Пользовательское соглашение",
+  "categoriesAddCategory": "Добавить категорию",
+  "categoriesEmpty": "Нет категорий",
+  "categoriesAddFirstDesc": "Добавьте первую категорию расходов или доходов.",
+  "categoriesArchiveCanBeRestored": "Категории можно архивировать и восстанавливать.",
+  "categoriesGroupEmpty": "В этой группе пока нет категорий.",
+  "categoriesActiveNoneSeeArchive": "Активных категорий нет — загляните в архив.",
+  "categoriesShowArchive": "Показать архив",
+  "categoriesExpenseGroup": "Категории расходов",
+  "categoriesIncomeGroup": "Категории доходов",
+  "defaultCategoryLabel": "По умолчанию",
+  "emptyGroup": "Пусто"
 }

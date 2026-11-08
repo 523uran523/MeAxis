@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -8,7 +9,7 @@ import '../../state/finance_store.dart';
 import '../categories/category_form_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
-  const CategoriesScreen({super.key});
+   CategoriesScreen({super.key});
 
   @override
   State<CategoriesScreen> createState() => _CategoriesScreenState();
@@ -35,16 +36,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (store.categories.isEmpty) {
       return CupertinoPageScaffold(
         backgroundColor: colors.background,
-        navigationBar: const CupertinoNavigationBar(middle: Text('Категории')),
+        navigationBar:  CupertinoNavigationBar(middle: Text(AppLocalizations.of(context)!.navCategories)),
         child: SafeArea(
           child: Center(
             child: EmptyState(
-              title: 'Нет категорий',
-              message: 'Добавьте первую категорию расходов или доходов.',
-              tip: 'Категории можно архивировать и восстанавливать.',
+              title: AppLocalizations.of(context)!.categoriesEmpty,
+              message: AppLocalizations.of(context)!.categoriesAddFirstDesc,
+              tip: AppLocalizations.of(context)!.categoriesArchiveCanBeRestored,
               actions: [
                 PrimaryButton(
-                  label: 'Добавить категорию',
+                  label: AppLocalizations.of(context)!.categoriesAddCategory,
                   onPressed: () => _openForm(),
                 ),
               ],
@@ -63,15 +64,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Категории'),
+        middle:  Text(AppLocalizations.of(context)!.navCategories),
         backgroundColor: colors.bar,
         trailing: Semantics(
           button: true,
-          label: 'Добавить категорию',
+          label: AppLocalizations.of(context)!.categoriesAddCategory,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _openForm(),
-            child: const Icon(CupertinoIcons.add),
+            child:  Icon(CupertinoIcons.add),
           ),
         ),
       ),
@@ -79,16 +80,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         child: Column(
           children: [
             AppSegmented<CategoryType>(
-              values: const [CategoryType.expense, CategoryType.income],
+              values:  [CategoryType.expense, CategoryType.income],
               selected: _type,
               labelOf: (value) =>
-                  value == CategoryType.expense ? 'Расходы' : 'Доходы',
+                  value == CategoryType.expense ? AppLocalizations.of(context)!.dashboardExpenseLabel : AppLocalizations.of(context)!.dashboardIncomeLabel,
               onChanged: (value) => setState(() => _type = value),
             ),
-            const SizedBox(height: AppSpacing.sm),
+             SizedBox(height: AppSpacing.sm),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
+                padding:  EdgeInsets.fromLTRB(
                   AppSpacing.lg,
                   0,
                   AppSpacing.lg,
@@ -97,20 +98,20 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 children: [
                   if (visible.isEmpty)
                     EmptyState(
-                      title: 'Пусто',
+                      title: AppLocalizations.of(context)!.emptyGroup,
                       message: _showArchive
-                          ? 'В этой группе пока нет категорий.'
-                          : 'Активных категорий нет — загляните в архив.',
+                          ? AppLocalizations.of(context)!.categoriesGroupEmpty
+                          : AppLocalizations.of(context)!.categoriesActiveNoneSeeArchive,
                       actions: [
                         if (!_showArchive && archivedCount > 0)
                           PrimaryButton(
-                            label: 'Показать архив',
+                            label: AppLocalizations.of(context)!.categoriesShowArchive,
                             onPressed: () =>
                                 setState(() => _showArchive = true),
                           )
                         else
                           PrimaryButton(
-                            label: 'Добавить категорию',
+                            label: AppLocalizations.of(context)!.categoriesAddCategory,
                             onPressed: () => _openForm(),
                           ),
                       ],
@@ -118,17 +119,17 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   else
                     AppSection(
                       title: _type == CategoryType.expense
-                          ? 'Категории расходов'
-                          : 'Категории доходов',
+                          ? AppLocalizations.of(context)!.categoriesExpenseGroup
+                          : AppLocalizations.of(context)!.categoriesIncomeGroup,
                       margin: EdgeInsets.zero,
                       children: [
                         for (final category in visible)
                           AppListTile(
                             title: category.name,
                             subtitle: category.isArchived
-                                ? 'В архиве'
+                                ? AppLocalizations.of(context)!.membersInArchive
                                 : (category.isDefault
-                                      ? 'По умолчанию'
+                                      ? AppLocalizations.of(context)!.defaultCategoryLabel
                                       : null),
                             leading: Container(
                               width: 30,
@@ -142,7 +143,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                               child: Icon(
                                 _categoryIcon(category.icon),
                                 size: 16,
-                                color: const Color(0xFFFFFFFF),
+                                color:  Color(0xFFFFFFFF),
                               ),
                             ),
                             showChevron: false,
@@ -151,7 +152,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                               label: 'Действия с категорией ${category.name}',
                               child: CupertinoButton(
                                 padding: EdgeInsets.zero,
-                                minimumSize: const Size(32, 32),
+                                minimumSize:  Size(32, 32),
                                 onPressed: () =>
                                     _showActions(store, category),
                                 child: Icon(
@@ -166,10 +167,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       ],
                     ),
                   if (archivedCount > 0) ...[
-                    const SizedBox(height: AppSpacing.md),
+                     SizedBox(height: AppSpacing.md),
                     SecondaryButton(
                       label: _showArchive
-                          ? 'Скрыть архив'
+                          ? AppLocalizations.of(context)!.commonHideArchive
                           : 'Показать архив ($archivedCount)',
                       icon: _showArchive
                           ? CupertinoIcons.chevron_up
@@ -189,11 +190,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Future<void> _showActions(FinanceStore store, Category category) async {
     final actions = <String, Future<void> Function()>{
-      'Редактировать': () => _openForm(category),
+      AppLocalizations.of(context)!.commonEdit: () => _openForm(category),
       if (category.isArchived)
-        'Восстановить': () => store.archiveCategory(category.id, false)
+        AppLocalizations.of(context)!.commonRestore: () => store.archiveCategory(category.id, false)
       else if (!category.isDefault)
-        'В архив': () => store.archiveCategory(category.id, true),
+        AppLocalizations.of(context)!.commonArchive: () => store.archiveCategory(category.id, true),
     };
 
     final choice = await showAppActionSheet<String>(
