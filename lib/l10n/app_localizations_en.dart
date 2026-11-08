@@ -1070,4 +1070,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addTransactionButton => 'Add transaction';
+
+  @override
+  String get onboardingChildLabel => 'Child';
+
+  @override
+  String get onboardingSelfLabel => 'Me';
+
+  @override
+  String get onboardingAdultLabel => 'Adult';
+
+  @override
+  String get onboardingStartButton => 'Start';
+
+  @override
+  String get nameFieldHintText => 'Name (e.g., Mom)';
 }

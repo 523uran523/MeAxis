@@ -2093,6 +2093,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить операцию'**
   String get addTransactionButton;
+
+  /// No description provided for @onboardingChildLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ребёнок'**
+  String get onboardingChildLabel;
+
+  /// No description provided for @onboardingSelfLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я'**
+  String get onboardingSelfLabel;
+
+  /// No description provided for @onboardingAdultLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взрослый'**
+  String get onboardingAdultLabel;
+
+  /// No description provided for @onboardingStartButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать'**
+  String get onboardingStartButton;
+
+  /// No description provided for @nameFieldHintText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя (например, Мама)'**
+  String get nameFieldHintText;
 }
 
 class _AppLocalizationsDelegate

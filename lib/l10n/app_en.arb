@@ -466,5 +466,10 @@
   "paymentsDue": "Due for payment",
   "transactionsEmpty": "No transactions",
   "addFirstTransaction": "Add your first transaction",
-  "addTransactionButton": "Add transaction"
+  "addTransactionButton": "Add transaction",
+  "onboardingChildLabel": "Child",
+  "onboardingSelfLabel": "Me",
+  "onboardingAdultLabel": "Adult",
+  "onboardingStartButton": "Start",
+  "nameFieldHintText": "Name (e.g., Mom)"
 }

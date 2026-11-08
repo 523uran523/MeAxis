@@ -1074,4 +1074,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get addTransactionButton => 'Добавить операцию';
+
+  @override
+  String get onboardingChildLabel => 'Ребёнок';
+
+  @override
+  String get onboardingSelfLabel => 'Я';
+
+  @override
+  String get onboardingAdultLabel => 'Взрослый';
+
+  @override
+  String get onboardingStartButton => 'Начать';
+
+  @override
+  String get nameFieldHintText => 'Имя (например, Мама)';
 }

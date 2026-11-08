@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -19,8 +20,8 @@ void showMeAxisOnboarding(BuildContext context) {
   var memberName = '';
   var memberIsChild = false;
 
-  const infoPages = 4;
-  const totalPages = infoPages + 2;
+ const infoPages = 4;
+ const totalPages = infoPages + 2;
 
   showCupertinoModalPopup<void>(
     context: context,
@@ -35,7 +36,7 @@ void showMeAxisOnboarding(BuildContext context) {
             await settings.setAppMode(mode);
             if (mode != AppMode.solo && createMember) {
               final trimmed = memberName.trim().isEmpty
-                  ? (memberIsChild ? 'Ребёнок' : 'Я')
+                  ? (memberIsChild ? AppLocalizations.of(context)!.onboardingChildLabel : AppLocalizations.of(context)!.onboardingSelfLabel)
                   : memberName.trim();
               final existing = store.activeMembers
                   .where((m) => m.name.toLowerCase() == trimmed.toLowerCase())
@@ -66,12 +67,14 @@ void showMeAxisOnboarding(BuildContext context) {
             body = _infoPage(step, colors);
           } else if (step == infoPages) {
             body = _modeStep(
+              context: context,
               mode: mode,
               colors: colors,
               onChanged: (value) => setSheetState(() => mode = value),
             );
           } else {
             body = _identityStep(
+              context: context,
               colors: colors,
               nameController: null,
               memberName: memberName,
@@ -84,10 +87,10 @@ void showMeAxisOnboarding(BuildContext context) {
           final isLast = step == totalPages - 1;
 
           return Container(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+            padding:  EdgeInsets.fromLTRB(24, 24, 24, 32),
             decoration: BoxDecoration(
               color: colors.card,
-              borderRadius: const BorderRadius.vertical(
+              borderRadius:  BorderRadius.vertical(
                 top: Radius.circular(24),
               ),
             ),
@@ -104,32 +107,32 @@ void showMeAxisOnboarding(BuildContext context) {
                             controller: pageController,
                             onPageChanged: (value) =>
                                 setSheetState(() => step = value),
-                            children: const [
+                            children:  [
                               _OnboardingPage(
-                                title: '1. Задачи и фокус',
+                                title: AppLocalizations.of(context)!.onboardingTitle1,
                                 body:
-                                    'Канбан, таймер, сессии и привычки — всё для того, чтобы делать важное.',
+                                    AppLocalizations.of(context)!.onboardingBody1,
                                 icon: CupertinoIcons.checkmark_square,
                                 color: Color(0xFF7A5CFF),
                               ),
                               _OnboardingPage(
-                                title: '2. Деньги',
+                                title: AppLocalizations.of(context)!.onboardingTitle2,
                                 body:
-                                    'Счета, операции, бюджеты и регулярные платежи в одной понятной картине.',
+                                    AppLocalizations.of(context)!.onboardingBody2,
                                 icon: CupertinoIcons.creditcard,
                                 color: Color(0xFF007AFF),
                               ),
                               _OnboardingPage(
-                                title: '3. Задачи + деньги',
+                                title: AppLocalizations.of(context)!.onboardingTitle3,
                                 body:
-                                    'Привязывайте суммы к задачам, оплачивайте в один тап и следите за целями.',
+                                    AppLocalizations.of(context)!.onboardingBody3,
                                 icon: CupertinoIcons.link,
                                 color: Color(0xFF34C759),
                               ),
                               _OnboardingPage(
-                                title: '4. Всё под контролем',
+                                title: AppLocalizations.of(context)!.onboardingTitle4,
                                 body:
-                                    'Главная, Задачи, Финансы, Итоги и Ещё. Данные хранятся локально.',
+                                    AppLocalizations.of(context)!.onboardingBody4,
                                 icon: CupertinoIcons.compass,
                                 color: Color(0xFFFF9500),
                               ),
@@ -137,7 +140,7 @@ void showMeAxisOnboarding(BuildContext context) {
                           )
                         : SingleChildScrollView(child: body),
                   ),
-                  const SizedBox(height: 12),
+                   SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -145,7 +148,7 @@ void showMeAxisOnboarding(BuildContext context) {
                         Container(
                           width: 8,
                           height: 8,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          margin:  EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
                             color: i == step
                                 ? colors.accent
@@ -155,17 +158,17 @@ void showMeAxisOnboarding(BuildContext context) {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                   SizedBox(height: 20),
                   Row(
                     children: [
                       if (step > 0)
                         Expanded(
                           child: SecondaryButton(
-                            label: 'Назад',
+                            label: AppLocalizations.of(context)!.commonPrev,
                             onPressed: () {
                               if (step < infoPages) {
                                 pageController.previousPage(
-                                  duration: const Duration(milliseconds: 220),
+                                  duration:  Duration(milliseconds: 220),
                                   curve: Curves.easeOut,
                                 );
                               } else {
@@ -174,10 +177,10 @@ void showMeAxisOnboarding(BuildContext context) {
                             },
                           ),
                         ),
-                      if (step > 0) const SizedBox(width: 10),
+                      if (step > 0)  SizedBox(width: 10),
                       Expanded(
                         child: PrimaryButton(
-                          label: isLast ? 'Начать' : 'Далее',
+                          label: isLast ? AppLocalizations.of(context)!.onboardingStartButton : AppLocalizations.of(context)!.commonNext,
                           icon: isLast
                               ? CupertinoIcons.check_mark
                               : CupertinoIcons.chevron_right,
@@ -194,7 +197,7 @@ void showMeAxisOnboarding(BuildContext context) {
                               }
                             } else {
                               pageController.nextPage(
-                                duration: const Duration(milliseconds: 220),
+                                duration:  Duration(milliseconds: 220),
                                 curve: Curves.easeOut,
                               );
                             }
@@ -204,13 +207,13 @@ void showMeAxisOnboarding(BuildContext context) {
                     ],
                   ),
                   if (step >= infoPages && mode != AppMode.solo) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                     SizedBox(height: AppSpacing.sm),
                     Center(
                       child: CupertinoButton(
                         padding: EdgeInsets.zero,
                         onPressed: () => finish(createMember: false),
                         child: Text(
-                          'Настрою позже',
+                          AppLocalizations.of(context)!.onboardingSetupLater,
                           style: TextStyle(
                             fontSize: AppText.caption,
                             color: colors.secondaryLabel,
@@ -230,10 +233,11 @@ void showMeAxisOnboarding(BuildContext context) {
 }
 
 Widget _infoPage(int step, AppColors colors) {
-  return const SizedBox.shrink();
+  return  SizedBox.shrink();
 }
 
 Widget _modeStep({
+  required BuildContext context,
   required AppMode mode,
   required AppColors colors,
   required ValueChanged<AppMode> onChanged,
@@ -242,9 +246,9 @@ Widget _modeStep({
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Icon(CupertinoIcons.person_2, size: 34, color: colors.accent),
-      const SizedBox(height: AppSpacing.sm),
+       SizedBox(height: AppSpacing.sm),
       Text(
-        'Как вы ведёте дела?',
+        AppLocalizations.of(context)!.onboardingModeQuestion,
         style: TextStyle(
           fontSize: AppText.title,
           fontWeight: FontWeight.w700,
@@ -252,15 +256,15 @@ Widget _modeStep({
           color: colors.label,
         ),
       ),
-      const SizedBox(height: AppSpacing.xxs),
+       SizedBox(height: AppSpacing.xxs),
       Text(
-        'Это только вид по умолчанию — переключить можно в любой момент.',
+        AppLocalizations.of(context)!.onboardingModeDescription,
         style: TextStyle(fontSize: AppText.caption, color: colors.secondaryLabel),
       ),
-      const SizedBox(height: AppSpacing.md),
+       SizedBox(height: AppSpacing.md),
       for (final value in AppMode.values)
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          padding:  EdgeInsets.only(bottom: AppSpacing.sm),
           child: AppCard(
             onTap: () => onChanged(value),
             border: Border.all(
@@ -276,7 +280,7 @@ Widget _modeStep({
                   size: 20,
                   color: value == mode ? colors.accent : colors.tertiaryLabel,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                 SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,6 +312,7 @@ Widget _modeStep({
 }
 
 Widget _identityStep({
+  required BuildContext context,
   required AppColors colors,
   required TextEditingController? nameController,
   required String memberName,
@@ -319,9 +324,9 @@ Widget _identityStep({
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Icon(CupertinoIcons.person_crop_circle, size: 34, color: colors.accent),
-      const SizedBox(height: AppSpacing.sm),
+       SizedBox(height: AppSpacing.sm),
       Text(
-        'Кто вы в семье?',
+        AppLocalizations.of(context)!.onboardingIdentityQuestion,
         style: TextStyle(
           fontSize: AppText.title,
           fontWeight: FontWeight.w700,
@@ -329,21 +334,21 @@ Widget _identityStep({
           color: colors.label,
         ),
       ),
-      const SizedBox(height: AppSpacing.xxs),
+       SizedBox(height: AppSpacing.xxs),
       Text(
         'Это нужно, чтобы «мои задачи» и «мои траты» работали, а личные '
         'деньги не смешивались с общими.',
         style: TextStyle(fontSize: AppText.caption, color: colors.secondaryLabel),
       ),
-      const SizedBox(height: AppSpacing.md),
+       SizedBox(height: AppSpacing.md),
       AppChipBar<String>(
-        values: const ['adult', 'child'],
+        values:  ['adult', 'child'],
         selected: isChild ? 'child' : 'adult',
-        labelOf: (value) => value == 'child' ? 'Ребёнок' : 'Взрослый',
+        labelOf: (value) => value == 'child' ? AppLocalizations.of(context)!.onboardingChildLabel : AppLocalizations.of(context)!.onboardingAdultLabel,
         onSelected: (value) => onRole(value == 'child'),
         padding: EdgeInsets.zero,
       ),
-      const SizedBox(height: AppSpacing.md),
+       SizedBox(height: AppSpacing.md),
       _NameField(initial: memberName, onChanged: onName),
     ],
   );
@@ -352,7 +357,7 @@ Widget _identityStep({
 /// Простое поле имени без контроллера снаружи: онбординг — одна модалка,
 /// и держать `TextEditingController` в `StatefulBuilder` неудобно.
 class _NameField extends StatefulWidget {
-  const _NameField({required this.initial, required this.onChanged});
+   _NameField({required this.initial, required this.onChanged});
 
   final String initial;
   final ValueChanged<String> onChanged;
@@ -375,7 +380,7 @@ class _NameFieldState extends State<_NameField> {
   Widget build(BuildContext context) {
     return AppField(
       controller: _controller,
-      hint: 'Имя (например, Мама)',
+      hint: AppLocalizations.of(context)!.nameFieldHintText,
       icon: CupertinoIcons.person,
       textInputAction: TextInputAction.done,
       onChanged: widget.onChanged,
@@ -384,7 +389,7 @@ class _NameFieldState extends State<_NameField> {
 }
 
 class _OnboardingPage extends StatelessWidget {
-  const _OnboardingPage({
+   _OnboardingPage({
     required this.title,
     required this.body,
     required this.icon,
@@ -403,7 +408,7 @@ class _OnboardingPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 40, color: color),
-        const SizedBox(height: 12),
+         SizedBox(height: 12),
         Text(
           title,
           style: TextStyle(
@@ -412,7 +417,7 @@ class _OnboardingPage extends StatelessWidget {
             color: colors.label,
           ),
         ),
-        const SizedBox(height: 8),
+         SizedBox(height: 8),
         Text(
           body,
           style: TextStyle(

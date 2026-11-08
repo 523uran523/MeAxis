@@ -470,5 +470,10 @@
   "paymentsDue": "Подлежат оплате",
   "transactionsEmpty": "Нет операций",
   "addFirstTransaction": "Добавьте первую транзакцию",
-  "addTransactionButton": "Добавить операцию"
+  "addTransactionButton": "Добавить операцию",
+  "onboardingChildLabel": "Ребёнок",
+  "onboardingSelfLabel": "Я",
+  "onboardingAdultLabel": "Взрослый",
+  "onboardingStartButton": "Начать",
+  "nameFieldHintText": "Имя (например, Мама)"
 }
