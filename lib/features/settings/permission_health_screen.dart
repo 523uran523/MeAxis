@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/dnd_service.dart';
+import '../../core/battery_optimization_service.dart';
 import '../../core/exact_alarm_service.dart';
 import '../../core/task_reminder_service.dart';
 
@@ -18,6 +19,7 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
   bool _notifications = true;
   bool _exactAlarm = true;
   bool _dnd = true;
+  bool _battery = true;
   bool _loading = true;
 
   @override
@@ -30,11 +32,13 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
     final notif = await TaskReminderService.areNotificationsEnabled();
     final exact = await ExactAlarmService.canScheduleExactAlarms();
     final dnd = await DndService.isAccessGranted();
+    final battery = await BatteryOptimizationService.isIgnoringBatteryOptimizations();
     if (!mounted) return;
     setState(() {
       _notifications = notif;
       _exactAlarm = exact;
       _dnd = dnd;
+      _battery = battery;
       _loading = false;
     });
   }
@@ -45,6 +49,11 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
 
   Future<void> _requestExactAlarm() async {
     await ExactAlarmService.requestExactAlarmPermission();
+    await _refresh();
+  }
+
+  Future<void> _requestBattery() async {
+    await BatteryOptimizationService.requestIgnoreBatteryOptimizations();
     await _refresh();
   }
 
@@ -112,6 +121,20 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
                         : 'Без него напоминания будут неточными.',
                     info: _exactAlarm ? 'Выдано' : 'Не выдано',
                     onTap: _exactAlarm ? null : _requestExactAlarm,
+                  ),
+                ],
+              ),
+               const SizedBox(height: AppSpacing.lg),
+               AppSection(
+                title: 'Оптимизация батареи',
+                children: [
+                  AppListTile(
+                    title: 'Отключить оптимизацию (Android)',
+                    subtitle: _battery
+                        ? 'Приложение не ограничивается системой — напоминания стабильны.'
+                        : 'Включена оптимизация батареи — могут задерживаться уведомления.',
+                    info: _battery ? 'Выдано' : 'Не выдано',
+                    onTap: _battery ? null : _requestBattery,
                   ),
                 ],
               ),

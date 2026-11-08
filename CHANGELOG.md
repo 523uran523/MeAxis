@@ -1,3 +1,11 @@
+## [0.4.49+64] - 2026-11-09
+
+### Добавлено
+- (T3.6) Экран «Проверка разрешений» (полиш): проверка статусов уведомлений, точных будильников, DND и оптимизации батареи.
+  - `BatteryOptimizationService` (MethodChannel → MainActivity), нативный handler для `isIgnoringBatteryOptimizations` / `requestIgnoreBatteryOptimizations`.
+  - Разрешение `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` в AndroidManifest.xml.
+  - Батарейная секция в PermissionHealthScreen.
+
 ## [0.4.48+63] - 2026-11-09
 
 ### Добавлено

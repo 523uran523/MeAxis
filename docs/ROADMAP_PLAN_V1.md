@@ -472,11 +472,20 @@
 
 ---
 
-### T3.6 — Экран «Проверка разрешений» (в рамках T1.3, вынести сюда как полиш) (1 день)
-- Все статусы: уведомления, точные будильники, DND, батарея (оптимизация).
-- Кнопки «Открыть настройки» для каждого.
+### T3.6 — Экран «Проверка разрешений» 🟢 P3 — ВЫПОЛНЕНО
 
-**Итог Фазы 3:** MeAxis имеет 3 фичи, которых нет ни у YNAB, ни у Monarch, ни у Copilot: survival mode, payment calendar с прогнозом, и «финансовое здоровье» в одном месте. Это материал для маркетинга.
+**Что:** Проверка всех статусов разрешений с кнопками «Открыть настройки».
+
+**Затрагиваемые:** `lib/features/settings/permission_health_screen.dart`, `lib/core/battery_optimization_service.dart`, `MainActivity.kt`, `AndroidManifest.xml`.
+
+**DoD:** все ключевые статусы проверены.
+
+- [x] Уведомления POST_NOTIFICATIONS (Android 13+)
+- [x] Точные будильники (Android 12+)
+- [x] Do Not Disturb
+- [x] Оптимизация батареи (BatteryOptimizationService через MethodChannel + нативный handler в MainActivity)
+- [x] Разрешение REQUEST_IGNORE_BATTERY_OPTIMIZATIONS в AndroidManifest.xml
+- [x] `flutter analyze` / `flutter test` — все проходят
 
 ---
 
