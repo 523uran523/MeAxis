@@ -450,5 +450,9 @@
   "fhReports": "Reports and statistics",
   "fhSimpleMode": "Simple mode. Advanced view is in Settings.",
   "fhTotal": "Total",
-  "withoutCategory": "No category"
+  "withoutCategory": "No category",
+  "lockWrongPin": "Wrong PIN",
+  "lockEnterPin": "Enter PIN",
+  "lockBiometricReason": "Unlock Finance",
+  "lockBiometricButton": "Sign in with biometrics"
 }

@@ -1020,4 +1020,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get withoutCategory => 'No category';
+
+  @override
+  String get lockWrongPin => 'Wrong PIN';
+
+  @override
+  String get lockEnterPin => 'Enter PIN';
+
+  @override
+  String get lockBiometricReason => 'Unlock Finance';
+
+  @override
+  String get lockBiometricButton => 'Sign in with biometrics';
 }

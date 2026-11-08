@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
@@ -7,7 +8,7 @@ import '../../app/theme/app_theme.dart';
 import '../../state/settings_controller.dart';
 
 class LockScreen extends StatefulWidget {
-  const LockScreen({super.key, required this.onUnlocked});
+   LockScreen({super.key, required this.onUnlocked});
 
   final VoidCallback onUnlocked;
 
@@ -45,7 +46,7 @@ class _LockScreenState extends State<LockScreen> {
       HapticFeedback.heavyImpact();
       setState(() {
         _pin = '';
-        _error = 'Неверный код';
+        _error = AppLocalizations.of(context)!.lockWrongPin;
       });
     }
   }
@@ -56,7 +57,7 @@ class _LockScreenState extends State<LockScreen> {
     try {
       final auth = LocalAuthentication();
       final ok = await auth.authenticate(
-        localizedReason: 'Разблокировать Finance',
+        localizedReason: AppLocalizations.of(context)!.lockBiometricReason,
         biometricOnly: false,
         persistAcrossBackgrounding: true,
       );
@@ -84,16 +85,16 @@ class _LockScreenState extends State<LockScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(CupertinoIcons.lock_fill, size: 40, color: colors.accent),
-            const SizedBox(height: 16),
+             SizedBox(height: 16),
             Text(
-              'Введите код',
+              AppLocalizations.of(context)!.lockEnterPin,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 color: colors.label,
               ),
             ),
-            const SizedBox(height: 24),
+             SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -101,7 +102,7 @@ class _LockScreenState extends State<LockScreen> {
                   Container(
                     width: 16,
                     height: 16,
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    margin:  EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
                       color: i < _pin.length
                           ? colors.accent
@@ -111,17 +112,17 @@ class _LockScreenState extends State<LockScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+             SizedBox(height: 12),
             if (_error != null)
               Text(_error!, style: TextStyle(fontSize: 13, color: colors.red)),
-            const SizedBox(height: 32),
+             SizedBox(height: 32),
             CupertinoButton(
               onPressed: _tryBiometrics,
-              child: const Text('Войти по биометрии'),
+              child:  Text(AppLocalizations.of(context)!.lockBiometricButton),
             ),
             for (var row = 0; row < 4; row++)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding:  EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -145,13 +146,13 @@ class _LockScreenState extends State<LockScreen> {
 
   Widget _keypadButton(BuildContext context, String? label) {
     final colors = context.colors;
-    if (label == null) return const SizedBox(width: 76, height: 56);
+    if (label == null) return  SizedBox(width: 76, height: 56);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding:  EdgeInsets.symmetric(horizontal: 10),
       child: CupertinoButton(
         padding: EdgeInsets.zero,
-        minimumSize: const Size(64, 56),
+        minimumSize:  Size(64, 56),
         onPressed: () {
           if (label == '⌫') {
             _backspace();

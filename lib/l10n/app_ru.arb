@@ -454,5 +454,9 @@
   "fhReports": "Отчёты и статистика",
   "fhSimpleMode": "Простой режим. Расширенный вид — в Настройках.",
   "fhTotal": "Итог",
-  "withoutCategory": "Без категории"
+  "withoutCategory": "Без категории",
+  "lockWrongPin": "Неверный код",
+  "lockEnterPin": "Введите код",
+  "lockBiometricReason": "Разблокировать Finance",
+  "lockBiometricButton": "Войти по биометрии"
 }

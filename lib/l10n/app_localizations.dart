@@ -1997,6 +1997,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Без категории'**
   String get withoutCategory;
+
+  /// No description provided for @lockWrongPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный код'**
+  String get lockWrongPin;
+
+  /// No description provided for @lockEnterPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код'**
+  String get lockEnterPin;
+
+  /// No description provided for @lockBiometricReason.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать Finance'**
+  String get lockBiometricReason;
+
+  /// No description provided for @lockBiometricButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти по биометрии'**
+  String get lockBiometricButton;
 }
 
 class _AppLocalizationsDelegate

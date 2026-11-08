@@ -1024,4 +1024,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get withoutCategory => 'Без категории';
+
+  @override
+  String get lockWrongPin => 'Неверный код';
+
+  @override
+  String get lockEnterPin => 'Введите код';
+
+  @override
+  String get lockBiometricReason => 'Разблокировать Finance';
+
+  @override
+  String get lockBiometricButton => 'Войти по биометрии';
 }
