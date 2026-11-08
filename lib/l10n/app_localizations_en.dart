@@ -972,4 +972,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String dashboardSkippedMissed(String missed) {
     return 'Missed: $missed';
   }
+
+  @override
+  String get fhOperations => 'Operations';
+
+  @override
+  String get fhAccounts => 'Accounts';
+
+  @override
+  String get fhPlans => 'Plans';
+
+  @override
+  String get fhPlanMonth => 'Monthly plan';
+
+  @override
+  String get fhPlanSub => 'Income, mandatory and limits';
+
+  @override
+  String get fhBudgetsTitle => 'Budgets';
+
+  @override
+  String get fhFinancialGoals => 'Financial goals';
+
+  @override
+  String get fhSharedGoals => 'Shared goals';
+
+  @override
+  String get fhObligations => 'Obligations';
+
+  @override
+  String get fhLoansTitle => 'Loans';
+
+  @override
+  String get fhDebtsTitle => 'Debts';
+
+  @override
+  String get fhRecentOps => 'Recent transactions';
+
+  @override
+  String get fhReports => 'Reports and statistics';
+
+  @override
+  String get fhSimpleMode => 'Simple mode. Advanced view is in Settings.';
+
+  @override
+  String get fhTotal => 'Total';
+
+  @override
+  String get withoutCategory => 'No category';
 }

@@ -1901,6 +1901,102 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пропущено: {missed}'**
   String dashboardSkippedMissed(String missed);
+
+  /// No description provided for @fhOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции'**
+  String get fhOperations;
+
+  /// No description provided for @fhAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счета'**
+  String get fhAccounts;
+
+  /// No description provided for @fhPlans.
+  ///
+  /// In ru, this message translates to:
+  /// **'Планы'**
+  String get fhPlans;
+
+  /// No description provided for @fhPlanMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'План месяца'**
+  String get fhPlanMonth;
+
+  /// No description provided for @fhPlanSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы, обязательные и лимиты'**
+  String get fhPlanSub;
+
+  /// No description provided for @fhBudgetsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджеты'**
+  String get fhBudgetsTitle;
+
+  /// No description provided for @fhFinancialGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Финансовые цели'**
+  String get fhFinancialGoals;
+
+  /// No description provided for @fhSharedGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общие цели'**
+  String get fhSharedGoals;
+
+  /// No description provided for @fhObligations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательства'**
+  String get fhObligations;
+
+  /// No description provided for @fhLoansTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредиты'**
+  String get fhLoansTitle;
+
+  /// No description provided for @fhDebtsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги'**
+  String get fhDebtsTitle;
+
+  /// No description provided for @fhRecentOps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние операции'**
+  String get fhRecentOps;
+
+  /// No description provided for @fhReports.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёты и статистика'**
+  String get fhReports;
+
+  /// No description provided for @fhSimpleMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Простой режим. Расширенный вид — в Настройках.'**
+  String get fhSimpleMode;
+
+  /// No description provided for @fhTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог'**
+  String get fhTotal;
+
+  /// No description provided for @withoutCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без категории'**
+  String get withoutCategory;
 }
 
 class _AppLocalizationsDelegate

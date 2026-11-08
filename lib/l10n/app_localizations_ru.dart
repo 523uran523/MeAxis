@@ -976,4 +976,52 @@ class AppLocalizationsRu extends AppLocalizations {
   String dashboardSkippedMissed(String missed) {
     return 'Пропущено: $missed';
   }
+
+  @override
+  String get fhOperations => 'Операции';
+
+  @override
+  String get fhAccounts => 'Счета';
+
+  @override
+  String get fhPlans => 'Планы';
+
+  @override
+  String get fhPlanMonth => 'План месяца';
+
+  @override
+  String get fhPlanSub => 'Доходы, обязательные и лимиты';
+
+  @override
+  String get fhBudgetsTitle => 'Бюджеты';
+
+  @override
+  String get fhFinancialGoals => 'Финансовые цели';
+
+  @override
+  String get fhSharedGoals => 'Общие цели';
+
+  @override
+  String get fhObligations => 'Обязательства';
+
+  @override
+  String get fhLoansTitle => 'Кредиты';
+
+  @override
+  String get fhDebtsTitle => 'Долги';
+
+  @override
+  String get fhRecentOps => 'Последние операции';
+
+  @override
+  String get fhReports => 'Отчёты и статистика';
+
+  @override
+  String get fhSimpleMode => 'Простой режим. Расширенный вид — в Настройках.';
+
+  @override
+  String get fhTotal => 'Итог';
+
+  @override
+  String get withoutCategory => 'Без категории';
 }

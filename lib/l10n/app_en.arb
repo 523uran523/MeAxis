@@ -434,5 +434,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "fhOperations": "Operations",
+  "fhAccounts": "Accounts",
+  "fhPlans": "Plans",
+  "fhPlanMonth": "Monthly plan",
+  "fhPlanSub": "Income, mandatory and limits",
+  "fhBudgetsTitle": "Budgets",
+  "fhFinancialGoals": "Financial goals",
+  "fhSharedGoals": "Shared goals",
+  "fhObligations": "Obligations",
+  "fhLoansTitle": "Loans",
+  "fhDebtsTitle": "Debts",
+  "fhRecentOps": "Recent transactions",
+  "fhReports": "Reports and statistics",
+  "fhSimpleMode": "Simple mode. Advanced view is in Settings.",
+  "fhTotal": "Total",
+  "withoutCategory": "No category"
 }

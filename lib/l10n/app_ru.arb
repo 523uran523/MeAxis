@@ -438,5 +438,21 @@
         "type": "String"
       }
     }
-  }
+  },
+  "fhOperations": "Операции",
+  "fhAccounts": "Счета",
+  "fhPlans": "Планы",
+  "fhPlanMonth": "План месяца",
+  "fhPlanSub": "Доходы, обязательные и лимиты",
+  "fhBudgetsTitle": "Бюджеты",
+  "fhFinancialGoals": "Финансовые цели",
+  "fhSharedGoals": "Общие цели",
+  "fhObligations": "Обязательства",
+  "fhLoansTitle": "Кредиты",
+  "fhDebtsTitle": "Долги",
+  "fhRecentOps": "Последние операции",
+  "fhReports": "Отчёты и статистика",
+  "fhSimpleMode": "Простой режим. Расширенный вид — в Настройках.",
+  "fhTotal": "Итог",
+  "withoutCategory": "Без категории"
 }
