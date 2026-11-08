@@ -289,5 +289,154 @@
   "lanWarningPort": "Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002.",
   "commonUnavailable": "Недоступно",
   "commonNever": "никогда",
-  "commonEditCap": "Изменить"
+  "commonEditCap": "Изменить",
+  "dashboardOffline": "Оффлайн",
+  "dashboardLocalMode": "Локальный режим",
+  "dashboardNewTask": "Новая задача",
+  "dashboardWhatToDo": "Что нужно сделать?",
+  "dashboardPayments": "Платежи",
+  "dashboardGoals": "Цели",
+  "dashboardQuickOp": "Быстрая операция",
+  "dashboardSimpleModeHint": "Простой режим. Расширенный вид — в Настройках.",
+  "dashboardOpenBudget": "Открыть бюджет",
+  "dashboardQuickIncome": "Быстрый доход",
+  "dashboardFreeUntilEom": "Свободно до конца месяца",
+  "dashboardOnAccounts": "На счетах",
+  "dashboardIncomeLabel": "Доходы",
+  "dashboardExpenseLabel": "Расходы",
+  "dashboardReserveWord": "Котёл",
+  "dashboardPersonal": "Личное",
+  "dashboardExpenseThisMonth": "Расход за месяц",
+  "dashboardNoTasksToday": "На сегодня задач нет — можно выдохнуть.",
+  "dashboardOverdue": "Просрочено",
+  "dashboardFocus": "Фокус",
+  "dashboardBudget": "Бюджет",
+  "dashboardAllPaid": "всё оплачено",
+  "dashboardUnpaidLabel": "не оплачено: {count}",
+  "@dashboardUnpaidLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardOverdueDays": "просрочено {count} дн.",
+  "@dashboardOverdueDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardPayButton": "Оплатить",
+  "dashboardCreateFirstGoal": "Поставьте первую цель — финансовую или по задачам.",
+  "dashboardSurvivalMode": "Режим экономии",
+  "dashboardNeedsAttention": "Требует внимания",
+  "dashboardNoData": "нет данных",
+  "dashboardBackupCopies": "{count} копий",
+  "@dashboardBackupCopies": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardReserveMoreThanYear": "запас > года",
+  "dashboardReserveDays": "запас {count} дн.",
+  "@dashboardReserveDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardPerDay": "день {amount}",
+  "@dashboardPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardReserveAmount": "Запас {amount}",
+  "@dashboardReserveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMonthlySpend": "Расход за месяц: {amount}",
+  "@dashboardMonthlySpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardSurvivalDetailSimple": "Свободных средств ({free}) не хватает на обязательные платежи до конца месяца ({mandatory}). Нехватка: {shortfall}.",
+  "@dashboardSurvivalDetailSimple": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "mandatory": {
+        "type": "String"
+      },
+      "shortfall": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMinutesMin": "{minutes} мин",
+  "@dashboardMinutesMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardGoalSessions": "цель {goal} · {sessions} сессий",
+  "@dashboardGoalSessions": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "sessions": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardStreakDays": "Серия: {streak} дн.",
+  "@dashboardStreakDays": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardOverdueCount": "Просрочено: {count}",
+  "@dashboardOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMinutesSec": "Отметить «{title}» выполненной",
+  "@dashboardMinutesSec": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardSkippedMissed": "Пропущено: {missed}",
+  "@dashboardSkippedMissed": {
+    "placeholders": {
+      "missed": {
+        "type": "String"
+      }
+    }
+  }
 }

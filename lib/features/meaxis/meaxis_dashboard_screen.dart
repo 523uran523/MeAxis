@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -33,7 +34,7 @@ import 'financial_tasks_screen.dart';
 import 'unified_goals_screen.dart';
 
 class MeAxisDashboardScreen extends StatefulWidget {
-  const MeAxisDashboardScreen({super.key});
+   MeAxisDashboardScreen({super.key});
 
   @override
   State<MeAxisDashboardScreen> createState() => _MeAxisDashboardScreenState();
@@ -41,9 +42,9 @@ class MeAxisDashboardScreen extends StatefulWidget {
 
 class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
   final _taskController = TextEditingController();
-  List<FinancialTask> _financialTasks = const [];
-  List<UnifiedGoal> _unifiedGoals = const [];
-  List<SmartReminder> _reminders = const [];
+  List<FinancialTask> _financialTasks =  [];
+  List<UnifiedGoal> _unifiedGoals =  [];
+  List<SmartReminder> _reminders =  [];
   int _missedReminders = 0;
   SyncStatus _syncStatus = SyncStatus.idle;
   DateTime? _lastSyncedAt;
@@ -115,17 +116,17 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
   String _syncStatusLabel(SyncStatus status) {
     switch (status) {
       case SyncStatus.idle:
-        return 'Готово';
+        return AppLocalizations.of(context)!.commonFinish;
       case SyncStatus.syncing:
         return 'Синхронизация...';
       case SyncStatus.success:
-        return 'Успешно';
+        return AppLocalizations.of(context)!.commonSuccess;
       case SyncStatus.offline:
-        return 'Оффлайн';
+        return AppLocalizations.of(context)!.dashboardOffline;
       case SyncStatus.error:
-        return 'Ошибка';
+        return AppLocalizations.of(context)!.commonError;
       case SyncStatus.unauthenticated:
-        return 'Локальный режим';
+        return AppLocalizations.of(context)!.dashboardLocalMode;
     }
   }
 
@@ -147,18 +148,18 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
 
   Future<void> _openHistory() async {
     await Navigator.of(context)
-        .push(CupertinoPageRoute(builder: (_) => const HistoryScreen()));
+        .push(CupertinoPageRoute(builder: (_) =>  HistoryScreen()));
   }
 
   Future<void> _openBudget() async {
     await Navigator.of(context)
-        .push(CupertinoPageRoute(builder: (_) => const FinancialTasksScreen()));
+        .push(CupertinoPageRoute(builder: (_) =>  FinancialTasksScreen()));
     await _load();
   }
 
   Future<void> _openGoals() async {
     await Navigator.of(context)
-        .push(CupertinoPageRoute(builder: (_) => const UnifiedGoalsScreen()));
+        .push(CupertinoPageRoute(builder: (_) =>  UnifiedGoalsScreen()));
     await _load();
   }
 
@@ -208,7 +209,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
       await _load();
       if (mounted) {
         await Navigator.of(context)
-            .push(CupertinoPageRoute(builder: (_) => const TodayScreen()));
+            .push(CupertinoPageRoute(builder: (_) =>  TodayScreen()));
         await _load();
       }
     } finally {
@@ -235,13 +236,13 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
     final title = await showCupertinoDialog<String>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Новая задача'),
+        title:  Text(AppLocalizations.of(context)!.dashboardNewTask),
         content: Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding:  EdgeInsets.only(top: 12),
           child: CupertinoTextField(
             controller: _taskController,
             autofocus: true,
-            placeholder: 'Что нужно сделать?',
+            placeholder: AppLocalizations.of(context)!.dashboardWhatToDo,
             textCapitalization: TextCapitalization.sentences,
             onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
           ),
@@ -249,13 +250,13 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Отмена'),
+            child:  Text(AppLocalizations.of(context)!.commonCancel),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () =>
                 Navigator.of(dialogContext).pop(_taskController.text),
-            child: const Text('Добавить'),
+            child:  Text(AppLocalizations.of(context)!.commonAdd),
           ),
         ],
       ),
@@ -267,7 +268,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
     if (!mounted) return;
     final focus = context.read<FocusStore>();
     final now = DateTime.now();
-    final parsed = const TaskPhraseParser().parse(value);
+    final parsed =  TaskPhraseParser().parse(value);
     await focus.createTask(
       title: parsed.title,
       priority: parsed.priority,
@@ -290,7 +291,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
     final simple = settings.interfaceMode == AppInterfaceMode.simple;
 
     if (_loading) {
-      return const CupertinoPageScaffold(
+      return  CupertinoPageScaffold(
         child: Center(child: CupertinoActivityIndicator()),
       );
     }
@@ -304,7 +305,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
     );
 
     final now = DateTime.now();
-    final cutoff = now.add(const Duration(days: 30));
+    final cutoff = now.add( Duration(days: 30));
     final upcomingRecurring = finance.recurringPayments
         .where((p) => p.isActive && !p.nextDueDate.isAfter(cutoff))
         .toList();
@@ -343,10 +344,10 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
           padding: AppSpacing.page,
           children: [
             _Header(onAddTask: _quickAddTask, onQuickEntry: _openQuickEntry),
-            const SizedBox(height: AppSpacing.lg),
+             SizedBox(height: AppSpacing.lg),
             if (simple) ...[
               _SimpleModeNotice(),
-              const SizedBox(height: AppSpacing.md),
+               SizedBox(height: AppSpacing.md),
             ],
             if (hasUrgent) ...[
               _UrgentActionsHub(
@@ -358,18 +359,18 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                 onOpenTask: _openTask,
                 onOpenMissedReminders: () => Navigator.of(context).push(
                   CupertinoPageRoute(
-                    builder: (_) => const MissedRemindersScreen(),
+                    builder: (_) =>  MissedRemindersScreen(),
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+               SizedBox(height: AppSpacing.md),
             ],
             if (snapshot.isSurvivalMode) ...[
               _SurvivalModeBanner(
                 freeBalanceMinor: snapshot.freeBalanceMinor,
                 mandatoryExpensesMinor: mandatoryExpensesMinor,
               ),
-              const SizedBox(height: AppSpacing.md),
+               SizedBox(height: AppSpacing.md),
             ],
             _FreeBalanceCard(
               snapshot: snapshot,
@@ -387,13 +388,13 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               onOpenBudget: _openBudget,
             ),
             if (context.watch<FinanceStore>().isFamilyMode) ...[
-              const SizedBox(height: AppSpacing.md),
-              const _PotPersonalCard(),
-              const SizedBox(height: AppSpacing.sm),
-              const _MembersSpendCard(),
+               SizedBox(height: AppSpacing.md),
+               _PotPersonalCard(),
+               SizedBox(height: AppSpacing.sm),
+               _MembersSpendCard(),
             ],
             if (snapshot.reminders.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
+               SizedBox(height: AppSpacing.md),
               _RemindersBlock(
                 reminders: snapshot.reminders.take(2).toList(),
                 onPaymentTap: (paymentId) {
@@ -404,10 +405,10 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                 },
               ),
             ],
-            const SizedBox(height: AppSpacing.xl),
+             SizedBox(height: AppSpacing.xl),
             SectionLabel(
-              'Сегодня',
-              padding: const EdgeInsets.fromLTRB(
+              AppLocalizations.of(context)!.today,
+              padding:  EdgeInsets.fromLTRB(
                 AppSpacing.xs,
                 0,
                 AppSpacing.xs,
@@ -420,7 +421,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               onTap: _openTask,
               onComplete: _completeTask,
             ),
-            const SizedBox(height: AppSpacing.md),
+             SizedBox(height: AppSpacing.md),
             Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -435,7 +436,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                     onTap: _openHistory,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                 SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: _BudgetCard(
                     unpaidCount: snapshot.unpaidBudgetCount,
@@ -446,10 +447,10 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
               ],
             ),
             if (snapshot.upcomingPayments.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xl),
+               SizedBox(height: AppSpacing.xl),
               SectionLabel(
-                'Платежи',
-                padding: const EdgeInsets.fromLTRB(
+                AppLocalizations.of(context)!.dashboardPayments,
+                padding:  EdgeInsets.fromLTRB(
                   AppSpacing.xs,
                   0,
                   AppSpacing.xs,
@@ -461,10 +462,10 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                 onPay: _payRecurring,
               ),
             ],
-            const SizedBox(height: AppSpacing.xl),
+             SizedBox(height: AppSpacing.xl),
             SectionLabel(
-              'Цели',
-              padding: const EdgeInsets.fromLTRB(
+              AppLocalizations.of(context)!.dashboardGoals,
+              padding:  EdgeInsets.fromLTRB(
                 AppSpacing.xs,
                 0,
                 AppSpacing.xs,
@@ -481,7 +482,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                 await _load();
               },
             ),
-            const SizedBox(height: AppSpacing.xl),
+             SizedBox(height: AppSpacing.xl),
             _ServiceStrip(
               syncLabel: _syncStatusLabel(_syncStatus),
               lastSyncedAt: _lastSyncedAt,
@@ -520,7 +521,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onAddTask, required this.onQuickEntry});
+   _Header({required this.onAddTask, required this.onQuickEntry});
 
   final VoidCallback onAddTask;
   final VoidCallback onQuickEntry;
@@ -544,7 +545,7 @@ class _Header extends StatelessWidget {
                   color: colors.secondaryLabel,
                 ),
               ),
-              const SizedBox(height: 1),
+               SizedBox(height: 1),
               Text(
                 'MeAxis',
                 style: TextStyle(
@@ -561,15 +562,15 @@ class _Header extends StatelessWidget {
           icon: CupertinoIcons.money_rubl_circle,
           tint: colors.green,
           onPressed: onQuickEntry,
-          semanticLabel: 'Быстрая операция',
+          semanticLabel: AppLocalizations.of(context)!.dashboardQuickOp,
         ),
-        const SizedBox(width: AppSpacing.sm),
+         SizedBox(width: AppSpacing.sm),
         _HeaderAction(
           icon: CupertinoIcons.add,
           tint: colors.accent,
           filled: true,
           onPressed: onAddTask,
-          semanticLabel: 'Новая задача',
+          semanticLabel: AppLocalizations.of(context)!.dashboardNewTask,
         ),
       ],
     );
@@ -577,7 +578,7 @@ class _Header extends StatelessWidget {
 }
 
 class _HeaderAction extends StatelessWidget {
-  const _HeaderAction({
+   _HeaderAction({
     required this.icon,
     required this.tint,
     required this.onPressed,
@@ -599,7 +600,7 @@ class _HeaderAction extends StatelessWidget {
       label: semanticLabel,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
-        minimumSize: const Size(42, 42),
+        minimumSize:  Size(42, 42),
         onPressed: onPressed,
         child: Container(
           width: 42,
@@ -611,7 +612,7 @@ class _HeaderAction extends StatelessWidget {
           child: Icon(
             icon,
             size: 20,
-            color: filled ? const Color(0xFFFFFFFF) : tint,
+            color: filled ?  Color(0xFFFFFFFF) : tint,
           ),
         ),
       ),
@@ -624,7 +625,7 @@ class _SimpleModeNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard(
-      padding: const EdgeInsets.symmetric(
+      padding:  EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
@@ -636,10 +637,10 @@ class _SimpleModeNotice extends StatelessWidget {
             size: 15,
             color: colors.secondaryLabel,
           ),
-          const SizedBox(width: AppSpacing.sm),
+           SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'Простой режим. Расширенный вид — в Настройках.',
+              AppLocalizations.of(context)!.dashboardSimpleModeHint,
               style: TextStyle(
                 fontSize: AppText.footnote,
                 color: colors.secondaryLabel,
@@ -653,7 +654,7 @@ class _SimpleModeNotice extends StatelessWidget {
 }
 
 class _UrgentActionsHub extends StatelessWidget {
-  const _UrgentActionsHub({
+   _UrgentActionsHub({
     required this.missedReminders,
     required this.overduePayments,
     required this.overdueTasks,
@@ -718,7 +719,7 @@ class _UrgentActionsHub extends StatelessWidget {
         (missedReminders > 0 ? 1 : 0);
 
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding:  EdgeInsets.fromLTRB(14, 12, 14, 12),
       color: colors.tint(colors.red, 0.06),
       border: Border.all(color: colors.tint(colors.red, 0.16)),
       child: Column(
@@ -731,20 +732,20 @@ class _UrgentActionsHub extends StatelessWidget {
                 size: 15,
                 color: colors.red,
               ),
-              const SizedBox(width: 6),
+               SizedBox(width: 6),
               Text(
-                'Требует внимания',
+                AppLocalizations.of(context)!.dashboardNeedsAttention,
                 style: TextStyle(
                   fontSize: AppText.subhead,
                   fontWeight: FontWeight.w600,
                   color: colors.label,
                 ),
               ),
-              const SizedBox(width: 6),
+               SizedBox(width: 6),
               Pill('$total', color: colors.red),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: chips),
         ],
       ),
@@ -754,7 +755,7 @@ class _UrgentActionsHub extends StatelessWidget {
 
 /// Survival mode banner — shown when free balance < mandatory expenses until month end.
 class _SurvivalModeBanner extends StatelessWidget {
-  const _SurvivalModeBanner({
+   _SurvivalModeBanner({
     required this.freeBalanceMinor,
     required this.mandatoryExpensesMinor,
   });
@@ -767,7 +768,7 @@ class _SurvivalModeBanner extends StatelessWidget {
     final colors = context.colors;
     final shortfall = mandatoryExpensesMinor - freeBalanceMinor;
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding:  EdgeInsets.fromLTRB(14, 12, 14, 12),
       color: colors.tint(colors.red, 0.08),
       border: Border.all(color: colors.tint(colors.red, 0.2)),
       child: Column(
@@ -780,10 +781,10 @@ class _SurvivalModeBanner extends StatelessWidget {
                 size: 16,
                 color: colors.red,
               ),
-              const SizedBox(width: 8),
+               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Режим экономии',
+                  AppLocalizations.of(context)!.dashboardSurvivalMode,
                   style: TextStyle(
                     fontSize: AppText.subhead,
                     fontWeight: FontWeight.w600,
@@ -793,7 +794,7 @@ class _SurvivalModeBanner extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           Text(
             'Свободных средств (${formatMoney(freeBalanceMinor)}) не хватает на обязательные платежи до конца месяца (${formatMoney(mandatoryExpensesMinor)}). Нехватка: ${formatMoney(shortfall)}.',
             style: TextStyle(
@@ -801,28 +802,28 @@ class _SurvivalModeBanner extends StatelessWidget {
               color: colors.secondaryLabel,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           Row(
             children: [
               Expanded(
                 child: SecondaryButton(
-                  label: 'Открыть бюджет',
+                  label: AppLocalizations.of(context)!.dashboardOpenBudget,
                   icon: CupertinoIcons.list_bullet,
                   onPressed: () {
                     // Navigate to budget screen
                     Navigator.of(context).push(
                       CupertinoPageRoute(
                         builder: (_) =>
-                            const FinancialTasksScreen(),
+                             FinancialTasksScreen(),
                       ),
                     );
                   },
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+               SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: PrimaryButton(
-                  label: 'Быстрый доход',
+                  label: AppLocalizations.of(context)!.dashboardQuickIncome,
                   icon: CupertinoIcons.plus_circle,
                   onPressed: () {
                     Navigator.of(context).pop();
@@ -839,7 +840,7 @@ class _SurvivalModeBanner extends StatelessWidget {
 }
 
 class _FreeBalanceCard extends StatelessWidget {
-  const _FreeBalanceCard({
+   _FreeBalanceCard({
     required this.snapshot,
     required this.reserveDays,
     required this.reserveBalanceMinor,
@@ -856,14 +857,14 @@ class _FreeBalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reserveTint = reserveDays >= 30
-        ? const Color(0xFF9EF0B5)
-        : (reserveDays >= 7 ? const Color(0xFFFFE0A3) : const Color(0xFFFFC2C2));
+        ?  Color(0xFF9EF0B5)
+        : (reserveDays >= 7 ?  Color(0xFFFFE0A3) :  Color(0xFFFFC2C2));
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+      padding:  EdgeInsets.fromLTRB(18, 16, 18, 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.cardLarge),
-        gradient: const LinearGradient(
+        gradient:  LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(0xFF2F6BFF), Color(0xFF1B3AA8)],
@@ -874,19 +875,19 @@ class _FreeBalanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+               Expanded(
                 child: Text(
-                  'Свободно до конца месяца',
+                  AppLocalizations.of(context)!.dashboardFreeUntilEom,
                   style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 13),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
+                padding:  EdgeInsets.symmetric(
                   horizontal: 9,
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0x1FFFFFFF),
+                  color:  Color(0x1FFFFFFF),
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Row(
@@ -897,7 +898,7 @@ class _FreeBalanceCard extends StatelessWidget {
                       size: 10,
                       color: reserveTint,
                     ),
-                    const SizedBox(width: 4),
+                     SizedBox(width: 4),
                     Text(
                       reserveDays >= 999 ? 'запас > года' : 'запас $reserveDays дн.',
                       style: TextStyle(
@@ -908,7 +909,7 @@ class _FreeBalanceCard extends StatelessWidget {
                     ),
                     if (canSpendPerDayMinor > 0)
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding:  EdgeInsets.symmetric(horizontal: 6),
                         child: Row(
                           children: [
                             Icon(
@@ -916,7 +917,7 @@ class _FreeBalanceCard extends StatelessWidget {
                               size: 10,
                               color: Colors.green,
                             ),
-                            const SizedBox(width: 4),
+                             SizedBox(width: 4),
                             Text(
                               'день ${formatMoney(canSpendPerDayMinor).trim()}',
                               style: TextStyle(
@@ -932,10 +933,10 @@ class _FreeBalanceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           Text(
             formatMoney(snapshot.freeBalanceMinor),
-            style: const TextStyle(
+            style:  TextStyle(
               color: Color(0xFFFFFFFF),
               fontSize: 32,
               fontWeight: FontWeight.w700,
@@ -943,46 +944,46 @@ class _FreeBalanceCard extends StatelessWidget {
               fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Container(height: 0.5, color: const Color(0x26FFFFFF)),
-          const SizedBox(height: AppSpacing.md),
+           SizedBox(height: AppSpacing.md),
+          Container(height: 0.5, color:  Color(0x26FFFFFF)),
+           SizedBox(height: AppSpacing.md),
           Row(
             children: [
               _HeroStat(
-                label: 'На счетах',
+                label: AppLocalizations.of(context)!.dashboardOnAccounts,
                 value: formatMoney(snapshot.totalBalanceMinor),
               ),
-              const SizedBox(width: AppSpacing.xl),
+               SizedBox(width: AppSpacing.xl),
               _HeroStat(
-                label: 'Доходы',
+                label: AppLocalizations.of(context)!.dashboardIncomeLabel,
                 value: '+${formatMoney(snapshot.monthIncomeMinor)}',
-                tint: const Color(0xFF9EF0B5),
+                tint:  Color(0xFF9EF0B5),
               ),
-              const SizedBox(width: AppSpacing.xl),
+               SizedBox(width: AppSpacing.xl),
               _HeroStat(
-                label: 'Расходы',
+                label: AppLocalizations.of(context)!.dashboardExpenseLabel,
                 value: '-${formatMoney(snapshot.monthExpenseMinor)}',
-                tint: const Color(0xFFFFC2C2),
+                tint:  Color(0xFFFFC2C2),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+           SizedBox(height: AppSpacing.md),
           CupertinoButton(
             padding: EdgeInsets.zero,
-            minimumSize: const Size(0, 32),
+            minimumSize:  Size(0, 32),
             onPressed: onOpenBudget,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   'Запас ${formatMoney(reserveBalanceMinor)}',
-                  style: const TextStyle(
+                  style:  TextStyle(
                     fontSize: AppText.caption,
                     color: Color(0xAAFFFFFF),
                   ),
                 ),
-                const SizedBox(width: 3),
-                const Icon(
+                 SizedBox(width: 3),
+                 Icon(
                   CupertinoIcons.chevron_forward,
                   size: 11,
                   color: Color(0xAAFFFFFF),
@@ -998,7 +999,7 @@ class _FreeBalanceCard extends StatelessWidget {
 
 /// «Котёл / Личное»: общие и личные деньги отдельно, без смены сумм выше.
 class _PotPersonalCard extends StatelessWidget {
-  const _PotPersonalCard();
+   _PotPersonalCard();
 
   @override
   Widget build(BuildContext context) {
@@ -1019,7 +1020,7 @@ class _PotPersonalCard extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: () => settings.setMoneyScope(selected ? MoneyScope.all : scope),
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding:  EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: selected
                   ? colors.tint(colors.accent, 0.12)
@@ -1033,7 +1034,7 @@ class _PotPersonalCard extends StatelessWidget {
                   title,
                   style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
                 ),
-                const SizedBox(height: 2),
+                 SizedBox(height: 2),
                 Text(
                   formatMoney(balance),
                   style: TextStyle(
@@ -1042,7 +1043,7 @@ class _PotPersonalCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                 SizedBox(height: 2),
                 Text(
                   'Расход за месяц: ${formatMoney(spent)}',
                   style: TextStyle(color: colors.secondaryLabel, fontSize: 11),
@@ -1057,10 +1058,10 @@ class _PotPersonalCard extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          column('Котёл', pot, potMonth.expense, MoneyScope.shared),
+          column(AppLocalizations.of(context)!.dashboardReserveWord, pot, potMonth.expense, MoneyScope.shared),
           if (showPersonal) ...[
-            const SizedBox(width: AppSpacing.sm),
-            column('Личное', personal, personalMonth.expense, MoneyScope.personal),
+             SizedBox(width: AppSpacing.sm),
+            column(AppLocalizations.of(context)!.dashboardPersonal, personal, personalMonth.expense, MoneyScope.personal),
           ],
         ],
       ),
@@ -1070,30 +1071,30 @@ class _PotPersonalCard extends StatelessWidget {
 
 /// Расход каждого участника за текущий месяц — «кто сколько потратил».
 class _MembersSpendCard extends StatelessWidget {
-  const _MembersSpendCard();
+   _MembersSpendCard();
 
   @override
   Widget build(BuildContext context) {
     final finance = context.watch<FinanceStore>();
     final colors = context.colors;
     final members = finance.activeMembers;
-    if (members.length < 2) return const SizedBox.shrink();
+    if (members.length < 2) return  SizedBox.shrink();
 
     final now = DateTime.now();
     final from = DateTime(now.year, now.month);
     final to = DateTime(now.year, now.month + 1);
 
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding:  EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Icon(CupertinoIcons.person_2, size: 15, color: colors.accent),
-              const SizedBox(width: 5),
+               SizedBox(width: 5),
               Text(
-                'Расход за месяц',
+                AppLocalizations.of(context)!.dashboardExpenseThisMonth,
                 style: TextStyle(
                   fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
@@ -1102,10 +1103,10 @@ class _MembersSpendCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           for (final member in members)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding:  EdgeInsets.only(bottom: 4),
               child: Row(
                 children: [
                   Expanded(
@@ -1119,7 +1120,7 @@ class _MembersSpendCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                   SizedBox(width: AppSpacing.sm),
                   Text(
                     formatMoney(
                       finance.expensesForMember(from, to, member.id),
@@ -1128,7 +1129,7 @@ class _MembersSpendCard extends StatelessWidget {
                       fontSize: AppText.footnote,
                       fontWeight: FontWeight.w600,
                       color: colors.label,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontFeatures:  [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
@@ -1141,7 +1142,7 @@ class _MembersSpendCard extends StatelessWidget {
 }
 
 class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.label, required this.value, this.tint});
+   _HeroStat({required this.label, required this.value, this.tint});
 
   final String label;
   final String value;
@@ -1157,15 +1158,15 @@ class _HeroStat extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 11),
+            style:  TextStyle(color: Color(0x99FFFFFF), fontSize: 11),
           ),
-          const SizedBox(height: 2),
+           SizedBox(height: 2),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: tint ?? const Color(0xFFFFFFFF),
+              color: tint ??  Color(0xFFFFFFFF),
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.2,
@@ -1178,7 +1179,7 @@ class _HeroStat extends StatelessWidget {
 }
 
 class _RemindersBlock extends StatelessWidget {
-  const _RemindersBlock({required this.reminders, required this.onPaymentTap});
+   _RemindersBlock({required this.reminders, required this.onPaymentTap});
 
   final List<SmartReminder> reminders;
   final void Function(String paymentId) onPaymentTap;
@@ -1190,7 +1191,7 @@ class _RemindersBlock extends StatelessWidget {
       children: [
         for (final reminder in reminders) ...[
           AppCard(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            padding:  EdgeInsets.fromLTRB(12, 10, 12, 10),
             color: _tint(colors, reminder.severity),
             onTap: reminder.paymentId == null
                 ? null
@@ -1202,7 +1203,7 @@ class _RemindersBlock extends StatelessWidget {
                   color: _color(colors, reminder.severity),
                   size: 19,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                 SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1217,7 +1218,7 @@ class _RemindersBlock extends StatelessWidget {
                           color: colors.label,
                         ),
                       ),
-                      const SizedBox(height: 1),
+                       SizedBox(height: 1),
                       Text(
                         reminder.message,
                         maxLines: 2,
@@ -1239,7 +1240,7 @@ class _RemindersBlock extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
         ],
       ],
     );
@@ -1268,7 +1269,7 @@ class _RemindersBlock extends StatelessWidget {
 }
 
 class _TodayTasksCard extends StatelessWidget {
-  const _TodayTasksCard({
+   _TodayTasksCard({
     required this.items,
     required this.overdueCount,
     required this.onTap,
@@ -1285,14 +1286,14 @@ class _TodayTasksCard extends StatelessWidget {
     final colors = context.colors;
     if (items.isEmpty) {
       return AppCard(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding:  EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Row(
           children: [
             Icon(CupertinoIcons.checkmark_seal, color: colors.green, size: 20),
-            const SizedBox(width: AppSpacing.md),
+             SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
-                'На сегодня задач нет — можно выдохнуть.',
+                AppLocalizations.of(context)!.dashboardNoTasksToday,
                 style: TextStyle(
                   fontSize: AppText.subhead,
                   color: colors.secondaryLabel,
@@ -1305,16 +1306,16 @@ class _TodayTasksCard extends StatelessWidget {
     }
 
     return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+      padding:  EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Column(
         children: [
           if (overdueCount > 0)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
+              padding:  EdgeInsets.fromLTRB(14, 8, 14, 2),
               child: Row(
                 children: [
                   Icon(CupertinoIcons.clock, size: 13, color: colors.red),
-                  const SizedBox(width: 5),
+                   SizedBox(width: 5),
                   Text(
                     'Просрочено: $overdueCount',
                     style: TextStyle(
@@ -1340,7 +1341,7 @@ class _TodayTasksCard extends StatelessWidget {
 }
 
 class _TaskRow extends StatelessWidget {
-  const _TaskRow({
+   _TaskRow({
     required this.item,
     required this.onTap,
     required this.onComplete,
@@ -1363,7 +1364,7 @@ class _TaskRow extends StatelessWidget {
           pressedOpacity: 0.7,
           onPressed: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
+            padding:  EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: 9,
             ),
@@ -1374,7 +1375,7 @@ class _TaskRow extends StatelessWidget {
                   label: 'Отметить «${task.title}» выполненной',
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
-                    minimumSize: const Size(28, 28),
+                    minimumSize:  Size(28, 28),
                     onPressed: onComplete,
                     child: Container(
                       width: 22,
@@ -1398,7 +1399,7 @@ class _TaskRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                 SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1418,10 +1419,10 @@ class _TaskRow extends StatelessWidget {
                         ),
                       ),
                       if (task.deadlineAt != null) ...[
-                        const SizedBox(height: 1),
+                         SizedBox(height: 1),
                         Text(
                           item.isOverdue
-                              ? 'Просрочено'
+                              ? AppLocalizations.of(context)!.dashboardOverdue
                               : DateFormat('HH:mm', 'ru').format(
                                   task.deadlineAt!,
                                 ),
@@ -1437,7 +1438,7 @@ class _TaskRow extends StatelessWidget {
                   ),
                 ),
                 if (item.hasBudget) ...[
-                  const SizedBox(width: AppSpacing.sm),
+                   SizedBox(width: AppSpacing.sm),
                   Pill(
                     formatMoney(item.budget!.amountMinor),
                     color: item.budget!.isPaid ? colors.green : colors.orange,
@@ -1447,14 +1448,14 @@ class _TaskRow extends StatelessWidget {
             ),
           ),
         ),
-        if (showDivider) const Hairline(indent: 46),
+        if (showDivider)  Hairline(indent: 46),
       ],
     );
   }
 }
 
 class _FocusCard extends StatelessWidget {
-  const _FocusCard({
+   _FocusCard({
     required this.minutes,
     required this.goalMinutes,
     required this.sessions,
@@ -1476,7 +1477,7 @@ class _FocusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      padding:  EdgeInsets.fromLTRB(14, 12, 14, 14),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1484,20 +1485,20 @@ class _FocusCard extends StatelessWidget {
           Row(
             children: [
               Icon(CupertinoIcons.timer, size: 15, color: colors.purple),
-              const SizedBox(width: 5),
+               SizedBox(width: 5),
               Text(
-                'Фокус',
+                AppLocalizations.of(context)!.dashboardFocus,
                 style: TextStyle(
                   fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
                   color: colors.secondaryLabel,
                 ),
               ),
-              const Spacer(),
+               Spacer(),
               if (onPlay != null)
                 CupertinoButton(
                   padding: EdgeInsets.zero,
-                  minimumSize: const Size(26, 26),
+                  minimumSize:  Size(26, 26),
                   onPressed: onPlay,
                   child: Icon(
                     CupertinoIcons.play_circle_fill,
@@ -1507,7 +1508,7 @@ class _FocusCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           Text(
             '$minutes мин',
             style: TextStyle(
@@ -1515,20 +1516,20 @@ class _FocusCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
               color: colors.label,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures:  [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: 1),
+           SizedBox(height: 1),
           Text(
             'цель $goalMinutes · $sessions сессий',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: AppText.caption, color: colors.secondaryLabel),
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           ProgressBar(value: progress, color: colors.purple, height: 4),
           if (streak > 0) ...[
-            const SizedBox(height: AppSpacing.xs),
+             SizedBox(height: AppSpacing.xs),
             Text(
               'Серия: $streak дн.',
               style: TextStyle(
@@ -1544,7 +1545,7 @@ class _FocusCard extends StatelessWidget {
 }
 
 class _BudgetCard extends StatelessWidget {
-  const _BudgetCard({
+   _BudgetCard({
     required this.unpaidCount,
     required this.unpaidMinor,
     required this.onTap,
@@ -1558,7 +1559,7 @@ class _BudgetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      padding:  EdgeInsets.fromLTRB(14, 12, 14, 14),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1570,16 +1571,16 @@ class _BudgetCard extends StatelessWidget {
                 size: 15,
                 color: colors.orange,
               ),
-              const SizedBox(width: 5),
+               SizedBox(width: 5),
               Text(
-                'Бюджет',
+                AppLocalizations.of(context)!.dashboardBudget,
                 style: TextStyle(
                   fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
                   color: colors.secondaryLabel,
                 ),
               ),
-              const Spacer(),
+               Spacer(),
               Icon(
                 CupertinoIcons.chevron_forward,
                 size: 13,
@@ -1587,7 +1588,7 @@ class _BudgetCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           Text(
             formatMoney(unpaidMinor),
             maxLines: 1,
@@ -1597,17 +1598,17 @@ class _BudgetCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
               color: colors.label,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures:  [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: 1),
+           SizedBox(height: 1),
           Text(
-            unpaidCount == 0 ? 'всё оплачено' : 'не оплачено: $unpaidCount',
+            unpaidCount == 0 ? AppLocalizations.of(context)!.dashboardAllPaid : 'не оплачено: $unpaidCount',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: AppText.caption, color: colors.secondaryLabel),
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           ProgressBar(
             value: unpaidCount == 0 ? 1 : 0.35,
             color: unpaidCount == 0 ? colors.green : colors.orange,
@@ -1638,7 +1639,7 @@ Color _paymentStatusColor(DashboardPaymentItem payment, AppColors colors) {
 }
 
 class _PaymentsCard extends StatelessWidget {
-  const _PaymentsCard({required this.payments, required this.onPay});
+   _PaymentsCard({required this.payments, required this.onPay});
 
   final List<DashboardPaymentItem> payments;
   final void Function(DashboardPaymentItem) onPay;
@@ -1647,12 +1648,12 @@ class _PaymentsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+      padding:  EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Column(
         children: [
           for (var i = 0; i < payments.length; i++) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(
+              padding:  EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: 9,
               ),
@@ -1665,7 +1666,7 @@ class _PaymentsCard extends StatelessWidget {
                     size: 17,
                     color: _paymentStatusColor(payments[i], colors),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                   SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1674,12 +1675,12 @@ class _PaymentsCard extends StatelessWidget {
                           payments[i].title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style:  TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const SizedBox(height: 1),
+                         SizedBox(height: 1),
                         Text(
                           '${formatMoney(payments[i].amountMinor)} · '
                           '${DateFormat('d MMM', 'ru').format(payments[i].dueDate)} · '
@@ -1694,13 +1695,13 @@ class _PaymentsCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                   SizedBox(width: AppSpacing.sm),
                   CupertinoButton(
                     padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 32),
+                    minimumSize:  Size(0, 32),
                     onPressed: () => onPay(payments[i]),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding:  EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
                         vertical: 6,
                       ),
@@ -1709,7 +1710,7 @@ class _PaymentsCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.chip),
                       ),
                       child: Text(
-                        'Оплатить',
+                        AppLocalizations.of(context)!.dashboardPayButton,
                         style: TextStyle(
                           fontSize: AppText.caption,
                           fontWeight: FontWeight.w600,
@@ -1721,7 +1722,7 @@ class _PaymentsCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (i < payments.length - 1) const Hairline(indent: 41),
+            if (i < payments.length - 1)  Hairline(indent: 41),
           ],
         ],
       ),
@@ -1730,7 +1731,7 @@ class _PaymentsCard extends StatelessWidget {
 }
 
 class _GoalsCard extends StatelessWidget {
-  const _GoalsCard({
+   _GoalsCard({
     required this.goals,
     this.onTap,
     this.onTogglePause,
@@ -1745,15 +1746,15 @@ class _GoalsCard extends StatelessWidget {
     final colors = context.colors;
     if (goals.isEmpty) {
       return AppCard(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding:  EdgeInsets.fromLTRB(14, 12, 14, 12),
         onTap: onTap,
         child: Row(
           children: [
             Icon(CupertinoIcons.compass, color: colors.accent, size: 20),
-            const SizedBox(width: AppSpacing.md),
+             SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
-                'Поставьте первую цель — финансовую или по задачам.',
+                AppLocalizations.of(context)!.dashboardCreateFirstGoal,
                 style: TextStyle(
                   fontSize: AppText.subhead,
                   color: colors.secondaryLabel,
@@ -1771,13 +1772,13 @@ class _GoalsCard extends StatelessWidget {
     }
 
     return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+      padding:  EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       onTap: onTap,
       child: Column(
         children: [
           for (var i = 0; i < goals.length; i++) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(
+              padding:  EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: 9,
               ),
@@ -1794,14 +1795,14 @@ class _GoalsCard extends StatelessWidget {
                                 goals[i].title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style:  TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
                             if (goals[i].atRisk) ...[
-                              const SizedBox(width: 5),
+                               SizedBox(width: 5),
                               Icon(
                                 CupertinoIcons.exclamationmark_triangle,
                                 size: 12,
@@ -1809,7 +1810,7 @@ class _GoalsCard extends StatelessWidget {
                               ),
                             ],
                             if (goals[i].isPaused) ...[
-                              const SizedBox(width: 5),
+                               SizedBox(width: 5),
                               Icon(
                                 CupertinoIcons.pause_fill,
                                 size: 12,
@@ -1818,7 +1819,7 @@ class _GoalsCard extends StatelessWidget {
                             ],
                           ],
                         ),
-                        const SizedBox(height: 1),
+                         SizedBox(height: 1),
                         Text(
                           goals[i].subtitle,
                           maxLines: 1,
@@ -1828,7 +1829,7 @@ class _GoalsCard extends StatelessWidget {
                             color: colors.secondaryLabel,
                           ),
                         ),
-                        const SizedBox(height: 5),
+                         SizedBox(height: 5),
                         ProgressBar(
                           value: goals[i].progress,
                           color: goals[i].atRisk
@@ -1839,7 +1840,7 @@ class _GoalsCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                   SizedBox(width: AppSpacing.md),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -1849,14 +1850,14 @@ class _GoalsCard extends StatelessWidget {
                           fontSize: AppText.caption,
                           fontWeight: FontWeight.w600,
                           color: colors.secondaryLabel,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                          fontFeatures:  [FontFeature.tabularFigures()],
                         ),
                       ),
                       if (onTogglePause != null) ...[
-                        const SizedBox(height: 4),
+                         SizedBox(height: 4),
                         CupertinoButton(
                           padding: EdgeInsets.zero,
-                          minimumSize: const Size(28, 28),
+                          minimumSize:  Size(28, 28),
                           onPressed: () => onTogglePause!(goals[i].id, !goals[i].isPaused),
                           child: Icon(
                             goals[i].isPaused
@@ -1872,7 +1873,7 @@ class _GoalsCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (i < goals.length - 1) const Hairline(indent: AppSpacing.md),
+            if (i < goals.length - 1)  Hairline(indent: AppSpacing.md),
           ],
         ],
       ),
@@ -1882,7 +1883,7 @@ class _GoalsCard extends StatelessWidget {
 
 /// Compact footer with sync/backup state: one row instead of two tall cards.
 class _ServiceStrip extends StatelessWidget {
-  const _ServiceStrip({
+   _ServiceStrip({
     required this.syncLabel,
     required this.lastSyncedAt,
     required this.backupCount,
@@ -1904,10 +1905,10 @@ class _ServiceStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final syncTime = lastSyncedAt == null
-        ? 'нет данных'
+        ? AppLocalizations.of(context)!.dashboardNoData
         : DateFormat('dd.MM HH:mm').format(lastSyncedAt!);
     final backupTime = backupLatest == null
-        ? 'нет данных'
+        ? AppLocalizations.of(context)!.dashboardNoData
         : DateFormat('dd.MM HH:mm').format(backupLatest!);
 
     return Row(
@@ -1921,7 +1922,7 @@ class _ServiceStrip extends StatelessWidget {
             onTap: busy ? null : onSync,
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+         SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _ServiceChip(
             icon: CupertinoIcons.doc_on_doc,
@@ -1937,7 +1938,7 @@ class _ServiceStrip extends StatelessWidget {
 }
 
 class _ServiceChip extends StatelessWidget {
-  const _ServiceChip({
+   _ServiceChip({
     required this.icon,
     required this.tint,
     required this.label,
@@ -1962,7 +1963,7 @@ class _ServiceChip extends StatelessWidget {
         pressedOpacity: 0.7,
         onPressed: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(
+          padding:  EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: 9,
           ),
@@ -1973,7 +1974,7 @@ class _ServiceChip extends StatelessWidget {
           child: Row(
             children: [
               Icon(icon, size: 14, color: tint),
-              const SizedBox(width: AppSpacing.sm),
+               SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -816,4 +816,164 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonEditCap => 'Изменить';
+
+  @override
+  String get dashboardOffline => 'Оффлайн';
+
+  @override
+  String get dashboardLocalMode => 'Локальный режим';
+
+  @override
+  String get dashboardNewTask => 'Новая задача';
+
+  @override
+  String get dashboardWhatToDo => 'Что нужно сделать?';
+
+  @override
+  String get dashboardPayments => 'Платежи';
+
+  @override
+  String get dashboardGoals => 'Цели';
+
+  @override
+  String get dashboardQuickOp => 'Быстрая операция';
+
+  @override
+  String get dashboardSimpleModeHint =>
+      'Простой режим. Расширенный вид — в Настройках.';
+
+  @override
+  String get dashboardOpenBudget => 'Открыть бюджет';
+
+  @override
+  String get dashboardQuickIncome => 'Быстрый доход';
+
+  @override
+  String get dashboardFreeUntilEom => 'Свободно до конца месяца';
+
+  @override
+  String get dashboardOnAccounts => 'На счетах';
+
+  @override
+  String get dashboardIncomeLabel => 'Доходы';
+
+  @override
+  String get dashboardExpenseLabel => 'Расходы';
+
+  @override
+  String get dashboardReserveWord => 'Котёл';
+
+  @override
+  String get dashboardPersonal => 'Личное';
+
+  @override
+  String get dashboardExpenseThisMonth => 'Расход за месяц';
+
+  @override
+  String get dashboardNoTasksToday => 'На сегодня задач нет — можно выдохнуть.';
+
+  @override
+  String get dashboardOverdue => 'Просрочено';
+
+  @override
+  String get dashboardFocus => 'Фокус';
+
+  @override
+  String get dashboardBudget => 'Бюджет';
+
+  @override
+  String get dashboardAllPaid => 'всё оплачено';
+
+  @override
+  String dashboardUnpaidLabel(String count) {
+    return 'не оплачено: $count';
+  }
+
+  @override
+  String dashboardOverdueDays(String count) {
+    return 'просрочено $count дн.';
+  }
+
+  @override
+  String get dashboardPayButton => 'Оплатить';
+
+  @override
+  String get dashboardCreateFirstGoal =>
+      'Поставьте первую цель — финансовую или по задачам.';
+
+  @override
+  String get dashboardSurvivalMode => 'Режим экономии';
+
+  @override
+  String get dashboardNeedsAttention => 'Требует внимания';
+
+  @override
+  String get dashboardNoData => 'нет данных';
+
+  @override
+  String dashboardBackupCopies(String count) {
+    return '$count копий';
+  }
+
+  @override
+  String get dashboardReserveMoreThanYear => 'запас > года';
+
+  @override
+  String dashboardReserveDays(String count) {
+    return 'запас $count дн.';
+  }
+
+  @override
+  String dashboardPerDay(String amount) {
+    return 'день $amount';
+  }
+
+  @override
+  String dashboardReserveAmount(String amount) {
+    return 'Запас $amount';
+  }
+
+  @override
+  String dashboardMonthlySpend(String amount) {
+    return 'Расход за месяц: $amount';
+  }
+
+  @override
+  String dashboardSurvivalDetailSimple(
+    String free,
+    String mandatory,
+    String shortfall,
+  ) {
+    return 'Свободных средств ($free) не хватает на обязательные платежи до конца месяца ($mandatory). Нехватка: $shortfall.';
+  }
+
+  @override
+  String dashboardMinutesMin(String minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String dashboardGoalSessions(String goal, String sessions) {
+    return 'цель $goal · $sessions сессий';
+  }
+
+  @override
+  String dashboardStreakDays(String streak) {
+    return 'Серия: $streak дн.';
+  }
+
+  @override
+  String dashboardOverdueCount(String count) {
+    return 'Просрочено: $count';
+  }
+
+  @override
+  String dashboardMinutesSec(String title) {
+    return 'Отметить «$title» выполненной';
+  }
+
+  @override
+  String dashboardSkippedMissed(String missed) {
+    return 'Пропущено: $missed';
+  }
 }

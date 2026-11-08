@@ -285,5 +285,154 @@
   "lanWarningPort": "Devices must be on the same local network (Wi-Fi). TCP port 53002.",
   "commonUnavailable": "Unavailable",
   "commonNever": "never",
-  "commonEditCap": "Edit"
+  "commonEditCap": "Edit",
+  "dashboardOffline": "Offline",
+  "dashboardLocalMode": "Local mode",
+  "dashboardNewTask": "New task",
+  "dashboardWhatToDo": "What needs doing?",
+  "dashboardPayments": "Payments",
+  "dashboardGoals": "Goals",
+  "dashboardQuickOp": "Quick operation",
+  "dashboardSimpleModeHint": "Simple mode. Advanced view is in Settings.",
+  "dashboardOpenBudget": "Open budget",
+  "dashboardQuickIncome": "Quick income",
+  "dashboardFreeUntilEom": "Free until end of month",
+  "dashboardOnAccounts": "On accounts",
+  "dashboardIncomeLabel": "Income",
+  "dashboardExpenseLabel": "Expenses",
+  "dashboardReserveWord": "Stash",
+  "dashboardPersonal": "Personal",
+  "dashboardExpenseThisMonth": "Monthly spending",
+  "dashboardNoTasksToday": "No tasks today — take a breath.",
+  "dashboardOverdue": "Overdue",
+  "dashboardFocus": "Focus",
+  "dashboardBudget": "Budget",
+  "dashboardAllPaid": "all paid",
+  "dashboardUnpaidLabel": "unpaid: {count}",
+  "@dashboardUnpaidLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardOverdueDays": "overdue {count} days",
+  "@dashboardOverdueDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardPayButton": "Pay overdues",
+  "dashboardCreateFirstGoal": "Set your first goal — financial or by tasks.",
+  "dashboardSurvivalMode": "Survival mode",
+  "dashboardNeedsAttention": "Needs attention",
+  "dashboardNoData": "no data",
+  "dashboardBackupCopies": "{count} backups",
+  "@dashboardBackupCopies": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardReserveMoreThanYear": "reserve > year",
+  "dashboardReserveDays": "reserve {count} days",
+  "@dashboardReserveDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardPerDay": "per day {amount}",
+  "@dashboardPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardReserveAmount": "Reserve {amount}",
+  "@dashboardReserveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMonthlySpend": "Monthly spend: {amount}",
+  "@dashboardMonthlySpend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardSurvivalDetailSimple": "Free funds ({free}) do not cover mandatory expenses until end of month ({mandatory}). Shortfall: {shortfall}.",
+  "@dashboardSurvivalDetailSimple": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "mandatory": {
+        "type": "String"
+      },
+      "shortfall": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMinutesMin": "{minutes} min",
+  "@dashboardMinutesMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardGoalSessions": "goal {goal} · {sessions} sessions",
+  "@dashboardGoalSessions": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "sessions": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardStreakDays": "Streak: {streak} days",
+  "@dashboardStreakDays": {
+    "placeholders": {
+      "streak": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardOverdueCount": "Overdue: {count}",
+  "@dashboardOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMinutesSec": "Mark «{title}» as done",
+  "@dashboardMinutesSec": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardSkippedMissed": "Missed: {missed}",
+  "@dashboardSkippedMissed": {
+    "placeholders": {
+      "missed": {
+        "type": "String"
+      }
+    }
+  }
 }

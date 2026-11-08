@@ -1645,6 +1645,262 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Изменить'**
   String get commonEditCap;
+
+  /// No description provided for @dashboardOffline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оффлайн'**
+  String get dashboardOffline;
+
+  /// No description provided for @dashboardLocalMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Локальный режим'**
+  String get dashboardLocalMode;
+
+  /// No description provided for @dashboardNewTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая задача'**
+  String get dashboardNewTask;
+
+  /// No description provided for @dashboardWhatToDo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно сделать?'**
+  String get dashboardWhatToDo;
+
+  /// No description provided for @dashboardPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платежи'**
+  String get dashboardPayments;
+
+  /// No description provided for @dashboardGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели'**
+  String get dashboardGoals;
+
+  /// No description provided for @dashboardQuickOp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрая операция'**
+  String get dashboardQuickOp;
+
+  /// No description provided for @dashboardSimpleModeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Простой режим. Расширенный вид — в Настройках.'**
+  String get dashboardSimpleModeHint;
+
+  /// No description provided for @dashboardOpenBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть бюджет'**
+  String get dashboardOpenBudget;
+
+  /// No description provided for @dashboardQuickIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый доход'**
+  String get dashboardQuickIncome;
+
+  /// No description provided for @dashboardFreeUntilEom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно до конца месяца'**
+  String get dashboardFreeUntilEom;
+
+  /// No description provided for @dashboardOnAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'На счетах'**
+  String get dashboardOnAccounts;
+
+  /// No description provided for @dashboardIncomeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы'**
+  String get dashboardIncomeLabel;
+
+  /// No description provided for @dashboardExpenseLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get dashboardExpenseLabel;
+
+  /// No description provided for @dashboardReserveWord.
+  ///
+  /// In ru, this message translates to:
+  /// **'Котёл'**
+  String get dashboardReserveWord;
+
+  /// No description provided for @dashboardPersonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личное'**
+  String get dashboardPersonal;
+
+  /// No description provided for @dashboardExpenseThisMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход за месяц'**
+  String get dashboardExpenseThisMonth;
+
+  /// No description provided for @dashboardNoTasksToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'На сегодня задач нет — можно выдохнуть.'**
+  String get dashboardNoTasksToday;
+
+  /// No description provided for @dashboardOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get dashboardOverdue;
+
+  /// No description provided for @dashboardFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус'**
+  String get dashboardFocus;
+
+  /// No description provided for @dashboardBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет'**
+  String get dashboardBudget;
+
+  /// No description provided for @dashboardAllPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'всё оплачено'**
+  String get dashboardAllPaid;
+
+  /// No description provided for @dashboardUnpaidLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'не оплачено: {count}'**
+  String dashboardUnpaidLabel(String count);
+
+  /// No description provided for @dashboardOverdueDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'просрочено {count} дн.'**
+  String dashboardOverdueDays(String count);
+
+  /// No description provided for @dashboardPayButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплатить'**
+  String get dashboardPayButton;
+
+  /// No description provided for @dashboardCreateFirstGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поставьте первую цель — финансовую или по задачам.'**
+  String get dashboardCreateFirstGoal;
+
+  /// No description provided for @dashboardSurvivalMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Режим экономии'**
+  String get dashboardSurvivalMode;
+
+  /// No description provided for @dashboardNeedsAttention.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требует внимания'**
+  String get dashboardNeedsAttention;
+
+  /// No description provided for @dashboardNoData.
+  ///
+  /// In ru, this message translates to:
+  /// **'нет данных'**
+  String get dashboardNoData;
+
+  /// No description provided for @dashboardBackupCopies.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} копий'**
+  String dashboardBackupCopies(String count);
+
+  /// No description provided for @dashboardReserveMoreThanYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'запас > года'**
+  String get dashboardReserveMoreThanYear;
+
+  /// No description provided for @dashboardReserveDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'запас {count} дн.'**
+  String dashboardReserveDays(String count);
+
+  /// No description provided for @dashboardPerDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'день {amount}'**
+  String dashboardPerDay(String amount);
+
+  /// No description provided for @dashboardReserveAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запас {amount}'**
+  String dashboardReserveAmount(String amount);
+
+  /// No description provided for @dashboardMonthlySpend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход за месяц: {amount}'**
+  String dashboardMonthlySpend(String amount);
+
+  /// No description provided for @dashboardSurvivalDetailSimple.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободных средств ({free}) не хватает на обязательные платежи до конца месяца ({mandatory}). Нехватка: {shortfall}.'**
+  String dashboardSurvivalDetailSimple(
+    String free,
+    String mandatory,
+    String shortfall,
+  );
+
+  /// No description provided for @dashboardMinutesMin.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин'**
+  String dashboardMinutesMin(String minutes);
+
+  /// No description provided for @dashboardGoalSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'цель {goal} · {sessions} сессий'**
+  String dashboardGoalSessions(String goal, String sessions);
+
+  /// No description provided for @dashboardStreakDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серия: {streak} дн.'**
+  String dashboardStreakDays(String streak);
+
+  /// No description provided for @dashboardOverdueCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено: {count}'**
+  String dashboardOverdueCount(String count);
+
+  /// No description provided for @dashboardMinutesSec.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить «{title}» выполненной'**
+  String dashboardMinutesSec(String title);
+
+  /// No description provided for @dashboardSkippedMissed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущено: {missed}'**
+  String dashboardSkippedMissed(String missed);
 }
 
 class _AppLocalizationsDelegate

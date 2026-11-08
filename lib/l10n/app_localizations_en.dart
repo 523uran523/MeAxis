@@ -812,4 +812,164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonEditCap => 'Edit';
+
+  @override
+  String get dashboardOffline => 'Offline';
+
+  @override
+  String get dashboardLocalMode => 'Local mode';
+
+  @override
+  String get dashboardNewTask => 'New task';
+
+  @override
+  String get dashboardWhatToDo => 'What needs doing?';
+
+  @override
+  String get dashboardPayments => 'Payments';
+
+  @override
+  String get dashboardGoals => 'Goals';
+
+  @override
+  String get dashboardQuickOp => 'Quick operation';
+
+  @override
+  String get dashboardSimpleModeHint =>
+      'Simple mode. Advanced view is in Settings.';
+
+  @override
+  String get dashboardOpenBudget => 'Open budget';
+
+  @override
+  String get dashboardQuickIncome => 'Quick income';
+
+  @override
+  String get dashboardFreeUntilEom => 'Free until end of month';
+
+  @override
+  String get dashboardOnAccounts => 'On accounts';
+
+  @override
+  String get dashboardIncomeLabel => 'Income';
+
+  @override
+  String get dashboardExpenseLabel => 'Expenses';
+
+  @override
+  String get dashboardReserveWord => 'Stash';
+
+  @override
+  String get dashboardPersonal => 'Personal';
+
+  @override
+  String get dashboardExpenseThisMonth => 'Monthly spending';
+
+  @override
+  String get dashboardNoTasksToday => 'No tasks today — take a breath.';
+
+  @override
+  String get dashboardOverdue => 'Overdue';
+
+  @override
+  String get dashboardFocus => 'Focus';
+
+  @override
+  String get dashboardBudget => 'Budget';
+
+  @override
+  String get dashboardAllPaid => 'all paid';
+
+  @override
+  String dashboardUnpaidLabel(String count) {
+    return 'unpaid: $count';
+  }
+
+  @override
+  String dashboardOverdueDays(String count) {
+    return 'overdue $count days';
+  }
+
+  @override
+  String get dashboardPayButton => 'Pay overdues';
+
+  @override
+  String get dashboardCreateFirstGoal =>
+      'Set your first goal — financial or by tasks.';
+
+  @override
+  String get dashboardSurvivalMode => 'Survival mode';
+
+  @override
+  String get dashboardNeedsAttention => 'Needs attention';
+
+  @override
+  String get dashboardNoData => 'no data';
+
+  @override
+  String dashboardBackupCopies(String count) {
+    return '$count backups';
+  }
+
+  @override
+  String get dashboardReserveMoreThanYear => 'reserve > year';
+
+  @override
+  String dashboardReserveDays(String count) {
+    return 'reserve $count days';
+  }
+
+  @override
+  String dashboardPerDay(String amount) {
+    return 'per day $amount';
+  }
+
+  @override
+  String dashboardReserveAmount(String amount) {
+    return 'Reserve $amount';
+  }
+
+  @override
+  String dashboardMonthlySpend(String amount) {
+    return 'Monthly spend: $amount';
+  }
+
+  @override
+  String dashboardSurvivalDetailSimple(
+    String free,
+    String mandatory,
+    String shortfall,
+  ) {
+    return 'Free funds ($free) do not cover mandatory expenses until end of month ($mandatory). Shortfall: $shortfall.';
+  }
+
+  @override
+  String dashboardMinutesMin(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String dashboardGoalSessions(String goal, String sessions) {
+    return 'goal $goal · $sessions sessions';
+  }
+
+  @override
+  String dashboardStreakDays(String streak) {
+    return 'Streak: $streak days';
+  }
+
+  @override
+  String dashboardOverdueCount(String count) {
+    return 'Overdue: $count';
+  }
+
+  @override
+  String dashboardMinutesSec(String title) {
+    return 'Mark «$title» as done';
+  }
+
+  @override
+  String dashboardSkippedMissed(String missed) {
+    return 'Missed: $missed';
+  }
 }
