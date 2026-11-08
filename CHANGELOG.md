@@ -1,3 +1,7 @@
+## [0.4.38+53] - 2026-11-08
+### Добавлено
+- (T4.2) FlutterError.onError + PlatformDispatcher handlers: все uncaught-исключения попадают в debugPrint.
+
 ## [0.4.37+52] - 2026-11-08
 
 ### Добавлено
