@@ -84,7 +84,7 @@ class SettingsHomeScreen extends StatelessWidget {
                   icon: CupertinoIcons.clock,
                   title: 'История',
                   subtitle: 'Сессии по дням',
-                  onTap: () => _push(context, const HistoryScreen()),
+                  onTap: () => _push(context, HistoryScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.list_bullet,

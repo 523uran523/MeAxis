@@ -1154,4 +1154,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get membersInArchive => 'В архиве';
+
+  @override
+  String get historyTitle => 'История';
+
+  @override
+  String get historyNoSessions => 'Пока нет сессий';
+
+  @override
+  String get historyStartTimerToday => 'Запустите таймер на вкладке «Сегодня».';
+
+  @override
+  String get historyDeleteSession => 'Удалить сессию?';
+
+  @override
+  String get historyActionCannotUndo => 'Действие нельзя отменить.';
+
+  @override
+  String get commonDeleteCap => 'Удалить';
 }

@@ -1149,4 +1149,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membersInArchive => 'Archived';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyNoSessions => 'No sessions yet';
+
+  @override
+  String get historyStartTimerToday => 'Start the timer on the “Today” tab.';
+
+  @override
+  String get historyDeleteSession => 'Delete session?';
+
+  @override
+  String get historyActionCannotUndo => 'This action cannot be undone.';
+
+  @override
+  String get commonDeleteCap => 'Delete';
 }

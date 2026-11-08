@@ -492,5 +492,11 @@
   "membersFamilyBlock": "Family members",
   "membersWarnArchive": "Move member to archive?",
   "membersWarnBody": "Transaction history remains; member can be restored.",
-  "membersInArchive": "Archived"
+  "membersInArchive": "Archived",
+  "historyTitle": "History",
+  "historyNoSessions": "No sessions yet",
+  "historyStartTimerToday": "Start the timer on the “Today” tab.",
+  "historyDeleteSession": "Delete session?",
+  "historyActionCannotUndo": "This action cannot be undone.",
+  "commonDeleteCap": "Delete"
 }

@@ -2249,6 +2249,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'В архиве'**
   String get membersInArchive;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get historyTitle;
+
+  /// No description provided for @historyNoSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет сессий'**
+  String get historyNoSessions;
+
+  /// No description provided for @historyStartTimerToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запустите таймер на вкладке «Сегодня».'**
+  String get historyStartTimerToday;
+
+  /// No description provided for @historyDeleteSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить сессию?'**
+  String get historyDeleteSession;
+
+  /// No description provided for @historyActionCannotUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие нельзя отменить.'**
+  String get historyActionCannotUndo;
+
+  /// No description provided for @commonDeleteCap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get commonDeleteCap;
 }
 
 class _AppLocalizationsDelegate
