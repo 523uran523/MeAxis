@@ -1,3 +1,12 @@
+## [0.4.54+69] - 2026-11-09
+
+### Итоговая консолидация документации
+- Добавлены три каноничных файла: `docs/PROJECT_RULES.md`, `docs/PROJECT_OVERVIEW.md`, `docs/PROJECT_BACKLOG.md`.
+- PROJECT_RULES.md — правила проекта (позиционирование, стек, код-конвенции, гит-каденс, quality gates, permissions, sync, money/UI, секреты, выпуск).
+- PROJECT_OVERVIEW.md — полное описание (что/модули/навигация/алгоритмы/карта документов).
+- PROJECT_BACKLOG.md — оставшиеся работы + план + оценки + риски.
+- BUILD_STATE.md обновлён.
+
 ## [0.4.53+68] - 2026-11-09
 
 ### Добавлено — T4.3 continuation + T4.4 artifacts
