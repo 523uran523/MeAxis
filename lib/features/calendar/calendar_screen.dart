@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
+import '../../core/recurring_schedule.dart';
+import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../focus/tasks/task_detail_screen.dart';
@@ -36,23 +38,64 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
     final finance = context.watch<FinanceStore>();
     final focus = context.watch<FocusStore>();
 
+    // Build events for the month (including all recurring occurrences in this month)
     final events = <DateTime, List<_CalendarEvent>>{};
+    final monthStart = DateTime(_month.year, _month.month, 1);
+    final monthEnd = DateTime(_month.year, _month.month + 1, 0);
+
+    // Recurring payments: include all occurrences in this month
     for (final payment in finance.recurringPayments) {
-      final day = _dayKey(payment.nextDueDate);
+      if (!payment.isActive) continue;
+      DateTime due = payment.nextDueDate;
+      // Find first occurrence in or before this month
+      while (due.isBefore(monthStart)) {
+        due = shiftRecurringDate(due, payment.frequency);
+      }
+      // Add all occurrences in this month
+      while (!due.isAfter(monthEnd)) {
+        final day = _dayKey(due);
+        events
+            .putIfAbsent(day, () => [])
+            .add(
+              _CalendarEvent(
+                title: payment.title,
+                subtitle: payment.type == TransactionType.income
+                    ? '+${formatMoney(payment.amountMinor)}'
+                    : '-${formatMoney(payment.amountMinor)}',
+                amountMinor: payment.amountMinor,
+                icon: CupertinoIcons.arrow_2_circlepath,
+                color: payment.type == TransactionType.income
+                    ? context.colors.green
+                    : context.colors.orange,
+                isMoney: true,
+                recurringPaymentId: payment.id,
+              ),
+            );
+        due = shiftRecurringDate(due, payment.frequency);
+      }
+    }
+
+    // Plan items: income
+    for (final item in finance.planItems) {
+      if (item.monthKey != '${_month.year}-${_month.month.toString().padLeft(2, '0')}') continue;
+      if (item.kind != 'income') continue;
+      // For income plan items without specific date, show on 1st or spread
+      final day = DateTime(_month.year, _month.month, 1);
+      final key = _dayKey(day);
       events
-          .putIfAbsent(day, () => [])
+          .putIfAbsent(key, () => [])
           .add(
             _CalendarEvent(
-              title: payment.title,
-              subtitle: '+${formatMoney(payment.amountMinor)}',
-              amountMinor: payment.amountMinor,
-              icon: CupertinoIcons.arrow_2_circlepath,
-              color: context.colors.orange,
+              title: item.title ?? 'Плановый доход',
+              subtitle: '+${formatMoney(item.plannedMinor)}',
+              amountMinor: item.plannedMinor,
+              icon: CupertinoIcons.money_dollar,
+              color: context.colors.green,
               isMoney: true,
-              recurringPaymentId: payment.id,
             ),
           );
     }
+
     for (final task in focus.tasks) {
       final deadline = task.deadlineAt;
       if (deadline == null) continue;
@@ -107,6 +150,9 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
           );
     }
 
+    // Calculate daily balance forecast for negative day highlighting
+    final dailyBalanceForecast = _calculateDailyBalanceForecast(finance, monthStart, monthEnd, events);
+
     final firstWeekday = _firstWeekday(_month);
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
     final cells = <Widget>[];
@@ -120,12 +166,14 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
       final hasEvents = events.containsKey(key);
       final isToday = _isToday(day);
       final isSelected = _selectedDay == day;
+      final isNegativeForecast = dailyBalanceForecast[key] != null && dailyBalanceForecast[key]! < 0;
       cells.add(
         _DayCell(
           day: d,
           hasEvents: hasEvents,
           isToday: isToday,
           isSelected: isSelected,
+          isNegativeForecast: isNegativeForecast,
           onTap: () => setState(() => _selectedDay = day),
         ),
       );
@@ -386,6 +434,44 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
       _selectedDay = null;
     });
   }
+
+  /// Calculates daily balance forecast for the month.
+  /// Returns a map of day -> forecast balance (negative means overdraft).
+  Map<DateTime, int> _calculateDailyBalanceForecast(
+    FinanceStore finance,
+    DateTime monthStart,
+    DateTime monthEnd,
+    Map<DateTime, List<_CalendarEvent>> events,
+  ) {
+    // Start with current total balance
+    int runningBalance = finance.totalBalanceMinor;
+
+    // Add past month's income/expense not yet in balance? 
+    // Actually, totalBalanceMinor is current actual balance.
+    // We need to project forward day by day.
+
+    final forecast = <DateTime, int>{};
+    final daysInMonth = monthEnd.day;
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      final day = DateTime(monthStart.year, monthStart.month, d);
+      final key = _dayKey(day);
+
+      // Apply events for this day
+      final dayEvents = events[key];
+      if (dayEvents != null) {
+        for (final e in dayEvents) {
+          if (e.isMoney) {
+            runningBalance += e.amountMinor;
+          }
+        }
+      }
+
+      forecast[key] = runningBalance;
+    }
+
+    return forecast;
+  }
 }
 
 class _DayCell extends StatelessWidget {
@@ -395,12 +481,14 @@ class _DayCell extends StatelessWidget {
     required this.isToday,
     required this.isSelected,
     required this.onTap,
+    this.isNegativeForecast = false,
   });
 
   final int day;
   final bool hasEvents;
   final bool isToday;
   final bool isSelected;
+  final bool isNegativeForecast;
   final VoidCallback onTap;
 
   @override
@@ -409,7 +497,9 @@ class _DayCell extends StatelessWidget {
     final bg = isSelected
         ? colors.accent.withValues(alpha: 0.20)
         : (isToday ? colors.cardElevated : colors.card);
-    final fg = isSelected ? colors.accent : colors.label;
+    final fg = isSelected
+        ? colors.accent
+        : (isNegativeForecast ? colors.red : colors.label);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -417,6 +507,9 @@ class _DayCell extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(8),
+          border: isNegativeForecast && !isSelected
+              ? Border.all(color: colors.red, width: 1.5)
+              : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -437,7 +530,19 @@ class _DayCell extends StatelessWidget {
                   width: 4,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: colors.orange,
+                    color: isNegativeForecast ? colors.red : colors.orange,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            if (isNegativeForecast && !hasEvents)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Container(
+                  width: 4,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.red,
                     shape: BoxShape.circle,
                   ),
                 ),
