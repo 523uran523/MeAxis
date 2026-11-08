@@ -13,24 +13,21 @@ import '../../../data/models/task.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
-import '../../meaxis/finance_calendar_screen.dart';
 import 'task_detail_screen.dart';
 
-enum _TaskView { process, list, calendar, finance }
+enum _TaskView { process, list, calendar }
 
 extension on _TaskView {
   String get label => switch (this) {
     _TaskView.process => 'Процессы',
     _TaskView.list => 'Список',
     _TaskView.calendar => 'Календарь',
-    _TaskView.finance => 'Фин. календарь',
   };
 
   IconData get icon => switch (this) {
     _TaskView.process => CupertinoIcons.square_grid_2x2,
     _TaskView.list => CupertinoIcons.list_bullet,
     _TaskView.calendar => CupertinoIcons.calendar,
-    _TaskView.finance => CupertinoIcons.creditcard,
   };
 
 }
@@ -38,8 +35,7 @@ extension on _TaskView {
 _TaskView _taskViewFromKey(String key) => switch (key) {
   'list' => _TaskView.list,
   'calendar' => _TaskView.calendar,
-  'financeCalendar' => _TaskView.finance,
-  _ => _TaskView.process,
+  _ => _TaskView.list,
 };
 
 enum _TaskSort { manual, deadline, priority, project }
@@ -53,14 +49,14 @@ extension on _TaskSort {
   };
 }
 
-enum _DueFilter { all, today, week, overdue, noDate }
+enum _DueFilter { all, today, tomorrow, overdue, noDate }
 
 extension on _DueFilter {
   String get label => switch (this) {
-    _DueFilter.all => 'Любой',
+    _DueFilter.all => 'Все',
     _DueFilter.today => 'Сегодня',
-    _DueFilter.week => '7 дней',
-    _DueFilter.overdue => 'Просроченные',
+    _DueFilter.tomorrow => 'Завтра',
+    _DueFilter.overdue => 'Просрочено',
     _DueFilter.noDate => 'Без даты',
   };
 }
@@ -504,7 +500,6 @@ class _TasksScreenState extends State<TasksScreen> {
     }
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
-    final weekEnd = start.add(const Duration(days: 7));
     switch (_dueFilter) {
       case _DueFilter.today:
         list = list
@@ -518,10 +513,14 @@ class _TasksScreenState extends State<TasksScreen> {
             )
             .toList();
         break;
-      case _DueFilter.week:
+      case _DueFilter.tomorrow:
+        final tomorrow = start.add(const Duration(days: 1));
         list = list
             .where(
-              (t) => t.deadlineAt != null && t.deadlineAt!.isBefore(weekEnd),
+              (t) =>
+                  t.deadlineAt != null &&
+                  t.deadlineAt!.isAfter(tomorrow.subtract(const Duration(days: 1))) &&
+                  t.deadlineAt!.isBefore(tomorrow.add(const Duration(days: 1))),
             )
             .toList();
         break;
@@ -1026,12 +1025,12 @@ class _TasksScreenState extends State<TasksScreen> {
           children: [
             if (_undoVisible) _buildUndoBanner(colors),
             if (_searchOpen) _buildSearchBar(colors),
-            if (_view != _TaskView.finance) _buildToolbar(colors, total),
+            _buildToolbar(colors, total),
+            if (_view == _TaskView.list) _buildDueFilterChips(colors),
             Expanded(
               child: switch (_view) {
                 _TaskView.list => _buildListView(store),
                 _TaskView.calendar => _buildCalendarView(store),
-                _TaskView.finance => const FinanceCalendarScreen(),
                 _TaskView.process => _buildProcessView(store),
               },
             ),
@@ -1157,6 +1156,36 @@ class _TasksScreenState extends State<TasksScreen> {
               color: colors.secondaryLabel,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDueFilterChips(AppColors colors) {
+    final options = <_DueFilter>[
+      _DueFilter.all,
+      _DueFilter.today,
+      _DueFilter.tomorrow,
+      _DueFilter.overdue,
+      _DueFilter.noDate,
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          for (final filter in options)
+            AppChip(
+              label: filter.label,
+              selected: _dueFilter == filter,
+              onTap: () => setState(() => _dueFilter = filter),
+            ),
         ],
       ),
     );
@@ -1365,22 +1394,32 @@ class _TasksScreenState extends State<TasksScreen> {
     final isWide = MediaQuery.of(context).size.width >= 720;
 
     if (isWide) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final tomorrow = today.add(const Duration(days: 1));
+      final todayTasks = <Task>[];
+      final tomorrowTasks = <Task>[];
+      final laterTasks = <Task>[];
+      for (final t in tasks) {
+        final d = t.deadlineAt;
+        if (d == null) {
+          laterTasks.add(t);
+        } else if (d.year == today.year && d.month == today.month && d.day == today.day) {
+          todayTasks.add(t);
+        } else if (d.year == tomorrow.year && d.month == tomorrow.month && d.day == tomorrow.day) {
+          tomorrowTasks.add(t);
+        } else {
+          laterTasks.add(t);
+        }
+      }
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final status in TaskStatus.values)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: _buildKanbanColumn(
-                  store,
-                  status,
-                  tasks.where((t) => t.status == status).toList(),
-                  colors,
-                  scrollable: true,
-                ),
-              ),
-            ),
+          _buildKanbanColumn(store, null, todayTasks, colors, scrollable: true, title: 'Сегодня'),
+          const SizedBox(width: AppSpacing.sm),
+          _buildKanbanColumn(store, null, tomorrowTasks, colors, scrollable: true, title: 'Завтра'),
+          const SizedBox(width: AppSpacing.sm),
+          _buildKanbanColumn(store, null, laterTasks, colors, scrollable: true, title: 'Позже'),
         ],
       );
     }
@@ -1410,16 +1449,21 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Widget _buildKanbanColumn(
     FocusStore store,
-    TaskStatus status,
+    TaskStatus? status,
     List<Task> tasks,
     AppColors colors, {
     required bool scrollable,
+    String? title,
   }) {
     tasks.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final isDueView = status == null;
+    final colColor = status == null ? colors.accent : _statusColor(colors, status);
+    final colTitle = title ?? (status != null ? _statusLabel(status) : '');
 
     return DragTarget<Task>(
-      onWillAcceptWithDetails: (details) => details.data.status != status,
+      onWillAcceptWithDetails: (details) => !isDueView && details.data.status != status,
       onAcceptWithDetails: (details) {
+        if (isDueView) return;
         store.moveTaskStatus(details.data.id, status);
       },
       builder: (context, candidateData, rejectedData) {
@@ -1431,7 +1475,7 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
           decoration: BoxDecoration(
             color: highlighted
-                ? colors.tint(_statusColor(colors, status), 0.16)
+                ? colors.tint(colColor, 0.16)
                 : colors.cardElevated,
             borderRadius: BorderRadius.circular(AppRadius.control),
           ),
@@ -1441,14 +1485,14 @@ class _TasksScreenState extends State<TasksScreen> {
                 width: 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  color: _statusColor(colors, status),
+                  color: colColor,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  _statusLabel(status),
+                  colTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

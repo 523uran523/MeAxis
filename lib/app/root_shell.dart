@@ -27,7 +27,7 @@ class _RootShellState extends State<RootShell> {
     _RootDestination(
       icon: CupertinoIcons.checkmark_square,
       label: 'Задачи',
-      screen: TasksScreen(initialView: 'process'),
+      screen: TasksScreen(initialView: 'list'),
     ),
     _RootDestination(
       icon: CupertinoIcons.creditcard,
