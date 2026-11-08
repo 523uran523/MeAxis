@@ -32,11 +32,13 @@ import '../onboarding/onboarding_sheet.dart';
 import '../licensing/license_screen.dart';
 import '../licensing/legal_screen.dart';
 import 'sync_settings_screen.dart';
+import 'package:share_plus/share_plus.dart';
 import 'permission_health_screen.dart';
 import 'share_snapshot_screen.dart';
 import 'bluetooth_sync_screen.dart';
 import 'lan_sync_screen.dart';
 import 'auto_sync_screen.dart';
+import '../../core/error_log_service.dart';
 import '../../core/sync_service.dart';
 import '../../core/licensing/license_service.dart';
 import '../../core/update/update_service.dart';
@@ -602,6 +604,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 message: e.toString(),
                               );
                             }
+                          }
+                        },
+                      ),
+                      AppListTile(
+                        title: 'Экспорт диагностического лога',
+                        subtitle: 'Отправить локальный лог ошибок (без отправки)',
+                        onTap: () async {
+                          final logFile = await ErrorLogService().currentFile();
+                          if (logFile == null) {
+                            if (context.mounted) {
+                              await showAppAlert(
+                                context,
+                                title: 'Пусто',
+                                message: 'Лог ошибок пока пуст',
+                              );
+                            }
+                            return;
+                          }
+                          if (context.mounted) {
+                            await SharePlus.instance.share(
+                              ShareParams(
+                                files: [XFile(logFile.path)],
+                                text: 'MeAxis diagnostic log',
+                                subject: 'MeAxis Diagnostic Log',
+                              ),
+                            );
                           }
                         },
                       ),

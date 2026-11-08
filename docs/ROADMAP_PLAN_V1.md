@@ -504,12 +504,18 @@
 
 ---
 
-### T4.2 — Аудит крашей и `FlutterError.onError` (1 день) 🟡 P1
+### T4.2 — Аудит крашей и `FlutterError.onError` (1 день) 🟡 P1 — ВЫПОЛНЕНО
+
 - Глобальный обработчик ошибок → локальный лог (файл), без отправки куда-либо (приватность).
 - В настройках → «Экспорт диагностического лога» (пользователь сам решает отправить).
 - Прогнать все экраны, убить процесс, проверить восстановление.
 
 **DoD:** нет uncaught exceptions в логах при ручном проходе 20 экранов; экспорт лога работает.
+
+- [x] `ErrorLogService` — запись ошибок в `getApplicationDocumentsDirectory()/errors.log`
+- [x] `main.dart`: FlutterError.onError и PlatformDispatcher.instance.onError вызывают ErrorLogService.log
+- [x] Настройки: кнопка «Экспорт диагностического лога» через SharePlus
+- [x] `flutter analyze` / `flutter test` — все проходят
 
 ---
 

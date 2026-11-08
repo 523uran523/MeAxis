@@ -9,6 +9,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'app/app.dart';
+import 'core/error_log_service.dart';
 import 'core/licensing/license_service.dart';
 import 'core/meaxis/meaxis_sync_transport.dart';
 import 'core/reminder_service.dart';
@@ -128,10 +129,16 @@ Future<void> main() async {
   FlutterError.onError = (details) {
     debugPrint('FlutterError: ${details.exceptionAsString()}');
     debugPrint(details.stack.toString());
+    ErrorLogService.log(
+      'FlutterError',
+      details.exception,
+      details.stack,
+    );
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('Platform error: $error');
     debugPrint(stack.toString());
+    ErrorLogService.log('PlatformDispatcher', error, stack);
     return true;
   };
 
