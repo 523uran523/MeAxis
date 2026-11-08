@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -9,7 +10,7 @@ import '../members/member_detail_screen.dart';
 import '../members/member_form_screen.dart';
 
 class MembersScreen extends StatefulWidget {
-  const MembersScreen({super.key});
+   MembersScreen({super.key});
 
   @override
   State<MembersScreen> createState() => _MembersScreenState();
@@ -39,38 +40,38 @@ class _MembersScreenState extends State<MembersScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Участники'),
+        middle:  Text(AppLocalizations.of(context)!.navMembers),
         backgroundColor: colors.bar,
         trailing: Semantics(
           button: true,
-          label: 'Добавить участника',
+          label: AppLocalizations.of(context)!.membersAddMember,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _openForm(),
-            child: const Icon(CupertinoIcons.add),
+            child:  Icon(CupertinoIcons.add),
           ),
         ),
       ),
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
+            constraints:  BoxConstraints(maxWidth: 700),
             child: active.isEmpty && archived.isEmpty
                 ? Center(
                     child: EmptyState(
-                      title: 'Нет участников',
-                      message: 'Добавьте членов семьи, чтобы разделять расходы.',
-                      tip: 'Участника можно указать в любой операции.',
+                      title: AppLocalizations.of(context)!.membersNone,
+                      message: AppLocalizations.of(context)!.membersNoneDesc,
+                      tip: AppLocalizations.of(context)!.membersScopeHint,
                       actions: [
                         PrimaryButton(
-                          label: 'Добавить участника',
+                          label: AppLocalizations.of(context)!.membersAddMember,
                           onPressed: () => _openForm(),
                         ),
                       ],
                     ),
                   )
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding:  EdgeInsets.fromLTRB(
                       AppSpacing.lg,
                       AppSpacing.lg,
                       AppSpacing.lg,
@@ -79,11 +80,11 @@ class _MembersScreenState extends State<MembersScreen> {
                     children: [
                       if (visible.isEmpty)
                         EmptyState(
-                          title: 'Архив пуст',
-                          message: 'Архивных участников нет.',
+                          title: AppLocalizations.of(context)!.membersArchiveEmpty,
+                          message: AppLocalizations.of(context)!.membersNoArchived,
                           actions: [
                             PrimaryButton(
-                              label: 'К активным',
+                              label: AppLocalizations.of(context)!.membersBackToActive,
                               onPressed: () =>
                                   setState(() => _showArchived = false),
                             ),
@@ -92,18 +93,18 @@ class _MembersScreenState extends State<MembersScreen> {
                       else
                         AppSection(
                           title: _showArchived
-                              ? 'Архив участников'
-                              : 'Участники семьи',
+                              ? AppLocalizations.of(context)!.membersArchiveTitle
+                              : AppLocalizations.of(context)!.membersFamilyBlock,
                           margin: EdgeInsets.zero,
                           children: [
                             for (final member in visible)
                               AppListTile(
                                 title: member.name,
                                 subtitle: _showArchived
-                                    ? 'В архиве'
+                                    ? AppLocalizations.of(context)!.membersInArchive
                                     : (member.isChild
-                                          ? 'Ребёнок'
-                                          : 'Взрослый'),
+                                          ? AppLocalizations.of(context)!.onboardingChildLabel
+                                          : AppLocalizations.of(context)!.onboardingAdultLabel),
                                 leading: Container(
                                   width: 30,
                                   height: 30,
@@ -115,7 +116,7 @@ class _MembersScreenState extends State<MembersScreen> {
                                     child: Text(
                                       member.name.characters.first
                                           .toUpperCase(),
-                                      style: const TextStyle(
+                                      style:  TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                         color: Color(0xFFFFFFFF),
@@ -126,10 +127,10 @@ class _MembersScreenState extends State<MembersScreen> {
                                 showChevron: false,
                                 trailing: _showArchived
                                     ? CupertinoButton(
-                                        padding: const EdgeInsets.symmetric(
+                                        padding:  EdgeInsets.symmetric(
                                           horizontal: AppSpacing.sm,
                                         ),
-                                        minimumSize: const Size(0, 32),
+                                        minimumSize:  Size(0, 32),
                                         onPressed: () async {
                                           await store.restoreMember(
                                             member.id,
@@ -144,7 +145,7 @@ class _MembersScreenState extends State<MembersScreen> {
                                           });
                                         },
                                         child: Text(
-                                          'Вернуть',
+                                          AppLocalizations.of(context)!.commonRestore,
                                           style: TextStyle(
                                             fontSize: AppText.footnote,
                                             fontWeight: FontWeight.w600,
@@ -158,7 +159,7 @@ class _MembersScreenState extends State<MembersScreen> {
                                             'Действия с участником ${member.name}',
                                         child: CupertinoButton(
                                           padding: EdgeInsets.zero,
-                                          minimumSize: const Size(32, 32),
+                                          minimumSize:  Size(32, 32),
                                           onPressed: () => _showActions(
                                             store,
                                             member,
@@ -183,10 +184,10 @@ class _MembersScreenState extends State<MembersScreen> {
                           ],
                         ),
                       if (archived.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.md),
+                         SizedBox(height: AppSpacing.md),
                         SecondaryButton(
                           label: _showArchived
-                              ? 'Скрыть архив'
+                              ? AppLocalizations.of(context)!.commonHideArchive
                               : 'Показать архив (${archived.length})',
                           icon: _showArchived
                               ? CupertinoIcons.chevron_up
@@ -206,13 +207,13 @@ class _MembersScreenState extends State<MembersScreen> {
 
   Future<void> _showActions(FinanceStore store, Member member) async {
     final actions = <String, Future<void> Function()>{
-      'Редактировать': () => _openForm(member),
-      'В архив': () async {
+      AppLocalizations.of(context)!.commonEdit: () => _openForm(member),
+      AppLocalizations.of(context)!.commonArchive: () async {
         final ok = await showAppConfirm(
           context,
-          title: 'Убрать участника в архив?',
-          message: 'История операций сохранится, участника можно вернуть.',
-          confirmLabel: 'В архив',
+          title: AppLocalizations.of(context)!.membersWarnArchive,
+          message: AppLocalizations.of(context)!.membersWarnBody,
+          confirmLabel: AppLocalizations.of(context)!.commonArchive,
           destructive: true,
         );
         if (!ok) return;

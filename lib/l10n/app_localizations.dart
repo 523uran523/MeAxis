@@ -2177,6 +2177,78 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Отключить оптимизацию (Android)'**
   String get phBatteryDisable;
+
+  /// No description provided for @membersAddMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить участника'**
+  String get membersAddMember;
+
+  /// No description provided for @membersNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет участников'**
+  String get membersNone;
+
+  /// No description provided for @membersNoneDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте членов семьи, чтобы разделять расходы.'**
+  String get membersNoneDesc;
+
+  /// No description provided for @membersScopeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участника можно указать в любой операции.'**
+  String get membersScopeHint;
+
+  /// No description provided for @membersArchiveEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив пуст'**
+  String get membersArchiveEmpty;
+
+  /// No description provided for @membersNoArchived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивных участников нет.'**
+  String get membersNoArchived;
+
+  /// No description provided for @membersBackToActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'К активным'**
+  String get membersBackToActive;
+
+  /// No description provided for @membersArchiveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив участников'**
+  String get membersArchiveTitle;
+
+  /// No description provided for @membersFamilyBlock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники семьи'**
+  String get membersFamilyBlock;
+
+  /// No description provided for @membersWarnArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать участника в архив?'**
+  String get membersWarnArchive;
+
+  /// No description provided for @membersWarnBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'История операций сохранится, участника можно вернуть.'**
+  String get membersWarnBody;
+
+  /// No description provided for @membersInArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве'**
+  String get membersInArchive;
 }
 
 class _AppLocalizationsDelegate

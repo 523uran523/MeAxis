@@ -1116,4 +1116,42 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get phBatteryDisable => 'Отключить оптимизацию (Android)';
+
+  @override
+  String get membersAddMember => 'Добавить участника';
+
+  @override
+  String get membersNone => 'Нет участников';
+
+  @override
+  String get membersNoneDesc =>
+      'Добавьте членов семьи, чтобы разделять расходы.';
+
+  @override
+  String get membersScopeHint => 'Участника можно указать в любой операции.';
+
+  @override
+  String get membersArchiveEmpty => 'Архив пуст';
+
+  @override
+  String get membersNoArchived => 'Архивных участников нет.';
+
+  @override
+  String get membersBackToActive => 'К активным';
+
+  @override
+  String get membersArchiveTitle => 'Архив участников';
+
+  @override
+  String get membersFamilyBlock => 'Участники семьи';
+
+  @override
+  String get membersWarnArchive => 'Убрать участника в архив?';
+
+  @override
+  String get membersWarnBody =>
+      'История операций сохранится, участника можно вернуть.';
+
+  @override
+  String get membersInArchive => 'В архиве';
 }

@@ -1112,4 +1112,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phBatteryDisable => 'Disable optimization (Android)';
+
+  @override
+  String get membersAddMember => 'Add member';
+
+  @override
+  String get membersNone => 'No members';
+
+  @override
+  String get membersNoneDesc => 'Add family members to share expenses.';
+
+  @override
+  String get membersScopeHint => 'A member can be assigned to any transaction.';
+
+  @override
+  String get membersArchiveEmpty => 'Archive empty';
+
+  @override
+  String get membersNoArchived => 'No archived members.';
+
+  @override
+  String get membersBackToActive => 'Back to active';
+
+  @override
+  String get membersArchiveTitle => 'Members archive';
+
+  @override
+  String get membersFamilyBlock => 'Family members';
+
+  @override
+  String get membersWarnArchive => 'Move member to archive?';
+
+  @override
+  String get membersWarnBody =>
+      'Transaction history remains; member can be restored.';
+
+  @override
+  String get membersInArchive => 'Archived';
 }

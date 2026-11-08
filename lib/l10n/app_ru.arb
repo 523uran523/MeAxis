@@ -484,5 +484,17 @@
   "phExactAlarmLabel": "Точные будильники (Android 12+)",
   "phOpenSettings": "Открыть настройки приложения",
   "phBatteryTitle": "Оптимизация батареи",
-  "phBatteryDisable": "Отключить оптимизацию (Android)"
+  "phBatteryDisable": "Отключить оптимизацию (Android)",
+  "membersAddMember": "Добавить участника",
+  "membersNone": "Нет участников",
+  "membersNoneDesc": "Добавьте членов семьи, чтобы разделять расходы.",
+  "membersScopeHint": "Участника можно указать в любой операции.",
+  "membersArchiveEmpty": "Архив пуст",
+  "membersNoArchived": "Архивных участников нет.",
+  "membersBackToActive": "К активным",
+  "membersArchiveTitle": "Архив участников",
+  "membersFamilyBlock": "Участники семьи",
+  "membersWarnArchive": "Убрать участника в архив?",
+  "membersWarnBody": "История операций сохранится, участника можно вернуть.",
+  "membersInArchive": "В архиве"
 }

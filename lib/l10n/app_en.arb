@@ -480,5 +480,17 @@
   "phExactAlarmLabel": "Exact alarms (Android 12+)",
   "phOpenSettings": "Open app settings",
   "phBatteryTitle": "Battery optimization",
-  "phBatteryDisable": "Disable optimization (Android)"
+  "phBatteryDisable": "Disable optimization (Android)",
+  "membersAddMember": "Add member",
+  "membersNone": "No members",
+  "membersNoneDesc": "Add family members to share expenses.",
+  "membersScopeHint": "A member can be assigned to any transaction.",
+  "membersArchiveEmpty": "Archive empty",
+  "membersNoArchived": "No archived members.",
+  "membersBackToActive": "Back to active",
+  "membersArchiveTitle": "Members archive",
+  "membersFamilyBlock": "Family members",
+  "membersWarnArchive": "Move member to archive?",
+  "membersWarnBody": "Transaction history remains; member can be restored.",
+  "membersInArchive": "Archived"
 }
