@@ -23,8 +23,8 @@ import '../reports/month_closing_screen.dart';
 import '../settings/settings_screen.dart' as app_settings;
 import 'unified_search_screen.dart';
 
-class MeAxisMoreScreen extends StatelessWidget {
-  const MeAxisMoreScreen({super.key});
+class SettingsHomeScreen extends StatelessWidget {
+  const SettingsHomeScreen({super.key});
 
   void _push(BuildContext context, Widget screen) {
     Navigator.of(
@@ -41,7 +41,7 @@ class MeAxisMoreScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Ещё'),
+        middle: const Text('Настройки'),
         backgroundColor: colors.bar,
       ),
       child: SafeArea(

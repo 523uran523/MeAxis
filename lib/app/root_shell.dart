@@ -4,7 +4,7 @@ import '../features/finance/home/finance_home_screen.dart';
 import '../features/focus/tasks/tasks_screen.dart';
 import '../features/meaxis/insights_screen.dart';
 import '../features/meaxis/meaxis_dashboard_screen.dart';
-import '../features/meaxis/meaxis_more_screen.dart';
+import '../features/meaxis/settings_home_screen.dart';
 import '../features/onboarding/onboarding_sheet.dart';
 import 'theme/app_theme.dart';
 
@@ -42,7 +42,7 @@ class _RootShellState extends State<RootShell> {
     _RootDestination(
       icon: CupertinoIcons.ellipsis_circle,
       label: 'Ещё',
-      screen: MeAxisMoreScreen(),
+      screen: SettingsHomeScreen(),
     ),
   ];
 
