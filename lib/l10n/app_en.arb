@@ -282,5 +282,8 @@
   "lanReadyToSync": "Ready for local-network sync",
   "lanSearchingNetwork": "Searching devices in the network...",
   "lanDevicesSameWifi": "Devices must be on the same Wi-Fi network",
-  "lanWarningPort": "Devices must be on the same local network (Wi-Fi). TCP port 53002."
+  "lanWarningPort": "Devices must be on the same local network (Wi-Fi). TCP port 53002.",
+  "commonUnavailable": "Unavailable",
+  "commonNever": "never",
+  "commonEditCap": "Edit"
 }

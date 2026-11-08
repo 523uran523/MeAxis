@@ -286,5 +286,8 @@
   "lanReadyToSync": "Готов к синхронизации по локальной сети",
   "lanSearchingNetwork": "Поиск устройств в сети...",
   "lanDevicesSameWifi": "Устройства должны быть в одной Wi-Fi сети",
-  "lanWarningPort": "Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002."
+  "lanWarningPort": "Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002.",
+  "commonUnavailable": "Недоступно",
+  "commonNever": "никогда",
+  "commonEditCap": "Изменить"
 }

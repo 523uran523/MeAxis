@@ -1627,6 +1627,24 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002.'**
   String get lanWarningPort;
+
+  /// No description provided for @commonUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недоступно'**
+  String get commonUnavailable;
+
+  /// No description provided for @commonNever.
+  ///
+  /// In ru, this message translates to:
+  /// **'никогда'**
+  String get commonNever;
+
+  /// No description provided for @commonEditCap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get commonEditCap;
 }
 
 class _AppLocalizationsDelegate

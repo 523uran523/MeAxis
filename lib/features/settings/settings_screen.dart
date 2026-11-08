@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:local_auth/local_auth.dart';
@@ -48,7 +49,7 @@ import '../../state/finance_store.dart';
 import '../../state/settings_controller.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+   const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -111,7 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Настройки'),
+        middle:  Text('Настройки'),
         backgroundColor: colors.bar,
         border: null,
       ),
@@ -119,16 +120,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         top: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints:  BoxConstraints(maxWidth: 760),
             child: ListView(
               padding: AppSpacing.page,
               children: [
                 CupertinoSearchTextField(
                   controller: _settingsSearchController,
                   placeholder: 'Поиск по настройкам',
-                  prefixIcon: const Icon(CupertinoIcons.search, size: 18),
+                  prefixIcon:  Icon(CupertinoIcons.search, size: 18),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                 SizedBox(height: AppSpacing.md),
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
@@ -145,7 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
+                 SizedBox(height: AppSpacing.md),
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
@@ -180,9 +181,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                 SizedBox(height: AppSpacing.xl),
                 if (_generalGroup == 'focus' && _settingsQuery.isEmpty)
-                  const focus_settings.FocusSettingsPanel(),
+                   focus_settings.FocusSettingsPanel(),
                 if (_generalGroupSectionVisible('data', [
                   'данные',
                   'data',
@@ -203,13 +204,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'автобэкап',
                 ]))
                   AppSection(
-                    title: 'Данные',
+                    title: AppLocalizations.of(context)!.commonData,
                     children: [
                       AppListTile(
                         title: 'Категории',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const CategoriesScreen(),
+                            builder: (_) =>  CategoriesScreen(),
                             fullscreenDialog: true,
                           ),
                         ),
@@ -218,7 +219,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: 'Участники семьи',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const MembersScreen(),
+                            builder: (_) =>  MembersScreen(),
                             fullscreenDialog: true,
                           ),
                         ),
@@ -227,7 +228,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: 'Кредиты',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const LoansScreen(),
+                            builder: (_) =>  LoansScreen(),
                             fullscreenDialog: true,
                           ),
                         ),
@@ -236,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: 'Долги',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const DebtsScreen(),
+                            builder: (_) =>  DebtsScreen(),
                             fullscreenDialog: true,
                           ),
                         ),
@@ -245,7 +246,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         title: 'Цели и накопления',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const GoalsScreen(),
+                            builder: (_) =>  GoalsScreen(),
                             fullscreenDialog: true,
                           ),
                         ),
@@ -255,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'ЗП, кредиты, коммуналка',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const RecurringScreen(),
+                            builder: (_) =>  RecurringScreen(),
                             fullscreenDialog: true,
                           ),
                         ),
@@ -267,7 +268,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             Navigator.of(context, rootNavigator: true).push(
                               CupertinoPageRoute(
                                 builder: (_) =>
-                                    const ManagementScreen(initialTab: 'tags'),
+                                     ManagementScreen(initialTab: 'tags'),
                               ),
                             ),
                       ),
@@ -289,7 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               );
                             }
                           },
-                          child: const Text('Проверить резервные копии'),
+                          child:  Text('Проверить резервные копии'),
                         ),
                       ),
                       AppListTile(
@@ -327,7 +328,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             if (context.mounted) {
                               await showAppAlert(
                                 context,
-                                title: 'Ошибка',
+                                title: AppLocalizations.of(context)!.commonError,
                                 message: e.toString(),
                               );
                             }
@@ -350,7 +351,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ) ??
                                   await BackupService.saveAutoJson(safetyData);
                               if (safetyPath == null) {
-                                throw const FormatException(
+                                throw  FormatException(
                                   'Не удалось создать аварийную копию',
                                 );
                               }
@@ -373,7 +374,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 if (context.mounted) {
                                   await showAppAlert(
                                     context,
-                                    title: 'Ошибка',
+                                    title: AppLocalizations.of(context)!.commonError,
                                     message:
                                         'Слияние отменено, данные сохранены. Копия безопасности: ${safetyPath ?? 'не создана'}. $e',
                                   );
@@ -393,7 +394,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               if (context.mounted) {
                                 await showAppAlert(
                                   context,
-                                  title: 'Готово',
+                                  title: AppLocalizations.of(context)!.commonFinish,
                                   message: 'Данные объединены',
                                 );
                               }
@@ -401,7 +402,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               if (context.mounted) {
                                 await showAppAlert(
                                   context,
-                                  title: 'Ошибка',
+                                  title: AppLocalizations.of(context)!.commonError,
                                   message: e.toString(),
                                 );
                               }
@@ -433,7 +434,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       safetyData,
                                     );
                                 if (safetyPath == null) {
-                                  throw const FormatException(
+                                  throw  FormatException(
                                     'Не удалось создать аварийную копию',
                                   );
                                 }
@@ -476,7 +477,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 if (context.mounted) {
                                   await showAppAlert(
                                     context,
-                                    title: 'Готово',
+                                    title: AppLocalizations.of(context)!.commonFinish,
                                     message: 'Данные восстановлены',
                                   );
                                 }
@@ -485,7 +486,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               if (context.mounted) {
                                 await showAppAlert(
                                   context,
-                                  title: 'Ошибка',
+                                  title: AppLocalizations.of(context)!.commonError,
                                   message: e.toString(),
                                 );
                               }
@@ -505,7 +506,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           if (context.mounted) {
                             await showAppAlert(
                               context,
-                              title: 'Готово',
+                              title: AppLocalizations.of(context)!.commonFinish,
                               message: 'Балансы пересчитаны',
                             );
                           }
@@ -529,7 +530,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               setState(() => _syncTick++);
                               await showAppAlert(
                                 context,
-                                title: 'Готово',
+                                title: AppLocalizations.of(context)!.commonFinish,
                                 message: 'Транзакции очищены',
                               );
                             }
@@ -544,7 +545,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               setState(() => _syncTick++);
                               await showAppAlert(
                                 context,
-                                title: 'Готово',
+                                title: AppLocalizations.of(context)!.commonFinish,
                                 message: 'Последняя транзакция восстановлена',
                               );
                             }
@@ -559,7 +560,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               setState(() => _syncTick++);
                               await showAppAlert(
                                 context,
-                                title: 'Готово',
+                                title: AppLocalizations.of(context)!.commonFinish,
                                 message: 'Последний долг восстановлен',
                               );
                             }
@@ -574,7 +575,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               setState(() => _syncTick++);
                               await showAppAlert(
                                 context,
-                                title: 'Готово',
+                                title: AppLocalizations.of(context)!.commonFinish,
                                 message: 'Последняя цель восстановлена',
                               );
                             }
@@ -600,7 +601,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             if (context.mounted) {
                               await showAppAlert(
                                 context,
-                                title: 'Ошибка',
+                                title: AppLocalizations.of(context)!.commonError,
                                 message: e.toString(),
                               );
                             }
@@ -638,7 +639,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'Зашифрованный полный бэкап для передачи партнёру',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const ShareSnapshotScreen(),
+                            builder: (_) =>  ShareSnapshotScreen(),
                           ),
                         ),
                       ),
@@ -647,7 +648,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'Передача снапшота по Bluetooth LE (рядом)',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const BluetoothSyncScreen(),
+                            builder: (_) =>  BluetoothSyncScreen(),
                           ),
                         ),
                       ),
@@ -656,7 +657,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'Передача снапшота по локальной сети (Wi-Fi)',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const LanSyncScreen(),
+                            builder: (_) =>  LanSyncScreen(),
                           ),
                         ),
                       ),
@@ -665,7 +666,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         subtitle: 'Автоматическая передача по приоритету транспортов',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const AutoSyncScreen(),
+                            builder: (_) =>  AutoSyncScreen(),
                           ),
                         ),
                       ),
@@ -684,24 +685,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           final choice = await showCupertinoModalPopup<String>(
                             context: context,
                             builder: (ctx) => CupertinoActionSheet(
-                              title: const Text('Язык интерфейса'),
+                              title:  Text('Язык интерфейса'),
                               actions: [
                                 CupertinoActionSheetAction(
                                   onPressed: () => Navigator.pop(ctx, 'ru'),
-                                  child: const Text('Русский'),
+                                  child:  Text('Русский'),
                                 ),
                                 CupertinoActionSheetAction(
                                   onPressed: () => Navigator.pop(ctx, 'en'),
-                                  child: const Text('English'),
+                                  child:  Text('English'),
                                 ),
                                 CupertinoActionSheetAction(
                                   onPressed: () => Navigator.pop(ctx, ''),
-                                  child: const Text('Системный'),
+                                  child:  Text('Системный'),
                                 ),
                               ],
                               cancelButton: CupertinoActionSheetAction(
                                 onPressed: () => Navigator.pop(ctx, 'cancel'),
-                                child: const Text('Отмена'),
+                                child:  Text(AppLocalizations.of(context)!.commonCancel),
                               ),
                             ),
                           );
@@ -709,7 +710,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           if (choice.isEmpty) {
                             await settings.setPreferredLocale(null);
                           } else {
-                            await settings.setPreferredLocale(choice == 'ru' ? const Locale('ru', 'RU') : const Locale('en', 'US'));
+                            await settings.setPreferredLocale(choice == 'ru' ?  Locale('ru', 'RU') :  Locale('en', 'US'));
                           }
                         },
                       ),
@@ -724,14 +725,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           title: rule.keyword,
                           subtitle: cat?.name ?? rule.categoryId,
                           trailing: Semantics(
-                            label: 'Удалить',
+                            label: AppLocalizations.of(context)!.commonDelete,
                             button: true,
                             child: SizedBox(
                               width: 44,
                               height: 44,
                               child: CupertinoButton(
                                 padding: EdgeInsets.zero,
-                                child: const Icon(CupertinoIcons.delete),
+                                child:  Icon(CupertinoIcons.delete),
                                 onPressed: () async {
                                   final idx = settings.categoryRules.indexOf(
                                     rule,
@@ -771,7 +772,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           } else if (context.mounted) {
                             await showAppAlert(
                               context,
-                              title: 'Ошибка',
+                              title: AppLocalizations.of(context)!.commonError,
                               message: 'Не удалось записать файл',
                             );
                           }
@@ -876,7 +877,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           await showAppAlert(
                             context,
                             title: result.success
-                                ? 'Готово'
+                                ? AppLocalizations.of(context)!.commonFinish
                                 : 'Синхронизация недоступна',
                             message: result.success
                                 ? 'Отправлено: ${result.pushed}, получено: ${result.pulled}'
@@ -900,14 +901,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : 'Не подключено · ${settings.syncServerUrl}',
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
-                            builder: (_) => const SyncSettingsScreen(),
+                            builder: (_) =>  SyncSettingsScreen(),
                           ),
                         ),
                       ),
                       AppListTile(
                         title: 'Яндекс Диск',
                         subtitle: 'В разработке',
-                        info: 'Недоступно',
+                        info: AppLocalizations.of(context)!.commonUnavailable,
                       ),
                     ],
                   ),
@@ -1011,7 +1012,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     if (context.mounted) {
                                       await showAppAlert(
                                         context,
-                                        title: 'Недоступно',
+                                        title: AppLocalizations.of(context)!.commonUnavailable,
                                         message: 'На устройстве нет доступной биометрии.',
                                       );
                                     }
@@ -1028,7 +1029,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   if (context.mounted) {
                                     await showAppAlert(
                                       context,
-                                      title: 'Ошибка',
+                                      title: AppLocalizations.of(context)!.commonError,
                                       message:
                                           'Не удалось проверить биометрию: $e',
                                     );
@@ -1048,7 +1049,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
                             builder: (_) =>
-                                const PermissionHealthScreen(),
+                                 PermissionHealthScreen(),
                           ),
                         ),
                       ),
@@ -1094,7 +1095,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           final picked = await showAppActionSheet<String>(
                             context,
                             title: 'Сервер обновлений',
-                            options: const [
+                            options:  [
                               UpdateService.primaryServerId,
                               UpdateService.secondaryServerId,
                             ],
@@ -1141,7 +1142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               statusText = 'Нужно разрешение на установку';
                               break;
                             case UpdateStatus.error:
-                              statusText = u.error ?? 'Ошибка';
+                              statusText = u.error ?? AppLocalizations.of(context)!.commonError;
                               break;
                             default:
                               statusText = 'Не проверялось';
@@ -1153,8 +1154,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 u.status == UpdateStatus.checking ||
                                     u.status == UpdateStatus.downloading ||
                                     u.status == UpdateStatus.verifying
-                                ? const CupertinoActivityIndicator()
-                                : const CupertinoListTileChevron(),
+                                ?  CupertinoActivityIndicator()
+                                :  CupertinoListTileChevron(),
                             onTap: () async {
                               await u.check(force: true);
                               if (!mounted) return;
@@ -1176,7 +1177,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               } else if (u.status == UpdateStatus.error) {
                                 await showAppAlert(
                                   context,
-                                  title: 'Ошибка',
+                                  title: AppLocalizations.of(context)!.commonError,
                                   message:
                                       u.error ??
                                       'Не удалось проверить обновления',
@@ -1199,8 +1200,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               trailing:
                                   u.status == UpdateStatus.downloading ||
                                       u.status == UpdateStatus.verifying
-                                  ? const CupertinoActivityIndicator()
-                                  : const CupertinoListTileChevron(),
+                                  ?  CupertinoActivityIndicator()
+                                  :  CupertinoListTileChevron(),
                               onTap: () async {
                                 await u.downloadAndInstall();
                                 if (!mounted) return;
@@ -1214,7 +1215,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 } else if (u.status == UpdateStatus.error) {
                                   await showAppAlert(
                                     context,
-                                    title: 'Ошибка',
+                                    title: AppLocalizations.of(context)!.commonError,
                                     message:
                                         u.error ??
                                         'Не удалось скачать обновление',
@@ -1235,7 +1236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () =>
                             Navigator.of(context, rootNavigator: true).push(
                               CupertinoPageRoute(
-                                builder: (_) => const LegalScreen(),
+                                builder: (_) =>  LegalScreen(),
                               ),
                             ),
                       ),
@@ -1259,7 +1260,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       initial: settings.familyPassphrase ?? '',
       hint: 'Фраза для шифрования',
       obscureText: true,
-      confirmLabel: 'Сохранить',
+      confirmLabel: AppLocalizations.of(context)!.commonSave,
     );
     if (result != null) await settings.setFamilyPassphrase(result);
   }
@@ -1282,7 +1283,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return Container(
             decoration: BoxDecoration(
               color: colors.card,
-              borderRadius: const BorderRadius.vertical(
+              borderRadius:  BorderRadius.vertical(
                 top: Radius.circular(AppRadius.sheet),
               ),
             ),
@@ -1293,9 +1294,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SheetHandle(),
+                 SheetHandle(),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding:  EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.sm,
                     AppSpacing.lg,
@@ -1312,7 +1313,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
+                  padding:  EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
                   ),
                   child: AppListTile(
@@ -1327,7 +1328,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           if (ctx.mounted) {
                             await showAppAlert(
                               ctx,
-                              title: ok ? 'Готово' : 'Ошибка',
+                              title: ok ? AppLocalizations.of(context)!.commonFinish : AppLocalizations.of(context)!.commonError,
                               message: ok
                                   ? 'Курсы обновлены'
                                   : 'Не удалось загрузить курсы',
@@ -1340,7 +1341,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding:  EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.md,
                     AppSpacing.lg,
@@ -1350,7 +1351,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controller: usdController,
                     label: 'Курс USD',
                     hint: 'Сколько рублей за 1 USD',
-                    keyboardType: const TextInputType.numberWithOptions(
+                    keyboardType:  TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     onChanged: (value) {
@@ -1360,7 +1361,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding:  EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.md,
                     AppSpacing.lg,
@@ -1370,7 +1371,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controller: eurController,
                     label: 'Курс EUR',
                     hint: 'Сколько рублей за 1 EUR',
-                    keyboardType: const TextInputType.numberWithOptions(
+                    keyboardType:  TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     onChanged: (value) {
@@ -1380,14 +1381,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding:  EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.lg,
                     AppSpacing.lg,
                     0,
                   ),
                   child: PrimaryButton(
-                    label: 'Готово',
+                    label: AppLocalizations.of(context)!.commonFinish,
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),
                 ),
@@ -1484,7 +1485,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _generalGroup == group;
   }
 
-  static const List<String> _groupOrder = [
+  static  List<String> _groupOrder = [
     'data',
     'appearance',
     'sync',
@@ -1495,32 +1496,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   String _generalGroupLabel(String value) {
     return switch (value) {
-      'data' => 'Данные',
+      'data' => AppLocalizations.of(context)!.commonData,
       'appearance' => 'Внешний вид',
       'sync' => 'Синхронизация',
       'general' => 'Безопасность и общие',
       'about' => 'О приложении',
       'focus' => 'Фокус и задачи',
-      _ => 'Данные',
+      _ => AppLocalizations.of(context)!.commonData,
     };
   }
 
   Color _groupColor(String value) {
     switch (value) {
       case 'data':
-        return const Color(0xFF007AFF);
+        return  Color(0xFF007AFF);
       case 'appearance':
-        return const Color(0xFF8E44AD);
+        return  Color(0xFF8E44AD);
       case 'sync':
-        return const Color(0xFF2ECC71);
+        return  Color(0xFF2ECC71);
       case 'general':
-        return const Color(0xFF7F8C8D);
+        return  Color(0xFF7F8C8D);
       case 'about':
-        return const Color(0xFF9B59B6);
+        return  Color(0xFF9B59B6);
       case 'focus':
-        return const Color(0xFFFF9500);
+        return  Color(0xFFFF9500);
       default:
-        return const Color(0xFF95A5A6);
+        return  Color(0xFF95A5A6);
     }
   }
 
@@ -1558,8 +1559,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _syncStatusLabel(SyncStatus status) => switch (status) {
     SyncStatus.idle => 'Ожидание',
     SyncStatus.syncing => 'Синхронизация…',
-    SyncStatus.success => 'Успешно',
-    SyncStatus.error => 'Ошибка',
+    SyncStatus.success => AppLocalizations.of(context)!.commonSuccess,
+    SyncStatus.error => AppLocalizations.of(context)!.commonError,
     SyncStatus.offline => 'Офлайн',
     SyncStatus.unauthenticated => 'Локальный режим (аккаунт не подключён)',
   };
@@ -1573,7 +1574,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context,
       title: 'Ключевое слово',
       hint: 'Например, пятёрочка',
-      confirmLabel: 'Далее',
+      confirmLabel: AppLocalizations.of(context)!.commonNext,
     );
     if (keyword == null || keyword.isEmpty) return;
 
@@ -1595,7 +1596,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final result = await showAppActionSheet<String>(
       context,
       title: 'Валюта',
-      options: const ['RUB', 'USD', 'EUR'],
+      options:  ['RUB', 'USD', 'EUR'],
       labelOf: (code) => code,
       selected: settings.defaultCurrency,
     );
@@ -1654,7 +1655,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return Container(
             decoration: BoxDecoration(
               color: colors.card,
-              borderRadius: const BorderRadius.vertical(
+              borderRadius:  BorderRadius.vertical(
                 top: Radius.circular(AppRadius.sheet),
               ),
             ),
@@ -1666,9 +1667,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SheetHandle(),
+                 SheetHandle(),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding:  EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.sm,
                     AppSpacing.lg,
@@ -1685,7 +1686,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
+                  padding:  EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
                   ),
                   child: AppField(
@@ -1698,7 +1699,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding:  EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.md,
                     AppSpacing.lg,
@@ -1714,7 +1715,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 if (error != null)
                   Padding(
-                    padding: const EdgeInsets.only(
+                    padding:  EdgeInsets.only(
                       top: AppSpacing.md,
                       left: AppSpacing.lg,
                       right: AppSpacing.lg,
@@ -1728,13 +1729,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding:  EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.lg,
                     AppSpacing.lg,
                     0,
                   ),
-                  child: PrimaryButton(label: 'Сохранить', onPressed: save),
+                  child: PrimaryButton(label: AppLocalizations.of(context)!.commonSave, onPressed: save),
                 ),
               ],
             ),

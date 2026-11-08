@@ -803,4 +803,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lanWarningPort =>
       'Devices must be on the same local network (Wi-Fi). TCP port 53002.';
+
+  @override
+  String get commonUnavailable => 'Unavailable';
+
+  @override
+  String get commonNever => 'never';
+
+  @override
+  String get commonEditCap => 'Edit';
 }

@@ -807,4 +807,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get lanWarningPort =>
       'Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002.';
+
+  @override
+  String get commonUnavailable => 'Недоступно';
+
+  @override
+  String get commonNever => 'никогда';
+
+  @override
+  String get commonEditCap => 'Изменить';
 }
