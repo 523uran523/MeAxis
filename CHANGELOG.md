@@ -1,3 +1,8 @@
+## [0.4.41+56] - 2026-11-09
+
+### Добавлено
+- (T2.7) Golden-тест для `TaskPhraseParser`: 31 кейс в `test/fixtures/task_phrase_golden.json`, тест `test/task_phrase_parser_test.dart`. Все 31/31 проходят.
+
 ## [0.4.40+55] - 2026-11-08
 
 ### Добавлено

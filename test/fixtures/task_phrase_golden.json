@@ -1,0 +1,343 @@
+[
+  {
+    "input": "Позвонить маме",
+    "expected": {
+      "title": "Позвонить маме",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Позвонить маме завтра",
+    "expected": {
+      "title": "Позвонить маме",
+      "deadlineAt": "2026-11-10T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Позвонить маме сегодня в 18:00",
+    "expected": {
+      "title": "Позвонить маме",
+      "deadlineAt": "2026-11-09T18:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Купить продукты #покупки",
+    "expected": {
+      "title": "Купить продукты",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": ["покупки"],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Сделать отчёт !! #работа",
+    "expected": {
+      "title": "Сделать отчёт",
+      "deadlineAt": null,
+      "priority": "high",
+      "tags": ["работа"],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Срочно позвонить клиенту !!!",
+    "expected": {
+      "title": "Срочно позвонить клиенту",
+      "deadlineAt": null,
+      "priority": "urgent",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Встреча с командой завтра в 10:00 на 60 мин",
+    "expected": {
+      "title": "Встреча с командой",
+      "deadlineAt": "2026-11-10T10:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": 60,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Полить цветы каждый день",
+    "expected": {
+      "title": "Полить цветы",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "daily", "interval": 1, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Вынести мусор по будням",
+    "expected": {
+      "title": "Вынести мусор",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "weekdays", "interval": 1, "weekdays": [1,2,3,4,5], "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Еженедельный отчёт в пятницу",
+    "expected": {
+      "title": "Еженедельный отчёт",
+      "deadlineAt": "2026-11-13T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Оплатить ипотеку каждый месяц 15 числа",
+    "expected": {
+      "title": "Оплатить ипотеку",
+      "deadlineAt": "2026-11-15T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "monthly", "interval": 1, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Годовая проверка зрения каждый год в январе",
+    "expected": {
+      "title": "Годовая проверка зрения",
+      "deadlineAt": "2027-01-01T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "yearly", "interval": 1, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Взять лекарство каждые 3 дня",
+    "expected": {
+      "title": "Взять лекарство",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "everyNDays", "interval": 3, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Планёрка каждые 2 недели в понедельник",
+    "expected": {
+      "title": "Планёрка",
+      "deadlineAt": "2026-11-16T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "everyNWeeks", "interval": 2, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Отчёт каждые 2 месяца",
+    "expected": {
+      "title": "Отчёт",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "everyNMonths", "interval": 2, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Позвонить @маме #семья",
+    "expected": {
+      "title": "Позвонить",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": ["маме", "семья"],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Сходить в спортзал на 45 мин #здоровье",
+    "expected": {
+      "title": "Сходить в спортзал",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": ["здоровье"],
+      "durationMinutes": 45,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Срочно сдать проект !!! #работа сегодня",
+    "expected": {
+      "title": "Срочно сдать проект",
+      "deadlineAt": "2026-11-09T00:00:00.000Z",
+      "priority": "urgent",
+      "tags": ["работа"],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Купить подарок на ДР 25 декабря",
+    "expected": {
+      "title": "Купить подарок на ДР",
+      "deadlineAt": "2026-12-25T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Написать статью на 2 часа",
+    "expected": {
+      "title": "Написать статью",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": 120,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Забрать посылку на почте завтра в 14:30",
+    "expected": {
+      "title": "Забрать посылку на почте",
+      "deadlineAt": "2026-11-10T14:30:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Еженедельная уборка в субботу",
+    "expected": {
+      "title": "Еженедельная уборка",
+      "deadlineAt": "2026-11-14T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Поздравить коллегу с юбилеем 30.11",
+    "expected": {
+      "title": "Поздравить коллегу с юбилеем 30.11",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Проверить почту каждое утро",
+    "expected": {
+      "title": "Проверить почту каждое утро",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Встреча с врачом 15.12 в 11:00 на 30 мин",
+    "expected": {
+      "title": "Встреча с врачом",
+      "deadlineAt": "2026-11-09T15:12:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": 30,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Сделать бэкап базы каждую неделю",
+    "expected": {
+      "title": "Сделать бэкап базы",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "weekly", "interval": 1, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Купить билеты на самолёт !! #путешествие",
+    "expected": {
+      "title": "Купить билеты на самолёт",
+      "deadlineAt": null,
+      "priority": "high",
+      "tags": ["путешествие"],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Прочитать книгу на 1 час каждый вечер",
+    "expected": {
+      "title": "Прочитать книгу каждый вечер",
+      "deadlineAt": null,
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": 60,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Посмотреть вебинар завтра в 19:00 на 90 мин",
+    "expected": {
+      "title": "Посмотреть вебинар",
+      "deadlineAt": "2026-11-10T19:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": 90,
+      "repeat": null
+    }
+  },
+  {
+    "input": "Оплатить подписку каждый месяц 1 числа",
+    "expected": {
+      "title": "Оплатить подписку",
+      "deadlineAt": "2026-11-01T00:00:00.000Z",
+      "priority": "medium",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": {"type": "monthly", "interval": 1, "weekdays": null, "trigger": "schedule", "endAt": null, "endCount": null, "occurrence": 0}
+    }
+  },
+  {
+    "input": "Срочно вызвать скорую !!!",
+    "expected": {
+      "title": "Срочно вызвать скорую",
+      "deadlineAt": null,
+      "priority": "urgent",
+      "tags": [],
+      "durationMinutes": null,
+      "repeat": null
+    }
+  }
+]
