@@ -224,7 +224,8 @@ Future<void> createFinanceSchema(DatabaseExecutor db) async {
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
       deleted_at INTEGER,
-      device_id TEXT
+      device_id TEXT,
+      is_paused INTEGER NOT NULL DEFAULT 0
     )
   ''');
 }
@@ -360,6 +361,8 @@ Future<void> upgradeLegacyFinanceToV6(DatabaseExecutor db) async {
 }
 
 Future<void> _ensureSyncColumns(DatabaseExecutor db) async {
+  await addColumnIfMissing(db, 'fin_goals', 'is_paused', 'INTEGER NOT NULL DEFAULT 0');
+
   const syncColumns = <String, List<List<String>>>{
     'accounts': [
       ['deleted_at', 'INTEGER'],

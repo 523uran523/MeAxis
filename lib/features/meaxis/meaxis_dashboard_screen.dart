@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
+import '../../core/calculators/free_balance_calculator.dart';
 import '../../core/calculators/money_scope.dart';
 import '../../core/dashboard/dashboard_aggregator.dart';
 import '../../core/smart_reminder_service.dart';
@@ -325,6 +326,15 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
         snapshot.overduePayments.isNotEmpty ||
         snapshot.overdueTasks.isNotEmpty;
 
+    // Calculate mandatory expenses for survival mode banner
+    final monthKey =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final planData = FreeBalanceCalculator.getPlanMonthData(
+      monthKey: monthKey,
+      planItems: finance.planItems,
+    );
+    final mandatoryExpensesMinor = planData.mandatory;
+
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       child: SafeArea(
@@ -351,6 +361,13 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
                     builder: (_) => const MissedRemindersScreen(),
                   ),
                 ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            if (snapshot.isSurvivalMode) ...[
+              _SurvivalModeBanner(
+                freeBalanceMinor: snapshot.freeBalanceMinor,
+                mandatoryExpensesMinor: mandatoryExpensesMinor,
               ),
               const SizedBox(height: AppSpacing.md),
             ],
@@ -457,6 +474,12 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
             _GoalsCard(
               goals: snapshot.goals.take(3).toList(),
               onTap: _openGoals,
+              onTogglePause: (goalId, isPaused) async {
+                final finance = context.read<FinanceStore>();
+                final goal = finance.goals.firstWhere((g) => g.id == goalId);
+                await finance.updateGoal(goal.copyWith(isPaused: isPaused));
+                await _load();
+              },
             ),
             const SizedBox(height: AppSpacing.xl),
             _ServiceStrip(
@@ -723,6 +746,92 @@ class _UrgentActionsHub extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: chips),
+        ],
+      ),
+    );
+  }
+}
+
+/// Survival mode banner — shown when free balance < mandatory expenses until month end.
+class _SurvivalModeBanner extends StatelessWidget {
+  const _SurvivalModeBanner({
+    required this.freeBalanceMinor,
+    required this.mandatoryExpensesMinor,
+  });
+
+  final int freeBalanceMinor;
+  final int mandatoryExpensesMinor;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final shortfall = mandatoryExpensesMinor - freeBalanceMinor;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      color: colors.tint(colors.red, 0.08),
+      border: Border.all(color: colors.tint(colors.red, 0.2)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                CupertinoIcons.exclamationmark_octagon_fill,
+                size: 16,
+                color: colors.red,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Режим экономии',
+                  style: TextStyle(
+                    fontSize: AppText.subhead,
+                    fontWeight: FontWeight.w600,
+                    color: colors.red,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Свободных средств (${formatMoney(freeBalanceMinor)}) не хватает на обязательные платежи до конца месяца (${formatMoney(mandatoryExpensesMinor)}). Нехватка: ${formatMoney(shortfall)}.',
+            style: TextStyle(
+              fontSize: AppText.footnote,
+              color: colors.secondaryLabel,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: SecondaryButton(
+                  label: 'Открыть бюджет',
+                  icon: CupertinoIcons.list_bullet,
+                  onPressed: () {
+                    // Navigate to budget screen
+                    Navigator.of(context).push(
+                      CupertinoPageRoute(
+                        builder: (_) =>
+                            const FinancialTasksScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: PrimaryButton(
+                  label: 'Быстрый доход',
+                  icon: CupertinoIcons.plus_circle,
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    QuickEntrySheet.show(context);
+                  },
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -1621,10 +1730,15 @@ class _PaymentsCard extends StatelessWidget {
 }
 
 class _GoalsCard extends StatelessWidget {
-  const _GoalsCard({required this.goals, this.onTap});
+  const _GoalsCard({
+    required this.goals,
+    this.onTap,
+    this.onTogglePause,
+  });
 
   final List<DashboardGoalItem> goals;
   final VoidCallback? onTap;
+  final void Function(String goalId, bool isPaused)? onTogglePause;
 
   @override
   Widget build(BuildContext context) {
@@ -1694,6 +1808,14 @@ class _GoalsCard extends StatelessWidget {
                                 color: colors.orange,
                               ),
                             ],
+                            if (goals[i].isPaused) ...[
+                              const SizedBox(width: 5),
+                              Icon(
+                                CupertinoIcons.pause_fill,
+                                size: 12,
+                                color: colors.secondaryLabel,
+                              ),
+                            ],
                           ],
                         ),
                         const SizedBox(height: 1),
@@ -1711,21 +1833,41 @@ class _GoalsCard extends StatelessWidget {
                           value: goals[i].progress,
                           color: goals[i].atRisk
                               ? colors.orange
-                              : colors.green,
+                              : (goals[i].isPaused ? colors.secondaryLabel : colors.green),
                           height: 4,
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
-                  Text(
-                    '${(goals[i].progress * 100).round()}%',
-                    style: TextStyle(
-                      fontSize: AppText.caption,
-                      fontWeight: FontWeight.w600,
-                      color: colors.secondaryLabel,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${(goals[i].progress * 100).round()}%',
+                        style: TextStyle(
+                          fontSize: AppText.caption,
+                          fontWeight: FontWeight.w600,
+                          color: colors.secondaryLabel,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      if (onTogglePause != null) ...[
+                        const SizedBox(height: 4),
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(28, 28),
+                          onPressed: () => onTogglePause!(goals[i].id, !goals[i].isPaused),
+                          child: Icon(
+                            goals[i].isPaused
+                                ? CupertinoIcons.play_circle
+                                : CupertinoIcons.pause_circle,
+                            size: 20,
+                            color: goals[i].isPaused ? colors.green : colors.orange,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),

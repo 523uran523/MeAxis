@@ -264,10 +264,29 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       }
     }
 
+    // Determine essential category IDs from plan items (mandatory + categoryLimit)
+    final now = DateTime.now();
+    final monthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final essentialCategoryIds = <String>{};
+    for (final item in store.planItems) {
+      if (item.monthKey != monthKey) continue;
+      if (item.kind == 'mandatory' || item.kind == 'categoryLimit') {
+        if (item.categoryId != null) {
+          essentialCategoryIds.add(item.categoryId!);
+        }
+      }
+    }
+    final isSurvival = store.isSurvivalMode;
+
     final categories = store.categories.where((category) {
       if (category.isArchived) return false;
       if (_type == TransactionType.income) {
         return category.type == CategoryType.income;
+      }
+      // In survival mode, only show essential categories (linked to mandatory/categoryLimit plan items)
+      // plus "Без категории" for uncategorized expenses.
+      if (isSurvival && _type == TransactionType.expense) {
+        return essentialCategoryIds.contains(category.id);
       }
       return category.type == CategoryType.expense;
     }).toList();
@@ -299,19 +318,51 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
             children: [
               const Center(child: SheetHandle()),
               const SizedBox(height: AppSpacing.lg),
-              SectionLabel('Nedavnie pary', padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
+              if (isSurvival) ...[
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: colors.tint(colors.red, 0.08),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    border: Border.all(color: colors.tint(colors.red, 0.2)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        CupertinoIcons.exclamationmark_octagon_fill,
+                        size: 16,
+                        color: colors.red,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Режим экономии: показаны только обязательные категории',
+                          style: TextStyle(
+                            fontSize: AppText.footnote,
+                            color: colors.red,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
+              SectionLabel('Недавние пары', padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: 0,
                 children: [
                   for (final pair in store.recentCategoryAccountPairs.take(3))
-                    AppChip(
-                      label: _recentPairLabel(store, pair),
-                      onTap: () => setState(() {
-                        _selectedCategoryId = pair.categoryId;
-                        _selectedAccountId = pair.accountId;
-                      }),
-                    ),
+                    if (!isSurvival || pair.categoryId == null || essentialCategoryIds.contains(pair.categoryId))
+                      AppChip(
+                        label: _recentPairLabel(store, pair),
+                        onTap: () => setState(() {
+                          _selectedCategoryId = pair.categoryId;
+                          _selectedAccountId = pair.accountId;
+                        }),
+                      ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),

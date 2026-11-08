@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../core/app_mode.dart';
 import '../core/budget_calculator.dart';
+import '../core/calculators/free_balance_calculator.dart';
 import '../core/calculators/money_scope.dart';
 import '../core/currency.dart';
 import '../data/models/debt.dart';
@@ -173,6 +174,26 @@ class FinanceStore extends ChangeNotifier {
       activeMembers.isNotEmpty && !hasActiveAdult;
 
   bool hasActiveAdultMember() => hasActiveAdult;
+
+  /// Returns true if free balance is less than mandatory expenses until month end.
+  /// This indicates survival mode: user cannot cover essential expenses.
+  bool get isSurvivalMode {
+    final now = DateTime.now();
+    final monthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final planData = FreeBalanceCalculator.getPlanMonthData(
+      monthKey: monthKey,
+      planItems: planItems,
+    );
+    final freeBalance = FreeBalanceCalculator.calculateFreeBalance(
+      currentBalanceMinor: totalBalanceMinor,
+      expectedIncomeUntilMonthEndMinor: planData.income,
+      mandatoryExpensesUntilMonthEndMinor: planData.mandatory,
+    );
+    return BudgetCalculator.isSurvivalMode(
+      freeBalanceMinor: freeBalance,
+      mandatoryExpensesUntilMonthEndMinor: planData.mandatory,
+    );
+  }
 
   List<RecurringPayment> get dueRecurringPayments => recurringPayments
       .where(

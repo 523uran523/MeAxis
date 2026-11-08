@@ -59,16 +59,20 @@ class DashboardPaymentItem {
 
 class DashboardGoalItem {
   const DashboardGoalItem({
+    required this.id,
     required this.title,
     required this.progress,
     required this.subtitle,
     required this.atRisk,
+    required this.isPaused,
   });
 
+  final String id;
   final String title;
   final double progress;
   final String subtitle;
   final bool atRisk;
+  final bool isPaused;
 }
 
 /// Everything the home screen needs, computed in one place.
@@ -90,6 +94,7 @@ class DashboardSnapshot {
     required this.canSpendPerDayMinor,
     required this.goals,
     required this.reminders,
+    required this.isSurvivalMode,
   });
 
   final int totalBalanceMinor;
@@ -108,6 +113,7 @@ class DashboardSnapshot {
   final int canSpendPerDayMinor;
   final List<DashboardGoalItem> goals;
   final List<SmartReminder> reminders;
+  final bool isSurvivalMode;
 
   double get focusProgress => focusGoalMinutes <= 0
       ? 0
@@ -243,12 +249,14 @@ class DashboardAggregator {
               (goal.targetMinor - goal.currentMinor);
       goals.add(
         DashboardGoalItem(
+          id: goal.id,
           title: goal.title,
           progress: goal.progress,
           subtitle: goal.dueDate == null
               ? '${_money(goal.currentMinor)} из ${_money(goal.targetMinor)}'
               : 'до ${_date(goal.dueDate!)}',
           atRisk: atRisk,
+          isPaused: goal.isPaused,
         ),
       );
     }
@@ -257,6 +265,7 @@ class DashboardAggregator {
       if (progress == null) continue;
       goals.add(
         DashboardGoalItem(
+          id: goal.id,
           title: goal.title,
           progress: progress.clamp(0.0, 1.0),
           subtitle: goal.deadline == null
@@ -266,6 +275,7 @@ class DashboardAggregator {
               goal.deadline != null &&
               progress < 0.5 &&
               goal.deadline!.isBefore(moment.add(const Duration(days: 30))),
+          isPaused: false,
         ),
       );
     }
@@ -278,6 +288,11 @@ class DashboardAggregator {
       remainingToSpend: freeBalance,
       upcomingMandatory: 0, // Placeholder as aggregator doesn't have upcoming mandatory logic
       daysLeft: daysLeft,
+    );
+
+    final isSurvivalMode = BudgetCalculator.isSurvivalMode(
+      freeBalanceMinor: freeBalance,
+      mandatoryExpensesUntilMonthEndMinor: plan.mandatory,
     );
 
     return DashboardSnapshot(
@@ -300,6 +315,7 @@ class DashboardAggregator {
       // hint must be the one the user actually sees.
       reminders: <SmartReminder>[...reminders]
         ..sort((a, b) => a.sortWeight.compareTo(b.sortWeight)),
+      isSurvivalMode: isSurvivalMode,
     );
   }
 

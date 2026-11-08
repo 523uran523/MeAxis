@@ -88,4 +88,14 @@ class BudgetCalculator {
     final adjusted = remainingToSpend - upcomingMandatory;
     return (adjusted / daysLeft).round();
   }
+
+  /// Returns true if free balance is less than mandatory expenses until month end.
+  /// This indicates the user cannot cover essential expenses and should enter
+  /// survival mode (hide non-essential categories, pause goals, show warning banner).
+  static bool isSurvivalMode({
+    required int freeBalanceMinor,
+    required int mandatoryExpensesUntilMonthEndMinor,
+  }) {
+    return freeBalanceMinor < mandatoryExpensesUntilMonthEndMinor;
+  }
 }

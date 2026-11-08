@@ -15,6 +15,7 @@ class Goal {
     this.deletedAt,
     this.ownerMemberId,
     this.visibility = MoneyVisibility.shared,
+    this.isPaused = false,
   });
 
   final String id;
@@ -34,6 +35,8 @@ class Goal {
 
   final MoneyVisibility visibility;
 
+  final bool isPaused;
+
   bool get isDone => currentMinor >= targetMinor;
   double get progress =>
       targetMinor <= 0 ? 0 : (currentMinor / targetMinor).clamp(0.0, 1.0);
@@ -49,6 +52,7 @@ class Goal {
     Object? updatedAt = const Object(),
     Object? ownerMemberId = const Object(),
     Object? visibility = const Object(),
+    Object? isPaused = const Object(),
   }) {
     return Goal(
       id: id,
@@ -74,6 +78,7 @@ class Goal {
       visibility: visibility == const Object()
           ? this.visibility
           : visibility as MoneyVisibility,
+      isPaused: isPaused == const Object() ? this.isPaused : isPaused as bool,
     );
   }
 
@@ -91,6 +96,7 @@ class Goal {
     'deleted_at': deletedAt?.millisecondsSinceEpoch,
     'owner_member_id': ownerMemberId,
     'visibility': visibility.name,
+    'is_paused': isPaused ? 1 : 0,
   };
 
   static Goal fromMap(Map<String, dynamic> map) => Goal(
@@ -118,6 +124,7 @@ class Goal {
           ),
     ownerMemberId: map['owner_member_id'] as String?,
     visibility: moneyVisibilityFromDb(map['visibility'] as String?),
+    isPaused: (map['is_paused'] as num?)?.toInt() == 1,
   );
 
   Map<String, dynamic> toJson() => toMap();
