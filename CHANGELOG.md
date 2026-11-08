@@ -1,3 +1,9 @@
+## [0.4.52+67] - 2026-11-09
+
+### Добавлено
+- (T4.3) Базовая i18n: flutter gen-l10n, `lib/l10n/app_ru.arb` (~160 ключей) + EN переводы, переключатель RU/EN/Системный в настройках, миграция TabBar labels.
+- `SettingsController.preferredLocale` (persisted via SharedPreferences).
+
 ## [0.4.51+66] - 2026-11-09
 
 ### Завершение фаз 3 и 4

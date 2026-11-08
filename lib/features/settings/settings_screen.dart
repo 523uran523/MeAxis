@@ -676,6 +676,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                       AppListTile(
+                        title: 'Язык интерфейса',
+                        subtitle: settings.preferredLocale == null
+                            ? 'Системный (${Localizations.localeOf(context).languageCode})'
+                            : settings.preferredLocale!.languageCode,
+                        onTap: () async {
+                          final choice = await showCupertinoModalPopup<String>(
+                            context: context,
+                            builder: (ctx) => CupertinoActionSheet(
+                              title: const Text('Язык интерфейса'),
+                              actions: [
+                                CupertinoActionSheetAction(
+                                  onPressed: () => Navigator.pop(ctx, 'ru'),
+                                  child: const Text('Русский'),
+                                ),
+                                CupertinoActionSheetAction(
+                                  onPressed: () => Navigator.pop(ctx, 'en'),
+                                  child: const Text('English'),
+                                ),
+                                CupertinoActionSheetAction(
+                                  onPressed: () => Navigator.pop(ctx, ''),
+                                  child: const Text('Системный'),
+                                ),
+                              ],
+                              cancelButton: CupertinoActionSheetAction(
+                                onPressed: () => Navigator.pop(ctx, 'cancel'),
+                                child: const Text('Отмена'),
+                              ),
+                            ),
+                          );
+                          if (!context.mounted || choice == null || choice == 'cancel') return;
+                          if (choice.isEmpty) {
+                            await settings.setPreferredLocale(null);
+                          } else {
+                            await settings.setPreferredLocale(choice == 'ru' ? const Locale('ru', 'RU') : const Locale('en', 'US'));
+                          }
+                        },
+                      ),
+                      AppListTile(
                         title: 'Курсы валют (USD, EUR)',
                         subtitle: 'Настройка и синхронизация',
                         onTap: () => _editExchangeRates(context, settings),

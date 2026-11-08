@@ -12,6 +12,7 @@ import '../state/focus_store.dart';
 import '../state/settings_controller.dart';
 import '../features/licensing/license_screen.dart';
 import '../features/lock/lock_screen.dart';
+import '../l10n/app_localizations.dart';
 import 'root_shell.dart';
 import 'theme/app_theme.dart';
 
@@ -130,9 +131,11 @@ class _MeAxisAppState extends State<MeAxisApp> with WidgetsBindingObserver {
             title: 'MeAxis',
             debugShowCheckedModeBanner: false,
             theme: buildCupertinoTheme(brightness),
-            locale: const Locale('ru', 'RU'),
-            supportedLocales: const [Locale('ru', 'RU'), Locale('en', 'US')],
-            localizationsDelegates: const [
+            locale: widget.settings.preferredLocale
+                    ?? WidgetsBinding.instance.platformDispatcher.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,

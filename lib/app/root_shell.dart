@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import '../l10n/app_localizations.dart';
 import '../features/finance/home/finance_home_screen.dart';
 import '../features/focus/tasks/tasks_screen.dart';
 import '../features/meaxis/insights_screen.dart';
@@ -18,33 +19,36 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   int _index = 0;
 
-  static const _destinations = <_RootDestination>[
-    _RootDestination(
-      icon: CupertinoIcons.house_alt,
-      label: 'Главная',
-      screen: MeAxisDashboardScreen(),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.checkmark_square,
-      label: 'Задачи',
-      screen: TasksScreen(initialView: 'list'),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.creditcard,
-      label: 'Финансы',
-      screen: FinanceHomeScreen(),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.chart_bar,
-      label: 'Итоги',
-      screen: InsightsScreen(),
-    ),
-    _RootDestination(
-      icon: CupertinoIcons.ellipsis_circle,
-      label: 'Ещё',
-      screen: SettingsHomeScreen(),
-    ),
-  ];
+  List<_RootDestination> _destinations(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      _RootDestination(
+        icon: CupertinoIcons.house_alt,
+        label: l10n.tabHome,
+        screen: MeAxisDashboardScreen(),
+      ),
+      _RootDestination(
+        icon: CupertinoIcons.checkmark_square,
+        label: l10n.tabTasks,
+        screen: TasksScreen(initialView: 'list'),
+      ),
+      _RootDestination(
+        icon: CupertinoIcons.creditcard,
+        label: l10n.tabFinance,
+        screen: FinanceHomeScreen(),
+      ),
+      _RootDestination(
+        icon: CupertinoIcons.chart_bar,
+        label: l10n.tabInsights,
+        screen: InsightsScreen(),
+      ),
+      _RootDestination(
+        icon: CupertinoIcons.ellipsis_circle,
+        label: l10n.tabMore,
+        screen: SettingsHomeScreen(),
+      ),
+    ];
+  }
 
   @override
   void initState() {
@@ -59,6 +63,7 @@ class _RootShellState extends State<RootShell> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final size = MediaQuery.of(context).size;
+    final destinations = _destinations(context);
     final useSidebar = size.width >= 700;
 
     if (!useSidebar) {
@@ -70,7 +75,7 @@ class _RootShellState extends State<RootShell> {
           activeColor: colors.accent,
           inactiveColor: colors.secondaryLabel,
           border: Border(top: BorderSide(color: colors.separator, width: 0.5)),
-          items: _destinations
+          items: destinations
               .map(
                 (destination) => BottomNavigationBarItem(
                   icon: Icon(destination.icon, size: 23),
@@ -80,7 +85,7 @@ class _RootShellState extends State<RootShell> {
               .toList(growable: false),
         ),
         tabBuilder: (context, index) =>
-            CupertinoTabView(builder: (context) => _destinations[index].screen),
+            CupertinoTabView(builder: (context) => destinations[index].screen),
       );
     }
 
@@ -101,9 +106,9 @@ class _RootShellState extends State<RootShell> {
               child: Column(
                 children: [
                   const SizedBox(height: 12),
-                  for (var i = 0; i < _destinations.length; i++)
+                  for (var i = 0; i < destinations.length; i++)
                     _SidebarDestination(
-                      destination: _destinations[i],
+                      destination: destinations[i],
                       selected: i == _index,
                       expanded: sidebarWidth >= 96,
                       onTap: () => setState(() => _index = i),
@@ -117,7 +122,7 @@ class _RootShellState extends State<RootShell> {
                   constraints: const BoxConstraints(maxWidth: 1200),
                   child: IndexedStack(
                     index: _index,
-                    children: _destinations
+                    children: destinations
                         .map((d) => d.screen)
                         .toList(growable: false),
                   ),

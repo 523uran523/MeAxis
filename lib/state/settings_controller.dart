@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -97,6 +98,22 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setThemeMode(AppThemeMode mode) async {
     await _prefs.setString(_themeKey, mode.name);
+    notifyListeners();
+  }
+
+  static const _localeKey = 'app_locale';
+  Locale? get preferredLocale {
+    final raw = _prefs.getString(_localeKey);
+    if (raw == null || raw.isEmpty) return null;
+    return Locale(raw);
+  }
+
+  Future<void> setPreferredLocale(Locale? locale) async {
+    if (locale == null) {
+      await _prefs.remove(_localeKey);
+    } else {
+      await _prefs.setString(_localeKey, locale.languageCode);
+    }
     notifyListeners();
   }
 

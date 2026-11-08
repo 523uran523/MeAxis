@@ -1,0 +1,1064 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ru.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ru'),
+    Locale('en'),
+  ];
+
+  /// Application title
+  ///
+  /// In ru, this message translates to:
+  /// **'MeAxis'**
+  String get appTitle;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи, время и деньги в одном приложении.'**
+  String get appTagline;
+
+  /// No description provided for @commonYes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Да'**
+  String get commonYes;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get commonNo;
+
+  /// No description provided for @commonOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get commonCancel;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get commonSave;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get commonDelete;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить'**
+  String get commonEdit;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get commonAdd;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get commonClose;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get commonRetry;
+
+  /// No description provided for @commonApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить'**
+  String get commonApply;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get commonContinue;
+
+  /// No description provided for @commonSkip.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить'**
+  String get commonSkip;
+
+  /// No description provided for @commonSkipAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить всё'**
+  String get commonSkipAll;
+
+  /// No description provided for @commonFinish.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get commonFinish;
+
+  /// No description provided for @commonSaveAs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить как'**
+  String get commonSaveAs;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get commonSearch;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Загрузка…'**
+  String get commonLoading;
+
+  /// No description provided for @commonError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get commonError;
+
+  /// No description provided for @commonSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Успешно'**
+  String get commonSuccess;
+
+  /// No description provided for @commonRetryLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попробуйте позже'**
+  String get commonRetryLater;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get commonDone;
+
+  /// No description provided for @commonNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get commonNext;
+
+  /// No description provided for @commonPrev.
+  ///
+  /// In ru, this message translates to:
+  /// **'Назад'**
+  String get commonPrev;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердить'**
+  String get commonConfirm;
+
+  /// No description provided for @confirmQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы уверены?'**
+  String get confirmQuestion;
+
+  /// No description provided for @retry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить'**
+  String get retry;
+
+  /// No description provided for @tabTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи'**
+  String get tabTasks;
+
+  /// No description provided for @tabFinance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Финансы'**
+  String get tabFinance;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная'**
+  String get tabHome;
+
+  /// No description provided for @tabInsights.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги'**
+  String get tabInsights;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё'**
+  String get tabMore;
+
+  /// No description provided for @tabFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус'**
+  String get tabFocus;
+
+  /// No description provided for @tabNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки'**
+  String get tabNotes;
+
+  /// No description provided for @tabHabits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привычки'**
+  String get tabHabits;
+
+  /// No description provided for @tabCompleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполненные'**
+  String get tabCompleted;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get navSettings;
+
+  /// No description provided for @navCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории'**
+  String get navCategories;
+
+  /// No description provided for @navGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели'**
+  String get navGoals;
+
+  /// No description provided for @navMembers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники'**
+  String get navMembers;
+
+  /// No description provided for @navLoans.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредиты'**
+  String get navLoans;
+
+  /// No description provided for @navDebts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги'**
+  String get navDebts;
+
+  /// No description provided for @navRecurring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярные платежи'**
+  String get navRecurring;
+
+  /// No description provided for @navPermissions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка разрешений'**
+  String get navPermissions;
+
+  /// No description provided for @navBackupRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервные копии'**
+  String get navBackupRestore;
+
+  /// No description provided for @navImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт CSV'**
+  String get navImport;
+
+  /// No description provided for @navSnapshotShare.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться снапшотом'**
+  String get navSnapshotShare;
+
+  /// No description provided for @navBtSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Bluetooth синхронизация'**
+  String get navBtSync;
+
+  /// No description provided for @navLanSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'LAN синхронизация'**
+  String get navLanSync;
+
+  /// No description provided for @navAutoSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто-синхронизация'**
+  String get navAutoSync;
+
+  /// No description provided for @navPermissionsHealth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка разрешений'**
+  String get navPermissionsHealth;
+
+  /// No description provided for @navPermissionNotification.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get navPermissionNotification;
+
+  /// No description provided for @navPermissionExactAlarm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точные будильники'**
+  String get navPermissionExactAlarm;
+
+  /// No description provided for @navPermissionDnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Do Not Disturb'**
+  String get navPermissionDnd;
+
+  /// No description provided for @navPermissionBattery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оптимизация батареи'**
+  String get navPermissionBattery;
+
+  /// No description provided for @settingsGroupData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные'**
+  String get settingsGroupData;
+
+  /// No description provided for @settingsGroupAppearance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внешний вид'**
+  String get settingsGroupAppearance;
+
+  /// No description provided for @settingsGroupPermissions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешения'**
+  String get settingsGroupPermissions;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTargetCellWidth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ширина виджета'**
+  String get settingsTargetCellWidth;
+
+  /// No description provided for @financeBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс'**
+  String get financeBalance;
+
+  /// No description provided for @financeIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы'**
+  String get financeIncome;
+
+  /// No description provided for @financeExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get financeExpenses;
+
+  /// No description provided for @financeTotalIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего доходов'**
+  String get financeTotalIncome;
+
+  /// No description provided for @financeTotalExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего расходов'**
+  String get financeTotalExpenses;
+
+  /// No description provided for @financeTransfer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевод'**
+  String get financeTransfer;
+
+  /// No description provided for @financeAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get financeAccount;
+
+  /// No description provided for @financeCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get financeCategory;
+
+  /// No description provided for @financeNewIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый доход'**
+  String get financeNewIncome;
+
+  /// No description provided for @financeNewExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый расход'**
+  String get financeNewExpense;
+
+  /// No description provided for @financeTransaction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операция'**
+  String get financeTransaction;
+
+  /// No description provided for @financeAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get financeAmount;
+
+  /// No description provided for @financeNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get financeNote;
+
+  /// No description provided for @financeDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get financeDate;
+
+  /// No description provided for @financeCushion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подушка безопасности'**
+  String get financeCushion;
+
+  /// No description provided for @financeDebtLoad.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долговая нагрузка'**
+  String get financeDebtLoad;
+
+  /// No description provided for @financeGoalsProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс целей'**
+  String get financeGoalsProgress;
+
+  /// No description provided for @financeHealthCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Финансовое здоровье'**
+  String get financeHealthCard;
+
+  /// No description provided for @financeCanSpendPerDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тратить в день'**
+  String get financeCanSpendPerDay;
+
+  /// No description provided for @financeFreeBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно'**
+  String get financeFreeBalance;
+
+  /// No description provided for @financeSurvivalMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Режим выживания'**
+  String get financeSurvivalMode;
+
+  /// No description provided for @financeSurvivalBanner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательные расходы покрываются с трудом'**
+  String get financeSurvivalBanner;
+
+  /// No description provided for @financeArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив'**
+  String get financeArchive;
+
+  /// No description provided for @financeUnpaidBills.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неоплаченные счета'**
+  String get financeUnpaidBills;
+
+  /// No description provided for @financeUpcomingPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие платежи'**
+  String get financeUpcomingPayments;
+
+  /// No description provided for @dashboardCanSpendPerDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно тратить в день'**
+  String get dashboardCanSpendPerDay;
+
+  /// No description provided for @dashboardFreeBlanceMinor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободный баланс'**
+  String get dashboardFreeBlanceMinor;
+
+  /// No description provided for @dashboardSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сводка'**
+  String get dashboardSummary;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In ru, this message translates to:
+  /// **'1. Задачи и фокус'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingBody1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Канбан, таймер, сессии и привычки — всё для того, чтобы делать важное.'**
+  String get onboardingBody1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In ru, this message translates to:
+  /// **'2. Деньги'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingBody2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счета, операции, бюджеты и регулярные платежи в одной понятной картине.'**
+  String get onboardingBody2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In ru, this message translates to:
+  /// **'3. Задачи + деньги'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingBody3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привязывайте суммы к задачам, оплачивайте в один тап и следите за целями.'**
+  String get onboardingBody3;
+
+  /// No description provided for @onboardingTitle4.
+  ///
+  /// In ru, this message translates to:
+  /// **'4. Всё под контролем'**
+  String get onboardingTitle4;
+
+  /// No description provided for @onboardingBody4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Главная, Задачи, Финансы, Итоги и Ещё. Данные хранятся локально.'**
+  String get onboardingBody4;
+
+  /// No description provided for @onboardingModeQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как вы ведёте дела?'**
+  String get onboardingModeQuestion;
+
+  /// No description provided for @onboardingModeDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это только вид по умолчанию — переключить можно в любой момент.'**
+  String get onboardingModeDescription;
+
+  /// No description provided for @onboardingIdentityQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто вы в семье?'**
+  String get onboardingIdentityQuestion;
+
+  /// No description provided for @onboardingIdentityDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это нужно, чтобы «мои задачи» и «мои траты» работали.'**
+  String get onboardingIdentityDescription;
+
+  /// No description provided for @onboardingTermsAccepted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я принимаю условия'**
+  String get onboardingTermsAccepted;
+
+  /// No description provided for @onboardingSetupLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настрою позже'**
+  String get onboardingSetupLater;
+
+  /// No description provided for @paywallTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'MeAxis Premium'**
+  String get paywallTitle;
+
+  /// No description provided for @paywallUnlock.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разблокировать'**
+  String get paywallUnlock;
+
+  /// No description provided for @paywallBuyout.
+  ///
+  /// In ru, this message translates to:
+  /// **'Buyout. Offline. Ваши данные остаются у вас.'**
+  String get paywallBuyout;
+
+  /// No description provided for @paywallPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена'**
+  String get paywallPrice;
+
+  /// No description provided for @premiumGatePremium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Премиум-функция'**
+  String get premiumGatePremium;
+
+  /// No description provided for @backupAutoBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сделать автобэкап сейчас'**
+  String get backupAutoBackup;
+
+  /// No description provided for @backupLastCopy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя копия'**
+  String get backupLastCopy;
+
+  /// No description provided for @backupEmergency.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аварийная копия'**
+  String get backupEmergency;
+
+  /// No description provided for @notificationsOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешение выдано — напоминания могут приходить.'**
+  String get notificationsOn;
+
+  /// No description provided for @notificationsOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выключено — напоминания не сработают.'**
+  String get notificationsOff;
+
+  /// No description provided for @liveStatusGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выдано'**
+  String get liveStatusGranted;
+
+  /// No description provided for @liveStatusNotGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не выдано'**
+  String get liveStatusNotGranted;
+
+  /// No description provided for @permBatteryGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение не ограничивается системой — напоминания стабильны.'**
+  String get permBatteryGranted;
+
+  /// No description provided for @permBatteryNotGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включена оптимизация батареи — могут задерживаться уведомления.'**
+  String get permBatteryNotGranted;
+
+  /// No description provided for @permExactAlarmGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешение выдано.'**
+  String get permExactAlarmGranted;
+
+  /// No description provided for @permExactAlarmNotGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без него напоминания будут неточными.'**
+  String get permExactAlarmNotGranted;
+
+  /// No description provided for @loginEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Email'**
+  String get loginEmail;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get loginPassword;
+
+  /// No description provided for @loginSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get loginSignIn;
+
+  /// No description provided for @loginSignOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get loginSignOut;
+
+  /// No description provided for @loginForgot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забыли пароль?'**
+  String get loginForgot;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт операций (CSV)'**
+  String get exportCsv;
+
+  /// No description provided for @exportCsvSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'CSV файл создан'**
+  String get exportCsvSaved;
+
+  /// No description provided for @totalBalanceBase.
+  ///
+  /// In ru, this message translates to:
+  /// **'Совокупный баланс (базовая валюта)'**
+  String get totalBalanceBase;
+
+  /// No description provided for @exchangeRates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсы валют (USD, EUR)'**
+  String get exchangeRates;
+
+  /// No description provided for @autoBackupNever.
+  ///
+  /// In ru, this message translates to:
+  /// **'никогда'**
+  String get autoBackupNever;
+
+  /// No description provided for @autoBackupDaysAgo.
+  ///
+  /// In ru, this message translates to:
+  /// **'{days} дн. назад'**
+  String autoBackupDaysAgo(Object days);
+
+  /// No description provided for @errorExportLog.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт диагностического лога'**
+  String get errorExportLog;
+
+  /// No description provided for @errorLogEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лог ошибок пока пуст'**
+  String get errorLogEmpty;
+
+  /// No description provided for @snapshotPasswordRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль нужен'**
+  String get snapshotPasswordRequired;
+
+  /// No description provided for @snapshotExportDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get snapshotExportDone;
+
+  /// No description provided for @snapshotImportSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт успешен'**
+  String get snapshotImportSuccess;
+
+  /// No description provided for @snapshotDataRestored.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные восстановлены из снапшота'**
+  String get snapshotDataRestored;
+
+  /// No description provided for @snapshotWrongPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка импорта'**
+  String get snapshotWrongPassword;
+
+  /// No description provided for @btSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Bluetooth синхронизация'**
+  String get btSync;
+
+  /// No description provided for @btSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти устройства'**
+  String get btSearch;
+
+  /// No description provided for @btSendSnapshot.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить мой снапшот'**
+  String get btSendSnapshot;
+
+  /// No description provided for @lanSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'LAN синхронизация'**
+  String get lanSync;
+
+  /// No description provided for @autoSyncPage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто-синхронизация'**
+  String get autoSyncPage;
+
+  /// No description provided for @today.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра'**
+  String get tomorrow;
+
+  /// No description provided for @overdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get overdue;
+
+  /// No description provided for @noDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без даты'**
+  String get noDate;
+
+  /// No description provided for @all.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get all;
+
+  /// No description provided for @survivalBannerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Режим выживания'**
+  String get survivalBannerTitle;
+
+  /// No description provided for @goalPause.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get goalPause;
+
+  /// No description provided for @goalResume.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возобновить'**
+  String get goalResume;
+
+  /// No description provided for @goalPaused.
+  ///
+  /// In ru, this message translates to:
+  /// **'На паузе'**
+  String get goalPaused;
+
+  /// No description provided for @shareSnapshotWhat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что это?'**
+  String get shareSnapshotWhat;
+
+  /// No description provided for @shareSnapshotSteps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как пользоваться'**
+  String get shareSnapshotSteps;
+
+  /// No description provided for @shareSnapshotWarning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль не сохраняется нигде. Забудете — данные потеряны навсегда.'**
+  String get shareSnapshotWarning;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ru'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ru':
+      return AppLocalizationsRu();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
