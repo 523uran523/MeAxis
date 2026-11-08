@@ -33,6 +33,7 @@ import '../licensing/license_screen.dart';
 import '../licensing/legal_screen.dart';
 import 'sync_settings_screen.dart';
 import 'permission_health_screen.dart';
+import 'share_snapshot_screen.dart';
 import '../../core/sync_service.dart';
 import '../../core/licensing/license_service.dart';
 import '../../core/update/update_service.dart';
@@ -600,6 +601,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             }
                           }
                         },
+                      ),
+                      AppListTile(
+                        title: 'Поделиться снапшотом (пароль + файл)',
+                        subtitle: 'Зашифрованный полный бэкап для передачи партнёру',
+                        onTap: () => Navigator.of(context).push(
+                          CupertinoPageRoute(
+                            builder: (_) => const ShareSnapshotScreen(),
+                          ),
+                        ),
                       ),
                       AppListTile(
                         title: 'Совокупный баланс (базовая валюта RUB)',
