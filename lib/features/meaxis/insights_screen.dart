@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
+import '../../core/dashboard/financial_health_card.dart';
+import '../../core/dashboard/financial_health_widget.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/focus_session.dart';
 import '../../data/models/task.dart';
@@ -114,6 +116,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   onChanged: (value) => setState(() => _period = value),
                   padding: EdgeInsets.zero,
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                FinancialHealthCard(snapshot: calculateFinancialHealth(finance, now)),
                 const SizedBox(height: AppSpacing.lg),
                 if (!hasData)
                   EmptyState(
