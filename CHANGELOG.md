@@ -1,3 +1,13 @@
+## [0.4.53+68] - 2026-11-09
+
+### Добавлено — T4.3 continuation + T4.4 artifacts
+- share_snapshot_screen.dart полностью мигрирован на AppLocalizations (RU/EN).
+- ARB расширен 36 + 28 = 64 новыми ключами (Готово, Удалить, Отмена, Сохранить, Создать, Восстановить, Применить, Участник, Категория, Счёт, Цвет,Дата, Сумма, Заметка, … и конкретно screen keys).
+- docs/privacy_policy.md — политика конфиденциальности (RU+EN sections).
+- docs/store_listing_ru.md и store_listing_en.md — тексты для RuStore + Google Play.
+- docs/SCREENSHOT_PLAN.md — план скриншотов (8 shots, naming, aspect).
+- BUILD_STATE refresh.
+
 ## [0.4.52+67] - 2026-11-09
 
 ### Добавлено

@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/sync/snapshot_crypto.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/finance_store.dart';
 import '../../app/ui.dart';
 
@@ -32,19 +33,20 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
   }
 
   Future<void> _exportSnapshot() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_passphraseController.text.isEmpty) {
       await showAppAlert(
         context,
-        title: 'Пароль нужен',
-        message: 'Введите пароль для шифрования файла',
+        title: l10n.snapshotPasswordRequired,
+        message: l10n.snapshotEnterEncryptMsg,
       );
       return;
     }
     if (_passphraseController.text != _confirmController.text) {
       await showAppAlert(
         context,
-        title: 'Пароли не совпадают',
-        message: 'Проверьте подтверждение пароля',
+        title: l10n.snapshotPasswordsMismatch,
+        message: l10n.snapshotCheckConfirmMsg,
       );
       return;
     }
@@ -64,7 +66,7 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: 'MeAxis зашифрованный снапшот',
+          text: l10n.snapshotShareText,
           subject: 'MeAxis Snapshot',
         ),
       );
@@ -72,15 +74,15 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
       if (mounted) {
         await showAppAlert(
           context,
-          title: 'Готово',
-          message: 'Снапшот отправлен. Передайте файл партнёру вместе с паролем.',
+          title: l10n.commonFinish,
+          message: l10n.snapshotExportDoneMsg,
         );
       }
     } catch (e) {
       if (mounted) {
         await showAppAlert(
           context,
-          title: 'Ошибка экспорта',
+          title: l10n.snapshotExportError,
           message: e.toString(),
         );
       }
@@ -90,11 +92,12 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
   }
 
   Future<void> _importSnapshot() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_passphraseController.text.isEmpty) {
       await showAppAlert(
         context,
-        title: 'Пароль нужен',
-        message: 'Введите пароль для расшифровки файла',
+        title: l10n.snapshotPasswordRequired,
+        message: l10n.snapshotEnterDecryptMsg,
       );
       return;
     }
@@ -110,7 +113,7 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
     try {
       final file = result.first;
       if (file.path == null) {
-        throw Exception('Файл недоступен');
+        throw Exception(l10n.snapshotFileUnavailableText);
       }
       final content = await File(file.path!).readAsString();
 
@@ -126,16 +129,17 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
       if (mounted) {
         await showAppAlert(
           context,
-          title: 'Импорт успешен',
-          message: 'Данные восстановлены из снапшота',
+          title: l10n.snapshotImportSuccess,
+          message: l10n.snapshotDataRestored,
         );
       }
     } catch (e) {
       if (mounted) {
+        final l10n2 = AppLocalizations.of(context)!;
         await showAppAlert(
           context,
-          title: 'Ошибка импорта',
-          message: e.toString(),
+          title: l10n2.snapshotImportError,
+          message: '${l10n2.snapshotWrongPasswordOrCorrupt}: $e',
         );
       }
     } finally {
@@ -145,30 +149,32 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Поделиться снапшотом'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(l10n.snapshotShareTitle),
       ),
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _infoCard(),
+            _infoCard(context),
             const SizedBox(height: 16),
-            _passphraseSection(),
+            _passphraseSection(context),
             const SizedBox(height: 24),
-            _exportButton(),
+            _exportButton(context),
             const SizedBox(height: 12),
-            _importButton(),
+            _importButton(context),
             const SizedBox(height: 24),
-            _howItWorks(),
+            _howItWorks(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _infoCard() {
+  Widget _infoCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -178,34 +184,33 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Что это?',
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+          Text(
+            l10n.snapshotWhatIs,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Зашифрованный файл со всеми вашими данными: счета, транзакции, '
-            'категории, цели, долги, кредиты, участники, планы, повторяющиеся платежи. '
-            'Файл зашифрован AES-256 вашим паролем — без пароля данные не прочитать.',
-            style: TextStyle(fontSize: 14, color: CupertinoColors.label),
+          Text(
+            l10n.snapshotInfoBody,
+            style: const TextStyle(fontSize: 14, color: CupertinoColors.label),
           ),
         ],
       ),
     );
   }
 
-  Widget _passphraseSection() {
+  Widget _passphraseSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Пароль шифрования',
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+        Text(
+          l10n.snapshotPasswordSection,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
         ),
         const SizedBox(height: 12),
         CupertinoTextField(
           controller: _passphraseController,
-          placeholder: 'Пароль (мин. 4 символа)',
+          placeholder: l10n.snapshotPasswordMin,
           obscureText: _obscurePassphrase,
           suffix: CupertinoButton(
             padding: EdgeInsets.zero,
@@ -224,7 +229,7 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
         const SizedBox(height: 10),
         CupertinoTextField(
           controller: _confirmController,
-          placeholder: 'Подтвердите пароль',
+          placeholder: l10n.snapshotConfirmPassword,
           obscureText: _obscurePassphrase,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           decoration: BoxDecoration(
@@ -233,15 +238,16 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
-          '⚠ Пароль не сохраняется нигде. Забудьте — данные потеряны навсегда.',
-          style: TextStyle(fontSize: 12, color: CupertinoColors.systemRed),
+        Text(
+          l10n.shareSnapshotWarning,
+          style: const TextStyle(fontSize: 12, color: CupertinoColors.systemRed),
         ),
       ],
     );
   }
 
-  Widget _exportButton() {
+  Widget _exportButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: CupertinoButton.filled(
@@ -249,12 +255,13 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
         borderRadius: BorderRadius.circular(10),
         child: _isExporting
             ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-            : const Text('Экспорт и поделиться'),
+            : Text(l10n.snapshotExportButton),
       ),
     );
   }
 
-  Widget _importButton() {
+  Widget _importButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: CupertinoButton(
@@ -263,25 +270,26 @@ class _ShareSnapshotScreenState extends State<ShareSnapshotScreen> {
         color: CupertinoColors.systemGrey5,
         child: _isImporting
             ? const CupertinoActivityIndicator()
-            : const Text('Импорт из файла', style: TextStyle(color: CupertinoColors.label)),
+            : Text(l10n.snapshotImportButton, style: const TextStyle(color: CupertinoColors.label)),
       ),
     );
   }
 
-  Widget _howItWorks() {
+  Widget _howItWorks(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Как пользоваться',
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+        Text(
+          l10n.shareSnapshotSteps,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
         ),
         const SizedBox(height: 12),
-        _step('1', 'Нажмите «Экспорт и поделиться», выберите мессенджер/почту/файлы'),
-        _step('2', 'Отправьте файл партнёру (через любой канал)'),
-        _step('3', 'Сообщите пароль отдельно (звонок, голосовое, лично)'),
-        _step('4', 'Партнёр открывает приложение → Настройки → Поделиться снапшотом → «Импорт из файла»'),
-        _step('5', 'Выбирает файл, вводит пароль — данные синхронизированы'),
+        _step('1', l10n.snapshotStep1),
+        _step('2', l10n.snapshotStep2),
+        _step('3', l10n.snapshotStep3),
+        _step('4', l10n.snapshotStep4),
+        _step('5', l10n.snapshotStep5),
       ],
     );
   }

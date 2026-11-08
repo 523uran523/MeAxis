@@ -1027,6 +1027,378 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пароль не сохраняется нигде. Забудете — данные потеряны навсегда.'**
   String get shareSnapshotWarning;
+
+  /// No description provided for @snapshotShareTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поделиться снапшотом'**
+  String get snapshotShareTitle;
+
+  /// No description provided for @snapshotFileUnavailableText.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл недоступен'**
+  String get snapshotFileUnavailableText;
+
+  /// No description provided for @snapshotNotMeAxisFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл не является снапшотом MeAxis'**
+  String get snapshotNotMeAxisFile;
+
+  /// No description provided for @snapshotImportError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка импорта'**
+  String get snapshotImportError;
+
+  /// No description provided for @snapshotWrongPasswordOrCorrupt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный пароль или поврежденные данные'**
+  String get snapshotWrongPasswordOrCorrupt;
+
+  /// No description provided for @snapshotPasswordSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль шифрования'**
+  String get snapshotPasswordSection;
+
+  /// No description provided for @snapshotPasswordMin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль (мин. 4 символа)'**
+  String get snapshotPasswordMin;
+
+  /// No description provided for @snapshotConfirmPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите пароль'**
+  String get snapshotConfirmPassword;
+
+  /// No description provided for @snapshotCheckConfirmMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте подтверждение пароля'**
+  String get snapshotCheckConfirmMsg;
+
+  /// No description provided for @snapshotEnterEncryptMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите пароль для шифрования файла'**
+  String get snapshotEnterEncryptMsg;
+
+  /// No description provided for @snapshotEnterDecryptMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите пароль для расшифровки файла'**
+  String get snapshotEnterDecryptMsg;
+
+  /// No description provided for @snapshotExportDoneMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снапшот отправлен. Передайте файл партнёру вместе с паролем.'**
+  String get snapshotExportDoneMsg;
+
+  /// No description provided for @snapshotExportError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка экспорта'**
+  String get snapshotExportError;
+
+  /// No description provided for @snapshotPasswordsMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароли не совпадают'**
+  String get snapshotPasswordsMismatch;
+
+  /// No description provided for @snapshotExportButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт и поделиться'**
+  String get snapshotExportButton;
+
+  /// No description provided for @snapshotImportButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт из файла'**
+  String get snapshotImportButton;
+
+  /// No description provided for @snapshotShareText.
+  ///
+  /// In ru, this message translates to:
+  /// **'MeAxis зашифрованный снапшот'**
+  String get snapshotShareText;
+
+  /// No description provided for @snapshotWhatIs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что это?'**
+  String get snapshotWhatIs;
+
+  /// No description provided for @snapshotInfoBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зашифрованный файл со всеми вашими данными: счета, транзакции, категории, цели, долги, кредиты, участники, планы, повторяющиеся платежи. Файл зашифрован AES-256 вашим паролем — без пароля данные не прочитать.'**
+  String get snapshotInfoBody;
+
+  /// No description provided for @snapshotHowToUse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как пользоваться'**
+  String get snapshotHowToUse;
+
+  /// No description provided for @snapshotStep1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите «Экспорт и поделиться», выберите мессенджер/почту/файлы'**
+  String get snapshotStep1;
+
+  /// No description provided for @snapshotStep2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправьте файл партнёру (через любой канал)'**
+  String get snapshotStep2;
+
+  /// No description provided for @snapshotStep3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сообщите пароль отдельно (звонок, голосовое, лично)'**
+  String get snapshotStep3;
+
+  /// No description provided for @snapshotStep4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Партнёр открывает приложение → Настройки → Поделиться снапшотом → «Импорт из файла»'**
+  String get snapshotStep4;
+
+  /// No description provided for @snapshotStep5.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбирает файл, вводит пароль — данные синхронизированы'**
+  String get snapshotStep5;
+
+  /// No description provided for @snapshotWrongPasswordTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный пароль или поврежденные данные'**
+  String get snapshotWrongPasswordTitle;
+
+  /// No description provided for @commonCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get commonCreate;
+
+  /// No description provided for @commonRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить'**
+  String get commonRestore;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get commonUndo;
+
+  /// No description provided for @commonArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архив'**
+  String get commonArchive;
+
+  /// No description provided for @commonAllItems.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get commonAllItems;
+
+  /// No description provided for @commonNextCapitalized.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get commonNextCapitalized;
+
+  /// No description provided for @commonData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные'**
+  String get commonData;
+
+  /// No description provided for @labelCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get labelCategory;
+
+  /// No description provided for @labelCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории'**
+  String get labelCategories;
+
+  /// No description provided for @labelAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get labelAccount;
+
+  /// No description provided for @labelDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get labelDate;
+
+  /// No description provided for @labelAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get labelAmount;
+
+  /// No description provided for @labelAmountDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get labelAmountDesc;
+
+  /// No description provided for @labelNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get labelNote;
+
+  /// No description provided for @labelNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметки'**
+  String get labelNotes;
+
+  /// No description provided for @labelPurpose.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get labelPurpose;
+
+  /// No description provided for @labelColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get labelColor;
+
+  /// No description provided for @labelMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get labelMonth;
+
+  /// No description provided for @commonEntry.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись'**
+  String get commonEntry;
+
+  /// No description provided for @commonSuccessWord.
+  ///
+  /// In ru, this message translates to:
+  /// **'Успешно'**
+  String get commonSuccessWord;
+
+  /// No description provided for @commonGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выдано'**
+  String get commonGranted;
+
+  /// No description provided for @commonNotGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не выдано'**
+  String get commonNotGranted;
+
+  /// No description provided for @commonApplyBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить'**
+  String get commonApplyBtn;
+
+  /// No description provided for @commonHideArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть архив'**
+  String get commonHideArchive;
+
+  /// No description provided for @budgetCommonLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий бюджет'**
+  String get budgetCommonLabel;
+
+  /// No description provided for @commonLoan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредит'**
+  String get commonLoan;
+
+  /// No description provided for @commonLoans.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредиты'**
+  String get commonLoans;
+
+  /// No description provided for @entryLoan.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредиты'**
+  String get entryLoan;
+
+  /// No description provided for @labelDebt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг'**
+  String get labelDebt;
+
+  /// No description provided for @labelDebts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги'**
+  String get labelDebts;
+
+  /// No description provided for @labelMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get labelMember;
+
+  /// No description provided for @labelMembers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники'**
+  String get labelMembers;
+
+  /// No description provided for @labelTransactions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Транзакции'**
+  String get labelTransactions;
+
+  /// No description provided for @labelRecurring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярные платежи'**
+  String get labelRecurring;
+
+  /// No description provided for @commonReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание'**
+  String get commonReminder;
+
+  /// No description provided for @commonReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания'**
+  String get commonReminders;
 }
 
 class _AppLocalizationsDelegate

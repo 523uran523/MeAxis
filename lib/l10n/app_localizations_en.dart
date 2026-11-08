@@ -485,4 +485,196 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shareSnapshotWarning =>
       'Password is never stored anywhere. Forget it — data is lost forever.';
+
+  @override
+  String get snapshotShareTitle => 'Share snapshot';
+
+  @override
+  String get snapshotFileUnavailableText => 'File unavailable';
+
+  @override
+  String get snapshotNotMeAxisFile => 'File is not a MeAxis snapshot';
+
+  @override
+  String get snapshotImportError => 'Import error';
+
+  @override
+  String get snapshotWrongPasswordOrCorrupt =>
+      'Wrong password or corrupted data';
+
+  @override
+  String get snapshotPasswordSection => 'Encryption password';
+
+  @override
+  String get snapshotPasswordMin => 'Password (min. 4 chars)';
+
+  @override
+  String get snapshotConfirmPassword => 'Confirm password';
+
+  @override
+  String get snapshotCheckConfirmMsg => 'Check password confirmation';
+
+  @override
+  String get snapshotEnterEncryptMsg => 'Enter password to encrypt the file';
+
+  @override
+  String get snapshotEnterDecryptMsg => 'Enter password to decrypt the file';
+
+  @override
+  String get snapshotExportDoneMsg =>
+      'Snapshot sent. Give the file to your partner along with the password.';
+
+  @override
+  String get snapshotExportError => 'Export error';
+
+  @override
+  String get snapshotPasswordsMismatch => 'Passwords do not match';
+
+  @override
+  String get snapshotExportButton => 'Export and share';
+
+  @override
+  String get snapshotImportButton => 'Import from file';
+
+  @override
+  String get snapshotShareText => 'MeAxis encrypted snapshot';
+
+  @override
+  String get snapshotWhatIs => 'What is this?';
+
+  @override
+  String get snapshotInfoBody =>
+      'Encrypted file with all your data: accounts, transactions, categories, goals, debts, loans, members, plans, recurring payments. Encrypted with AES-256 using your password.';
+
+  @override
+  String get snapshotHowToUse => 'How to use';
+
+  @override
+  String get snapshotStep1 =>
+      'Tap “Export and share”, choose messenger/mail/files';
+
+  @override
+  String get snapshotStep2 => 'Send the file to your partner (any channel)';
+
+  @override
+  String get snapshotStep3 =>
+      'Share the password separately (call, voice, in person)';
+
+  @override
+  String get snapshotStep4 =>
+      'Partner opens the app → Settings → Share snapshot → “Import from file”';
+
+  @override
+  String get snapshotStep5 => 'Pick the file, enter password — data synced';
+
+  @override
+  String get snapshotWrongPasswordTitle => 'Wrong password or corrupted data';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get commonRestore => 'Restore';
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get commonArchive => 'Archive';
+
+  @override
+  String get commonAllItems => 'All';
+
+  @override
+  String get commonNextCapitalized => 'Next';
+
+  @override
+  String get commonData => 'Data';
+
+  @override
+  String get labelCategory => 'Category';
+
+  @override
+  String get labelCategories => 'Categories';
+
+  @override
+  String get labelAccount => 'Account';
+
+  @override
+  String get labelDate => 'Date';
+
+  @override
+  String get labelAmount => 'Amount';
+
+  @override
+  String get labelAmountDesc => 'Amount';
+
+  @override
+  String get labelNote => 'Note';
+
+  @override
+  String get labelNotes => 'Notes';
+
+  @override
+  String get labelPurpose => 'Title';
+
+  @override
+  String get labelColor => 'Color';
+
+  @override
+  String get labelMonth => 'Month';
+
+  @override
+  String get commonEntry => 'Entry';
+
+  @override
+  String get commonSuccessWord => 'Success';
+
+  @override
+  String get commonGranted => 'Granted';
+
+  @override
+  String get commonNotGranted => 'Not granted';
+
+  @override
+  String get commonApplyBtn => 'Apply';
+
+  @override
+  String get commonHideArchive => 'Hide archive';
+
+  @override
+  String get budgetCommonLabel => 'Common budget';
+
+  @override
+  String get commonLoan => 'Loan';
+
+  @override
+  String get commonLoans => 'Loans';
+
+  @override
+  String get entryLoan => 'Loans';
+
+  @override
+  String get labelDebt => 'Debt';
+
+  @override
+  String get labelDebts => 'Debts';
+
+  @override
+  String get labelMember => 'Member';
+
+  @override
+  String get labelMembers => 'Members';
+
+  @override
+  String get labelTransactions => 'Transactions';
+
+  @override
+  String get labelRecurring => 'Recurring payments';
+
+  @override
+  String get commonReminder => 'Reminder';
+
+  @override
+  String get commonReminders => 'Reminders';
 }

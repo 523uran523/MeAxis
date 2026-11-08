@@ -487,4 +487,198 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get shareSnapshotWarning =>
       'Пароль не сохраняется нигде. Забудете — данные потеряны навсегда.';
+
+  @override
+  String get snapshotShareTitle => 'Поделиться снапшотом';
+
+  @override
+  String get snapshotFileUnavailableText => 'Файл недоступен';
+
+  @override
+  String get snapshotNotMeAxisFile => 'Файл не является снапшотом MeAxis';
+
+  @override
+  String get snapshotImportError => 'Ошибка импорта';
+
+  @override
+  String get snapshotWrongPasswordOrCorrupt =>
+      'Неверный пароль или поврежденные данные';
+
+  @override
+  String get snapshotPasswordSection => 'Пароль шифрования';
+
+  @override
+  String get snapshotPasswordMin => 'Пароль (мин. 4 символа)';
+
+  @override
+  String get snapshotConfirmPassword => 'Подтвердите пароль';
+
+  @override
+  String get snapshotCheckConfirmMsg => 'Проверьте подтверждение пароля';
+
+  @override
+  String get snapshotEnterEncryptMsg => 'Введите пароль для шифрования файла';
+
+  @override
+  String get snapshotEnterDecryptMsg => 'Введите пароль для расшифровки файла';
+
+  @override
+  String get snapshotExportDoneMsg =>
+      'Снапшот отправлен. Передайте файл партнёру вместе с паролем.';
+
+  @override
+  String get snapshotExportError => 'Ошибка экспорта';
+
+  @override
+  String get snapshotPasswordsMismatch => 'Пароли не совпадают';
+
+  @override
+  String get snapshotExportButton => 'Экспорт и поделиться';
+
+  @override
+  String get snapshotImportButton => 'Импорт из файла';
+
+  @override
+  String get snapshotShareText => 'MeAxis зашифрованный снапшот';
+
+  @override
+  String get snapshotWhatIs => 'Что это?';
+
+  @override
+  String get snapshotInfoBody =>
+      'Зашифрованный файл со всеми вашими данными: счета, транзакции, категории, цели, долги, кредиты, участники, планы, повторяющиеся платежи. Файл зашифрован AES-256 вашим паролем — без пароля данные не прочитать.';
+
+  @override
+  String get snapshotHowToUse => 'Как пользоваться';
+
+  @override
+  String get snapshotStep1 =>
+      'Нажмите «Экспорт и поделиться», выберите мессенджер/почту/файлы';
+
+  @override
+  String get snapshotStep2 => 'Отправьте файл партнёру (через любой канал)';
+
+  @override
+  String get snapshotStep3 =>
+      'Сообщите пароль отдельно (звонок, голосовое, лично)';
+
+  @override
+  String get snapshotStep4 =>
+      'Партнёр открывает приложение → Настройки → Поделиться снапшотом → «Импорт из файла»';
+
+  @override
+  String get snapshotStep5 =>
+      'Выбирает файл, вводит пароль — данные синхронизированы';
+
+  @override
+  String get snapshotWrongPasswordTitle =>
+      'Неверный пароль или поврежденные данные';
+
+  @override
+  String get commonCreate => 'Создать';
+
+  @override
+  String get commonRestore => 'Восстановить';
+
+  @override
+  String get commonUndo => 'Отменить';
+
+  @override
+  String get commonArchive => 'В архив';
+
+  @override
+  String get commonAllItems => 'Все';
+
+  @override
+  String get commonNextCapitalized => 'Далее';
+
+  @override
+  String get commonData => 'Данные';
+
+  @override
+  String get labelCategory => 'Категория';
+
+  @override
+  String get labelCategories => 'Категории';
+
+  @override
+  String get labelAccount => 'Счёт';
+
+  @override
+  String get labelDate => 'Дата';
+
+  @override
+  String get labelAmount => 'Сумма';
+
+  @override
+  String get labelAmountDesc => 'Сумма';
+
+  @override
+  String get labelNote => 'Заметка';
+
+  @override
+  String get labelNotes => 'Заметки';
+
+  @override
+  String get labelPurpose => 'Название';
+
+  @override
+  String get labelColor => 'Цвет';
+
+  @override
+  String get labelMonth => 'Месяц';
+
+  @override
+  String get commonEntry => 'Запись';
+
+  @override
+  String get commonSuccessWord => 'Успешно';
+
+  @override
+  String get commonGranted => 'Выдано';
+
+  @override
+  String get commonNotGranted => 'Не выдано';
+
+  @override
+  String get commonApplyBtn => 'Применить';
+
+  @override
+  String get commonHideArchive => 'Скрыть архив';
+
+  @override
+  String get budgetCommonLabel => 'Общий бюджет';
+
+  @override
+  String get commonLoan => 'Кредит';
+
+  @override
+  String get commonLoans => 'Кредиты';
+
+  @override
+  String get entryLoan => 'Кредиты';
+
+  @override
+  String get labelDebt => 'Долг';
+
+  @override
+  String get labelDebts => 'Долги';
+
+  @override
+  String get labelMember => 'Участник';
+
+  @override
+  String get labelMembers => 'Участники';
+
+  @override
+  String get labelTransactions => 'Транзакции';
+
+  @override
+  String get labelRecurring => 'Регулярные платежи';
+
+  @override
+  String get commonReminder => 'Напоминание';
+
+  @override
+  String get commonReminders => 'Напоминания';
 }
