@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">MeAxis</string>
     <string name="widget_description">Баланс, задачи и фокус на главном экране</string>
+    <string name="widget_1x1_description">Тратить в день: одна цифра для контроля бюджета</string>
 </resources>

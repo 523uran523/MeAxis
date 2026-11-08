@@ -1,3 +1,12 @@
+## [0.4.44+59] - 2026-11-09
+
+### Добавлено
+- (T3.4) Минималистичный виджет 1×1 «одна цифра»: Android виджет 1×1, показывающий только `canSpendPerDay` крупно. Для быстрого контроля дневного лимита расходов.
+  - Новый layout `meaxis_widget_1x1.xml` и info `meaxis_widget_1x1_info.xml`.
+  - Провайдер `MeAxisWidget1x1Provider.kt` читает `widget_1x1_amount` из HomeWidgetPreferences.
+  - `WidgetService.update` вычисляет `canSpendPerDayMinor` через `BudgetCalculator` и сохраняет в виджет.
+  - Строка описания `widget_1x1_description` в `strings.xml`.
+
 ## [0.4.43+58] - 2026-11-09
 
 ### Добавлено

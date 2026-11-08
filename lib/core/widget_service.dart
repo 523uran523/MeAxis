@@ -1,5 +1,7 @@
 import 'package:home_widget/home_widget.dart';
 
+import '../core/budget_calculator.dart';
+import '../core/calculators/free_balance_calculator.dart';
 import '../state/finance_store.dart';
 import '../state/focus_store.dart';
 
@@ -13,6 +15,31 @@ class WidgetService {
     await HomeWidget.saveWidgetData<String>(
       'widget_progress',
       '${formatBalance(store.totalBalanceMinor)} ₽',
+    );
+
+    // 1x1 widget: canSpendPerDay
+    final now = DateTime.now();
+    final monthKey =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    final plan = FreeBalanceCalculator.getPlanMonthData(
+      monthKey: monthKey,
+      planItems: store.planItems,
+    );
+    final freeBalance = FreeBalanceCalculator.calculateFreeBalance(
+      currentBalanceMinor: store.totalBalanceMinor,
+      expectedIncomeUntilMonthEndMinor: plan.income,
+      mandatoryExpensesUntilMonthEndMinor: plan.mandatory,
+    );
+    final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+    final daysLeft = daysInMonth - now.day + 1;
+    final canSpendPerDayMinor = BudgetCalculator.canSpendPerDay(
+      remainingToSpend: freeBalance,
+      upcomingMandatory: 0,
+      daysLeft: daysLeft,
+    );
+    await HomeWidget.saveWidgetData<String>(
+      'widget_1x1_amount',
+      '${formatBalance(canSpendPerDayMinor)} ₽',
     );
 
     final parts = <String>[];
