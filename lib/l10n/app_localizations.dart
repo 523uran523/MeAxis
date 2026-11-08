@@ -2045,6 +2045,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Открыть лицензию'**
   String get premiumOpenLicense;
+
+  /// No description provided for @todayScreenAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get todayScreenAll;
+
+  /// No description provided for @fhTotalBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий баланс'**
+  String get fhTotalBalance;
+
+  /// No description provided for @todayBudgetMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет месяца'**
+  String get todayBudgetMonth;
+
+  /// No description provided for @accountsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет счетов'**
+  String get accountsEmpty;
+
+  /// No description provided for @paymentsDue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подлежат оплате'**
+  String get paymentsDue;
+
+  /// No description provided for @transactionsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет операций'**
+  String get transactionsEmpty;
+
+  /// No description provided for @addFirstTransaction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте первую транзакцию'**
+  String get addFirstTransaction;
+
+  /// No description provided for @addTransactionButton.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить операцию'**
+  String get addTransactionButton;
 }
 
 class _AppLocalizationsDelegate

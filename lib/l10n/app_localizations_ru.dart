@@ -1050,4 +1050,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumOpenLicense => 'Открыть лицензию';
+
+  @override
+  String get todayScreenAll => 'Сегодня';
+
+  @override
+  String get fhTotalBalance => 'Общий баланс';
+
+  @override
+  String get todayBudgetMonth => 'Бюджет месяца';
+
+  @override
+  String get accountsEmpty => 'Нет счетов';
+
+  @override
+  String get paymentsDue => 'Подлежат оплате';
+
+  @override
+  String get transactionsEmpty => 'Нет операций';
+
+  @override
+  String get addFirstTransaction => 'Добавьте первую транзакцию';
+
+  @override
+  String get addTransactionButton => 'Добавить операцию';
 }

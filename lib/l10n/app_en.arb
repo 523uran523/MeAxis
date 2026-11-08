@@ -458,5 +458,13 @@
   "premiumGateTitle": "Premium feature",
   "premiumGateDesc": "Professional features are available in Premium. During the trial period everything works without limits.",
   "premiumExpiredMessage": "License expired. Renew Premium to continue.",
-  "premiumOpenLicense": "Open license"
+  "premiumOpenLicense": "Open license",
+  "todayScreenAll": "Today",
+  "fhTotalBalance": "Total balance",
+  "todayBudgetMonth": "Monthly budget",
+  "accountsEmpty": "No accounts",
+  "paymentsDue": "Due for payment",
+  "transactionsEmpty": "No transactions",
+  "addFirstTransaction": "Add your first transaction",
+  "addTransactionButton": "Add transaction"
 }

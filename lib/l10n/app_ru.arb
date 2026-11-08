@@ -462,5 +462,13 @@
   "premiumGateTitle": "Возможность Premium",
   "premiumGateDesc": "Профессиональные функции доступны в Premium. Во время пробного периода всё работает без ограничений.",
   "premiumExpiredMessage": "Срок лицензии истёк. Продлите Premium, чтобы продолжить.",
-  "premiumOpenLicense": "Открыть лицензию"
+  "premiumOpenLicense": "Открыть лицензию",
+  "todayScreenAll": "Сегодня",
+  "fhTotalBalance": "Общий баланс",
+  "todayBudgetMonth": "Бюджет месяца",
+  "accountsEmpty": "Нет счетов",
+  "paymentsDue": "Подлежат оплате",
+  "transactionsEmpty": "Нет операций",
+  "addFirstTransaction": "Добавьте первую транзакцию",
+  "addTransactionButton": "Добавить операцию"
 }

@@ -1046,4 +1046,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumOpenLicense => 'Open license';
+
+  @override
+  String get todayScreenAll => 'Today';
+
+  @override
+  String get fhTotalBalance => 'Total balance';
+
+  @override
+  String get todayBudgetMonth => 'Monthly budget';
+
+  @override
+  String get accountsEmpty => 'No accounts';
+
+  @override
+  String get paymentsDue => 'Due for payment';
+
+  @override
+  String get transactionsEmpty => 'No transactions';
+
+  @override
+  String get addFirstTransaction => 'Add your first transaction';
+
+  @override
+  String get addTransactionButton => 'Add transaction';
 }

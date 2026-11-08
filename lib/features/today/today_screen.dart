@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -9,7 +10,7 @@ import '../../state/finance_store.dart';
 import '../transactions/transaction_form_screen.dart';
 
 class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key});
+   TodayScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,14 +33,14 @@ class TodayScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Сегодня'),
+        middle:  Text(AppLocalizations.of(context)!.todayScreenAll),
         backgroundColor: colors.bar,
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
+          child:  Icon(CupertinoIcons.add),
           onPressed: () => Navigator.of(context).push(
             CupertinoPageRoute(
-              builder: (_) => const TransactionFormScreen(),
+              builder: (_) =>  TransactionFormScreen(),
               fullscreenDialog: true,
             ),
           ),
@@ -47,15 +48,15 @@ class TodayScreen extends StatelessWidget {
       ),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding:  EdgeInsets.all(16),
           children: [
             StatTile(
-              label: 'Общий баланс',
+              label: AppLocalizations.of(context)!.fhTotalBalance,
               value: formatMoney(store.totalBalanceMinor),
               icon: CupertinoIcons.money_dollar_circle,
               tint: colors.accent,
             ),
-            const SizedBox(height: 12),
+             SizedBox(height: 12),
             if (overallBudget > 0) ...[
               AppCard(
                 child: Column(
@@ -65,7 +66,7 @@ class TodayScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Бюджет месяца',
+                          AppLocalizations.of(context)!.todayBudgetMonth,
                           style: TextStyle(
                             color: colors.label,
                             fontWeight: FontWeight.w600,
@@ -80,7 +81,7 @@ class TodayScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                     SizedBox(height: 8),
                     ProgressBar(
                       value: overallBudget == 0
                           ? 0
@@ -92,29 +93,29 @@ class TodayScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+               SizedBox(height: 12),
             ],
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Счета',
+                    AppLocalizations.of(context)!.fhAccounts,
                     style: TextStyle(
                       color: colors.label,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                   SizedBox(height: 8),
                   if (store.activeAccounts.isEmpty)
                     Text(
-                      'Нет счетов',
+                      AppLocalizations.of(context)!.accountsEmpty,
                       style: TextStyle(color: colors.secondaryLabel),
                     )
                   else
                     ...store.activeAccounts.map(
                       (a) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        padding:  EdgeInsets.symmetric(vertical: 6),
                         child: Row(
                           children: [
                             Expanded(child: Text(a.name)),
@@ -132,14 +133,14 @@ class TodayScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            SectionLabel('Подлежат оплате'),
+             SizedBox(height: 12),
+            SectionLabel(AppLocalizations.of(context)!.paymentsDue),
             if (store.dueRecurringPayments.isEmpty)
-              const SizedBox.shrink()
+               SizedBox.shrink()
             else
               ...store.dueRecurringPayments.map(
                 (p) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding:  EdgeInsets.only(bottom: 8),
                   child: AppCard(
                     child: Row(
                       children: [
@@ -166,7 +167,7 @@ class TodayScreen extends StatelessWidget {
                         ),
                         CupertinoButton(
                           padding: EdgeInsets.zero,
-                          child: const Text('Оплатить'),
+                          child:  Text(AppLocalizations.of(context)!.dashboardPayButton),
                           onPressed: () => store.payRecurring(p.id),
                         ),
                       ],
@@ -174,18 +175,18 @@ class TodayScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: 12),
-            SectionLabel('Последние операции'),
+             SizedBox(height: 12),
+            SectionLabel(AppLocalizations.of(context)!.fhRecentOps),
             if (store.transactions.isEmpty)
               EmptyState(
-                title: 'Нет операций',
-                message: 'Добавьте первую транзакцию',
+                title: AppLocalizations.of(context)!.transactionsEmpty,
+                message: AppLocalizations.of(context)!.addFirstTransaction,
                 actions: [
                   PrimaryButton(
-                    label: 'Добавить операцию',
+                    label: AppLocalizations.of(context)!.addTransactionButton,
                     onPressed: () => Navigator.of(context).push(
                       CupertinoPageRoute(
-                        builder: (_) => const TransactionFormScreen(),
+                        builder: (_) =>  TransactionFormScreen(),
                         fullscreenDialog: true,
                       ),
                     ),
@@ -199,7 +200,7 @@ class TodayScreen extends StatelessWidget {
                 final isExpense = t.type == TransactionType.expense;
                 final isIncome = t.type == TransactionType.income;
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding:  EdgeInsets.only(bottom: 8),
                   child: AppCard(
                     child: Row(
                       children: [

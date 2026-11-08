@@ -148,7 +148,7 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         label: 'Баланс, счета и последние операции',
         onPressed: () => Navigator.of(context).push(
           CupertinoPageRoute(
-            builder: (_) => const TodayScreen(),
+            builder: (_) => TodayScreen(),
             fullscreenDialog: true,
           ),
         ),
