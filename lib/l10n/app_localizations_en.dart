@@ -787,4 +787,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get btSearchingDevices => 'Searching devices...';
+
+  @override
+  String get lanSyncTitle => 'LAN sync';
+
+  @override
+  String get lanReadyToSync => 'Ready for local-network sync';
+
+  @override
+  String get lanSearchingNetwork => 'Searching devices in the network...';
+
+  @override
+  String get lanDevicesSameWifi => 'Devices must be on the same Wi-Fi network';
+
+  @override
+  String get lanWarningPort =>
+      'Devices must be on the same local network (Wi-Fi). TCP port 53002.';
 }

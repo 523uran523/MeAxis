@@ -1597,6 +1597,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Поиск устройств...'**
   String get btSearchingDevices;
+
+  /// No description provided for @lanSyncTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'LAN синхронизация'**
+  String get lanSyncTitle;
+
+  /// No description provided for @lanReadyToSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готов к синхронизации по локальной сети'**
+  String get lanReadyToSync;
+
+  /// No description provided for @lanSearchingNetwork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск устройств в сети...'**
+  String get lanSearchingNetwork;
+
+  /// No description provided for @lanDevicesSameWifi.
+  ///
+  /// In ru, this message translates to:
+  /// **'Устройства должны быть в одной Wi-Fi сети'**
+  String get lanDevicesSameWifi;
+
+  /// No description provided for @lanWarningPort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002.'**
+  String get lanWarningPort;
 }
 
 class _AppLocalizationsDelegate

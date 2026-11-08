@@ -281,5 +281,10 @@
     }
   },
   "btSnapshotImported": "Снапшот импортирован",
-  "btSearchingDevices": "Поиск устройств..."
+  "btSearchingDevices": "Поиск устройств...",
+  "lanSyncTitle": "LAN синхронизация",
+  "lanReadyToSync": "Готов к синхронизации по локальной сети",
+  "lanSearchingNetwork": "Поиск устройств в сети...",
+  "lanDevicesSameWifi": "Устройства должны быть в одной Wi-Fi сети",
+  "lanWarningPort": "Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002."
 }

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/sync/lan_transport.dart';
 import '../../core/sync/snapshot_crypto.dart';
 import '../../core/sync/transport.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/finance_store.dart';
 import '../../app/ui.dart';
 
@@ -43,25 +45,26 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
         _receivedEnvelope = event.encryptedSnapshot;
         _isReceiving = true;
       });
-      _promptPassphraseForReceived(event.peer);
+      _promptPassphraseForReceived(event.peer).then((_) {});
     });
   }
 
   Future<void> _promptPassphraseForReceived(SyncPeer peer) async {
+    final l10n = AppLocalizations.of(context)!;
     _passphraseController.clear();
 
     final passphrase = await showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Входящий снапшот'),
+        title: Text(l10n.btIncomingSnapshot),
         content: Column(
           children: [
-            Text('${peer.name} хочет передать данные'),
+            Text(l10n.btPeerWantsData(peer.name)),
             const SizedBox(height: 16),
             CupertinoTextField(
               controller: _passphraseController,
-              placeholder: 'Пароль для расшифровки',
+              placeholder: l10n.btPasswordForDecrypt,
               obscureText: true,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -73,11 +76,11 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Отклонить'),
+            child: Text(l10n.btReject),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
-            child: const Text('Принять'),
+            child: Text(l10n.btAccept),
             onPressed: () => Navigator.pop(ctx, _passphraseController.text),
           ),
         ],
@@ -85,7 +88,7 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
     );
 
     if (passphrase != null && passphrase.isNotEmpty && _receivedEnvelope != null) {
-      await _importReceivedSnapshot(passphrase);
+      await _importReceivedSnapshot(passphrase, peer);
     } else {
       setState(() {
         _isReceiving = false;
@@ -94,18 +97,19 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
     }
   }
 
-  Future<void> _importReceivedSnapshot(String passphrase) async {
-    setState(() => _statusMessage = 'Расшифровка и импорт...');
+  Future<void> _importReceivedSnapshot(String passphrase, SyncPeer peer) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _statusMessage = l10n.btDecryptingAndImporting);
     try {
       final plain = SnapshotCrypto.readSnapshot(_receivedEnvelope!, passphrase: passphrase);
       final store = context.read<FinanceStore>();
       await store.restoreFromBackup(plain);
       if (mounted) {
-        await showAppAlert(context, title: 'Готово', message: 'Снапшот импортирован');
+        await showAppAlert(context, title: l10n.commonFinish, message: l10n.btSnapshotImported);
       }
     } catch (e) {
       if (mounted) {
-        await showAppAlert(context, title: 'Ошибка', message: 'Неверный пароль или поврежденные данные: $e');
+        await showAppAlert(context, title: l10n.commonError, message: '${l10n.snapshotWrongPasswordOrCorrupt}: $e');
       }
     } finally {
       if (mounted) {
@@ -119,11 +123,12 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
   }
 
   Future<void> _scan() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_isScanning) return;
     setState(() {
       _isScanning = true;
       _discoveredPeers.clear();
-      _statusMessage = 'Поиск устройств в сети...';
+      _statusMessage = l10n.lanSearchingNetwork;
     });
 
     try {
@@ -137,12 +142,12 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
       await Future.delayed(const Duration(seconds: 15));
     } catch (e) {
       if (mounted) {
-        setState(() => _statusMessage = 'Ошибка поиска: $e');
+        setState(() => _statusMessage = l10n.btSearchError(e.toString()));
       }
     } finally {
       if (mounted) {
         setState(() => _isScanning = false);
-        if (_statusMessage == 'Поиск устройств в сети...') _statusMessage = null;
+        if (_statusMessage == l10n.lanSearchingNetwork) _statusMessage = null;
       }
       await _discoverSub?.cancel();
     }
@@ -150,8 +155,9 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
 
   Future<void> _sendSnapshot() async {
     if (_selectedPeer == null) return;
+    final l10n = AppLocalizations.of(context)!;
     if (_passphraseController.text.isEmpty) {
-      await showAppAlert(context, title: 'Пароль нужен', message: 'Введите пароль для шифрования');
+      await showAppAlert(context, title: l10n.snapshotPasswordRequired, message: l10n.btEnterPasswordEncryptBt);
       return;
     }
 
@@ -161,7 +167,7 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
       final store = context.read<FinanceStore>();
       final plain = await store.backupData();
 
-      setState(() => _statusMessage = 'Подключение и передача...');
+      setState(() => _statusMessage = l10n.btConnectingTransferring);
       final result = await _transport.sendSnapshot(
         peer: _selectedPeer!,
         plainSnapshot: plain,
@@ -170,14 +176,14 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
 
       if (mounted) {
         if (result.success) {
-          await showAppAlert(context, title: 'Успешно', message: 'Снапшот отправлен (${result.bytesTransferred} байт)');
+          await showAppAlert(context, title: l10n.commonSuccess, message: l10n.btSnapshotSentBytes(result.bytesTransferred));
         } else {
-          await showAppAlert(context, title: 'Ошибка', message: result.message ?? 'Неизвестная ошибка');
+          await showAppAlert(context, title: l10n.commonError, message: result.message ?? l10n.btUnknownError);
         }
       }
     } catch (e) {
       if (mounted) {
-        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+        await showAppAlert(context, title: l10n.commonError, message: e.toString());
       }
     } finally {
       if (mounted) setState(() { _isSending = false; _statusMessage = null; });
@@ -195,50 +201,50 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('LAN синхронизация'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(l10n.lanSyncTitle),
       ),
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _statusCard(),
+            _statusCard(context),
             const SizedBox(height: 16),
-            _networkCard(),
+            _passphraseSection(context),
             const SizedBox(height: 16),
-            _passphraseSection(),
+            _scanSection(context),
             const SizedBox(height: 16),
-            _scanSection(),
+            _peersSection(context),
             const SizedBox(height: 16),
-            _peersSection(),
-            const SizedBox(height: 16),
-            _sendSection(),
+            _sendSection(context),
             const SizedBox(height: 24),
-            _infoSection(),
+            _infoSection(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _statusCard() {
+  Widget _statusCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     String text;
     Color color;
     if (_isScanning) {
-      text = 'Поиск устройств...';
+      text = l10n.lanSearchingNetwork;
       color = CupertinoColors.systemBlue;
     } else if (_isSending) {
-      text = _statusMessage ?? 'Отправка...';
+      text = _statusMessage ?? l10n.btSending;
       color = CupertinoColors.systemOrange;
     } else if (_isReceiving) {
-      text = 'Прием данных...';
+      text = l10n.btReceivingData;
       color = CupertinoColors.systemGreen;
     } else if (_statusMessage != null) {
       text = _statusMessage!;
       color = CupertinoColors.systemRed;
     } else {
-      text = 'Готов к синхронизации по локальной сети';
+      text = l10n.lanReadyToSync;
       color = CupertinoColors.systemGrey;
     }
 
@@ -262,42 +268,16 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
     );
   }
 
-  Widget _networkCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: CupertinoColors.systemGrey6,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(CupertinoIcons.wifi, size: 24),
-              const SizedBox(width: 12),
-              const Text('LAN синхронизация', style: TextStyle(fontWeight: FontWeight.w500)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Устройства должны быть в одной Wi-Fi сети',
-            style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _passphraseSection() {
+  Widget _passphraseSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Пароль шифрования', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+        Text(l10n.btPasswordSection, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         const SizedBox(height: 8),
         CupertinoTextField(
           controller: _passphraseController,
-          placeholder: 'Пароль (мин. 4 символа)',
+          placeholder: l10n.btPasswordMin,
           obscureText: true,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           decoration: BoxDecoration(
@@ -305,11 +285,17 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
             borderRadius: BorderRadius.circular(10),
           ),
         ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.btSamePasswordBoth,
+          style: const TextStyle(fontSize: 12, color: CupertinoColors.secondaryLabel),
+        ),
       ],
     );
   }
 
-  Widget _scanSection() {
+  Widget _scanSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SizedBox(
       width: double.infinity,
       child: CupertinoButton.filled(
@@ -317,18 +303,19 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
         borderRadius: BorderRadius.circular(10),
         child: _isScanning
             ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-            : const Text('Найти устройства'),
+            : Text(l10n.btFindDevices),
       ),
     );
   }
 
-  Widget _peersSection() {
+  Widget _peersSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_discoveredPeers.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Найденные устройства', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+        Text(l10n.btFoundDevices, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         const SizedBox(height: 8),
         ..._discoveredPeers.map((peer) => Container(
               margin: const EdgeInsets.only(bottom: 8),
@@ -353,7 +340,16 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
                           : CupertinoColors.systemGrey,
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(peer.name, style: const TextStyle(fontWeight: FontWeight.w500))),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(peer.name, style: const TextStyle(fontWeight: FontWeight.w500)),
+                          Text('RSSI: ${peer.metadata['rssi'] ?? '?'} dBm',
+                              style: const TextStyle(fontSize: 12, color: CupertinoColors.secondaryLabel)),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -362,14 +358,31 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
     );
   }
 
-  Widget _sendSection() {
+  Widget _sendSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_selectedPeer == null) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Отправить снапшот', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+        Text(l10n.btSendSnapshotSection, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: CupertinoColors.systemBlue.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: CupertinoColors.systemBlue.withOpacity(0.3)),
+          ),
+          child: Row(
+            children: [
+              const Icon(CupertinoIcons.device_phone_portrait, color: CupertinoColors.systemBlue),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l10n.btSelected(_selectedPeer!.name), style: const TextStyle(fontWeight: FontWeight.w500))),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
           child: CupertinoButton.filled(
@@ -377,24 +390,25 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
             borderRadius: BorderRadius.circular(10),
             child: _isSending
                 ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-                : const Text('Отправить мой снапшот'),
+                : Text(l10n.btSendMySnapshot),
           ),
         ),
       ],
     );
   }
 
-  Widget _infoSection() {
+  Widget _infoSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Как это работает', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+        Text(l10n.btHowItWorks, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
         const SizedBox(height: 12),
-        _step('1', 'Оба устройства открывают этот экран (одна Wi-Fi сеть)'),
-        _step('2', 'Один нажимает «Найти устройства», выбирает другое'),
-        _step('3', 'Вводят одинаковый пароль на обоих устройствах'),
-        _step('4', 'Нажимают «Отправить мой снапшот»'),
-        _step('5', 'На принимающем устройстве вводят пароль и подтверждают'),
+        _step('1', l10n.btInfoStep1),
+        _step('2', l10n.btInfoStep2),
+        _step('3', l10n.btInfoStep3),
+        _step('4', l10n.btInfoStep4),
+        _step('5', l10n.btInfoStep5),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(12),
@@ -403,9 +417,9 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: CupertinoColors.systemYellow.withOpacity(0.3)),
           ),
-          child: const Text(
-            '⚠ Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002.',
-            style: TextStyle(fontSize: 13),
+          child: Text(
+            l10n.lanWarningPort,
+            style: const TextStyle(fontSize: 13),
           ),
         ),
       ],

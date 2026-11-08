@@ -791,4 +791,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get btSearchingDevices => 'Поиск устройств...';
+
+  @override
+  String get lanSyncTitle => 'LAN синхронизация';
+
+  @override
+  String get lanReadyToSync => 'Готов к синхронизации по локальной сети';
+
+  @override
+  String get lanSearchingNetwork => 'Поиск устройств в сети...';
+
+  @override
+  String get lanDevicesSameWifi => 'Устройства должны быть в одной Wi-Fi сети';
+
+  @override
+  String get lanWarningPort =>
+      'Устройства должны быть в одной локальной сети (Wi-Fi). TCP-порт 53002.';
 }
