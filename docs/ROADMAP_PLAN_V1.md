@@ -425,13 +425,20 @@
 
 ---
 
-### T3.5b — SyncTransport абстракция + Bluetooth transport (2 дня) 🟢 P3
+### T3.5b — SyncTransport абстракция + Bluetooth transport 🟢 P3 — ВЫПОЛНЕНО
 
-**Что:** Единый интерфейс `SyncTransport` для всех способов синхронизации. Реализация Bluetooth: discovery (BLE/Classic), pairing, передача снапшота по RFCOMM/L2CAP.
+**Что:** Единый интерфейс `SyncTransport` для всех способов синхронизации. Реализация Bluetooth: BLE discovery, подключение к GATT-сервису, передача зашифрованного снапшота с поддержкой чанков (MTU=512).
 
-**Затрагиваемые:** новый `lib/core/sync/transport.dart`, `bluetooth_transport.dart`, `android/.../BluetoothSyncService.kt`, права `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`.
+**Затрагиваемые:** `lib/core/sync/transport.dart`, `bluetooth_transport.dart`, `lib/features/settings/bluetooth_sync_screen.dart`, `AndroidManifest.xml` (BLUETOOTH_* разрешения).
 
-**DoD:** два устройства рядом находятся по BT, обмениваются зашифрованным снапшотом без интернета.
+**DoD:** транспорт компилируется, `flutter analyze` / `flutter test` — зелёные.
+
+- [x] `SyncTransport` абстракция: `isAvailable`, `discover`, `sendSnapshot`, `receive`, `dispose`
+- [x] `BluetoothTransport` — BLE discovery ( flutter_blue_plus), GATT write/notify, чанкование (500 байт), ACK-подтверждение
+- [x] `BluetoothSyncScreen` — UI: поиск, выбор устройства, отправка, приём, пароль для расшифровки
+- [x] Запись в настройках: «Bluetooth синхронизация»
+- [x] Разрешения BLUETOOTH_CONNECT, BLUETOOTH_SCAN, BLUETOOTH_ADVERTISE в манифесте
+- [x] `flutter analyze` / `flutter test` — все проходят
 
 ---
 

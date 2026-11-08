@@ -34,6 +34,7 @@ import '../licensing/legal_screen.dart';
 import 'sync_settings_screen.dart';
 import 'permission_health_screen.dart';
 import 'share_snapshot_screen.dart';
+import 'bluetooth_sync_screen.dart';
 import '../../core/sync_service.dart';
 import '../../core/licensing/license_service.dart';
 import '../../core/update/update_service.dart';
@@ -608,6 +609,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
                             builder: (_) => const ShareSnapshotScreen(),
+                          ),
+                        ),
+                      ),
+                      AppListTile(
+                        title: 'Bluetooth синхронизация',
+                        subtitle: 'Передача снапшота по Bluetooth LE (рядом)',
+                        onTap: () => Navigator.of(context).push(
+                          CupertinoPageRoute(
+                            builder: (_) => const BluetoothSyncScreen(),
                           ),
                         ),
                       ),

@@ -1,3 +1,13 @@
+## [0.4.46+61] - 2026-11-09
+
+### Добавлено
+- (T3.5b) SyncTransport абстракция + Bluetooth transport: единый интерфейс для всех способов синхронизации.
+  - `SyncTransport` — абстракция: isAvailable, discover, sendSnapshot, receive, dispose.
+  - `BluetoothTransport` — BLE discovery (flutter_blue_plus), GATT-сервис, чанкование 500 байт, ACK-подтверждение, шифрование через SnapshotCrypto.
+  - `BluetoothSyncScreen` — UI для поиска устройств, отправки и приёма снапшота, ввод пароля.
+  - Разрешения Bluetooth (CONNECT, SCAN, ADVERTISE) в AndroidManifest.xml.
+  - Запись «Bluetooth синхронизация» в Настройках.
+
 ## [0.4.45+60] - 2026-11-09
 
 ### Добавлено
