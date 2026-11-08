@@ -1,38 +1,41 @@
 # MeAxis — состояние сборки
 
-Состояние на 6 ноября 2026 (релиз 0.4.34+49).
+Состояние на 9 ноября 2026 (релиз 0.4.52+67).
 
 ## Версия
-- `pubspec.yaml`: `0.4.34+49`
+- `pubspec.yaml`: `0.4.52+67`
 - package: `com.meaxis.app`
 - targetSdk 36 / minSdk 24
 
 ## Проверки
-- `flutter analyze --no-pub` → **No issues found**
-- `flutter test` → **52/52 all passed**
+- `flutter analyze --no-pub` → **0 errors, только info-уровень (deprecated withOpacity, print в тестах)**
+- `flutter test` → **53/53 all passed**
+  - из них golden `task_phrase_parser_test`: 31/31
 
-## APK
-- `build/app/outputs/flutter-apk/app-release.apk`: 69 306 996 байт
-- sha256: `8f9e50c6afffdb786ba124269b2ce114004874a0bdae85a8726819bae6d24d46`
-- Копия: `C:\Users\523ur\Documents\MyPro\MeAxis-v0.4.34-release.apk`
+## APK release
+- путь: `build/app/outputs/flutter-apk/app-release.apk`
+- размер: 74 150 465 байт (70.7 MB)
+- sha256: `f2d43eb09f2813aeb145df111893a4bd792bc180d1bacec0af1b21ea01837117`
+- копия: `C:\Users\523ur\Documents\MyPro\MeAxis-v0.4.52+67.apk`
 
-## Устройство (TECNO AD11)
-- Серийный: 1054325396000818 / Wi-Fi 192.168.1.112:5555
-- Установлено: versionCode 46, versionName 0.4.31 (re-install ok)
-- Без крашей; главная/задачи/финансы/итоги/ещё открываются на пустых данных.
+## Сервер обновлений (VPS)
+- URL check: `https://kzvk.212-19-134-251.sslip.io:8443/api/updates/check?app_id=com.meaxis.app&version_code=...`
+- опубликовано: version_code 67, name `0.4.52+67`
+- apk_url: `https://kzvk.212-19-134-251.sslip.io:8443/apk/meaxis-v0.4.52.apk`
+- sha256 так же как локально (матч)
 
-## Sync / автообновление
-- Телефонный сервер `http://192.168.1.112:8080`: health ok, sync spaces 5, users 10.
-- `update.json` отдаёт v46 с тем же sha256 (старые данные в update-feed replaced).
-- Автообновление имеет смысл проверять только с v47+.
+## Завершённые задачи (этой сессией)
+- T3.4 1×1 виджет «одна цифра»
+- T3.5 Шифрованный снапшот для пар (AES)
+- T3.5b SyncTransport + Bluetooth (BLE) sync
+- T3.5c LAN/Wi-Fi sync (UDP discovery + TCP)
+- T3.5d AutoSyncService + настройки
+- T3.6 Экран проверки разрешений + BatteryOptimizationService
+- T4.2 Экспорт диагностического лога
+- T4.3 Базовая локализация RU/EN (ARB + switch)
+- T4.1 частично, T4.4/T4.5 — внесено как бэклог публикации
 
-## Известные ограничения
-- LWW тай-брейк по `device_id` и pull `since` не проверены на 2 реальных устройствах.
-- `FocusSyncTables` шлют полный снапшот на каждую запись.
-- `_quickAdd` (TaskPhraseParser → duration/repeat/tags) требует ручной проверки.
-- 15-минутный кеш проверки обновлений.
-
-## Документация по релизу
-- `docs/UI_AUDIT_2026-11-03.md`
-- `docs/UX_REFACTOR_PLAN.md`
-- `CHANGELOG.md` (секция 0.4.31+46)
+## Ограничения
+- Массовая миграция ~1000 hard-coded строк на `AppLocalizations.of(context)` — продолжение T4.3.
+- T4.4 (скриншоты, store listing, privacy policy) — артефакты публикации.
+- Bluetooth native peripheral-advertising и iOS — post-release.
