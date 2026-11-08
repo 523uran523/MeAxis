@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
@@ -5,7 +6,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 
 class LegalScreen extends StatefulWidget {
-  const LegalScreen({super.key});
+   LegalScreen({super.key});
 
   @override
   State<LegalScreen> createState() => _LegalScreenState();
@@ -41,23 +42,23 @@ class _LegalScreenState extends State<LegalScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     if (_loading) {
-      return const CupertinoPageScaffold(
+      return  CupertinoPageScaffold(
         child: Center(child: CupertinoActivityIndicator()),
       );
     }
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Документы')),
+      navigationBar:  CupertinoNavigationBar(middle: Text(AppLocalizations.of(context)!.documentsTitle)),
       child: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding:  EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
             Text(
               _privacy,
               style: TextStyle(fontSize: 13, height: 1.5, color: colors.label),
             ),
-            const SizedBox(height: 24),
-            const SectionLabel('Пользовательское соглашение'),
+             SizedBox(height: 24),
+             SectionLabel(AppLocalizations.of(context)!.termsOfService),
             AppCard(
               child: Text(
                 _terms,

@@ -1172,4 +1172,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonDeleteCap => 'Удалить';
+
+  @override
+  String get documentsTitle => 'Документы';
+
+  @override
+  String get termsOfService => 'Пользовательское соглашение';
 }

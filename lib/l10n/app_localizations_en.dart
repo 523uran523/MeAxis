@@ -1167,4 +1167,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonDeleteCap => 'Delete';
+
+  @override
+  String get documentsTitle => 'Documents';
+
+  @override
+  String get termsOfService => 'Terms of Service';
 }

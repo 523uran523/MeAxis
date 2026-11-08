@@ -502,5 +502,7 @@
   "historyStartTimerToday": "Запустите таймер на вкладке «Сегодня».",
   "historyDeleteSession": "Удалить сессию?",
   "historyActionCannotUndo": "Действие нельзя отменить.",
-  "commonDeleteCap": "Удалить"
+  "commonDeleteCap": "Удалить",
+  "documentsTitle": "Документы",
+  "termsOfService": "Пользовательское соглашение"
 }

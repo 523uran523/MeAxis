@@ -175,7 +175,7 @@ class SettingsHomeScreen extends StatelessWidget {
                   icon: CupertinoIcons.doc_text,
                   title: 'Документы',
                   subtitle: 'Политика и соглашение',
-                  onTap: () => _push(context, const LegalScreen()),
+                  onTap: () => _push(context, LegalScreen()),
                 ),
               ],
             ),

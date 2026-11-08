@@ -498,5 +498,7 @@
   "historyStartTimerToday": "Start the timer on the “Today” tab.",
   "historyDeleteSession": "Delete session?",
   "historyActionCannotUndo": "This action cannot be undone.",
-  "commonDeleteCap": "Delete"
+  "commonDeleteCap": "Delete",
+  "documentsTitle": "Documents",
+  "termsOfService": "Terms of Service"
 }

@@ -2285,6 +2285,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Удалить'**
   String get commonDeleteCap;
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы'**
+  String get documentsTitle;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пользовательское соглашение'**
+  String get termsOfService;
 }
 
 class _AppLocalizationsDelegate
