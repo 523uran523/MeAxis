@@ -1,3 +1,12 @@
+## [0.4.48+63] - 2026-11-09
+
+### Добавлено
+- (T3.5d) AutoSyncService: оркестратор авто-синхронизации по транспортам.
+  - `AutoSyncService` — try по приоритету LAN → BT → Yandex.Disk → файл, listen for incoming, log.
+  - `AutoSyncResult` / `AutoSyncLogEntry` для диагностики.
+  - `AutoSyncScreen` — настройки (вкл/выкл, только Wi-Fi, интервал, тест-кнопка, лог).
+  - Интеграция с LanTransport, BluetoothTransport.
+
 ## [0.4.47+62] - 2026-11-09
 
 ### Добавлено

@@ -36,6 +36,7 @@ import 'permission_health_screen.dart';
 import 'share_snapshot_screen.dart';
 import 'bluetooth_sync_screen.dart';
 import 'lan_sync_screen.dart';
+import 'auto_sync_screen.dart';
 import '../../core/sync_service.dart';
 import '../../core/licensing/license_service.dart';
 import '../../core/update/update_service.dart';
@@ -628,6 +629,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => Navigator.of(context).push(
                           CupertinoPageRoute(
                             builder: (_) => const LanSyncScreen(),
+                          ),
+                        ),
+                      ),
+                      AppListTile(
+                        title: 'Авто-синхронизация',
+                        subtitle: 'Автоматическая передача по приоритету транспортов',
+                        onTap: () => Navigator.of(context).push(
+                          CupertinoPageRoute(
+                            builder: (_) => const AutoSyncScreen(),
                           ),
                         ),
                       ),

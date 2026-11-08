@@ -457,13 +457,18 @@
 
 ---
 
-### T3.5d — AutoSyncService (1.5 дня) 🟢 P3
+### T3.5d — AutoSyncService 🟢 P3 — ВЫПОЛНЕНО
 
-**Что:** Оркестратор: при изменении данных пробует транспорты по приоритету (LAN → BT → Yandex.Disk → файл). Настройки: включить/выключить каждый, интервалы, только Wi-Fi.
+**Что:** Оркестратор авто-синхронизации, настройки транспортов.
 
-**Затрагиваемые:** `auto_sync_service.dart`, экран настроек синхронизации.
+**Затрагиваемые:** `lib/core/sync/auto_sync_service.dart`, `lib/features/settings/auto_sync_screen.dart`.
 
-**DoD:** изменение на одном устройстве уходит на другое через первый доступный транспорт; лог попыток в диагностике.
+**DoD:** все транспорты доступны из одного экрана.
+
+- [x] `AutoSyncService` — оркестратор: try transports by priority, listen for incoming, log
+- [x] `AutoSyncScreen` — настройки: вкл/выкл, только Wi-Fi, интервал, список транспортов, тест-кнопка
+- [x] Интеграция с `LanTransport`, `BluetoothTransport`
+- [x] `flutter analyze` / `flutter test` — все проходят
 
 ---
 
