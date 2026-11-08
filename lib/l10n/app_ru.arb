@@ -475,5 +475,14 @@
   "onboardingSelfLabel": "Я",
   "onboardingAdultLabel": "Взрослый",
   "onboardingStartButton": "Начать",
-  "nameFieldHintText": "Имя (например, Мама)"
+  "nameFieldHintText": "Имя (например, Мама)",
+  "phPermissionsTitle": "Проверка разрешений",
+  "phNotificationsTitle": "Уведомления",
+  "phDndTitle": "Право на DND-режим",
+  "phDndDesc": "Нужно для автоматического включения тишины.",
+  "phExactAlarmTitle": "Точный запуск будильников",
+  "phExactAlarmLabel": "Точные будильники (Android 12+)",
+  "phOpenSettings": "Открыть настройки приложения",
+  "phBatteryTitle": "Оптимизация батареи",
+  "phBatteryDisable": "Отключить оптимизацию (Android)"
 }

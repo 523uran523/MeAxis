@@ -2123,6 +2123,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Имя (например, Мама)'**
   String get nameFieldHintText;
+
+  /// No description provided for @phPermissionsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка разрешений'**
+  String get phPermissionsTitle;
+
+  /// No description provided for @phNotificationsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get phNotificationsTitle;
+
+  /// No description provided for @phDndTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Право на DND-режим'**
+  String get phDndTitle;
+
+  /// No description provided for @phDndDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нужно для автоматического включения тишины.'**
+  String get phDndDesc;
+
+  /// No description provided for @phExactAlarmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точный запуск будильников'**
+  String get phExactAlarmTitle;
+
+  /// No description provided for @phExactAlarmLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точные будильники (Android 12+)'**
+  String get phExactAlarmLabel;
+
+  /// No description provided for @phOpenSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть настройки приложения'**
+  String get phOpenSettings;
+
+  /// No description provided for @phBatteryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оптимизация батареи'**
+  String get phBatteryTitle;
+
+  /// No description provided for @phBatteryDisable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отключить оптимизацию (Android)'**
+  String get phBatteryDisable;
 }
 
 class _AppLocalizationsDelegate

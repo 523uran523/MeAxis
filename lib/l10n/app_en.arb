@@ -471,5 +471,14 @@
   "onboardingSelfLabel": "Me",
   "onboardingAdultLabel": "Adult",
   "onboardingStartButton": "Start",
-  "nameFieldHintText": "Name (e.g., Mom)"
+  "nameFieldHintText": "Name (e.g., Mom)",
+  "phPermissionsTitle": "Permission check",
+  "phNotificationsTitle": "Notifications",
+  "phDndTitle": "DND access right",
+  "phDndDesc": "Needed to silence automatically.",
+  "phExactAlarmTitle": "Exact alarm scheduling",
+  "phExactAlarmLabel": "Exact alarms (Android 12+)",
+  "phOpenSettings": "Open app settings",
+  "phBatteryTitle": "Battery optimization",
+  "phBatteryDisable": "Disable optimization (Android)"
 }

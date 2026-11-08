@@ -1085,4 +1085,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nameFieldHintText => 'Name (e.g., Mom)';
+
+  @override
+  String get phPermissionsTitle => 'Permission check';
+
+  @override
+  String get phNotificationsTitle => 'Notifications';
+
+  @override
+  String get phDndTitle => 'DND access right';
+
+  @override
+  String get phDndDesc => 'Needed to silence automatically.';
+
+  @override
+  String get phExactAlarmTitle => 'Exact alarm scheduling';
+
+  @override
+  String get phExactAlarmLabel => 'Exact alarms (Android 12+)';
+
+  @override
+  String get phOpenSettings => 'Open app settings';
+
+  @override
+  String get phBatteryTitle => 'Battery optimization';
+
+  @override
+  String get phBatteryDisable => 'Disable optimization (Android)';
 }

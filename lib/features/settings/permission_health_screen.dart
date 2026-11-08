@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 // Minimal health screen for Android 13+ permissions: notification + exact alarm.
 import 'package:flutter/cupertino.dart';
 
@@ -9,7 +10,7 @@ import '../../core/exact_alarm_service.dart';
 import '../../core/task_reminder_service.dart';
 
 class PermissionHealthScreen extends StatefulWidget {
-  const PermissionHealthScreen({super.key});
+   const PermissionHealthScreen({super.key});
 
   @override
   State<PermissionHealthScreen> createState() => _PermissionHealthScreenState();
@@ -68,7 +69,7 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Проверка разрешений'),
+        middle:  Text(AppLocalizations.of(context)!.phPermissionsTitle),
         backgroundColor: colors.bar,
         border: null,
       ),
@@ -78,62 +79,62 @@ class _PermissionHealthScreenState extends State<PermissionHealthScreen> {
           padding: AppSpacing.page,
           children: [
             if (_loading)
-              const Center(child: CupertinoActivityIndicator())
+               Center(child: CupertinoActivityIndicator())
             else ...[
               AppSection(
-                title: 'Уведомления',
+                title: AppLocalizations.of(context)!.phNotificationsTitle,
                 children: [
                   AppListTile(
                     title: 'POST_NOTIFICATIONS (Android 13+)',
                     subtitle: _notifications
-                        ? 'Разрешение выдано — напоминания могут приходить.'
-                        : 'Выключено — напоминания не сработают.',
-                    info: _notifications ? 'Выдано' : 'Не выдано',
+                        ? AppLocalizations.of(context)!.notificationsOn
+                        : AppLocalizations.of(context)!.notificationsOff,
+                    info: _notifications ? AppLocalizations.of(context)!.liveStatusGranted : AppLocalizations.of(context)!.liveStatusNotGranted,
                     onTap: _notifications ? null : _requestNotifications,
                   ),
                   if (!_notifications)
                     AppListTile(
-                      title: 'Открыть настройки приложения',
+                      title: AppLocalizations.of(context)!.phOpenSettings,
                       onTap: _requestNotifications,
                     ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+               SizedBox(height: AppSpacing.lg),
               AppSection(
                 title: 'Do Not Disturb',
                 children: [
                   AppListTile(
-                    title: 'Право на DND-режим',
-                    subtitle: 'Нужно для автоматического включения тишины.',
-                    info: _dnd ? 'Выдано' : 'Не выдано',
+                    title: AppLocalizations.of(context)!.phDndTitle,
+                    subtitle: AppLocalizations.of(context)!.phDndDesc,
+                    info: _dnd ? AppLocalizations.of(context)!.liveStatusGranted : AppLocalizations.of(context)!.liveStatusNotGranted,
                     onTap: _dnd ? null : _requestDnd,
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+               SizedBox(height: AppSpacing.lg),
   AppSection(
-                title: 'Точный запуск будильников',
+                title: AppLocalizations.of(context)!.phExactAlarmTitle,
                 children: [
                   AppListTile(
-                    title: 'Точные будильники (Android 12+)',
+                    title: AppLocalizations.of(context)!.phExactAlarmLabel,
                     subtitle: _exactAlarm
-                        ? 'Разрешение выдано.'
-                        : 'Без него напоминания будут неточными.',
-                    info: _exactAlarm ? 'Выдано' : 'Не выдано',
+                        ? AppLocalizations.of(context)!.permExactAlarmGranted
+                        : AppLocalizations.of(context)!.permExactAlarmNotGranted,
+                    info: _exactAlarm ? AppLocalizations.of(context)!.liveStatusGranted : AppLocalizations.of(context)!.liveStatusNotGranted,
                     onTap: _exactAlarm ? null : _requestExactAlarm,
                   ),
                 ],
               ),
-               const SizedBox(height: AppSpacing.lg),
+                SizedBox(height: AppSpacing.lg),
                AppSection(
-                title: 'Оптимизация батареи',
+                title: AppLocalizations.of(context)!.phBatteryTitle,
                 children: [
                   AppListTile(
-                    title: 'Отключить оптимизацию (Android)',
+                    title: AppLocalizations.of(context)!.phBatteryDisable,
                     subtitle: _battery
-                        ? 'Приложение не ограничивается системой — напоминания стабильны.'
-                        : 'Включена оптимизация батареи — могут задерживаться уведомления.',
-                    info: _battery ? 'Выдано' : 'Не выдано',
+                        ? AppLocalizations.of(context)!.permBatteryGranted
+                        : AppLocalizations.of(context)!.permBatteryNotGranted,
+                    info: _battery ? AppLocalizations.of(context)!.liveStatusGranted : AppLocalizations.of(context)!.liveStatusNotGranted,
                     onTap: _battery ? null : _requestBattery,
                   ),
                 ],

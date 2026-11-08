@@ -1089,4 +1089,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get nameFieldHintText => 'Имя (например, Мама)';
+
+  @override
+  String get phPermissionsTitle => 'Проверка разрешений';
+
+  @override
+  String get phNotificationsTitle => 'Уведомления';
+
+  @override
+  String get phDndTitle => 'Право на DND-режим';
+
+  @override
+  String get phDndDesc => 'Нужно для автоматического включения тишины.';
+
+  @override
+  String get phExactAlarmTitle => 'Точный запуск будильников';
+
+  @override
+  String get phExactAlarmLabel => 'Точные будильники (Android 12+)';
+
+  @override
+  String get phOpenSettings => 'Открыть настройки приложения';
+
+  @override
+  String get phBatteryTitle => 'Оптимизация батареи';
+
+  @override
+  String get phBatteryDisable => 'Отключить оптимизацию (Android)';
 }
