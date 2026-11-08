@@ -458,5 +458,9 @@
   "lockWrongPin": "Неверный код",
   "lockEnterPin": "Введите код",
   "lockBiometricReason": "Разблокировать Finance",
-  "lockBiometricButton": "Войти по биометрии"
+  "lockBiometricButton": "Войти по биометрии",
+  "premiumGateTitle": "Возможность Premium",
+  "premiumGateDesc": "Профессиональные функции доступны в Premium. Во время пробного периода всё работает без ограничений.",
+  "premiumExpiredMessage": "Срок лицензии истёк. Продлите Premium, чтобы продолжить.",
+  "premiumOpenLicense": "Открыть лицензию"
 }

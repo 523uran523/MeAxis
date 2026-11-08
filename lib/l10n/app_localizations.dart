@@ -2021,6 +2021,30 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Войти по биометрии'**
   String get lockBiometricButton;
+
+  /// No description provided for @premiumGateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возможность Premium'**
+  String get premiumGateTitle;
+
+  /// No description provided for @premiumGateDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Профессиональные функции доступны в Premium. Во время пробного периода всё работает без ограничений.'**
+  String get premiumGateDesc;
+
+  /// No description provided for @premiumExpiredMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок лицензии истёк. Продлите Premium, чтобы продолжить.'**
+  String get premiumExpiredMessage;
+
+  /// No description provided for @premiumOpenLicense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть лицензию'**
+  String get premiumOpenLicense;
 }
 
 class _AppLocalizationsDelegate

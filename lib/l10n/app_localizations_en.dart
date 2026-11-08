@@ -1032,4 +1032,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockBiometricButton => 'Sign in with biometrics';
+
+  @override
+  String get premiumGateTitle => 'Premium feature';
+
+  @override
+  String get premiumGateDesc =>
+      'Professional features are available in Premium. During the trial period everything works without limits.';
+
+  @override
+  String get premiumExpiredMessage =>
+      'License expired. Renew Premium to continue.';
+
+  @override
+  String get premiumOpenLicense => 'Open license';
 }

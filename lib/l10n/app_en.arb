@@ -454,5 +454,9 @@
   "lockWrongPin": "Wrong PIN",
   "lockEnterPin": "Enter PIN",
   "lockBiometricReason": "Unlock Finance",
-  "lockBiometricButton": "Sign in with biometrics"
+  "lockBiometricButton": "Sign in with biometrics",
+  "premiumGateTitle": "Premium feature",
+  "premiumGateDesc": "Professional features are available in Premium. During the trial period everything works without limits.",
+  "premiumExpiredMessage": "License expired. Renew Premium to continue.",
+  "premiumOpenLicense": "Open license"
 }

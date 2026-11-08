@@ -4,34 +4,27 @@ import 'package:provider/provider.dart';
 import '../../app/ui.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/licensing/license_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'license_screen.dart';
 import 'paywall_screen.dart';
 
-/// Guard for features that require an active Premium license.
-///
-/// While the 30-day demo runs everything is unlocked; after the gate the user
-/// sees the licensing screen.
 class PremiumGate extends StatelessWidget {
   const PremiumGate({
     super.key,
     required this.child,
-    this.title = 'Возможность Premium',
-    this.message =
-        'Профессиональные функции доступны в Premium. Во время пробного '
-        'периода всё работает без ограничений.',
+    this.title,
+    this.message,
   });
 
   final Widget child;
-  final String title;
-  final String message;
+  final String? title;
+  final String? message;
 
-  /// Whether the current license lets premium features open.
   static bool allows(BuildContext context) {
     final service = context.read<LicenseService>();
     return service.isPremium || service.state == LicenseState.demo;
   }
 
-  /// Opens [builder] for Premium/demo users, otherwise the licensing screen.
   static void push(BuildContext context, WidgetBuilder builder) {
     final service = context.read<LicenseService>();
     if (service.isPremium || service.state == LicenseState.demo) {
@@ -47,7 +40,6 @@ class PremiumGate extends StatelessWidget {
     ).push(CupertinoPageRoute(builder: (_) => LicenseScreen(service: service)));
   }
 
-  /// Opens the paywall, optionally explaining what limit was hit.
   static Future<void> pushPaywall(
     BuildContext context, {
     String? reason,
@@ -60,7 +52,6 @@ class PremiumGate extends StatelessWidget {
     );
   }
 
-  /// Opens premium screen for licensed users, or paywall for free-tier.
   static void pushForPremium(
     BuildContext context,
     Widget screen,
@@ -80,6 +71,12 @@ class PremiumGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocalizations? l10n;
+    try {
+      l10n = AppLocalizations.of(context);
+    } catch (_) {
+      l10n = null;
+    }
     final colors = context.colors;
     final service = context.watch<LicenseService>();
 
@@ -101,7 +98,7 @@ class PremiumGate extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                title,
+                title ?? l10n?.premiumGateTitle ?? 'Возможность Premium',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -113,8 +110,8 @@ class PremiumGate extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             service.state == LicenseState.premiumExpired
-                ? 'Срок лицензии истёк. Продлите Premium, чтобы продолжить.'
-                : message,
+                ? (l10n?.premiumExpiredMessage ?? 'Срок лицензии истёк. Продлите Premium, чтобы продолжить.')
+                : (message ?? l10n?.premiumGateDesc ?? 'Профессиональные функции доступны в Premium. Во время пробного периода всё работает без ограничений.'),
             style: TextStyle(
               fontSize: 12.5,
               height: 1.35,
@@ -123,7 +120,7 @@ class PremiumGate extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           SecondaryButton(
-            label: 'Открыть лицензию',
+            label: l10n?.premiumOpenLicense ?? 'Открыть лицензию',
             icon: CupertinoIcons.checkmark_seal,
             onPressed: () => Navigator.of(context, rootNavigator: true).push(
               CupertinoPageRoute(

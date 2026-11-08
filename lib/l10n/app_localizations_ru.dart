@@ -1036,4 +1036,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get lockBiometricButton => 'Войти по биометрии';
+
+  @override
+  String get premiumGateTitle => 'Возможность Premium';
+
+  @override
+  String get premiumGateDesc =>
+      'Профессиональные функции доступны в Premium. Во время пробного периода всё работает без ограничений.';
+
+  @override
+  String get premiumExpiredMessage =>
+      'Срок лицензии истёк. Продлите Premium, чтобы продолжить.';
+
+  @override
+  String get premiumOpenLicense => 'Открыть лицензию';
 }
