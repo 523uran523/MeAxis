@@ -22,6 +22,7 @@ import '../licensing/premium_gate.dart';
 import '../reports/month_closing_screen.dart';
 import '../settings/settings_screen.dart' as app_settings;
 import 'unified_search_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 class SettingsHomeScreen extends StatelessWidget {
   const SettingsHomeScreen({super.key});
@@ -41,7 +42,7 @@ class SettingsHomeScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Настройки'),
+        middle:  Text(AppLocalizations.of(context)!.shTitle),
         backgroundColor: colors.bar,
       ),
       child: SafeArea(
@@ -60,36 +61,36 @@ class SettingsHomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             AppSection(
-              title: 'Работа',
+              title: AppLocalizations.of(context)!.shWork,
               children: [
                 AppListTile(
                   icon: CupertinoIcons.search,
-                  title: 'Поиск',
-                  subtitle: 'Задачи, операции и цели',
+                  title: AppLocalizations.of(context)!.shSearch,
+                  subtitle: AppLocalizations.of(context)!.shSearchDesc,
                   onTap: () => _push(context, const UnifiedSearchScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.play_circle,
-                  title: 'Фокус-таймер',
-                  subtitle: 'Таймер и задачи на сегодня',
+                  title: AppLocalizations.of(context)!.shFocusTimer,
+                  subtitle: AppLocalizations.of(context)!.shFocusTimerDesc,
                   onTap: () => _push(context, const TodayScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.bell,
-                  title: 'Пропущенные напоминания',
-                  subtitle: 'Перенести или отклонить',
+                  title: AppLocalizations.of(context)!.shMissedReminders,
+                  subtitle: AppLocalizations.of(context)!.shMissedRemindersDesc,
                   onTap: () => _push(context, const MissedRemindersScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.clock,
-                  title: 'История',
-                  subtitle: 'Сессии по дням',
+                  title: AppLocalizations.of(context)!.shHistory,
+                  subtitle: AppLocalizations.of(context)!.shHistoryDesc,
                   onTap: () => _push(context, HistoryScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.list_bullet,
-                  title: 'Списки',
-                  subtitle: 'Продукты, сборы, «хочу купить»',
+                  title: AppLocalizations.of(context)!.shLists,
+                  subtitle: AppLocalizations.of(context)!.shListsDesc,
                   info: context.watch<ListsStore>().activeCount == 0
                       ? null
                       : '${context.watch<ListsStore>().activeCount}',
@@ -97,25 +98,25 @@ class SettingsHomeScreen extends StatelessWidget {
                 ),
                 AppListTile(
                   icon: CupertinoIcons.square_stack_3d_up,
-                  title: 'Шаблоны',
-                  subtitle: 'Готовые наборы дел, привычек и бюджетов',
+                  title: AppLocalizations.of(context)!.shTemplates,
+                  subtitle: AppLocalizations.of(context)!.shTemplatesDesc,
                   onTap: () => _push(context, const TemplatesScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.folder,
-                  title: 'Управление',
-                  subtitle: 'Проекты, теги, привычки',
+                  title: AppLocalizations.of(context)!.shManagement,
+                  subtitle: AppLocalizations.of(context)!.shManagementDesc,
                   onTap: () => _push(context, const ManagementScreen()),
                 ),
               ],
             ),
             AppSection(
-              title: 'Финансы',
+              title: AppLocalizations.of(context)!.shFinance,
               children: [
                 AppListTile(
                   icon: CupertinoIcons.hand_raised,
-                  title: 'Запросы',
-                  subtitle: '«Можно купить?» — одобрение трат',
+                  title: AppLocalizations.of(context)!.shRequests,
+                  subtitle: AppLocalizations.of(context)!.shRequestsDesc,
                   info: context.watch<RequestsStore>().pendingCount == 0
                       ? null
                       : '${context.watch<RequestsStore>().pendingCount}',
@@ -126,37 +127,37 @@ class SettingsHomeScreen extends StatelessWidget {
                 ),
                 AppListTile(
                   icon: CupertinoIcons.calendar_badge_minus,
-                  title: 'Итоги месяца',
-                  subtitle: 'Закрытие месяца и рекомендации',
+                  title: AppLocalizations.of(context)!.shMonthlySummary,
+                  subtitle: AppLocalizations.of(context)!.shMonthlySummaryDesc,
                   onTap: () => _push(context, const MonthClosingScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.repeat,
-                  title: 'Регулярные платежи',
-                  subtitle: 'Подписки, автоплатежи и регулярные доходы',
+                  title: AppLocalizations.of(context)!.shRecurring,
+                  subtitle: AppLocalizations.of(context)!.shRecurringDesc,
                   onTap: () => _push(context, RecurringScreen()),
                 ),
               ],
             ),
             AppSection(
-              title: 'Приложение',
+              title: AppLocalizations.of(context)!.shApp,
               footer:
                   'Данные хранятся на устройстве. Резервная копия и '
                   'синхронизация настраиваются в разделе «Настройки».',
               children: [
                 AppListTile(
                   icon: CupertinoIcons.gear,
-                  title: 'Настройки',
-                  subtitle: 'Тема, блокировка, бэкап, синхронизация',
+                  title: AppLocalizations.of(context)!.shTitle,
+                  subtitle: AppLocalizations.of(context)!.shSettingsDesc,
                   onTap: () =>
                       _push(context, const app_settings.SettingsScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.checkmark_seal,
-                  title: license.isPremium ? 'Лицензия' : 'Premium',
-                  subtitle: _licenseSubtitle(license),
+                  title: license.isPremium ? AppLocalizations.of(context)!.shLicense : 'Premium',
+                  subtitle: _licenseSubtitle(context, license),
                   trailing: license.isPremium
-                      ? Pill('активен', color: colors.green)
+                      ? Pill(AppLocalizations.of(context)!.shLicenseActive, color: colors.green)
                       : null,
                   onTap: () => _push(
                     context,
@@ -167,14 +168,14 @@ class SettingsHomeScreen extends StatelessWidget {
                 ),
                 AppListTile(
                   icon: CupertinoIcons.info_circle,
-                  title: 'О MeAxis',
+                  title: AppLocalizations.of(context)!.shAbout,
                   subtitle: _versionSubtitle(context),
                   onTap: () => _showAbout(context),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.doc_text,
-                  title: 'Документы',
-                  subtitle: 'Политика и соглашение',
+                  title: AppLocalizations.of(context)!.shDocs,
+                  subtitle: AppLocalizations.of(context)!.shPrivacyPolicy,
                   onTap: () => _push(context, LegalScreen()),
                 ),
               ],
@@ -186,30 +187,36 @@ class SettingsHomeScreen extends StatelessWidget {
   }
 
   String _versionSubtitle(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final version = context.watch<PackageInfo?>();
-    if (version == null) return 'Local-first · данные на устройстве';
-    return 'Версия ${version.version} (${version.buildNumber}) · local-first';
+    if (version == null) return l10n.shLocalFirst;
+    return l10n.shVersion(version.buildNumber, version.version);
   }
 
-  String _licenseSubtitle(LicenseService license) => switch (license.state) {
-    LicenseState.premium => 'Premium активен',
-    LicenseState.premiumExpired => 'Срок действия истёк',
-    LicenseState.demoExpired => 'Требуется активация',
-    LicenseState.demo => 'Пробный период · осталось ${license.demoDaysLeft} дн.',
-  };
+  String _licenseSubtitle(BuildContext context, LicenseService license) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (license.state) {
+      case LicenseState.premium:
+        return l10n.shPremiumActive;
+      case LicenseState.premiumExpired:
+        return l10n.shExpired;
+      case LicenseState.demoExpired:
+        return l10n.shActivationRequired;
+      case LicenseState.demo:
+        return l10n.shTrialLeft(license.demoDaysLeft);
+    }
+  }
 
   void _showAbout(BuildContext context) {
     final info = context.read<PackageInfo?>();
+    final l10n = AppLocalizations.of(context)!;
     final version = info == null
         ? ''
-        : '\n\nВерсия ${info.version} (${info.buildNumber})';
+        : '\n\n${l10n.shVersion(info.buildNumber, info.version)}';
     showAppAlert(
       context,
       title: 'MeAxis',
-      message:
-          'Единое приложение для задач, времени и денег.\n\n'
-          'Локальные данные, без рекламы. Демо-период — 30 дней, '
-          'дальше — Premium по лицензии.$version',
+      message: '${l10n.shAboutBody}$version',
     );
   }
 }
@@ -264,7 +271,7 @@ class _ProfileCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'Задачи, время и деньги в одном месте',
+                  AppLocalizations.of(context)!.shTagline,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -280,8 +287,8 @@ class _ProfileCard extends StatelessWidget {
             premium
                 ? 'Premium'
                 : license.state == LicenseState.demo
-                ? 'Демо · ${license.demoDaysLeft} дн.'
-                : 'Активировать',
+                ? AppLocalizations.of(context)!.shDemo(license.demoDaysLeft)
+                : AppLocalizations.of(context)!.shActivate,
             color: premium ? colors.green : colors.accent,
             icon: premium
                 ? CupertinoIcons.checkmark_seal_fill
