@@ -11,6 +11,7 @@ import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../focus/tasks/task_detail_screen.dart';
 import '../transactions/transaction_form_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Global search across both modules: tasks, money movements and goals.
 class UnifiedSearchScreen extends StatefulWidget {
@@ -112,7 +113,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     final total = tasks.length + transactions.length + goals.length;
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Поиск')),
+      navigationBar:  CupertinoNavigationBar(middle: Text(AppLocalizations.of(context)!.usSearch)),
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -122,7 +123,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               child: CupertinoSearchTextField(
                 controller: _controller,
                 autofocus: true,
-                placeholder: 'Задачи, операции, цели…',
+                placeholder: AppLocalizations.of(context)!.usHint,
                 onChanged: (value) => setState(() => _query = value),
               ),
             ),
@@ -130,28 +131,26 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
               child: q.isEmpty
                   ? _Hint(
                       icon: CupertinoIcons.search,
-                      title: 'Ищите по всему приложению',
-                      subtitle:
-                          'Задачи и их описания, заметки к операциям и цели — '
-                          'в одном месте.',
+                      title: AppLocalizations.of(context)!.usEmptyTitle,
+                      subtitle: AppLocalizations.of(context)!.usEmptyDesc,
                     )
                   : total == 0
                   ? _Hint(
                       icon: CupertinoIcons.search,
-                      title: 'Ничего не найдено',
-                      subtitle: 'Попробуйте другой запрос.',
+                      title: AppLocalizations.of(context)!.usNothingFound,
+                      subtitle: AppLocalizations.of(context)!.usTryOther,
                     )
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                       children: [
                         if (tasks.isNotEmpty) ...[
-                          _SectionHeader(title: 'Задачи', count: tasks.length),
+                          _SectionHeader(title: AppLocalizations.of(context)!.usTasks, count: tasks.length),
                           ...tasks.map(
                             (t) => _ResultTile(
                               icon: CupertinoIcons.checkmark_square,
                               title: t.title,
                               subtitle: t.description.isEmpty
-                                  ? 'Задача'
+                                  ? AppLocalizations.of(context)!.usTask
                                   : t.description,
                               onTap: () =>
                                   Navigator.of(
@@ -168,7 +167,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                         ],
                         if (transactions.isNotEmpty) ...[
                           _SectionHeader(
-                            title: 'Операции',
+                            title: AppLocalizations.of(context)!.usOperations,
                             count: transactions.length,
                           ),
                           ...transactions.map(
@@ -179,8 +178,8 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                               title: t.note?.isNotEmpty == true
                                   ? t.note!
                                   : (t.type == TransactionType.income
-                                        ? 'Доход'
-                                        : 'Расход'),
+                                        ? AppLocalizations.of(context)!.usIncome
+                                        : AppLocalizations.of(context)!.usExpense),
                               subtitle:
                                   '${DateFormat('d MMM yyyy', 'ru_RU').format(t.date)} · '
                                   '${formatMoney(t.amountMinor)}',
@@ -198,14 +197,14 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
                           ),
                         ],
                         if (goals.isNotEmpty) ...[
-                          _SectionHeader(title: 'Цели', count: goals.length),
+                          _SectionHeader(title: AppLocalizations.of(context)!.usGoals, count: goals.length),
                           ...goals.map(
                             (g) => _ResultTile(
                               icon: CupertinoIcons.flag,
                               title: g.title,
                               subtitle: g.note?.isNotEmpty == true
                                   ? g.note!
-                                  : 'Цель',
+                                  : AppLocalizations.of(context)!.usGoal,
                               onTap: () => Navigator.of(
                                 context,
                                 rootNavigator: true,

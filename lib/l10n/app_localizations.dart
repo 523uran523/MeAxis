@@ -4775,6 +4775,936 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Транспорты пробуются по приоритету: LAN → Bluetooth → Yandex.Disk → Файл'**
   String get autoSyncPriorityNote;
+
+  /// No description provided for @shTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get shTitle;
+
+  /// No description provided for @shWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Работа'**
+  String get shWork;
+
+  /// No description provided for @shSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get shSearch;
+
+  /// No description provided for @shSearchDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи, операции и цели'**
+  String get shSearchDesc;
+
+  /// No description provided for @shFocusTimer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус-таймер'**
+  String get shFocusTimer;
+
+  /// No description provided for @shFocusTimerDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таймер и задачи на сегодня'**
+  String get shFocusTimerDesc;
+
+  /// No description provided for @shMissedReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущенные напоминания'**
+  String get shMissedReminders;
+
+  /// No description provided for @shMissedRemindersDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести или отклонить'**
+  String get shMissedRemindersDesc;
+
+  /// No description provided for @shHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get shHistory;
+
+  /// No description provided for @shHistoryDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессии по дням'**
+  String get shHistoryDesc;
+
+  /// No description provided for @shLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списки'**
+  String get shLists;
+
+  /// No description provided for @shListsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продукты, сборы, «хочу купить»'**
+  String get shListsDesc;
+
+  /// No description provided for @shTemplates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблоны'**
+  String get shTemplates;
+
+  /// No description provided for @shTemplatesDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готовые наборы дел, привычек и бюджетов'**
+  String get shTemplatesDesc;
+
+  /// No description provided for @shManagement.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление'**
+  String get shManagement;
+
+  /// No description provided for @shManagementDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проекты, теги, привычки'**
+  String get shManagementDesc;
+
+  /// No description provided for @shFinance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Финансы'**
+  String get shFinance;
+
+  /// No description provided for @shRequests.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запросы'**
+  String get shRequests;
+
+  /// No description provided for @shRequestsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'«Можно купить?» — одобрение трат'**
+  String get shRequestsDesc;
+
+  /// No description provided for @shMonthlySummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги месяца'**
+  String get shMonthlySummary;
+
+  /// No description provided for @shMonthlySummaryDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрытие месяца и рекомендации'**
+  String get shMonthlySummaryDesc;
+
+  /// No description provided for @shRecurring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярные платежи'**
+  String get shRecurring;
+
+  /// No description provided for @shRecurringDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписки, автоплатежи и регулярные доходы'**
+  String get shRecurringDesc;
+
+  /// No description provided for @shApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приложение'**
+  String get shApp;
+
+  /// No description provided for @shPrivacyNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные хранятся на устройстве. Резервная копия и синхронизация настраиваются в разделе «Настройки».'**
+  String get shPrivacyNote;
+
+  /// No description provided for @shSettingsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема, блокировка, бэкап, синхронизация'**
+  String get shSettingsDesc;
+
+  /// No description provided for @shLicense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия'**
+  String get shLicense;
+
+  /// No description provided for @shLicenseActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'активен'**
+  String get shLicenseActive;
+
+  /// No description provided for @shAbout.
+  ///
+  /// In ru, this message translates to:
+  /// **'О MeAxis'**
+  String get shAbout;
+
+  /// No description provided for @shDocs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Документы'**
+  String get shDocs;
+
+  /// No description provided for @shPrivacyPolicy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Политика и соглашение'**
+  String get shPrivacyPolicy;
+
+  /// No description provided for @shLocalFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Local-first · данные на устройстве'**
+  String get shLocalFirst;
+
+  /// No description provided for @shVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия {version} ({build}) · local-first'**
+  String shVersion(Object build, Object version);
+
+  /// No description provided for @shPremiumActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Premium активен'**
+  String get shPremiumActive;
+
+  /// No description provided for @shExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок действия истёк'**
+  String get shExpired;
+
+  /// No description provided for @shActivationRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Требуется активация'**
+  String get shActivationRequired;
+
+  /// No description provided for @shTrialLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период · осталось {days} дн.'**
+  String shTrialLeft(Object days);
+
+  /// No description provided for @shAboutBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Единое приложение для задач, времени и денег.\n\nЛокальные данные, без рекламы. Демо-период — 30 дней, дальше — Premium по лицензии.'**
+  String get shAboutBody;
+
+  /// No description provided for @shTagline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи, время и деньги в одном месте'**
+  String get shTagline;
+
+  /// No description provided for @shDemo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Демо · {days} дн.'**
+  String shDemo(Object days);
+
+  /// No description provided for @shActivate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активировать'**
+  String get shActivate;
+
+  /// No description provided for @ugNewGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая цель'**
+  String get ugNewGoal;
+
+  /// No description provided for @ugEditGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать цель'**
+  String get ugEditGoal;
+
+  /// No description provided for @ugNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get ugNameLabel;
+
+  /// No description provided for @ugTargetAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Целевая сумма (0 — без суммы)'**
+  String get ugTargetAmount;
+
+  /// No description provided for @ugCurrentAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущая сумма'**
+  String get ugCurrentAmount;
+
+  /// No description provided for @ugTaskCountTarget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель по числу задач'**
+  String get ugTaskCountTarget;
+
+  /// No description provided for @ugNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get ugNote;
+
+  /// No description provided for @ugCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get ugCancel;
+
+  /// No description provided for @ugSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get ugSave;
+
+  /// No description provided for @ugDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить цель?'**
+  String get ugDeleteQ;
+
+  /// No description provided for @ugCannotUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие нельзя отменить.'**
+  String get ugCannotUndo;
+
+  /// No description provided for @ugDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get ugDelete;
+
+  /// No description provided for @ugGoalsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели MeAxis'**
+  String get ugGoalsTitle;
+
+  /// No description provided for @ugNoGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет целей'**
+  String get ugNoGoals;
+
+  /// No description provided for @ugCreateFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте первую объединённую цель'**
+  String get ugCreateFirst;
+
+  /// No description provided for @ugCreateGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать цель'**
+  String get ugCreateGoal;
+
+  /// No description provided for @usSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get usSearch;
+
+  /// No description provided for @usHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи, операции, цели…'**
+  String get usHint;
+
+  /// No description provided for @usEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ищите по всему приложению'**
+  String get usEmptyTitle;
+
+  /// No description provided for @usEmptyDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи и их описания, заметки к операциям и цели — в одном месте.'**
+  String get usEmptyDesc;
+
+  /// No description provided for @usNothingFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get usNothingFound;
+
+  /// No description provided for @usTryOther.
+  ///
+  /// In ru, this message translates to:
+  /// **'Попробуйте другой запрос.'**
+  String get usTryOther;
+
+  /// No description provided for @usTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи'**
+  String get usTasks;
+
+  /// No description provided for @usTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача'**
+  String get usTask;
+
+  /// No description provided for @usOperations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции'**
+  String get usOperations;
+
+  /// No description provided for @usIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get usIncome;
+
+  /// No description provided for @usExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get usExpense;
+
+  /// No description provided for @usGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели'**
+  String get usGoals;
+
+  /// No description provided for @usGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель'**
+  String get usGoal;
+
+  /// No description provided for @mdNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник не найден'**
+  String get mdNotFound;
+
+  /// No description provided for @mdChild.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ребёнок'**
+  String get mdChild;
+
+  /// No description provided for @mdAdult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взрослый'**
+  String get mdAdult;
+
+  /// No description provided for @mdThisIsMe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это я'**
+  String get mdThisIsMe;
+
+  /// No description provided for @mdSpentThisMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Потрачено в этом месяце'**
+  String get mdSpentThisMonth;
+
+  /// No description provided for @mdPersonalAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личные счета'**
+  String get mdPersonalAccounts;
+
+  /// No description provided for @mdOpenTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытые задачи ({count})'**
+  String mdOpenTasks(Object count);
+
+  /// No description provided for @mdNoTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задач нет'**
+  String get mdNoTasks;
+
+  /// No description provided for @mdRecentOps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние операции'**
+  String get mdRecentOps;
+
+  /// No description provided for @mdNoOps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операций нет'**
+  String get mdNoOps;
+
+  /// No description provided for @mdOperation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операция'**
+  String get mdOperation;
+
+  /// No description provided for @mdPocketMoney.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карманные'**
+  String get mdPocketMoney;
+
+  /// No description provided for @mdSetLimitDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задайте лимит — он будет считать личные траты за месяц.'**
+  String get mdSetLimitDesc;
+
+  /// No description provided for @mdLeftOf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {left} из {limit}.'**
+  String mdLeftOf(Object left, Object limit);
+
+  /// No description provided for @mdOverspent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перерасход {amount}.'**
+  String mdOverspent(Object amount);
+
+  /// No description provided for @mdMonthlyLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит на месяц'**
+  String get mdMonthlyLimit;
+
+  /// No description provided for @mdNotSet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не задан'**
+  String get mdNotSet;
+
+  /// No description provided for @mdAccrue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начислить'**
+  String get mdAccrue;
+
+  /// No description provided for @mdAccrueDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход на счёт участника'**
+  String get mdAccrueDesc;
+
+  /// No description provided for @mdAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get mdAmount;
+
+  /// No description provided for @mdCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get mdCancel;
+
+  /// No description provided for @mdOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'ОК'**
+  String get mdOk;
+
+  /// No description provided for @mdPocketForMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карманные на месяц'**
+  String get mdPocketForMonth;
+
+  /// No description provided for @mdAccrueTo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начислить {name}'**
+  String mdAccrueTo(Object name);
+
+  /// No description provided for @mdNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет счёта'**
+  String get mdNoAccount;
+
+  /// No description provided for @mdCreateAccountFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала создайте счёт, чтобы записать начисление.'**
+  String get mdCreateAccountFirst;
+
+  /// No description provided for @mdPocketTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карманные: {name}'**
+  String mdPocketTitle(Object name);
+
+  /// No description provided for @tfNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая операция'**
+  String get tfNewTitle;
+
+  /// No description provided for @tfEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get tfEditTitle;
+
+  /// No description provided for @tfCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get tfCancel;
+
+  /// No description provided for @tfSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get tfSave;
+
+  /// No description provided for @tfRepeatLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторить последнюю операцию'**
+  String get tfRepeatLast;
+
+  /// No description provided for @tfFromAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Со счёта'**
+  String get tfFromAccount;
+
+  /// No description provided for @tfAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get tfAccount;
+
+  /// No description provided for @tfWhere.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда'**
+  String get tfWhere;
+
+  /// No description provided for @tfCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get tfCategory;
+
+  /// No description provided for @tfMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get tfMember;
+
+  /// No description provided for @tfDetails.
+  ///
+  /// In ru, this message translates to:
+  /// **'Детали'**
+  String get tfDetails;
+
+  /// No description provided for @tfDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get tfDate;
+
+  /// No description provided for @tfNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get tfNote;
+
+  /// No description provided for @tfTagsHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги через запятую'**
+  String get tfTagsHint;
+
+  /// No description provided for @tfReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек'**
+  String get tfReceipt;
+
+  /// No description provided for @tfAttachPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прикрепить фото'**
+  String get tfAttachPhoto;
+
+  /// No description provided for @tfPhotoAttached.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото прикреплено'**
+  String get tfPhotoAttached;
+
+  /// No description provided for @tfReceiptHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Квитанция, снимок экрана'**
+  String get tfReceiptHint;
+
+  /// No description provided for @tfTapToReplace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите, чтобы заменить'**
+  String get tfTapToReplace;
+
+  /// No description provided for @tfDeleteReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить чек'**
+  String get tfDeleteReceipt;
+
+  /// No description provided for @tfPhotoUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото недоступно'**
+  String get tfPhotoUnavailable;
+
+  /// No description provided for @tfSplitReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбить чек по категориям'**
+  String get tfSplitReceipt;
+
+  /// No description provided for @tfOpDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата операции'**
+  String get tfOpDate;
+
+  /// No description provided for @tfNoCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет категорий'**
+  String get tfNoCategories;
+
+  /// No description provided for @tfReceiptSplit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбиение чека'**
+  String get tfReceiptSplit;
+
+  /// No description provided for @tfDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get tfDone;
+
+  /// No description provided for @tfAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get tfAmount;
+
+  /// No description provided for @tfDeleteRow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить строку'**
+  String get tfDeleteRow;
+
+  /// No description provided for @tfAddRow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить строку'**
+  String get tfAddRow;
+
+  /// No description provided for @tfSelectAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите счёт'**
+  String get tfSelectAccount;
+
+  /// No description provided for @tfError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get tfError;
+
+  /// No description provided for @tfEnterAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите сумму'**
+  String get tfEnterAmount;
+
+  /// No description provided for @tfSameAccountError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт отправителя и получателя должны различаться'**
+  String get tfSameAccountError;
+
+  /// No description provided for @tfSelectCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите категорию'**
+  String get tfSelectCategory;
+
+  /// No description provided for @pifExpectedIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемый доход'**
+  String get pifExpectedIncome;
+
+  /// No description provided for @pifMandatoryPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательный платёж'**
+  String get pifMandatoryPayment;
+
+  /// No description provided for @pifCategoryLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит категории'**
+  String get pifCategoryLimit;
+
+  /// No description provided for @pifSaving.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накопление'**
+  String get pifSaving;
+
+  /// No description provided for @pifReserve.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резерв'**
+  String get pifReserve;
+
+  /// No description provided for @pifPlanLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка плана'**
+  String get pifPlanLine;
+
+  /// No description provided for @pifEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get pifEdit;
+
+  /// No description provided for @pifCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get pifCancel;
+
+  /// No description provided for @pifSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get pifSave;
+
+  /// No description provided for @pifKind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид'**
+  String get pifKind;
+
+  /// No description provided for @pifName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get pifName;
+
+  /// No description provided for @pifPlanAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плановая сумма'**
+  String get pifPlanAmount;
+
+  /// No description provided for @pifCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get pifCategory;
+
+  /// No description provided for @pifNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get pifNote;
+
+  /// No description provided for @pifWhoseLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чья строка'**
+  String get pifWhoseLine;
+
+  /// No description provided for @pifPersonalNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'«Личная» строка не входит в семейный котёл, но видна в вашем плане.'**
+  String get pifPersonalNote;
+
+  /// No description provided for @pifMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get pifMember;
+
+  /// No description provided for @pifSharedLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общая строка'**
+  String get pifSharedLine;
+
+  /// No description provided for @pifVisibility.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видимость'**
+  String get pifVisibility;
+
+  /// No description provided for @pifHidden.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрытое'**
+  String get pifHidden;
+
+  /// No description provided for @pifPersonal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личное'**
+  String get pifPersonal;
+
+  /// No description provided for @pifNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название'**
+  String get pifNameHint;
+
+  /// No description provided for @pifAmountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите сумму'**
+  String get pifAmountHint;
+
+  /// No description provided for @pifSelectCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите категорию'**
+  String get pifSelectCategory;
 }
 
 class _AppLocalizationsDelegate

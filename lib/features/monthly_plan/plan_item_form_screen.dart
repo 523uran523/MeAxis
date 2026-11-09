@@ -7,6 +7,7 @@ import '../../core/utils/app_utils.dart';
 import '../../data/models/money_visibility.dart';
 import '../../data/models/plan_item.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class PlanItemFormScreen extends StatefulWidget {
   const PlanItemFormScreen({super.key, required this.monthKey, this.item});
@@ -29,17 +30,21 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
 
   static const _sharedMemberValue = '__shared__';
 
-  static const _kinds = [
-    ('income', 'Ожидаемый доход'),
-    ('mandatory', 'Обязательный платёж'),
-    ('categoryLimit', 'Лимит категории'),
-    ('saving', 'Накопление'),
-    ('reserve', 'Резерв'),
-  ];
+  static const _kinds = ['income', 'mandatory', 'categoryLimit', 'saving', 'reserve'];
 
-  String _kindLabel(String kind) {
-    for (final k in _kinds) {
-      if (k.$1 == kind) return k.$2;
+  String _kindLabel(BuildContext context, String kind) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (kind) {
+      case 'income':
+        return l10n.pifExpectedIncome;
+      case 'mandatory':
+        return l10n.pifMandatoryPayment;
+      case 'categoryLimit':
+        return l10n.pifCategoryLimit;
+      case 'saving':
+        return l10n.pifSaving;
+      case 'reserve':
+        return l10n.pifReserve;
     }
     return kind;
   }
@@ -76,19 +81,19 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.item == null ? 'Строка плана' : 'Редактировать'),
+        middle: Text(widget.item == null ? AppLocalizations.of(context)!.pifPlanLine : AppLocalizations.of(context)!.pifEdit),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child:  Text(AppLocalizations.of(context)!.pifCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Semantics(
-          label: 'Сохранить',
+          label: AppLocalizations.of(context)!.pifSave,
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
-            child: const Text('Сохранить'),
+            child:  Text(AppLocalizations.of(context)!.pifSave),
             onPressed: () => _save(store),
           ),
         ),
@@ -101,7 +106,7 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 AppSection(
-                  title: 'Вид',
+                  title: AppLocalizations.of(context)!.pifKind,
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -109,9 +114,9 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                         vertical: AppSpacing.sm,
                       ),
                       child: AppChipBar<String>(
-                        values: _kinds.map((k) => k.$1).toList(),
+                        values: _kinds,
                         selected: _kind,
-                        labelOf: (k) => _kindLabel(k),
+                        labelOf: (k) => _kindLabel(context, k),
                         onSelected: (k) => setState(() => _kind = k),
                         padding: EdgeInsets.zero,
                       ),
@@ -120,7 +125,7 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                 ),
                 AppField(
                   controller: _titleController,
-                  hint: 'Название',
+                  hint: AppLocalizations.of(context)!.pifName,
                   icon: CupertinoIcons.number,
                   autofocus: true,
                   textInputAction: TextInputAction.done,
@@ -128,7 +133,7 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _amountController,
-                  hint: 'Плановая сумма',
+                  hint: AppLocalizations.of(context)!.pifPlanAmount,
                   icon: CupertinoIcons.money_dollar,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -138,37 +143,37 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 if (_kind == 'categoryLimit' && cats.isNotEmpty)
                   AppSection(
-                    title: 'Категория',
+                    title: AppLocalizations.of(context)!.pifCategory,
                     children: [
                       AppPickerTile<String>(
-                        title: 'Категория',
+                        title: AppLocalizations.of(context)!.pifCategory,
                         icon: CupertinoIcons.tag,
                         iconColor: colors.secondaryLabel,
                         options: cats.map((c) => c.id).toList(),
                         selected: _categoryId ?? cats.first.id,
                         labelOf: (id) =>
                             cats.where((c) => c.id == id).firstOrNull?.name ??
-                            'Категория',
+                            AppLocalizations.of(context)!.pifCategory,
                         onChanged: (id) => setState(() => _categoryId = id),
                       ),
                     ],
                   ),
                 AppField(
                   controller: _noteController,
-                  hint: 'Заметка',
+                  hint: AppLocalizations.of(context)!.pifNote,
                   icon: CupertinoIcons.pencil,
                   textInputAction: TextInputAction.done,
                 ),
                 if (store.isFamilyMode && store.activeMembers.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppSection(
-                    title: 'Чья строка',
+                    title: AppLocalizations.of(context)!.pifWhoseLine,
                     footer:
                         '«Личная» строка не входит в семейный котёл, но видна '
                         'в вашем плане.',
                     children: [
                       AppPickerTile<String>(
-                        title: 'Участник',
+                        title: AppLocalizations.of(context)!.pifMember,
                         icon: CupertinoIcons.person,
                         iconColor: colors.secondaryLabel,
                         options: <String>[
@@ -177,12 +182,12 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                         ],
                         selected: _memberId ?? _sharedMemberValue,
                         labelOf: (id) => id == _sharedMemberValue
-                            ? 'Общая строка'
+                            ? AppLocalizations.of(context)!.pifSharedLine
                             : store.activeMembers
                                       .where((m) => m.id == id)
                                       .firstOrNull
                                       ?.name ??
-                                  'Участник',
+                                  AppLocalizations.of(context)!.pifMember,
                         onChanged: (id) => setState(() {
                           _memberId = id == _sharedMemberValue ? null : id;
                           _visibility = _memberId == null
@@ -192,13 +197,13 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
                       ),
                       if (_memberId != null)
                         AppPickerTile<String>(
-                          title: 'Видимость',
+                          title: AppLocalizations.of(context)!.pifVisibility,
                           icon: CupertinoIcons.eye,
                           iconColor: colors.secondaryLabel,
                           options: const ['personal', 'hidden'],
                           selected: _visibility ?? 'personal',
                           labelOf: (value) =>
-                              value == 'hidden' ? 'Скрытое' : 'Личное',
+                              value == 'hidden' ? AppLocalizations.of(context)!.pifHidden : AppLocalizations.of(context)!.pifPersonal,
                           onChanged: (value) =>
                               setState(() => _visibility = value),
                         ),
@@ -216,16 +221,16 @@ class _PlanItemFormScreenState extends State<PlanItemFormScreen> {
   Future<void> _save(FinanceStore store) async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      await showAppAlert(context, title: 'Введите название');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.pifNameHint);
       return;
     }
     final amount = parseMoneyToMinor(_amountController.text);
     if (amount <= 0) {
-      await showAppAlert(context, title: 'Введите сумму');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.pifAmountHint);
       return;
     }
     if (_kind == 'categoryLimit' && _categoryId == null) {
-      await showAppAlert(context, title: 'Выберите категорию');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.pifSelectCategory);
       return;
     }
     final now = DateTime.now();

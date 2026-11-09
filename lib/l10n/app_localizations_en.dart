@@ -2449,4 +2449,492 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoSyncPriorityNote =>
       'Transports tried by priority: LAN → Bluetooth → Yandex.Disk → File';
+
+  @override
+  String get shTitle => 'Settings';
+
+  @override
+  String get shWork => 'Work';
+
+  @override
+  String get shSearch => 'Search';
+
+  @override
+  String get shSearchDesc => 'Tasks, transactions and goals';
+
+  @override
+  String get shFocusTimer => 'Focus timer';
+
+  @override
+  String get shFocusTimerDesc => 'Timer and tasks for today';
+
+  @override
+  String get shMissedReminders => 'Missed reminders';
+
+  @override
+  String get shMissedRemindersDesc => 'Move or dismiss';
+
+  @override
+  String get shHistory => 'History';
+
+  @override
+  String get shHistoryDesc => 'Sessions by day';
+
+  @override
+  String get shLists => 'Lists';
+
+  @override
+  String get shListsDesc => 'Groceries, packing, wishlists';
+
+  @override
+  String get shTemplates => 'Templates';
+
+  @override
+  String get shTemplatesDesc => 'Ready-made sets of tasks, habits and budgets';
+
+  @override
+  String get shManagement => 'Management';
+
+  @override
+  String get shManagementDesc => 'Projects, tags, habits';
+
+  @override
+  String get shFinance => 'Finance';
+
+  @override
+  String get shRequests => 'Requests';
+
+  @override
+  String get shRequestsDesc => '\"Can I buy?\" — spending approval';
+
+  @override
+  String get shMonthlySummary => 'Monthly summary';
+
+  @override
+  String get shMonthlySummaryDesc => 'Month closing and recommendations';
+
+  @override
+  String get shRecurring => 'Recurring payments';
+
+  @override
+  String get shRecurringDesc =>
+      'Subscriptions, autopayments and recurring income';
+
+  @override
+  String get shApp => 'App';
+
+  @override
+  String get shPrivacyNote =>
+      'Data is stored on device. Backup and sync are configured in Settings.';
+
+  @override
+  String get shSettingsDesc => 'Theme, lock, backup, sync';
+
+  @override
+  String get shLicense => 'License';
+
+  @override
+  String get shLicenseActive => 'active';
+
+  @override
+  String get shAbout => 'About MeAxis';
+
+  @override
+  String get shDocs => 'Documents';
+
+  @override
+  String get shPrivacyPolicy => 'Privacy policy and terms';
+
+  @override
+  String get shLocalFirst => 'Local-first · data on device';
+
+  @override
+  String shVersion(Object build, Object version) {
+    return 'Version $version ($build) · local-first';
+  }
+
+  @override
+  String get shPremiumActive => 'Premium active';
+
+  @override
+  String get shExpired => 'Expired';
+
+  @override
+  String get shActivationRequired => 'Activation required';
+
+  @override
+  String shTrialLeft(Object days) {
+    return 'Trial · $days days left';
+  }
+
+  @override
+  String get shAboutBody =>
+      'One app for tasks, time and money.\n\nLocal data, no ads. 30-day demo, then Premium by license.';
+
+  @override
+  String get shTagline => 'Tasks, time and money in one place';
+
+  @override
+  String shDemo(Object days) {
+    return 'Demo · $days days';
+  }
+
+  @override
+  String get shActivate => 'Activate';
+
+  @override
+  String get ugNewGoal => 'New goal';
+
+  @override
+  String get ugEditGoal => 'Edit goal';
+
+  @override
+  String get ugNameLabel => 'Name';
+
+  @override
+  String get ugTargetAmount => 'Target amount (0 — no amount)';
+
+  @override
+  String get ugCurrentAmount => 'Current amount';
+
+  @override
+  String get ugTaskCountTarget => 'Task count target';
+
+  @override
+  String get ugNote => 'Note';
+
+  @override
+  String get ugCancel => 'Cancel';
+
+  @override
+  String get ugSave => 'Save';
+
+  @override
+  String get ugDeleteQ => 'Delete goal?';
+
+  @override
+  String get ugCannotUndo => 'Action cannot be undone.';
+
+  @override
+  String get ugDelete => 'Delete';
+
+  @override
+  String get ugGoalsTitle => 'MeAxis goals';
+
+  @override
+  String get ugNoGoals => 'No goals';
+
+  @override
+  String get ugCreateFirst => 'Create your first unified goal';
+
+  @override
+  String get ugCreateGoal => 'Create goal';
+
+  @override
+  String get usSearch => 'Search';
+
+  @override
+  String get usHint => 'Tasks, transactions, goals…';
+
+  @override
+  String get usEmptyTitle => 'Search across the app';
+
+  @override
+  String get usEmptyDesc =>
+      'Tasks and descriptions, transaction notes and goals — in one place.';
+
+  @override
+  String get usNothingFound => 'Nothing found';
+
+  @override
+  String get usTryOther => 'Try another query.';
+
+  @override
+  String get usTasks => 'Tasks';
+
+  @override
+  String get usTask => 'Task';
+
+  @override
+  String get usOperations => 'Transactions';
+
+  @override
+  String get usIncome => 'Income';
+
+  @override
+  String get usExpense => 'Expense';
+
+  @override
+  String get usGoals => 'Goals';
+
+  @override
+  String get usGoal => 'Goal';
+
+  @override
+  String get mdNotFound => 'Member not found';
+
+  @override
+  String get mdChild => 'Child';
+
+  @override
+  String get mdAdult => 'Adult';
+
+  @override
+  String get mdThisIsMe => 'This is me';
+
+  @override
+  String get mdSpentThisMonth => 'Spent this month';
+
+  @override
+  String get mdPersonalAccounts => 'Personal accounts';
+
+  @override
+  String mdOpenTasks(Object count) {
+    return 'Open tasks ($count)';
+  }
+
+  @override
+  String get mdNoTasks => 'No tasks';
+
+  @override
+  String get mdRecentOps => 'Recent transactions';
+
+  @override
+  String get mdNoOps => 'No transactions';
+
+  @override
+  String get mdOperation => 'Transaction';
+
+  @override
+  String get mdPocketMoney => 'Pocket money';
+
+  @override
+  String get mdSetLimitDesc =>
+      'Set a limit — it tracks personal spending for the month.';
+
+  @override
+  String mdLeftOf(Object left, Object limit) {
+    return '$left left of $limit.';
+  }
+
+  @override
+  String mdOverspent(Object amount) {
+    return 'Overspent $amount.';
+  }
+
+  @override
+  String get mdMonthlyLimit => 'Monthly limit';
+
+  @override
+  String get mdNotSet => 'Not set';
+
+  @override
+  String get mdAccrue => 'Accrue';
+
+  @override
+  String get mdAccrueDesc => 'Income to member account';
+
+  @override
+  String get mdAmount => 'Amount';
+
+  @override
+  String get mdCancel => 'Cancel';
+
+  @override
+  String get mdOk => 'OK';
+
+  @override
+  String get mdPocketForMonth => 'Pocket money for month';
+
+  @override
+  String mdAccrueTo(Object name) {
+    return 'Accrue to $name';
+  }
+
+  @override
+  String get mdNoAccount => 'No account';
+
+  @override
+  String get mdCreateAccountFirst =>
+      'First create an account to record accrual.';
+
+  @override
+  String mdPocketTitle(Object name) {
+    return 'Pocket money: $name';
+  }
+
+  @override
+  String get tfNewTitle => 'New transaction';
+
+  @override
+  String get tfEditTitle => 'Edit';
+
+  @override
+  String get tfCancel => 'Cancel';
+
+  @override
+  String get tfSave => 'Save';
+
+  @override
+  String get tfRepeatLast => 'Repeat last transaction';
+
+  @override
+  String get tfFromAccount => 'From account';
+
+  @override
+  String get tfAccount => 'Account';
+
+  @override
+  String get tfWhere => 'Where to';
+
+  @override
+  String get tfCategory => 'Category';
+
+  @override
+  String get tfMember => 'Member';
+
+  @override
+  String get tfDetails => 'Details';
+
+  @override
+  String get tfDate => 'Date';
+
+  @override
+  String get tfNote => 'Note';
+
+  @override
+  String get tfTagsHint => 'Tags comma-separated';
+
+  @override
+  String get tfReceipt => 'Receipt';
+
+  @override
+  String get tfAttachPhoto => 'Attach photo';
+
+  @override
+  String get tfPhotoAttached => 'Photo attached';
+
+  @override
+  String get tfReceiptHint => 'Receipt, screenshot';
+
+  @override
+  String get tfTapToReplace => 'Tap to replace';
+
+  @override
+  String get tfDeleteReceipt => 'Delete receipt';
+
+  @override
+  String get tfPhotoUnavailable => 'Photo unavailable';
+
+  @override
+  String get tfSplitReceipt => 'Split receipt by category';
+
+  @override
+  String get tfOpDate => 'Transaction date';
+
+  @override
+  String get tfNoCategories => 'No categories';
+
+  @override
+  String get tfReceiptSplit => 'Receipt split';
+
+  @override
+  String get tfDone => 'Done';
+
+  @override
+  String get tfAmount => 'Amount';
+
+  @override
+  String get tfDeleteRow => 'Delete row';
+
+  @override
+  String get tfAddRow => 'Add row';
+
+  @override
+  String get tfSelectAccount => 'Select account';
+
+  @override
+  String get tfError => 'Error';
+
+  @override
+  String get tfEnterAmount => 'Enter amount';
+
+  @override
+  String get tfSameAccountError => 'Sender and recipient accounts must differ';
+
+  @override
+  String get tfSelectCategory => 'Select category';
+
+  @override
+  String get pifExpectedIncome => 'Expected income';
+
+  @override
+  String get pifMandatoryPayment => 'Mandatory payment';
+
+  @override
+  String get pifCategoryLimit => 'Category limit';
+
+  @override
+  String get pifSaving => 'Saving';
+
+  @override
+  String get pifReserve => 'Reserve';
+
+  @override
+  String get pifPlanLine => 'Plan line';
+
+  @override
+  String get pifEdit => 'Edit';
+
+  @override
+  String get pifCancel => 'Cancel';
+
+  @override
+  String get pifSave => 'Save';
+
+  @override
+  String get pifKind => 'Kind';
+
+  @override
+  String get pifName => 'Name';
+
+  @override
+  String get pifPlanAmount => 'Planned amount';
+
+  @override
+  String get pifCategory => 'Category';
+
+  @override
+  String get pifNote => 'Note';
+
+  @override
+  String get pifWhoseLine => 'Whose line';
+
+  @override
+  String get pifPersonalNote =>
+      '\"Personal\" line doesn\'t go into family pot but shows in your plan.';
+
+  @override
+  String get pifMember => 'Member';
+
+  @override
+  String get pifSharedLine => 'Shared line';
+
+  @override
+  String get pifVisibility => 'Visibility';
+
+  @override
+  String get pifHidden => 'Hidden';
+
+  @override
+  String get pifPersonal => 'Personal';
+
+  @override
+  String get pifNameHint => 'Enter name';
+
+  @override
+  String get pifAmountHint => 'Enter amount';
+
+  @override
+  String get pifSelectCategory => 'Select category';
 }

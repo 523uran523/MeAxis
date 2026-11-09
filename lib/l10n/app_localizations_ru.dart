@@ -2463,4 +2463,492 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get autoSyncPriorityNote =>
       'Транспорты пробуются по приоритету: LAN → Bluetooth → Yandex.Disk → Файл';
+
+  @override
+  String get shTitle => 'Настройки';
+
+  @override
+  String get shWork => 'Работа';
+
+  @override
+  String get shSearch => 'Поиск';
+
+  @override
+  String get shSearchDesc => 'Задачи, операции и цели';
+
+  @override
+  String get shFocusTimer => 'Фокус-таймер';
+
+  @override
+  String get shFocusTimerDesc => 'Таймер и задачи на сегодня';
+
+  @override
+  String get shMissedReminders => 'Пропущенные напоминания';
+
+  @override
+  String get shMissedRemindersDesc => 'Перенести или отклонить';
+
+  @override
+  String get shHistory => 'История';
+
+  @override
+  String get shHistoryDesc => 'Сессии по дням';
+
+  @override
+  String get shLists => 'Списки';
+
+  @override
+  String get shListsDesc => 'Продукты, сборы, «хочу купить»';
+
+  @override
+  String get shTemplates => 'Шаблоны';
+
+  @override
+  String get shTemplatesDesc => 'Готовые наборы дел, привычек и бюджетов';
+
+  @override
+  String get shManagement => 'Управление';
+
+  @override
+  String get shManagementDesc => 'Проекты, теги, привычки';
+
+  @override
+  String get shFinance => 'Финансы';
+
+  @override
+  String get shRequests => 'Запросы';
+
+  @override
+  String get shRequestsDesc => '«Можно купить?» — одобрение трат';
+
+  @override
+  String get shMonthlySummary => 'Итоги месяца';
+
+  @override
+  String get shMonthlySummaryDesc => 'Закрытие месяца и рекомендации';
+
+  @override
+  String get shRecurring => 'Регулярные платежи';
+
+  @override
+  String get shRecurringDesc => 'Подписки, автоплатежи и регулярные доходы';
+
+  @override
+  String get shApp => 'Приложение';
+
+  @override
+  String get shPrivacyNote =>
+      'Данные хранятся на устройстве. Резервная копия и синхронизация настраиваются в разделе «Настройки».';
+
+  @override
+  String get shSettingsDesc => 'Тема, блокировка, бэкап, синхронизация';
+
+  @override
+  String get shLicense => 'Лицензия';
+
+  @override
+  String get shLicenseActive => 'активен';
+
+  @override
+  String get shAbout => 'О MeAxis';
+
+  @override
+  String get shDocs => 'Документы';
+
+  @override
+  String get shPrivacyPolicy => 'Политика и соглашение';
+
+  @override
+  String get shLocalFirst => 'Local-first · данные на устройстве';
+
+  @override
+  String shVersion(Object build, Object version) {
+    return 'Версия $version ($build) · local-first';
+  }
+
+  @override
+  String get shPremiumActive => 'Premium активен';
+
+  @override
+  String get shExpired => 'Срок действия истёк';
+
+  @override
+  String get shActivationRequired => 'Требуется активация';
+
+  @override
+  String shTrialLeft(Object days) {
+    return 'Пробный период · осталось $days дн.';
+  }
+
+  @override
+  String get shAboutBody =>
+      'Единое приложение для задач, времени и денег.\n\nЛокальные данные, без рекламы. Демо-период — 30 дней, дальше — Premium по лицензии.';
+
+  @override
+  String get shTagline => 'Задачи, время и деньги в одном месте';
+
+  @override
+  String shDemo(Object days) {
+    return 'Демо · $days дн.';
+  }
+
+  @override
+  String get shActivate => 'Активировать';
+
+  @override
+  String get ugNewGoal => 'Новая цель';
+
+  @override
+  String get ugEditGoal => 'Редактировать цель';
+
+  @override
+  String get ugNameLabel => 'Название';
+
+  @override
+  String get ugTargetAmount => 'Целевая сумма (0 — без суммы)';
+
+  @override
+  String get ugCurrentAmount => 'Текущая сумма';
+
+  @override
+  String get ugTaskCountTarget => 'Цель по числу задач';
+
+  @override
+  String get ugNote => 'Заметка';
+
+  @override
+  String get ugCancel => 'Отмена';
+
+  @override
+  String get ugSave => 'Сохранить';
+
+  @override
+  String get ugDeleteQ => 'Удалить цель?';
+
+  @override
+  String get ugCannotUndo => 'Действие нельзя отменить.';
+
+  @override
+  String get ugDelete => 'Удалить';
+
+  @override
+  String get ugGoalsTitle => 'Цели MeAxis';
+
+  @override
+  String get ugNoGoals => 'Нет целей';
+
+  @override
+  String get ugCreateFirst => 'Создайте первую объединённую цель';
+
+  @override
+  String get ugCreateGoal => 'Создать цель';
+
+  @override
+  String get usSearch => 'Поиск';
+
+  @override
+  String get usHint => 'Задачи, операции, цели…';
+
+  @override
+  String get usEmptyTitle => 'Ищите по всему приложению';
+
+  @override
+  String get usEmptyDesc =>
+      'Задачи и их описания, заметки к операциям и цели — в одном месте.';
+
+  @override
+  String get usNothingFound => 'Ничего не найдено';
+
+  @override
+  String get usTryOther => 'Попробуйте другой запрос.';
+
+  @override
+  String get usTasks => 'Задачи';
+
+  @override
+  String get usTask => 'Задача';
+
+  @override
+  String get usOperations => 'Операции';
+
+  @override
+  String get usIncome => 'Доход';
+
+  @override
+  String get usExpense => 'Расход';
+
+  @override
+  String get usGoals => 'Цели';
+
+  @override
+  String get usGoal => 'Цель';
+
+  @override
+  String get mdNotFound => 'Участник не найден';
+
+  @override
+  String get mdChild => 'Ребёнок';
+
+  @override
+  String get mdAdult => 'Взрослый';
+
+  @override
+  String get mdThisIsMe => 'Это я';
+
+  @override
+  String get mdSpentThisMonth => 'Потрачено в этом месяце';
+
+  @override
+  String get mdPersonalAccounts => 'Личные счета';
+
+  @override
+  String mdOpenTasks(Object count) {
+    return 'Открытые задачи ($count)';
+  }
+
+  @override
+  String get mdNoTasks => 'Задач нет';
+
+  @override
+  String get mdRecentOps => 'Последние операции';
+
+  @override
+  String get mdNoOps => 'Операций нет';
+
+  @override
+  String get mdOperation => 'Операция';
+
+  @override
+  String get mdPocketMoney => 'Карманные';
+
+  @override
+  String get mdSetLimitDesc =>
+      'Задайте лимит — он будет считать личные траты за месяц.';
+
+  @override
+  String mdLeftOf(Object left, Object limit) {
+    return 'Осталось $left из $limit.';
+  }
+
+  @override
+  String mdOverspent(Object amount) {
+    return 'Перерасход $amount.';
+  }
+
+  @override
+  String get mdMonthlyLimit => 'Лимит на месяц';
+
+  @override
+  String get mdNotSet => 'Не задан';
+
+  @override
+  String get mdAccrue => 'Начислить';
+
+  @override
+  String get mdAccrueDesc => 'Доход на счёт участника';
+
+  @override
+  String get mdAmount => 'Сумма';
+
+  @override
+  String get mdCancel => 'Отмена';
+
+  @override
+  String get mdOk => 'ОК';
+
+  @override
+  String get mdPocketForMonth => 'Карманные на месяц';
+
+  @override
+  String mdAccrueTo(Object name) {
+    return 'Начислить $name';
+  }
+
+  @override
+  String get mdNoAccount => 'Нет счёта';
+
+  @override
+  String get mdCreateAccountFirst =>
+      'Сначала создайте счёт, чтобы записать начисление.';
+
+  @override
+  String mdPocketTitle(Object name) {
+    return 'Карманные: $name';
+  }
+
+  @override
+  String get tfNewTitle => 'Новая операция';
+
+  @override
+  String get tfEditTitle => 'Редактировать';
+
+  @override
+  String get tfCancel => 'Отмена';
+
+  @override
+  String get tfSave => 'Сохранить';
+
+  @override
+  String get tfRepeatLast => 'Повторить последнюю операцию';
+
+  @override
+  String get tfFromAccount => 'Со счёта';
+
+  @override
+  String get tfAccount => 'Счёт';
+
+  @override
+  String get tfWhere => 'Куда';
+
+  @override
+  String get tfCategory => 'Категория';
+
+  @override
+  String get tfMember => 'Участник';
+
+  @override
+  String get tfDetails => 'Детали';
+
+  @override
+  String get tfDate => 'Дата';
+
+  @override
+  String get tfNote => 'Заметка';
+
+  @override
+  String get tfTagsHint => 'Теги через запятую';
+
+  @override
+  String get tfReceipt => 'Чек';
+
+  @override
+  String get tfAttachPhoto => 'Прикрепить фото';
+
+  @override
+  String get tfPhotoAttached => 'Фото прикреплено';
+
+  @override
+  String get tfReceiptHint => 'Квитанция, снимок экрана';
+
+  @override
+  String get tfTapToReplace => 'Нажмите, чтобы заменить';
+
+  @override
+  String get tfDeleteReceipt => 'Удалить чек';
+
+  @override
+  String get tfPhotoUnavailable => 'Фото недоступно';
+
+  @override
+  String get tfSplitReceipt => 'Разбить чек по категориям';
+
+  @override
+  String get tfOpDate => 'Дата операции';
+
+  @override
+  String get tfNoCategories => 'Нет категорий';
+
+  @override
+  String get tfReceiptSplit => 'Разбиение чека';
+
+  @override
+  String get tfDone => 'Готово';
+
+  @override
+  String get tfAmount => 'Сумма';
+
+  @override
+  String get tfDeleteRow => 'Удалить строку';
+
+  @override
+  String get tfAddRow => 'Добавить строку';
+
+  @override
+  String get tfSelectAccount => 'Выберите счёт';
+
+  @override
+  String get tfError => 'Ошибка';
+
+  @override
+  String get tfEnterAmount => 'Введите сумму';
+
+  @override
+  String get tfSameAccountError =>
+      'Счёт отправителя и получателя должны различаться';
+
+  @override
+  String get tfSelectCategory => 'Выберите категорию';
+
+  @override
+  String get pifExpectedIncome => 'Ожидаемый доход';
+
+  @override
+  String get pifMandatoryPayment => 'Обязательный платёж';
+
+  @override
+  String get pifCategoryLimit => 'Лимит категории';
+
+  @override
+  String get pifSaving => 'Накопление';
+
+  @override
+  String get pifReserve => 'Резерв';
+
+  @override
+  String get pifPlanLine => 'Строка плана';
+
+  @override
+  String get pifEdit => 'Редактировать';
+
+  @override
+  String get pifCancel => 'Отмена';
+
+  @override
+  String get pifSave => 'Сохранить';
+
+  @override
+  String get pifKind => 'Вид';
+
+  @override
+  String get pifName => 'Название';
+
+  @override
+  String get pifPlanAmount => 'Плановая сумма';
+
+  @override
+  String get pifCategory => 'Категория';
+
+  @override
+  String get pifNote => 'Заметка';
+
+  @override
+  String get pifWhoseLine => 'Чья строка';
+
+  @override
+  String get pifPersonalNote =>
+      '«Личная» строка не входит в семейный котёл, но видна в вашем плане.';
+
+  @override
+  String get pifMember => 'Участник';
+
+  @override
+  String get pifSharedLine => 'Общая строка';
+
+  @override
+  String get pifVisibility => 'Видимость';
+
+  @override
+  String get pifHidden => 'Скрытое';
+
+  @override
+  String get pifPersonal => 'Личное';
+
+  @override
+  String get pifNameHint => 'Введите название';
+
+  @override
+  String get pifAmountHint => 'Введите сумму';
+
+  @override
+  String get pifSelectCategory => 'Выберите категорию';
 }

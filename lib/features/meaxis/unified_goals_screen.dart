@@ -7,6 +7,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/unified_goal.dart';
 import '../../data/repositories/unified_goal_repository.dart';
+import '../../l10n/app_localizations.dart';
 
 class UnifiedGoalsScreen extends StatefulWidget {
   const UnifiedGoalsScreen({super.key});
@@ -61,18 +62,18 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
       context: context,
       builder: (context) {
         return CupertinoAlertDialog(
-          title: Text(goal == null ? 'Новая цель' : 'Редактировать цель'),
+          title: Text(goal == null ? AppLocalizations.of(context)!.ugNewGoal : AppLocalizations.of(context)!.ugEditGoal),
           content: Column(
             children: [
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: titleController,
-                placeholder: 'Название',
+                placeholder: AppLocalizations.of(context)!.ugNameLabel,
               ),
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: targetController,
-                placeholder: 'Целевая сумма (0 — без суммы)',
+                placeholder: AppLocalizations.of(context)!.ugTargetAmount,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -80,7 +81,7 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: currentController,
-                placeholder: 'Текущая сумма',
+                placeholder: AppLocalizations.of(context)!.ugCurrentAmount,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -88,25 +89,25 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: taskTargetController,
-                placeholder: 'Цель по числу задач',
+                placeholder: AppLocalizations.of(context)!.ugTaskCountTarget,
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: noteController,
-                placeholder: 'Заметка',
+                placeholder: AppLocalizations.of(context)!.ugNote,
               ),
             ],
           ),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Отмена'),
+              child:  Text(AppLocalizations.of(context)!.ugCancel),
             ),
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Сохранить'),
+              child:  Text(AppLocalizations.of(context)!.ugSave),
             ),
           ],
         );
@@ -148,10 +149,10 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
   Future<void> _delete(UnifiedGoal goal) async {
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить цель?',
-      message: 'Действие нельзя отменить.',
+      title: AppLocalizations.of(context)!.ugDeleteQ,
+      message: AppLocalizations.of(context)!.ugCannotUndo,
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.ugDelete,
     );
     if (!ok) return;
     await repository.softDelete(goal.id);
@@ -168,7 +169,7 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
     }
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Цели MeAxis'),
+        middle:  Text(AppLocalizations.of(context)!.ugGoalsTitle),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => _editGoal(),
@@ -179,11 +180,11 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
         child: _goals.isEmpty
             ? Center(
                 child: EmptyState(
-                  title: 'Нет целей',
-                  message: 'Создайте первую объединённую цель',
+                  title: AppLocalizations.of(context)!.ugNoGoals,
+                  message: AppLocalizations.of(context)!.ugCreateFirst,
                   actions: [
                     PrimaryButton(
-                      label: 'Создать цель',
+                      label: AppLocalizations.of(context)!.ugCreateGoal,
                       onPressed: () => _editGoal(),
                     ),
                   ],
@@ -214,10 +215,10 @@ class _UnifiedGoalsScreenState extends State<UnifiedGoalsScreen> {
                       confirmDismiss: (_) async {
                         final ok = await showAppConfirm(
                           context,
-                          title: 'Удалить цель?',
-                          message: 'Действие нельзя отменить.',
+                          title: AppLocalizations.of(context)!.ugDeleteQ,
+                          message: AppLocalizations.of(context)!.ugCannotUndo,
                           destructive: true,
-                          confirmLabel: 'Удалить',
+                          confirmLabel: AppLocalizations.of(context)!.ugDelete,
                         );
                         return ok;
                       },
