@@ -1,3 +1,18 @@
+# Changelog
+
+## [0.4.57+72] - 2026-11-10
+
+### Локализация (T4.3 добор)
+- Расширения меток перечислений в `task.dart` (`TaskStatusLabel`, `TaskPriorityLabel`, `RepeatTypeLabel`, `TaskKindLabel`) теперь принимают `BuildContext` и берут текст из AppLocalizations.
+- Новые ARB-ключи: `taskKindTask`, `taskKindEvent`, `taskKindTaskHint`, `taskKindEventHint` (RU + EN).
+- Все места вызова переведены на `.label(context)`.
+
+### Чистота анализа
+- `flutter analyze`: 0 ошибок, 0 warning'ов, 0 info (добавлены const-конструкторы, `withOpacity` → `withValues(alpha:)`, `prefer_final_fields` в settings/transactions).
+
+### Тесты
+- `TaskPhraseParser.parse` принимает опциональную дату-отсчёт (передаётся в hors) — золотые тесты парсера стали детерминированными (referenceDate = 2026-11-09, как дата генерации фикстуры). 53/53 тестов зелёные.
+
 ## [0.4.55+70] - 2026-11-09
 
 ### Добавлено — T4.3 incremental
