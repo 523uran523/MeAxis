@@ -1477,4 +1477,81 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calNoEvents => 'Нет событий';
+
+  @override
+  String get insightsTitle => 'Итоги';
+
+  @override
+  String get insightsComparePeriod => 'Сравнение с прошлым периодом';
+
+  @override
+  String get insightsNoData => 'За этот период данных нет';
+
+  @override
+  String get insightsAddOpOrRunFocus =>
+      'Добавьте операцию или запустите фокус-сессию — ';
+
+  @override
+  String get insightsSumsTrendProgress =>
+      'здесь появятся суммы, динамика и прогресс.';
+
+  @override
+  String get insightsAddOp => 'Добавить операцию';
+
+  @override
+  String get insightsIncome => 'Доходы';
+
+  @override
+  String get insightsExpense => 'Расходы';
+
+  @override
+  String get insightsBalance => 'Остаток';
+
+  @override
+  String get insightsLast7Days => 'Последние 7 дней';
+
+  @override
+  String get insightsInProgress => 'В работе';
+
+  @override
+  String get insightsFocus => 'Фокус';
+
+  @override
+  String get insightsSessions => 'Сессии';
+
+  @override
+  String get insightsStreak => 'Серия';
+
+  @override
+  String get insightsFocusDays => 'дн.';
+
+  @override
+  String get insightsTasksClosed => 'Задач закрыто';
+
+  @override
+  String get insightsActive => 'Активных';
+
+  @override
+  String get insightsWhereMoneyGoes => 'Куда уходят деньги';
+
+  @override
+  String get insightsNoExpensePeriod => 'Расходов за период не было.';
+
+  @override
+  String get insightsAddExpense => 'Добавить расход';
+
+  @override
+  String get insightsTrend => 'Динамика';
+
+  @override
+  String get insightsProductivity => 'Продуктивность';
+
+  @override
+  String get insightsTask => 'задача';
+
+  @override
+  String get insightsTasks2 => 'задачи';
+
+  @override
+  String get insightsTasksMany => 'задач';
 }

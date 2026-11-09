@@ -2873,6 +2873,156 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Нет событий'**
   String get calNoEvents;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsComparePeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сравнение с прошлым периодом'**
+  String get insightsComparePeriod;
+
+  /// No description provided for @insightsNoData.
+  ///
+  /// In ru, this message translates to:
+  /// **'За этот период данных нет'**
+  String get insightsNoData;
+
+  /// No description provided for @insightsAddOpOrRunFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте операцию или запустите фокус-сессию — '**
+  String get insightsAddOpOrRunFocus;
+
+  /// No description provided for @insightsSumsTrendProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'здесь появятся суммы, динамика и прогресс.'**
+  String get insightsSumsTrendProgress;
+
+  /// No description provided for @insightsAddOp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить операцию'**
+  String get insightsAddOp;
+
+  /// No description provided for @insightsIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы'**
+  String get insightsIncome;
+
+  /// No description provided for @insightsExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get insightsExpense;
+
+  /// No description provided for @insightsBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток'**
+  String get insightsBalance;
+
+  /// No description provided for @insightsLast7Days.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последние 7 дней'**
+  String get insightsLast7Days;
+
+  /// No description provided for @insightsInProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'В работе'**
+  String get insightsInProgress;
+
+  /// No description provided for @insightsFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус'**
+  String get insightsFocus;
+
+  /// No description provided for @insightsSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессии'**
+  String get insightsSessions;
+
+  /// No description provided for @insightsStreak.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серия'**
+  String get insightsStreak;
+
+  /// No description provided for @insightsFocusDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'дн.'**
+  String get insightsFocusDays;
+
+  /// No description provided for @insightsTasksClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задач закрыто'**
+  String get insightsTasksClosed;
+
+  /// No description provided for @insightsActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активных'**
+  String get insightsActive;
+
+  /// No description provided for @insightsWhereMoneyGoes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Куда уходят деньги'**
+  String get insightsWhereMoneyGoes;
+
+  /// No description provided for @insightsNoExpensePeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходов за период не было.'**
+  String get insightsNoExpensePeriod;
+
+  /// No description provided for @insightsAddExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить расход'**
+  String get insightsAddExpense;
+
+  /// No description provided for @insightsTrend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Динамика'**
+  String get insightsTrend;
+
+  /// No description provided for @insightsProductivity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продуктивность'**
+  String get insightsProductivity;
+
+  /// No description provided for @insightsTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'задача'**
+  String get insightsTask;
+
+  /// No description provided for @insightsTasks2.
+  ///
+  /// In ru, this message translates to:
+  /// **'задачи'**
+  String get insightsTasks2;
+
+  /// No description provided for @insightsTasksMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'задач'**
+  String get insightsTasksMany;
 }
 
 class _AppLocalizationsDelegate

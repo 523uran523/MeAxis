@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -23,7 +24,7 @@ import 'unified_goals_screen.dart';
 enum InsightsPeriod { day, week, month, year }
 
 class InsightsScreen extends StatefulWidget {
-  const InsightsScreen({super.key});
+   InsightsScreen({super.key});
 
   @override
   State<InsightsScreen> createState() => _InsightsScreenState();
@@ -79,7 +80,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Итоги'),
+        middle:  Text(AppLocalizations.of(context)!.insightsTitle),
         backgroundColor: colors.bar,
         border: null,
       ),
@@ -87,7 +88,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints:  BoxConstraints(maxWidth: 760),
             child: ListView(
               padding: AppSpacing.page,
               children: [
@@ -100,15 +101,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     color: colors.label,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xxs),
+                 SizedBox(height: AppSpacing.xxs),
                 Text(
-                  'Сравнение с прошлым периодом',
+                  AppLocalizations.of(context)!.insightsComparePeriod,
                   style: TextStyle(
                     fontSize: AppText.caption,
                     color: colors.tertiaryLabel,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                 SizedBox(height: AppSpacing.md),
                 AppSegmented<InsightsPeriod>(
                   values: InsightsPeriod.values,
                   selected: _period,
@@ -116,18 +117,18 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   onChanged: (value) => setState(() => _period = value),
                   padding: EdgeInsets.zero,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                 SizedBox(height: AppSpacing.lg),
                 FinancialHealthCard(snapshot: calculateFinancialHealth(finance, now)),
-                const SizedBox(height: AppSpacing.lg),
+                 SizedBox(height: AppSpacing.lg),
                 if (!hasData)
                   EmptyState(
-                    title: 'За этот период данных нет',
+                    title: AppLocalizations.of(context)!.insightsNoData,
                     message:
-                        'Добавьте операцию или запустите фокус-сессию — '
-                        'здесь появятся суммы, динамика и прогресс.',
+                        AppLocalizations.of(context)!.insightsAddOpOrRunFocus +
+                            AppLocalizations.of(context)!.insightsSumsTrendProgress,
                     actions: [
                       SecondaryButton(
-                        label: 'Добавить операцию',
+                        label: AppLocalizations.of(context)!.insightsAddOp,
                         icon: CupertinoIcons.add,
                         onPressed: () => QuickEntrySheet.show(context),
                       ),
@@ -140,7 +141,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       children: [
                         Expanded(
                           child: _Metric(
-                            label: 'Доходы',
+                            label: AppLocalizations.of(context)!.insightsIncome,
                             value: formatMoney(current.income),
                             color: colors.green,
                             delta: _delta(current.income, previous.income),
@@ -148,7 +149,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         ),
                         Expanded(
                           child: _Metric(
-                            label: 'Расходы',
+                            label: AppLocalizations.of(context)!.insightsExpense,
                             value: formatMoney(current.expense),
                             color: colors.red,
                             delta: _delta(current.expense, previous.expense),
@@ -157,7 +158,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         ),
                         Expanded(
                           child: _Metric(
-                            label: 'Остаток',
+                            label: AppLocalizations.of(context)!.insightsBalance,
                             value: formatMoney(
                               current.income - current.expense,
                             ),
@@ -172,31 +173,31 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     ),
                   ),
                   AppSection(
-                    title: 'Последние 7 дней',
+                    title: AppLocalizations.of(context)!.insightsLast7Days,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
+                        padding:  EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
                           vertical: AppSpacing.sm,
                         ),
                         child: AppStatRow(
                           items: [
                             AppStat(
-                              label: 'Доходы',
+                              label: AppLocalizations.of(context)!.insightsIncome,
                               value:
                                   '+${formatMoney(_weekTotals(finance.transactions, true))}',
                               color: colors.green,
                             ),
                             AppStat(
-                              label: 'Расходы',
+                              label: AppLocalizations.of(context)!.insightsExpense,
                               value:
                                   '−${formatMoney(_weekTotals(finance.transactions, false))}',
                               color: colors.red,
                             ),
                             AppStat(
-                              label: 'В работе',
+                              label: AppLocalizations.of(context)!.insightsInProgress,
                               value:
-                                  '$activeTasks ${pluralRu(activeTasks, ['задача', 'задачи', 'задач'])}',
+                                  '$activeTasks ${pluralRu(activeTasks, [AppLocalizations.of(context)!.insightsTask, AppLocalizations.of(context)!.insightsTasks2, AppLocalizations.of(context)!.insightsTasksMany])}',
                             ),
                           ],
                         ),
@@ -205,7 +206,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   ),
                   if (detailed)
                     AppSection(
-                      title: 'Куда уходят деньги',
+                      title: AppLocalizations.of(context)!.insightsWhereMoneyGoes,
                       trailing: Pill(
                         formatMoney(current.expense),
                         color: colors.red,
@@ -213,20 +214,20 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       children: categories.isEmpty
                           ? [
                               Padding(
-                                padding: const EdgeInsets.all(AppSpacing.md),
+                                padding:  EdgeInsets.all(AppSpacing.md),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Расходов за период не было.',
+                                      AppLocalizations.of(context)!.insightsNoExpensePeriod,
                                       style: TextStyle(
                                         fontSize: AppText.subhead,
                                         color: colors.secondaryLabel,
                                       ),
                                     ),
-                                    const SizedBox(height: AppSpacing.md),
+                                     SizedBox(height: AppSpacing.md),
                                     SecondaryButton(
-                                      label: 'Добавить расход',
+                                      label: AppLocalizations.of(context)!.insightsAddExpense,
                                       icon: CupertinoIcons.add,
                                       onPressed: () =>
                                           QuickEntrySheet.show(context),
@@ -262,7 +263,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                             ],
                     ),
                   AppSection(
-                    title: 'Динамика',
+                    title: AppLocalizations.of(context)!.insightsTrend,
                     children: [
                       _DynamicsCard(
                         buckets: buckets,
@@ -273,10 +274,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     ],
                   ),
                   AppSection(
-                    title: 'Продуктивность',
+                    title: AppLocalizations.of(context)!.insightsProductivity,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
+                        padding:  EdgeInsets.symmetric(
                           horizontal: AppSpacing.md,
                           vertical: AppSpacing.sm,
                         ),
@@ -287,7 +288,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                               children: [
                                 Expanded(
                                   child: _Metric(
-                                    label: 'Фокус',
+                                    label: AppLocalizations.of(context)!.dashboardFocus,
                                     value: formatMinutes(currentMinutes),
                                     color: colors.accent,
                                     delta: _delta(currentMinutes, prevMinutes),
@@ -295,7 +296,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 ),
                                 Expanded(
                                   child: _Metric(
-                                    label: 'Сессии',
+                                    label: AppLocalizations.of(context)!.insightsSessions,
                                     value: '$currentSessions',
                                     color: colors.label,
                                     delta: _delta(
@@ -306,27 +307,27 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 ),
                                 Expanded(
                                   child: _Metric(
-                                    label: 'Серия',
+                                    label: AppLocalizations.of(context)!.insightsStreak,
                                     value: '${focus.streakDays()} дн.',
                                     color: colors.orange,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: AppSpacing.lg),
+                             SizedBox(height: AppSpacing.lg),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
                                   child: _Metric(
-                                    label: 'Задач закрыто',
+                                    label: AppLocalizations.of(context)!.insightsTasksClosed,
                                     value: '${_completedTasks(focus, range)}',
                                     color: colors.green,
                                   ),
                                 ),
                                 Expanded(
                                   child: _Metric(
-                                    label: 'Активных',
+                                    label: AppLocalizations.of(context)!.insightsActive,
                                     value: '$activeTasks',
                                     color: colors.label,
                                   ),
@@ -352,9 +353,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       title: 'Цели',
                       trailing: CupertinoButton(
                         padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 32),
+                        minimumSize:  Size(0, 32),
                         onPressed: () =>
-                            _push(context, const UnifiedGoalsScreen()),
+                            _push(context,  UnifiedGoalsScreen()),
                         child: Text(
                           'Все',
                           style: TextStyle(
@@ -371,7 +372,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                             targetMinor: goal.targetMinor,
                             progress: goal.progress,
                             onTap: () =>
-                                _push(context, const UnifiedGoalsScreen()),
+                                _push(context,  UnifiedGoalsScreen()),
                           ),
                       ],
                     ),
@@ -383,13 +384,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           title: 'Отчёты',
                           subtitle: 'Доходы, расходы и бюджеты по месяцам',
                           icon: CupertinoIcons.chart_bar,
-                          onTap: () => _push(context, const ReportsScreen()),
+                          onTap: () => _push(context,  ReportsScreen()),
                         ),
                         AppListTile(
                           title: 'Статистика фокуса',
                           subtitle: 'Сессии, теги и недельная цель',
                           icon: CupertinoIcons.graph_square,
-                          onTap: () => _push(context, const StatsScreen()),
+                          onTap: () => _push(context,  StatsScreen()),
                         ),
                       ],
                     ),
@@ -410,7 +411,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   int _weekTotals(List<FinanceTransaction> transactions, bool income) {
-    final start = DateTime.now().subtract(const Duration(days: 7));
+    final start = DateTime.now().subtract( Duration(days: 7));
     return transactions
         .where(
           (tx) =>
@@ -466,7 +467,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
 // --- period helpers ---
 
 class _Range {
-  const _Range(this.start, this.end);
+   _Range(this.start, this.end);
   final DateTime start;
   final DateTime end;
 }
@@ -475,10 +476,10 @@ _Range _rangeFor(InsightsPeriod period, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   switch (period) {
     case InsightsPeriod.day:
-      return _Range(today, today.add(const Duration(days: 1)));
+      return _Range(today, today.add( Duration(days: 1)));
     case InsightsPeriod.week:
       final monday = today.subtract(Duration(days: today.weekday - 1));
-      return _Range(monday, monday.add(const Duration(days: 7)));
+      return _Range(monday, monday.add( Duration(days: 7)));
     case InsightsPeriod.month:
       final start = DateTime(now.year, now.month);
       return _Range(start, DateTime(now.year, now.month + 1));
@@ -491,12 +492,12 @@ _Range _previousRange(InsightsPeriod period, _Range current) {
   switch (period) {
     case InsightsPeriod.day:
       return _Range(
-        current.start.subtract(const Duration(days: 1)),
+        current.start.subtract( Duration(days: 1)),
         current.start,
       );
     case InsightsPeriod.week:
       return _Range(
-        current.start.subtract(const Duration(days: 7)),
+        current.start.subtract( Duration(days: 7)),
         current.start,
       );
     case InsightsPeriod.month:
@@ -510,12 +511,12 @@ _Range _previousRange(InsightsPeriod period, _Range current) {
 }
 
 String _rangeLabel(InsightsPeriod period, _Range range) {
-  const locale = 'ru';
+   const locale = 'ru';
   switch (period) {
     case InsightsPeriod.day:
       return DateFormat('d MMMM yyyy', locale).format(range.start);
     case InsightsPeriod.week:
-      final end = range.end.subtract(const Duration(days: 1));
+      final end = range.end.subtract( Duration(days: 1));
       return '${DateFormat('d MMM', locale).format(range.start)} — '
           '${DateFormat('d MMM', locale).format(end)}';
     case InsightsPeriod.month:
@@ -527,7 +528,7 @@ String _rangeLabel(InsightsPeriod period, _Range range) {
 }
 
 class _Bucket {
-  const _Bucket(this.label, this.start, this.end);
+   _Bucket(this.label, this.start, this.end);
   final String label;
   final DateTime start;
   final DateTime end;
@@ -539,7 +540,7 @@ List<_Bucket> _buckets(InsightsPeriod period, _Range range) {
     case InsightsPeriod.day:
       for (var h = 0; h < 24; h += 4) {
         final start = range.start.add(Duration(hours: h));
-        out.add(_Bucket('$h', start, start.add(const Duration(hours: 4))));
+        out.add(_Bucket('$h', start, start.add( Duration(hours: 4))));
       }
     case InsightsPeriod.week:
       for (var d = 0; d < 7; d++) {
@@ -548,7 +549,7 @@ List<_Bucket> _buckets(InsightsPeriod period, _Range range) {
           _Bucket(
             DateFormat('E', 'ru').format(start).substring(0, 2),
             start,
-            start.add(const Duration(days: 1)),
+            start.add( Duration(days: 1)),
           ),
         );
       }
@@ -620,7 +621,7 @@ double? _delta(num current, num previous) {
 }
 
 class _MoneyTotals {
-  const _MoneyTotals({
+   _MoneyTotals({
     required this.income,
     required this.expense,
     required this.byCategory,
@@ -673,7 +674,7 @@ class _MoneyTotals {
 // --- widgets ---
 
 class _DeltaBadge extends StatelessWidget {
-  const _DeltaBadge({required this.delta, this.invert = false});
+   _DeltaBadge({required this.delta, this.invert = false});
 
   final double? delta;
   final bool invert;
@@ -694,7 +695,7 @@ class _DeltaBadge extends StatelessWidget {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({
+   _Metric({
     required this.label,
     required this.value,
     required this.color,
@@ -723,7 +724,7 @@ class _Metric extends StatelessWidget {
               color: colors.secondaryLabel,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+           SizedBox(height: AppSpacing.xs),
           Text(
             value,
             maxLines: 1,
@@ -736,7 +737,7 @@ class _Metric extends StatelessWidget {
             ),
           ),
           if (delta != null) ...[
-            const SizedBox(height: AppSpacing.xs),
+             SizedBox(height: AppSpacing.xs),
             _DeltaBadge(delta: delta, invert: invertDelta),
           ],
         ],
@@ -746,7 +747,7 @@ class _Metric extends StatelessWidget {
 }
 
 class _CategoryRow extends StatelessWidget {
-  const _CategoryRow({
+   _CategoryRow({
     required this.name,
     required this.color,
     required this.amount,
@@ -771,7 +772,7 @@ class _CategoryRow extends StatelessWidget {
         pressedOpacity: 0.7,
         onPressed: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
+          padding:  EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
@@ -788,7 +789,7 @@ class _CategoryRow extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                   SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       name,
@@ -800,7 +801,7 @@ class _CategoryRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                   SizedBox(width: AppSpacing.sm),
                   Text(
                     formatMoney(amount),
                     style: TextStyle(
@@ -816,7 +817,7 @@ class _CategoryRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+               SizedBox(height: 6),
               ProgressBar(value: ratio, height: 4, color: color),
             ],
           ),
@@ -827,7 +828,7 @@ class _CategoryRow extends StatelessWidget {
 }
 
 class _GoalRow extends StatelessWidget {
-  const _GoalRow({
+   _GoalRow({
     required this.title,
     required this.currentMinor,
     required this.targetMinor,
@@ -853,7 +854,7 @@ class _GoalRow extends StatelessWidget {
         pressedOpacity: 0.7,
         onPressed: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
+          padding:  EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
@@ -873,7 +874,7 @@ class _GoalRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                   SizedBox(width: AppSpacing.sm),
                   Text(
                     '${formatMoney(currentMinor)} / ${formatMoney(targetMinor)}',
                     style: TextStyle(
@@ -883,7 +884,7 @@ class _GoalRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+               SizedBox(height: 6),
               ProgressBar(
                 value: progress,
                 height: 4,
@@ -898,7 +899,7 @@ class _GoalRow extends StatelessWidget {
 }
 
 class _DynamicsCard extends StatelessWidget {
-  const _DynamicsCard({
+   _DynamicsCard({
     required this.buckets,
     required this.totals,
     required this.transactions,
@@ -917,18 +918,18 @@ class _DynamicsCard extends StatelessWidget {
     final maxMinutes = _bucketMaxMinutes(buckets, sessions);
 
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding:  EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              _LegendDot(color: colors.red, label: 'Расходы'),
-              const SizedBox(width: AppSpacing.md),
-              _LegendDot(color: colors.accent, label: 'Фокус'),
+              _LegendDot(color: colors.red, label: AppLocalizations.of(context)!.insightsExpense),
+               SizedBox(width: AppSpacing.md),
+              _LegendDot(color: colors.accent, label: AppLocalizations.of(context)!.dashboardFocus),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+           SizedBox(height: AppSpacing.lg),
           SizedBox(
             height: 104,
             child: Row(
@@ -962,7 +963,7 @@ class _DynamicsCard extends StatelessWidget {
 }
 
 class _LegendDot extends StatelessWidget {
-  const _LegendDot({required this.color, required this.label});
+   _LegendDot({required this.color, required this.label});
 
   final Color color;
   final String label;
@@ -981,7 +982,7 @@ class _LegendDot extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const SizedBox(width: 5),
+         SizedBox(width: 5),
         Text(
           label,
           style: TextStyle(
@@ -995,7 +996,7 @@ class _LegendDot extends StatelessWidget {
 }
 
 class _BucketBars extends StatelessWidget {
-  const _BucketBars({
+   _BucketBars({
     required this.label,
     required this.money,
     required this.minutes,
@@ -1025,7 +1026,7 @@ class _BucketBars extends StatelessWidget {
                 max: maxMoney.toDouble(),
                 color: colors.red,
               ),
-              const SizedBox(width: 2),
+               SizedBox(width: 2),
               _Bar(
                 value: minutes.toDouble(),
                 max: maxMinutes.toDouble(),
@@ -1034,7 +1035,7 @@ class _BucketBars extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xs + 2),
+         SizedBox(height: AppSpacing.xs + 2),
         Text(
           label,
           style: TextStyle(fontSize: 9.5, color: colors.tertiaryLabel),
@@ -1045,7 +1046,7 @@ class _BucketBars extends StatelessWidget {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.value, required this.max, required this.color});
+   _Bar({required this.value, required this.max, required this.color});
 
   final double value;
   final double max;

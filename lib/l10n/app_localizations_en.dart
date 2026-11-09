@@ -1469,4 +1469,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calNoEvents => 'No events';
+
+  @override
+  String get insightsTitle => 'Insights';
+
+  @override
+  String get insightsComparePeriod => 'Compare with previous period';
+
+  @override
+  String get insightsNoData => 'No data for this period';
+
+  @override
+  String get insightsAddOpOrRunFocus =>
+      'Add a transaction or run a focus session — ';
+
+  @override
+  String get insightsSumsTrendProgress =>
+      'sum, trend and progress will appear here.';
+
+  @override
+  String get insightsAddOp => 'Add transaction';
+
+  @override
+  String get insightsIncome => 'Income';
+
+  @override
+  String get insightsExpense => 'Expenses';
+
+  @override
+  String get insightsBalance => 'Balance';
+
+  @override
+  String get insightsLast7Days => 'Last 7 days';
+
+  @override
+  String get insightsInProgress => 'In progress';
+
+  @override
+  String get insightsFocus => 'Focus';
+
+  @override
+  String get insightsSessions => 'Sessions';
+
+  @override
+  String get insightsStreak => 'Streak';
+
+  @override
+  String get insightsFocusDays => 'days';
+
+  @override
+  String get insightsTasksClosed => 'Tasks closed';
+
+  @override
+  String get insightsActive => 'Active';
+
+  @override
+  String get insightsWhereMoneyGoes => 'Where money goes';
+
+  @override
+  String get insightsNoExpensePeriod => 'No expenses this period.';
+
+  @override
+  String get insightsAddExpense => 'Add expense';
+
+  @override
+  String get insightsTrend => 'Trend';
+
+  @override
+  String get insightsProductivity => 'Productivity';
+
+  @override
+  String get insightsTask => 'task';
+
+  @override
+  String get insightsTasks2 => 'tasks';
+
+  @override
+  String get insightsTasksMany => 'tasks';
 }
