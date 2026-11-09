@@ -12,6 +12,7 @@ import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../../state/settings_controller.dart';
 import 'member_form_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Карточка участника: траты за месяц, открытые задачи, личные счета.
 ///
@@ -36,11 +37,11 @@ class MemberDetailScreen extends StatelessWidget {
       return CupertinoPageScaffold(
         backgroundColor: colors.background,
         navigationBar: CupertinoNavigationBar(
-          middle: const Text('Участник'),
+          middle:  Text(AppLocalizations.of(context)!.debtsMember),
           backgroundColor: colors.bar,
         ),
-        child: const SafeArea(
-          child: Center(child: Text('Участник не найден')),
+        child:  SafeArea(
+          child: Center(child: Text(AppLocalizations.of(context)!.mdNotFound)),
         ),
       );
     }
@@ -143,7 +144,7 @@ class MemberDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              member.isChild ? 'Ребёнок' : 'Взрослый',
+                              member.isChild ? AppLocalizations.of(context)!.mdChild : AppLocalizations.of(context)!.mdAdult,
                               style: TextStyle(
                                 color: colors.secondaryLabel,
                                 fontSize: 13,
@@ -152,7 +153,7 @@ class MemberDetailScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (isMe) const Pill('Это я'),
+                      if (isMe)  Pill(AppLocalizations.of(context)!.mdThisIsMe),
                     ],
                   ),
                 ),
@@ -162,7 +163,7 @@ class MemberDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Потрачено в этом месяце',
+                        AppLocalizations.of(context)!.mdSpentThisMonth,
                         style: TextStyle(color: colors.secondaryLabel),
                       ),
                       Text(
@@ -185,7 +186,7 @@ class MemberDetailScreen extends StatelessWidget {
                 if (accounts.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppSection(
-                    title: 'Личные счета',
+                    title: AppLocalizations.of(context)!.mdPersonalAccounts,
                     margin: EdgeInsets.zero,
                     children: [
                       for (final account in accounts)
@@ -202,12 +203,12 @@ class MemberDetailScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Открытые задачи (${openTasks.length})',
+                  title: AppLocalizations.of(context)!.mdOpenTasks(openTasks.length),
                   margin: EdgeInsets.zero,
                   children: [
                     if (openTasks.isEmpty)
-                      const AppListTile(
-                        title: 'Задач нет',
+                       AppListTile(
+                        title: AppLocalizations.of(context)!.mdNoTasks,
                         showChevron: false,
                       )
                     else
@@ -220,12 +221,12 @@ class MemberDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Последние операции',
+                  title: AppLocalizations.of(context)!.mdRecentOps,
                   margin: EdgeInsets.zero,
                   children: [
                     if (recent.isEmpty)
-                      const AppListTile(
-                        title: 'Операций нет',
+                       AppListTile(
+                        title: AppLocalizations.of(context)!.mdNoOps,
                         showChevron: false,
                       )
                     else
@@ -234,7 +235,7 @@ class MemberDetailScreen extends StatelessWidget {
                           title: t.note?.isNotEmpty == true
                               ? t.note!
                               : (finance.categoryById(t.categoryId ?? '')?.name ??
-                                    'Операция'),
+                                    AppLocalizations.of(context)!.mdOperation),
                           subtitle: formatDay(t.date),
                           info: formatMoney(t.amountMinor),
                           showChevron: false,
@@ -273,24 +274,24 @@ class _PocketSection extends StatelessWidget {
     final colors = context.colors;
     final leftMinor = limitMinor - spentMinor;
     return AppSection(
-      title: 'Карманные',
+      title: AppLocalizations.of(context)!.mdPocketMoney,
       margin: EdgeInsets.zero,
       footer: limitMinor <= 0
-          ? 'Задайте лимит — он будет считать личные траты за месяц.'
+          ? AppLocalizations.of(context)!.mdSetLimitDesc
           : leftMinor >= 0
-          ? 'Осталось ${formatMoney(leftMinor)} из ${formatMoney(limitMinor)}.'
-          : 'Перерасход ${formatMoney(-leftMinor)}.',
+          ? AppLocalizations.of(context)!.mdLeftOf(formatMoney(leftMinor), formatMoney(limitMinor))
+          : AppLocalizations.of(context)!.mdOverspent(formatMoney(-leftMinor)),
       children: [
         AppListTile(
-          title: 'Лимит на месяц',
+          title: AppLocalizations.of(context)!.mdMonthlyLimit,
           icon: CupertinoIcons.creditcard,
           iconColor: colors.accent,
-          info: limitMinor <= 0 ? 'Не задан' : formatMoney(limitMinor),
+          info: limitMinor <= 0 ? AppLocalizations.of(context)!.mdNotSet : formatMoney(limitMinor),
           onTap: () => _editLimit(context),
         ),
         AppListTile(
-          title: 'Начислить',
-          subtitle: 'Доход на счёт участника',
+          title: AppLocalizations.of(context)!.mdAccrue,
+          subtitle: AppLocalizations.of(context)!.mdAccrueDesc,
           icon: CupertinoIcons.plus_circle,
           iconColor: colors.green,
           onTap: () => _topUp(context),
@@ -307,18 +308,18 @@ class _PocketSection extends StatelessWidget {
         title: Text(placeholder),
         content: CupertinoTextField(
           controller: controller,
-          placeholder: 'Сумма',
+          placeholder: AppLocalizations.of(context)!.mdAmount,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Отмена'),
+            child:  Text(AppLocalizations.of(context)!.mdCancel),
             onPressed: () => Navigator.of(dialogContext).pop(),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('ОК'),
+            child:  Text(AppLocalizations.of(context)!.mdOk),
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
           ),
         ],
@@ -330,7 +331,7 @@ class _PocketSection extends StatelessWidget {
 
   Future<void> _editLimit(BuildContext context) async {
     final store = context.read<FinanceStore>();
-    final text = await _askAmount(context, 'Карманные на месяц');
+    final text = await _askAmount(context, AppLocalizations.of(context)!.mdPocketForMonth);
     if (text == null || !context.mounted) return;
     final limit = parseMoneyToMinor(text);
     if (limit < 0) return;
@@ -368,7 +369,7 @@ class _PocketSection extends StatelessWidget {
 
   Future<void> _topUp(BuildContext context) async {
     final store = context.read<FinanceStore>();
-    final text = await _askAmount(context, 'Начислить $memberName');
+    final text = await _askAmount(context, AppLocalizations.of(context)!.mdAccrueTo(memberName));
     if (text == null || !context.mounted) return;
     final amount = parseMoneyToMinor(text);
     if (amount <= 0) return;
@@ -376,8 +377,8 @@ class _PocketSection extends StatelessWidget {
     if (accounts.isEmpty) {
       await showAppAlert(
         context,
-        title: 'Нет счёта',
-        message: 'Сначала создайте счёт, чтобы записать начисление.',
+        title: AppLocalizations.of(context)!.mdNoAccount,
+        message: AppLocalizations.of(context)!.mdCreateAccountFirst,
       );
       return;
     }
@@ -393,7 +394,7 @@ class _PocketSection extends StatelessWidget {
         accountId: account.id,
         memberId: memberId,
         date: now,
-        note: 'Карманные: $memberName',
+        note: AppLocalizations.of(context)!.mdPocketTitle(memberName),
         tags: const ['pocket'],
         createdAt: now,
         updatedAt: now,
