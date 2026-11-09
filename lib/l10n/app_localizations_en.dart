@@ -2937,4 +2937,278 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pifSelectCategory => 'Select category';
+
+  @override
+  String csvColumn(Object n) {
+    return 'Column $n';
+  }
+
+  @override
+  String get csvSelectRequired => 'Select required columns: date and amount';
+
+  @override
+  String get csvDate => 'date';
+
+  @override
+  String get csvAmount => 'amount';
+
+  @override
+  String get csvIncome => 'income';
+
+  @override
+  String csvDoneStats(Object errors, Object txs) {
+    return 'Done: $txs transactions, errors: $errors';
+  }
+
+  @override
+  String get csvNothingToImport => 'Nothing to import';
+
+  @override
+  String csvError(Object error) {
+    return 'Import error: $error';
+  }
+
+  @override
+  String csvImportedCount(Object count) {
+    return 'Imported $count transactions';
+  }
+
+  @override
+  String get csvCancel => 'Cancel';
+
+  @override
+  String get csvImportCancelled => 'Import cancelled';
+
+  @override
+  String get csvTitle => 'CSV import';
+
+  @override
+  String get csvSelectFile => 'Select CSV file';
+
+  @override
+  String get csvHasHeader => 'Has header';
+
+  @override
+  String get csvCheck => 'Check';
+
+  @override
+  String get csvImport => 'Import';
+
+  @override
+  String get csvFreeLimit => 'Free: up to 30 rows. Upgrade for full import.';
+
+  @override
+  String csvPreview(Object shown, Object total) {
+    return 'Preview ($shown/$total)';
+  }
+
+  @override
+  String get csvColumnMapping => 'Column mapping:';
+
+  @override
+  String get licPremiumActivated => 'Premium activated';
+
+  @override
+  String get licThanksAllOpen => 'Thank you! All MeAxis features are unlocked.';
+
+  @override
+  String get licActivationFailed => 'Activation failed';
+
+  @override
+  String get licDeleteQ => 'Delete license?';
+
+  @override
+  String get licDeleteDesc =>
+      'The key will be removed from this device. You can activate it again anytime.';
+
+  @override
+  String get licDelete => 'Delete';
+
+  @override
+  String get licHowToGet => 'How to get a key';
+
+  @override
+  String get licHowToGetDesc =>
+      'The key is issued by the MeAxis developer. It looks like a string starting with MEAXIS1. Paste it above and tap Activate. Verification is offline, no internet needed.';
+
+  @override
+  String get licTasksTimeMoney => 'Tasks, time and money';
+
+  @override
+  String get licKeyLabel => 'License key';
+
+  @override
+  String get licKeyOfflineDesc =>
+      'The key is verified offline via Ed25519 signature. Device data is never sent anywhere.';
+
+  @override
+  String get licChecking => 'Checking…';
+
+  @override
+  String get licActivate => 'Activate';
+
+  @override
+  String get licHowToGetQ => 'How to get a key?';
+
+  @override
+  String get licRemoveFromDevice => 'Remove license from device';
+
+  @override
+  String get licContinueDev => 'Continue in developer mode';
+
+  @override
+  String get licTitle => 'License';
+
+  @override
+  String get licPremiumActive => 'Premium active';
+
+  @override
+  String get licExpired => 'License expired';
+
+  @override
+  String get licActivateNewKey => 'Activate a new key to continue.';
+
+  @override
+  String licWasValidUntil(Object date) {
+    return 'License was valid until $date. Activate a new key to continue.';
+  }
+
+  @override
+  String get licTrialEnded => 'Trial period ended';
+
+  @override
+  String get licTrialEndedDesc =>
+      '30-day demo ended. Activate a license key to keep using MeAxis.';
+
+  @override
+  String get licTrial => 'Trial period';
+
+  @override
+  String licTrialLeftDesc(Object days, Object unit) {
+    return '$days $unit left of 30. All features unlocked.';
+  }
+
+  @override
+  String get licActive => 'License is active.';
+
+  @override
+  String get licLifetime => 'Lifetime license. Thank you for your support!';
+
+  @override
+  String licValidUntil(Object date) {
+    return 'Valid until $date. Thank you for your support!';
+  }
+
+  @override
+  String get licDay => 'day';
+
+  @override
+  String get licDays2 => 'days';
+
+  @override
+  String get licDaysMany => 'days';
+
+  @override
+  String get pwTasks => 'Tasks';
+
+  @override
+  String get pwTasksFree => 'up to 20 active, 1 project';
+
+  @override
+  String get pwFocus => 'Focus';
+
+  @override
+  String get pwFocusFree => 'timer, sessions, statistics';
+
+  @override
+  String get pwFinance => 'Finance';
+
+  @override
+  String get pwFinanceFree => '2 accounts, unlimited transactions';
+
+  @override
+  String get pwPayments => 'Payments and debts';
+
+  @override
+  String get pwPaymentsFree => '5 recurring, 3 debts';
+
+  @override
+  String get pwGoals => 'Goals';
+
+  @override
+  String get pwGoalsFree => '1 financial goal';
+
+  @override
+  String get pwReminders => 'Reminders';
+
+  @override
+  String get pwRemindersFree => 'up to 5 reminders';
+
+  @override
+  String get pwHistory => 'History';
+
+  @override
+  String get pwHistoryFree => 'last 30 days';
+
+  @override
+  String get pwPremiumTasks => 'Unlimited tasks, projects and tags';
+
+  @override
+  String get pwPremiumKanban => 'Kanban with all columns and bulk actions';
+
+  @override
+  String get pwPremiumTimer => 'All timer presets and free mode';
+
+  @override
+  String get pwPremiumFinance =>
+      'Unlimited accounts, payments, debts and goals';
+
+  @override
+  String get pwPremiumHistory => 'Full history and yearly reports';
+
+  @override
+  String get pwPremiumSync => 'Unlimited sync and backups';
+
+  @override
+  String get pwLicenseActive => 'License active — all limits lifted.';
+
+  @override
+  String get pwRemoveLimits =>
+      'Remove limits and use the full toolkit for tasks, time and money.';
+
+  @override
+  String get pwWhatIncluded => 'What Premium includes';
+
+  @override
+  String get pwFreeForever => 'Free forever';
+
+  @override
+  String get pwExportAlways =>
+      'Viewing, export and backups are always available.';
+
+  @override
+  String get pwOneTime => 'one-time, no subscription — lifetime license';
+
+  @override
+  String get pwBuyOnSite => 'Buy Premium on the website';
+
+  @override
+  String get pwHaveKey => 'I already have a key';
+
+  @override
+  String get pwManageLicense => 'Manage license';
+
+  @override
+  String pwTrialLeft(Object days) {
+    return 'Trial: $days days left. Everything unlocked.';
+  }
+
+  @override
+  String get pwTrialEnded => 'Trial ended. Enter a key to remove limits.';
+
+  @override
+  String get pwLicenseExpired => 'License expired — renew with a new key.';
+
+  @override
+  String get pwLicenseActiveShort => 'License is active.';
 }

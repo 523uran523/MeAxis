@@ -5705,6 +5705,504 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Выберите категорию'**
   String get pifSelectCategory;
+
+  /// No description provided for @csvColumn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Колонка {n}'**
+  String csvColumn(Object n);
+
+  /// No description provided for @csvSelectRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите обязательные колонки: дата и сумма'**
+  String get csvSelectRequired;
+
+  /// No description provided for @csvDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'дата'**
+  String get csvDate;
+
+  /// No description provided for @csvAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'сумма'**
+  String get csvAmount;
+
+  /// No description provided for @csvIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'доход'**
+  String get csvIncome;
+
+  /// No description provided for @csvDoneStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово: {txs} транзакций, ошибок: {errors}'**
+  String csvDoneStats(Object errors, Object txs);
+
+  /// No description provided for @csvNothingToImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нечего импортировать'**
+  String get csvNothingToImport;
+
+  /// No description provided for @csvError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка импорта: {error}'**
+  String csvError(Object error);
+
+  /// No description provided for @csvImportedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировано {count} транзакций'**
+  String csvImportedCount(Object count);
+
+  /// No description provided for @csvCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get csvCancel;
+
+  /// No description provided for @csvImportCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт отменён'**
+  String get csvImportCancelled;
+
+  /// No description provided for @csvTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт CSV'**
+  String get csvTitle;
+
+  /// No description provided for @csvSelectFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите файл CSV'**
+  String get csvSelectFile;
+
+  /// No description provided for @csvHasHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'Есть заголовок'**
+  String get csvHasHeader;
+
+  /// No description provided for @csvCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка'**
+  String get csvCheck;
+
+  /// No description provided for @csvImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать'**
+  String get csvImport;
+
+  /// No description provided for @csvFreeLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бесплатно: до 30 строк. Обновитесь для полной импорта.'**
+  String get csvFreeLimit;
+
+  /// No description provided for @csvPreview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предпросмотр ({shown}/{total})'**
+  String csvPreview(Object shown, Object total);
+
+  /// No description provided for @csvColumnMapping.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сопоставление колонок:'**
+  String get csvColumnMapping;
+
+  /// No description provided for @licPremiumActivated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Premium активирован'**
+  String get licPremiumActivated;
+
+  /// No description provided for @licThanksAllOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Спасибо! Все возможности MeAxis открыты.'**
+  String get licThanksAllOpen;
+
+  /// No description provided for @licActivationFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось активировать'**
+  String get licActivationFailed;
+
+  /// No description provided for @licDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить лицензию?'**
+  String get licDeleteQ;
+
+  /// No description provided for @licDeleteDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключ будет удалён с этого устройства. Его можно активировать снова в любой момент.'**
+  String get licDeleteDesc;
+
+  /// No description provided for @licDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get licDelete;
+
+  /// No description provided for @licHowToGet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как получить ключ'**
+  String get licHowToGet;
+
+  /// No description provided for @licHowToGetDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключ выдаётся разработчиком MeAxis. Он выглядит как строка, которая начинается с MEAXIS1. Вставьте ключ в поле выше и нажмите «Активировать». Проверка выполняется офлайн, интернет не нужен.'**
+  String get licHowToGetDesc;
+
+  /// No description provided for @licTasksTimeMoney.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи, время и деньги'**
+  String get licTasksTimeMoney;
+
+  /// No description provided for @licKeyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензионный ключ'**
+  String get licKeyLabel;
+
+  /// No description provided for @licKeyOfflineDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ключ проверяется офлайн по подписи Ed25519. Данные устройства никуда не отправляются.'**
+  String get licKeyOfflineDesc;
+
+  /// No description provided for @licChecking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверяем…'**
+  String get licChecking;
+
+  /// No description provided for @licActivate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активировать'**
+  String get licActivate;
+
+  /// No description provided for @licHowToGetQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как получить ключ?'**
+  String get licHowToGetQ;
+
+  /// No description provided for @licRemoveFromDevice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить лицензию с устройства'**
+  String get licRemoveFromDevice;
+
+  /// No description provided for @licContinueDev.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить в режиме разработки'**
+  String get licContinueDev;
+
+  /// No description provided for @licTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия'**
+  String get licTitle;
+
+  /// No description provided for @licPremiumActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Premium активен'**
+  String get licPremiumActive;
+
+  /// No description provided for @licExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок лицензии истёк'**
+  String get licExpired;
+
+  /// No description provided for @licActivateNewKey.
+  ///
+  /// In ru, this message translates to:
+  /// **'Активируйте новый ключ, чтобы продолжить.'**
+  String get licActivateNewKey;
+
+  /// No description provided for @licWasValidUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия действовала до {date}. Активируйте новый ключ, чтобы продолжить.'**
+  String licWasValidUntil(Object date);
+
+  /// No description provided for @licTrialEnded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период завершён'**
+  String get licTrialEnded;
+
+  /// No description provided for @licTrialEndedDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'30 дней демо закончились. Активируйте лицензионный ключ, чтобы продолжить пользоваться MeAxis.'**
+  String get licTrialEndedDesc;
+
+  /// No description provided for @licTrial.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период'**
+  String get licTrial;
+
+  /// No description provided for @licTrialLeftDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось {days} {unit} из 30. Все возможности открыты.'**
+  String licTrialLeftDesc(Object days, Object unit);
+
+  /// No description provided for @licActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия активна.'**
+  String get licActive;
+
+  /// No description provided for @licLifetime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бессрочная лицензия. Спасибо за поддержку!'**
+  String get licLifetime;
+
+  /// No description provided for @licValidUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действует до {date}. Спасибо за поддержку!'**
+  String licValidUntil(Object date);
+
+  /// No description provided for @licDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'день'**
+  String get licDay;
+
+  /// No description provided for @licDays2.
+  ///
+  /// In ru, this message translates to:
+  /// **'дня'**
+  String get licDays2;
+
+  /// No description provided for @licDaysMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'дней'**
+  String get licDaysMany;
+
+  /// No description provided for @pwTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи'**
+  String get pwTasks;
+
+  /// No description provided for @pwTasksFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'до 20 активных, 1 проект'**
+  String get pwTasksFree;
+
+  /// No description provided for @pwFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус'**
+  String get pwFocus;
+
+  /// No description provided for @pwFocusFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'таймер, сессии, статистика'**
+  String get pwFocusFree;
+
+  /// No description provided for @pwFinance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Финансы'**
+  String get pwFinance;
+
+  /// No description provided for @pwFinanceFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'2 счёта, операции без лимита'**
+  String get pwFinanceFree;
+
+  /// No description provided for @pwPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платежи и долги'**
+  String get pwPayments;
+
+  /// No description provided for @pwPaymentsFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'5 регулярных, 3 долга'**
+  String get pwPaymentsFree;
+
+  /// No description provided for @pwGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели'**
+  String get pwGoals;
+
+  /// No description provided for @pwGoalsFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'1 финансовая цель'**
+  String get pwGoalsFree;
+
+  /// No description provided for @pwReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания'**
+  String get pwReminders;
+
+  /// No description provided for @pwRemindersFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'до 5 напоминаний'**
+  String get pwRemindersFree;
+
+  /// No description provided for @pwHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get pwHistory;
+
+  /// No description provided for @pwHistoryFree.
+  ///
+  /// In ru, this message translates to:
+  /// **'последние 30 дней'**
+  String get pwHistoryFree;
+
+  /// No description provided for @pwPremiumTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неограниченные задачи, проекты и теги'**
+  String get pwPremiumTasks;
+
+  /// No description provided for @pwPremiumKanban.
+  ///
+  /// In ru, this message translates to:
+  /// **'Канбан со всеми колонками и массовыми действиями'**
+  String get pwPremiumKanban;
+
+  /// No description provided for @pwPremiumTimer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все пресеты таймера и свободный режим'**
+  String get pwPremiumTimer;
+
+  /// No description provided for @pwPremiumFinance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неограниченные счета, платежи, долги и цели'**
+  String get pwPremiumFinance;
+
+  /// No description provided for @pwPremiumHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вся история и годовые отчёты'**
+  String get pwPremiumHistory;
+
+  /// No description provided for @pwPremiumSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация и бэкапы без ограничений'**
+  String get pwPremiumSync;
+
+  /// No description provided for @pwLicenseActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия активна — все ограничения сняты.'**
+  String get pwLicenseActive;
+
+  /// No description provided for @pwRemoveLimits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снимите ограничения и работайте с полным набором инструментов для задач, времени и денег.'**
+  String get pwRemoveLimits;
+
+  /// No description provided for @pwWhatIncluded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что входит в Premium'**
+  String get pwWhatIncluded;
+
+  /// No description provided for @pwFreeForever.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бесплатно навсегда'**
+  String get pwFreeForever;
+
+  /// No description provided for @pwExportAlways.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просмотр, экспорт и резервные копии доступны всегда.'**
+  String get pwExportAlways;
+
+  /// No description provided for @pwOneTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'разово, без подписки — пожизненная лицензия'**
+  String get pwOneTime;
+
+  /// No description provided for @pwBuyOnSite.
+  ///
+  /// In ru, this message translates to:
+  /// **'Купить Premium на сайте'**
+  String get pwBuyOnSite;
+
+  /// No description provided for @pwHaveKey.
+  ///
+  /// In ru, this message translates to:
+  /// **'У меня уже есть ключ'**
+  String get pwHaveKey;
+
+  /// No description provided for @pwManageLicense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Управление лицензией'**
+  String get pwManageLicense;
+
+  /// No description provided for @pwTrialLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период: осталось {days} дн. Всё открыто.'**
+  String pwTrialLeft(Object days);
+
+  /// No description provided for @pwTrialEnded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период закончился. Введите ключ, чтобы снять ограничения.'**
+  String get pwTrialEnded;
+
+  /// No description provided for @pwLicenseExpired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок лицензии истёк — продлите её новым ключом.'**
+  String get pwLicenseExpired;
+
+  /// No description provided for @pwLicenseActiveShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лицензия активна.'**
+  String get pwLicenseActiveShort;
 }
 
 class _AppLocalizationsDelegate

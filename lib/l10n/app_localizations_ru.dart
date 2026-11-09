@@ -2951,4 +2951,281 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pifSelectCategory => 'Выберите категорию';
+
+  @override
+  String csvColumn(Object n) {
+    return 'Колонка $n';
+  }
+
+  @override
+  String get csvSelectRequired => 'Выберите обязательные колонки: дата и сумма';
+
+  @override
+  String get csvDate => 'дата';
+
+  @override
+  String get csvAmount => 'сумма';
+
+  @override
+  String get csvIncome => 'доход';
+
+  @override
+  String csvDoneStats(Object errors, Object txs) {
+    return 'Готово: $txs транзакций, ошибок: $errors';
+  }
+
+  @override
+  String get csvNothingToImport => 'Нечего импортировать';
+
+  @override
+  String csvError(Object error) {
+    return 'Ошибка импорта: $error';
+  }
+
+  @override
+  String csvImportedCount(Object count) {
+    return 'Импортировано $count транзакций';
+  }
+
+  @override
+  String get csvCancel => 'Отменить';
+
+  @override
+  String get csvImportCancelled => 'Импорт отменён';
+
+  @override
+  String get csvTitle => 'Импорт CSV';
+
+  @override
+  String get csvSelectFile => 'Выберите файл CSV';
+
+  @override
+  String get csvHasHeader => 'Есть заголовок';
+
+  @override
+  String get csvCheck => 'Проверка';
+
+  @override
+  String get csvImport => 'Импортировать';
+
+  @override
+  String get csvFreeLimit =>
+      'Бесплатно: до 30 строк. Обновитесь для полной импорта.';
+
+  @override
+  String csvPreview(Object shown, Object total) {
+    return 'Предпросмотр ($shown/$total)';
+  }
+
+  @override
+  String get csvColumnMapping => 'Сопоставление колонок:';
+
+  @override
+  String get licPremiumActivated => 'Premium активирован';
+
+  @override
+  String get licThanksAllOpen => 'Спасибо! Все возможности MeAxis открыты.';
+
+  @override
+  String get licActivationFailed => 'Не удалось активировать';
+
+  @override
+  String get licDeleteQ => 'Удалить лицензию?';
+
+  @override
+  String get licDeleteDesc =>
+      'Ключ будет удалён с этого устройства. Его можно активировать снова в любой момент.';
+
+  @override
+  String get licDelete => 'Удалить';
+
+  @override
+  String get licHowToGet => 'Как получить ключ';
+
+  @override
+  String get licHowToGetDesc =>
+      'Ключ выдаётся разработчиком MeAxis. Он выглядит как строка, которая начинается с MEAXIS1. Вставьте ключ в поле выше и нажмите «Активировать». Проверка выполняется офлайн, интернет не нужен.';
+
+  @override
+  String get licTasksTimeMoney => 'Задачи, время и деньги';
+
+  @override
+  String get licKeyLabel => 'Лицензионный ключ';
+
+  @override
+  String get licKeyOfflineDesc =>
+      'Ключ проверяется офлайн по подписи Ed25519. Данные устройства никуда не отправляются.';
+
+  @override
+  String get licChecking => 'Проверяем…';
+
+  @override
+  String get licActivate => 'Активировать';
+
+  @override
+  String get licHowToGetQ => 'Как получить ключ?';
+
+  @override
+  String get licRemoveFromDevice => 'Удалить лицензию с устройства';
+
+  @override
+  String get licContinueDev => 'Продолжить в режиме разработки';
+
+  @override
+  String get licTitle => 'Лицензия';
+
+  @override
+  String get licPremiumActive => 'Premium активен';
+
+  @override
+  String get licExpired => 'Срок лицензии истёк';
+
+  @override
+  String get licActivateNewKey => 'Активируйте новый ключ, чтобы продолжить.';
+
+  @override
+  String licWasValidUntil(Object date) {
+    return 'Лицензия действовала до $date. Активируйте новый ключ, чтобы продолжить.';
+  }
+
+  @override
+  String get licTrialEnded => 'Пробный период завершён';
+
+  @override
+  String get licTrialEndedDesc =>
+      '30 дней демо закончились. Активируйте лицензионный ключ, чтобы продолжить пользоваться MeAxis.';
+
+  @override
+  String get licTrial => 'Пробный период';
+
+  @override
+  String licTrialLeftDesc(Object days, Object unit) {
+    return 'Осталось $days $unit из 30. Все возможности открыты.';
+  }
+
+  @override
+  String get licActive => 'Лицензия активна.';
+
+  @override
+  String get licLifetime => 'Бессрочная лицензия. Спасибо за поддержку!';
+
+  @override
+  String licValidUntil(Object date) {
+    return 'Действует до $date. Спасибо за поддержку!';
+  }
+
+  @override
+  String get licDay => 'день';
+
+  @override
+  String get licDays2 => 'дня';
+
+  @override
+  String get licDaysMany => 'дней';
+
+  @override
+  String get pwTasks => 'Задачи';
+
+  @override
+  String get pwTasksFree => 'до 20 активных, 1 проект';
+
+  @override
+  String get pwFocus => 'Фокус';
+
+  @override
+  String get pwFocusFree => 'таймер, сессии, статистика';
+
+  @override
+  String get pwFinance => 'Финансы';
+
+  @override
+  String get pwFinanceFree => '2 счёта, операции без лимита';
+
+  @override
+  String get pwPayments => 'Платежи и долги';
+
+  @override
+  String get pwPaymentsFree => '5 регулярных, 3 долга';
+
+  @override
+  String get pwGoals => 'Цели';
+
+  @override
+  String get pwGoalsFree => '1 финансовая цель';
+
+  @override
+  String get pwReminders => 'Напоминания';
+
+  @override
+  String get pwRemindersFree => 'до 5 напоминаний';
+
+  @override
+  String get pwHistory => 'История';
+
+  @override
+  String get pwHistoryFree => 'последние 30 дней';
+
+  @override
+  String get pwPremiumTasks => 'Неограниченные задачи, проекты и теги';
+
+  @override
+  String get pwPremiumKanban =>
+      'Канбан со всеми колонками и массовыми действиями';
+
+  @override
+  String get pwPremiumTimer => 'Все пресеты таймера и свободный режим';
+
+  @override
+  String get pwPremiumFinance => 'Неограниченные счета, платежи, долги и цели';
+
+  @override
+  String get pwPremiumHistory => 'Вся история и годовые отчёты';
+
+  @override
+  String get pwPremiumSync => 'Синхронизация и бэкапы без ограничений';
+
+  @override
+  String get pwLicenseActive => 'Лицензия активна — все ограничения сняты.';
+
+  @override
+  String get pwRemoveLimits =>
+      'Снимите ограничения и работайте с полным набором инструментов для задач, времени и денег.';
+
+  @override
+  String get pwWhatIncluded => 'Что входит в Premium';
+
+  @override
+  String get pwFreeForever => 'Бесплатно навсегда';
+
+  @override
+  String get pwExportAlways =>
+      'Просмотр, экспорт и резервные копии доступны всегда.';
+
+  @override
+  String get pwOneTime => 'разово, без подписки — пожизненная лицензия';
+
+  @override
+  String get pwBuyOnSite => 'Купить Premium на сайте';
+
+  @override
+  String get pwHaveKey => 'У меня уже есть ключ';
+
+  @override
+  String get pwManageLicense => 'Управление лицензией';
+
+  @override
+  String pwTrialLeft(Object days) {
+    return 'Пробный период: осталось $days дн. Всё открыто.';
+  }
+
+  @override
+  String get pwTrialEnded =>
+      'Пробный период закончился. Введите ключ, чтобы снять ограничения.';
+
+  @override
+  String get pwLicenseExpired =>
+      'Срок лицензии истёк — продлите её новым ключом.';
+
+  @override
+  String get pwLicenseActiveShort => 'Лицензия активна.';
 }

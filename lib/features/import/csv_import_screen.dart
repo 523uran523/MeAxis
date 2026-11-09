@@ -13,6 +13,7 @@ import '../../data/models/account.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class CsvImportScreen extends StatefulWidget {
   const CsvImportScreen({super.key, required this.store});
@@ -63,7 +64,7 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
     if (_hasHeader) {
       return _rows.first.map((e) => e.toString()).toList();
     }
-    return List.generate(_rows.first.length, (i) => 'Колонка ${i + 1}');
+    return List.generate(_rows.first.length, (i) => AppLocalizations.of(context)!.csvColumn(i + 1));
   }
 
   List<List<dynamic>> get _dataRows {
@@ -78,7 +79,7 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
     final dateIdx = _col('date'), amountIdx = _col('amount');
     if (dateIdx == null || amountIdx == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Выберите обязательные колонки: дата и сумма')));
+        ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(AppLocalizations.of(context)!.csvSelectRequired)));
       }
       return;
     }
@@ -144,14 +145,14 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
     if (dryRun) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Готово: ${txs.length} транзакций, ошибок: ${errors.length}'),
+          content: Text(AppLocalizations.of(context)!.csvDoneStats(txs.length, errors.length)),
         ));
       }
       return;
     }
     if (txs.isEmpty) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Нечего импортировать')));
+        ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(AppLocalizations.of(context)!.csvNothingToImport)));
       }
       return;
     }
@@ -162,7 +163,7 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
         await widget.store.importTransactions(txs2, batchId);
     } catch (e) {
         if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Ошибка импорта: $e')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.csvError(e))));
         }
         return;
     }
@@ -174,13 +175,13 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
 
   void _showUndo(String batchId, int count) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Импортировано $count транзакций'),
+      content: Text(AppLocalizations.of(context)!.csvImportedCount(count)),
       action: SnackBarAction(
-        label: 'Отменить',
+        label: AppLocalizations.of(context)!.csvCancel,
         onPressed: () async {
           await widget.store.deleteImportBatch(batchId);
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Импорт отменён')));
+            ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text(AppLocalizations.of(context)!.csvImportCancelled)));
           }
         },
       ),
@@ -196,17 +197,17 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
     final displayed = rows.take(limit).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Импорт CSV')),
+      appBar: AppBar(title:  Text(AppLocalizations.of(context)!.csvTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           ListTile(
             leading: const Icon(Icons.file_open),
-            title: Text(_fileName ?? 'Выберите файл CSV'),
+            title: Text(_fileName ?? AppLocalizations.of(context)!.csvSelectFile),
             onTap: _pickFile,
           ),
           SwitchListTile(
-            title: const Text('Есть заголовок'),
+            title:  Text(AppLocalizations.of(context)!.csvHasHeader),
             value: _hasHeader,
             onChanged: (v) => setState(() => _hasHeader = v),
           ),
@@ -216,22 +217,22 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
             children: [
               ElevatedButton(
                 onPressed: () => _runImport(dryRun: true),
-                child: const Text('Проверка'),
+                child:  Text(AppLocalizations.of(context)!.csvCheck),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: () => _runImport(dryRun: false),
-                child: const Text('Импортировать'),
+                child:  Text(AppLocalizations.of(context)!.csvImport),
               ),
             ],
           ),
           if (!premium && rows.length > 30) ...[
             const SizedBox(height: 8),
-            const Text('Бесплатно: до 30 строк. Обновитесь для полной импорта.'),
+             Text(AppLocalizations.of(context)!.csvFreeLimit),
           ],
           const SizedBox(height: 16),
           if (_rows.isNotEmpty) ...[
-            Text('Предпросмотр (${displayed.length}/${rows.length})', style: Theme.of(context).textTheme.titleMedium),
+            Text(AppLocalizations.of(context)!.csvPreview(displayed.length, rows.length), style: Theme.of(context).textTheme.titleMedium),
             const Divider(),
             ...displayed.take(15).map((r) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
@@ -246,7 +247,7 @@ class _CsvImportScreenState extends State<CsvImportScreen> {
   List<Widget> _mappingSection() {
     if (_headers.isEmpty) return const [];
     return [
-      const Text('Сопоставление колонок:'),
+       Text(AppLocalizations.of(context)!.csvColumnMapping),
       for (final field in ['date', 'amount', 'note', 'category', 'account', 'type']) ...[
         Padding(
           padding: const EdgeInsets.only(top: 8),

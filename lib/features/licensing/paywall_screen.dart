@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/licensing/license_service.dart';
 import 'license_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Upgrade screen: explains the free tier, Premium and activates a key.
 class PaywallScreen extends StatelessWidget {
@@ -18,24 +19,30 @@ class PaywallScreen extends StatelessWidget {
   /// Optional context: what exactly the user hit ("Задачи", "Счета"…).
   final String? reason;
 
-  static const _free = <(String, String)>[
-    ('Задачи', 'до 20 активных, 1 проект'),
-    ('Фокус', 'таймер, сессии, статистика'),
-    ('Финансы', '2 счёта, операции без лимита'),
-    ('Платежи и долги', '5 регулярных, 3 долга'),
-    ('Цели', '1 финансовая цель'),
-    ('Напоминания', 'до 5 напоминаний'),
-    ('История', 'последние 30 дней'),
-  ];
+  static List<(String, String)> _free(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      (l10n.pwTasks, l10n.pwTasksFree),
+      (l10n.pwFocus, l10n.pwFocusFree),
+      (l10n.pwFinance, l10n.pwFinanceFree),
+      (l10n.pwPayments, l10n.pwPaymentsFree),
+      (l10n.pwGoals, l10n.pwGoalsFree),
+      (l10n.pwReminders, l10n.pwRemindersFree),
+      (l10n.pwHistory, l10n.pwHistoryFree),
+    ];
+  }
 
-  static const _premium = <String>[
-    'Неограниченные задачи, проекты и теги',
-    'Канбан со всеми колонками и массовыми действиями',
-    'Все пресеты таймера и свободный режим',
-    'Неограниченные счета, платежи, долги и цели',
-    'Вся история и годовые отчёты',
-    'Синхронизация и бэкапы без ограничений',
-  ];
+  static List<String> _premium(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      l10n.pwPremiumTasks,
+      l10n.pwPremiumKanban,
+      l10n.pwPremiumTimer,
+      l10n.pwPremiumFinance,
+      l10n.pwPremiumHistory,
+      l10n.pwPremiumSync,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,9 +80,8 @@ class PaywallScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     isPremium
-                        ? 'Лицензия активна — все ограничения сняты.'
-                        : 'Снимите ограничения и работайте с полным набором '
-                              'инструментов для задач, времени и денег.',
+                        ? AppLocalizations.of(context)!.pwLicenseActive
+                        : AppLocalizations.of(context)!.pwRemoveLimits,
                     style: const TextStyle(
                       fontSize: 13,
                       height: 1.4,
@@ -106,12 +112,12 @@ class PaywallScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const SectionLabel('Что входит в Premium'),
+             SectionLabel(AppLocalizations.of(context)!.pwWhatIncluded),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final line in _premium)
+                  for (final line in _premium(context))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
@@ -140,12 +146,12 @@ class PaywallScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const SectionLabel('Бесплатно навсегда'),
+             SectionLabel(AppLocalizations.of(context)!.pwFreeForever),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final entry in _free)
+                  for (final entry in _free(context))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Row(
@@ -175,7 +181,7 @@ class PaywallScreen extends StatelessWidget {
                     ),
                   const SizedBox(height: 4),
                   Text(
-                    'Просмотр, экспорт и резервные копии доступны всегда.',
+                    AppLocalizations.of(context)!.pwExportAlways,
                     style: TextStyle(fontSize: 12, color: colors.tertiaryLabel),
                   ),
                 ],
@@ -197,7 +203,7 @@ class PaywallScreen extends StatelessWidget {
               const SizedBox(height: 2),
               Center(
                 child: Text(
-                  'разово, без подписки — пожизненная лицензия',
+                  AppLocalizations.of(context)!.pwOneTime,
                   style: TextStyle(
                     fontSize: 12.5,
                     color: colors.secondaryLabel,
@@ -206,7 +212,7 @@ class PaywallScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               PrimaryButton(
-                label: 'Купить Premium на сайте',
+                label: AppLocalizations.of(context)!.pwBuyOnSite,
                 icon: CupertinoIcons.cart,
                 onPressed: () => launchUrl(
                   Uri.parse(PaywallScreen.purchaseUrl),
@@ -215,7 +221,7 @@ class PaywallScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               PrimaryButton(
-                label: 'У меня уже есть ключ',
+                label: AppLocalizations.of(context)!.pwHaveKey,
                 icon: CupertinoIcons.lock_open,
                 onPressed: () => Navigator.of(context).push(
                   CupertinoPageRoute(
@@ -227,7 +233,7 @@ class PaywallScreen extends StatelessWidget {
               _PriceHint(service: service),
             ] else ...[
               SecondaryButton(
-                label: 'Управление лицензией',
+                label: AppLocalizations.of(context)!.pwManageLicense,
                 icon: CupertinoIcons.checkmark_seal,
                 onPressed: () => Navigator.of(context).push(
                   CupertinoPageRoute(
@@ -254,12 +260,13 @@ class _PriceHint extends StatelessWidget {
     final state = service.state;
     final text = switch (state) {
       LicenseState.demo =>
-        'Пробный период: осталось ${service.demoDaysLeft} дн. Всё открыто.',
+        AppLocalizations.of(context)!.pwTrialLeft(service.demoDaysLeft),
       LicenseState.demoExpired =>
-        'Пробный период закончился. Введите ключ, чтобы снять ограничения.',
+        AppLocalizations.of(context)!.pwTrialEnded,
       LicenseState.premiumExpired =>
-        'Срок лицензии истёк — продлите её новым ключом.',
-      LicenseState.premium => 'Лицензия активна.',
+        AppLocalizations.of(context)!.pwLicenseExpired,
+      LicenseState.premium =>
+        AppLocalizations.of(context)!.pwLicenseActiveShort,
     };
     return Text(
       text,

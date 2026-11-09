@@ -5,6 +5,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/licensing/license_payload.dart';
 import '../../core/licensing/license_service.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Activation and license-management screen.
 ///
@@ -40,13 +41,13 @@ class _LicenseScreenState extends State<LicenseScreen> {
       _keyController.clear();
       await showAppAlert(
         context,
-        title: 'Premium активирован',
-        message: 'Спасибо! Все возможности MeAxis открыты.',
+        title: AppLocalizations.of(context)!.licPremiumActivated,
+        message: AppLocalizations.of(context)!.licThanksAllOpen,
       );
     } else {
       await showAppAlert(
         context,
-        title: 'Не удалось активировать',
+        title: AppLocalizations.of(context)!.licActivationFailed,
         message: result.error,
       );
     }
@@ -55,11 +56,9 @@ class _LicenseScreenState extends State<LicenseScreen> {
   Future<void> _deactivate() async {
     final confirmed = await showAppConfirm(
       context,
-      title: 'Удалить лицензию?',
-      message:
-          'Ключ будет удалён с этого устройства. Его можно активировать '
-          'снова в любой момент.',
-      confirmLabel: 'Удалить',
+      title: AppLocalizations.of(context)!.licDeleteQ,
+      message: AppLocalizations.of(context)!.licDeleteDesc,
+      confirmLabel: AppLocalizations.of(context)!.licDelete,
       destructive: true,
     );
     if (!confirmed) return;
@@ -69,11 +68,8 @@ class _LicenseScreenState extends State<LicenseScreen> {
   void _showHowToGetKey() {
     showAppAlert(
       context,
-      title: 'Как получить ключ',
-      message:
-          'Ключ выдаётся разработчиком MeAxis. Он выглядит как строка, '
-          'которая начинается с MEAXIS1. Вставьте ключ в поле выше и нажмите '
-          '«Активировать». Проверка выполняется офлайн, интернет не нужен.',
+      title: AppLocalizations.of(context)!.licHowToGet,
+      message: AppLocalizations.of(context)!.licHowToGetDesc,
     );
   }
 
@@ -112,7 +108,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Задачи, время и деньги',
+                      AppLocalizations.of(context)!.licTasksTimeMoney,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: AppText.body,
@@ -124,7 +120,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                   _StatusCard(service: widget.service),
                   const SizedBox(height: AppSpacing.xl),
                   AppSection(
-                    title: 'Лицензионный ключ',
+                    title: AppLocalizations.of(context)!.licKeyLabel,
                     footer:
                         'Ключ проверяется офлайн по подписи Ed25519. Данные '
                         'устройства никуда не отправляются.',
@@ -139,7 +135,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                           hint: 'MEAXIS1.…',
                           maxLines: 3,
                           keyboardType: TextInputType.multiline,
-                          semanticLabel: 'Лицензионный ключ',
+                          semanticLabel: AppLocalizations.of(context)!.licKeyLabel,
                         ),
                       ),
                       Padding(
@@ -152,14 +148,14 @@ class _LicenseScreenState extends State<LicenseScreen> {
                         child: Column(
                           children: [
                             PrimaryButton(
-                              label: _busy ? 'Проверяем…' : 'Активировать',
+                              label: _busy ? AppLocalizations.of(context)!.licChecking : AppLocalizations.of(context)!.licActivate,
                               icon: CupertinoIcons.checkmark_seal,
                               enabled: !_busy,
                               onPressed: _busy ? null : _activate,
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             SecondaryButton(
-                              label: 'Как получить ключ?',
+                              label: AppLocalizations.of(context)!.licHowToGetQ,
                               icon: CupertinoIcons.question_circle,
                               onPressed: _showHowToGetKey,
                             ),
@@ -170,7 +166,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                   ),
                   if (widget.service.isPremium && !widget.gate)
                     SecondaryButton(
-                      label: 'Удалить лицензию с устройства',
+                      label: AppLocalizations.of(context)!.licRemoveFromDevice,
                       icon: CupertinoIcons.delete,
                       destructive: true,
                       onPressed: _deactivate,
@@ -182,7 +178,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
                         padding: EdgeInsets.zero,
                         onPressed: widget.service.debugUnlock,
                         child: Text(
-                          'Продолжить в режиме разработки',
+                          AppLocalizations.of(context)!.licContinueDev,
                           style: TextStyle(
                             fontSize: AppText.subhead,
                             color: colors.tertiaryLabel,
@@ -207,7 +203,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
         return CupertinoPageScaffold(
           backgroundColor: colors.background,
           navigationBar: CupertinoNavigationBar(
-            middle: const Text('Лицензия'),
+            middle:  Text(AppLocalizations.of(context)!.licTitle),
             backgroundColor: colors.bar,
             border: null,
           ),
@@ -265,32 +261,31 @@ class _StatusCard extends StatelessWidget {
       LicenseState.premium => (
         CupertinoIcons.checkmark_seal_fill,
         colors.green,
-        'Premium активен',
-        _premiumMessage(payload),
+        AppLocalizations.of(context)!.licPremiumActive,
+        _premiumMessage(context, payload),
       ),
       LicenseState.premiumExpired => (
         CupertinoIcons.exclamationmark_triangle_fill,
         colors.orange,
-        'Срок лицензии истёк',
+        AppLocalizations.of(context)!.licExpired,
         payload?.expiresAt == null
-            ? 'Активируйте новый ключ, чтобы продолжить.'
-            : 'Лицензия действовала до ${_date(payload!.expiresAt!)}. '
-                  'Активируйте новый ключ, чтобы продолжить.',
+            ? AppLocalizations.of(context)!.licActivateNewKey
+            : AppLocalizations.of(context)!.licWasValidUntil(_date(payload!.expiresAt!)),
       ),
       LicenseState.demoExpired => (
         CupertinoIcons.lock_fill,
         colors.red,
-        'Пробный период завершён',
-        '30 дней демо закончились. Активируйте лицензионный ключ, чтобы '
-            'продолжить пользоваться MeAxis.',
+        AppLocalizations.of(context)!.licTrialEnded,
+        AppLocalizations.of(context)!.licTrialEndedDesc,
       ),
       LicenseState.demo => (
         CupertinoIcons.time,
         colors.accent,
-        'Пробный период',
-        'Осталось ${service.demoDaysLeft} '
-            '${_daysLabel(service.demoDaysLeft)} из 30. '
-            'Все возможности открыты.',
+        AppLocalizations.of(context)!.licTrial,
+        AppLocalizations.of(context)!.licTrialLeftDesc(
+          service.demoDaysLeft,
+          _daysLabel(context, service.demoDaysLeft),
+        ),
       ),
     };
 
@@ -371,10 +366,11 @@ class _StatusCard extends StatelessWidget {
     );
   }
 
-  String _premiumMessage(LicensePayload? payload) {
-    if (payload == null) return 'Лицензия активна.';
-    if (payload.isLifetime) return 'Бессрочная лицензия. Спасибо за поддержку!';
-    return 'Действует до ${_date(payload.expiresAt!)}. Спасибо за поддержку!';
+  String _premiumMessage(BuildContext context, LicensePayload? payload) {
+    final l10n = AppLocalizations.of(context)!;
+    if (payload == null) return l10n.licActive;
+    if (payload.isLifetime) return l10n.licLifetime;
+    return l10n.licValidUntil(_date(payload.expiresAt!));
   }
 
   static String _date(DateTime value) {
@@ -383,13 +379,14 @@ class _StatusCard extends StatelessWidget {
         '${local.month.toString().padLeft(2, '0')}.${local.year}';
   }
 
-  static String _daysLabel(int days) {
+  static String _daysLabel(BuildContext context, int days) {
     final mod10 = days % 10;
     final mod100 = days % 100;
-    if (mod10 == 1 && mod100 != 11) return 'день';
+    final l10n = AppLocalizations.of(context)!;
+    if (mod10 == 1 && mod100 != 11) return l10n.licDay;
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-      return 'дня';
+      return l10n.licDays2;
     }
-    return 'дней';
+    return l10n.licDaysMany;
   }
 }
