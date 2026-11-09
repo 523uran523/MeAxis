@@ -1235,4 +1235,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String goalNoLongerTracked(String title) {
     return '“$title” will no longer count toward savings.';
   }
+
+  @override
+  String get accountsAddAccount => 'Add account';
+
+  @override
+  String get accountsAddFirst => 'Add your first account to track money.';
+
+  @override
+  String get accountsNeededForOps =>
+      'Account is needed for transactions and balance calculation.';
+
+  @override
+  String get accountsAllArchived => 'All accounts archived';
+
+  @override
+  String get accountsShowArchiveOrAdd => 'Show archive or add a new account.';
+
+  @override
+  String get accountsShowArchive => 'Show archive';
+
+  @override
+  String get accountsAllAccounts => 'All accounts';
+
+  @override
+  String get accountsMine => 'My accounts';
+
+  @override
+  String get reconcileBalance => 'Reconcile balance';
 }

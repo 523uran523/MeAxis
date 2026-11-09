@@ -1240,4 +1240,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String goalNoLongerTracked(String title) {
     return '«$title» больше не будет учитываться в накоплениях.';
   }
+
+  @override
+  String get accountsAddAccount => 'Добавить счёт';
+
+  @override
+  String get accountsAddFirst =>
+      'Добавьте первый счёт, чтобы учитывать деньги.';
+
+  @override
+  String get accountsNeededForOps =>
+      'Счёт нужен для операций и расчёта свободного остатка.';
+
+  @override
+  String get accountsAllArchived => 'Все счета в архиве';
+
+  @override
+  String get accountsShowArchiveOrAdd =>
+      'Показать архив или добавьте новый счёт.';
+
+  @override
+  String get accountsShowArchive => 'Показать архив';
+
+  @override
+  String get accountsAllAccounts => 'Все счета';
+
+  @override
+  String get accountsMine => 'Мои счета';
+
+  @override
+  String get reconcileBalance => 'Сверка баланса';
 }

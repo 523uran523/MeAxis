@@ -526,5 +526,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "accountsAddAccount": "Add account",
+  "accountsAddFirst": "Add your first account to track money.",
+  "accountsNeededForOps": "Account is needed for transactions and balance calculation.",
+  "accountsAllArchived": "All accounts archived",
+  "accountsShowArchiveOrAdd": "Show archive or add a new account.",
+  "accountsShowArchive": "Show archive",
+  "accountsAllAccounts": "All accounts",
+  "accountsMine": "My accounts",
+  "reconcileBalance": "Reconcile balance"
 }

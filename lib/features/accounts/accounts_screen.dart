@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -10,7 +11,7 @@ import '../accounts/account_form_screen.dart';
 import '../accounts/reconcile_sheet.dart';
 
 class AccountsScreen extends StatefulWidget {
-  const AccountsScreen({super.key});
+   AccountsScreen({super.key});
 
   @override
   State<AccountsScreen> createState() => _AccountsScreenState();
@@ -38,16 +39,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
     if (store.accounts.isEmpty) {
       return CupertinoPageScaffold(
         backgroundColor: colors.background,
-        navigationBar: const CupertinoNavigationBar(middle: Text('Счета')),
+        navigationBar:  CupertinoNavigationBar(middle: Text(AppLocalizations.of(context)!.fhAccounts)),
         child: SafeArea(
           child: Center(
             child: EmptyState(
-              title: 'Нет счетов',
-              message: 'Добавьте первый счёт, чтобы учитывать деньги.',
-              tip: 'Счёт нужен для операций и расчёта свободного остатка.',
+              title: AppLocalizations.of(context)!.accountsEmpty,
+              message: AppLocalizations.of(context)!.accountsAddFirst,
+              tip: AppLocalizations.of(context)!.accountsNeededForOps,
               actions: [
                 PrimaryButton(
-                  label: 'Добавить счёт',
+                  label: AppLocalizations.of(context)!.accountsAddAccount,
                   onPressed: () => _openForm(),
                 ),
               ],
@@ -74,7 +75,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
     Widget list() {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(
+        padding:  EdgeInsets.fromLTRB(
           AppSpacing.lg,
           AppSpacing.lg,
           AppSpacing.lg,
@@ -85,28 +86,28 @@ class _AccountsScreenState extends State<AccountsScreen> {
             totalMinor: total,
             accounts: store.activeAccounts.length,
           ),
-          const SizedBox(height: AppSpacing.xl),
+           SizedBox(height: AppSpacing.xl),
           if (visible.isEmpty)
             EmptyState(
-              title: 'Все счета в архиве',
-              message: 'Показать архив или добавьте новый счёт.',
+              title: AppLocalizations.of(context)!.accountsAllArchived,
+              message: AppLocalizations.of(context)!.accountsShowArchiveOrAdd,
               actions: [
                 PrimaryButton(
-                  label: 'Показать архив',
+                  label: AppLocalizations.of(context)!.accountsShowArchive,
                   onPressed: () => setState(() => _showArchive = true),
                 ),
               ],
             )
           else
             AppSection(
-              title: _showArchive ? 'Все счета' : 'Мои счета',
+              title: _showArchive ? AppLocalizations.of(context)!.accountsAllAccounts : AppLocalizations.of(context)!.accountsMine,
               margin: EdgeInsets.zero,
               children: [
                 for (final account in visible)
                   AppListTile(
                     title: account.name,
                     subtitle: account.isArchived
-                        ? 'В архиве'
+                        ? AppLocalizations.of(context)!.membersInArchive
                         : _accountSubtitle(account),
                     icon: _accountIcon(account.icon),
                     iconColor: Color(account.color),
@@ -116,7 +117,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       children: [
                         if (account.reconciledAt != null)
                           Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            padding:  EdgeInsets.only(right: AppSpacing.xs),
                             child: Icon(
                               CupertinoIcons.checkmark_circle,
                               size: 14,
@@ -133,16 +134,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,
                             color: colors.label,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontFeatures:  [FontFeature.tabularFigures()],
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
+                         SizedBox(width: AppSpacing.xs),
                         Semantics(
                           button: true,
                           label: 'Действия со счётом ${account.name}',
                           child: CupertinoButton(
                             padding: EdgeInsets.zero,
-                            minimumSize: const Size(32, 32),
+                            minimumSize:  Size(32, 32),
                             onPressed: () => _showAccountActions(
                               store,
                               account,
@@ -168,10 +169,10 @@ class _AccountsScreenState extends State<AccountsScreen> {
               ],
             ),
           if (archivedCount > 0) ...[
-            const SizedBox(height: AppSpacing.md),
+             SizedBox(height: AppSpacing.md),
             SecondaryButton(
               label: _showArchive
-                  ? 'Скрыть архив'
+                  ? AppLocalizations.of(context)!.commonHideArchive
                   : 'Показать архив ($archivedCount)',
               icon: _showArchive
                   ? CupertinoIcons.chevron_up
@@ -202,15 +203,15 @@ class _AccountsScreenState extends State<AccountsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Счета'),
+        middle:  Text(AppLocalizations.of(context)!.fhAccounts),
         backgroundColor: colors.bar,
         trailing: Semantics(
           button: true,
-          label: 'Добавить счёт',
+          label: AppLocalizations.of(context)!.accountsAddAccount,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _openForm(),
-            child: const Icon(CupertinoIcons.add),
+            child:  Icon(CupertinoIcons.add),
           ),
         ),
       ),
@@ -224,15 +225,15 @@ class _AccountsScreenState extends State<AccountsScreen> {
     required bool wide,
   }) async {
     final actions = <String, Future<void> Function()>{
-      'Редактировать': () async {
+      AppLocalizations.of(context)!.commonEdit: () async {
         if (wide) setState(() => _selectedId = account.id);
         await _openForm(account);
       },
-      'Сверка баланса': () => showReconcileSheet(context, account),
+      AppLocalizations.of(context)!.reconcileBalance: () => showReconcileSheet(context, account),
       if (account.isArchived)
-        'Восстановить': () => store.archiveAccount(account.id, false)
+        AppLocalizations.of(context)!.commonRestore: () => store.archiveAccount(account.id, false)
       else
-        'В архив': () => store.archiveAccount(account.id, true),
+        AppLocalizations.of(context)!.commonArchive: () => store.archiveAccount(account.id, true),
     };
 
     final labels = actions.keys.toList();
@@ -248,7 +249,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
 }
 
 class _TotalBalanceCard extends StatelessWidget {
-  const _TotalBalanceCard({required this.totalMinor, required this.accounts});
+   _TotalBalanceCard({required this.totalMinor, required this.accounts});
 
   final int totalMinor;
   final int accounts;
@@ -257,7 +258,7 @@ class _TotalBalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(
+      padding:  EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.lg,
         AppSpacing.xl,
@@ -267,14 +268,14 @@ class _TotalBalanceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'На счетах',
+            AppLocalizations.of(context)!.dashboardOnAccounts,
             style: TextStyle(
               fontSize: AppText.footnote,
               fontWeight: FontWeight.w500,
               color: colors.secondaryLabel,
             ),
           ),
-          const SizedBox(height: AppSpacing.xxs),
+           SizedBox(height: AppSpacing.xxs),
           Text(
             formatMoney(totalMinor),
             style: TextStyle(
@@ -282,10 +283,10 @@ class _TotalBalanceCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: -0.8,
               color: colors.label,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures:  [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: AppSpacing.xxs),
+           SizedBox(height: AppSpacing.xxs),
           Text(
             '$accounts ${pluralRu(accounts, ['счёт', 'счёта', 'счетов'])}',
             style: TextStyle(
@@ -300,7 +301,7 @@ class _TotalBalanceCard extends StatelessWidget {
 }
 
 class _AccountDetails extends StatelessWidget {
-  const _AccountDetails({
+   _AccountDetails({
     required this.account,
     required this.onEdit,
     required this.onReconcile,
@@ -317,7 +318,7 @@ class _AccountDetails extends StatelessWidget {
     if (current == null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
+          padding:  EdgeInsets.all(AppSpacing.xxl),
           child: Text(
             'Выберите счёт',
             style: TextStyle(color: colors.secondaryLabel),
@@ -327,7 +328,7 @@ class _AccountDetails extends StatelessWidget {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
+      padding:  EdgeInsets.fromLTRB(
         AppSpacing.xxl,
         AppSpacing.xxl,
         AppSpacing.xxl,
@@ -343,7 +344,7 @@ class _AccountDetails extends StatelessWidget {
                 size: 22,
                 color: Color(current.color),
               ),
-              const SizedBox(width: AppSpacing.sm),
+               SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   current.name,
@@ -355,10 +356,10 @@ class _AccountDetails extends StatelessWidget {
                   ),
                 ),
               ),
-              if (current.isArchived) const Pill('В архиве'),
+              if (current.isArchived)  Pill(AppLocalizations.of(context)!.membersInArchive),
             ],
           ),
-          const SizedBox(height: AppSpacing.xxs),
+           SizedBox(height: AppSpacing.xxs),
           Text(
             current.type.label,
             style: TextStyle(
@@ -367,7 +368,7 @@ class _AccountDetails extends StatelessWidget {
             ),
           ),
           if (current.reconciledAt != null) ...[
-            const SizedBox(height: AppSpacing.xs),
+             SizedBox(height: AppSpacing.xs),
             Text(
               'Сверено: ${formatFullDate(current.reconciledAt!)}',
               style: TextStyle(
@@ -376,20 +377,20 @@ class _AccountDetails extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.xl),
+           SizedBox(height: AppSpacing.xl),
           AppCard(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding:  EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Баланс',
+                  AppLocalizations.of(context)!.financeBalance,
                   style: TextStyle(
                     fontSize: AppText.footnote,
                     color: colors.secondaryLabel,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xxs),
+                 SizedBox(height: AppSpacing.xxs),
                 Text(
                   formatMoney(
                     current.balanceMinor,
@@ -400,10 +401,10 @@ class _AccountDetails extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.8,
                     color: colors.label,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontFeatures:  [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                 SizedBox(height: AppSpacing.xs),
                 Text(
                   current.currency,
                   style: TextStyle(
@@ -414,15 +415,15 @@ class _AccountDetails extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+           SizedBox(height: AppSpacing.xl),
           PrimaryButton(
-            label: 'Редактировать',
+            label: AppLocalizations.of(context)!.commonEdit,
             icon: CupertinoIcons.pencil,
             onPressed: () => onEdit(current),
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           SecondaryButton(
-            label: 'Сверка баланса',
+            label: AppLocalizations.of(context)!.reconcileBalance,
             icon: CupertinoIcons.checkmark_circle,
             onPressed: () => onReconcile(current),
           ),

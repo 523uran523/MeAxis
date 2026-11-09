@@ -530,5 +530,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "accountsAddAccount": "Добавить счёт",
+  "accountsAddFirst": "Добавьте первый счёт, чтобы учитывать деньги.",
+  "accountsNeededForOps": "Счёт нужен для операций и расчёта свободного остатка.",
+  "accountsAllArchived": "Все счета в архиве",
+  "accountsShowArchiveOrAdd": "Показать архив или добавьте новый счёт.",
+  "accountsShowArchive": "Показать архив",
+  "accountsAllAccounts": "Все счета",
+  "accountsMine": "Мои счета",
+  "reconcileBalance": "Сверка баланса"
 }

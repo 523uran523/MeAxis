@@ -2411,6 +2411,60 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'«{title}» больше не будет учитываться в накоплениях.'**
   String goalNoLongerTracked(String title);
+
+  /// No description provided for @accountsAddAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить счёт'**
+  String get accountsAddAccount;
+
+  /// No description provided for @accountsAddFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте первый счёт, чтобы учитывать деньги.'**
+  String get accountsAddFirst;
+
+  /// No description provided for @accountsNeededForOps.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт нужен для операций и расчёта свободного остатка.'**
+  String get accountsNeededForOps;
+
+  /// No description provided for @accountsAllArchived.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все счета в архиве'**
+  String get accountsAllArchived;
+
+  /// No description provided for @accountsShowArchiveOrAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать архив или добавьте новый счёт.'**
+  String get accountsShowArchiveOrAdd;
+
+  /// No description provided for @accountsShowArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать архив'**
+  String get accountsShowArchive;
+
+  /// No description provided for @accountsAllAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все счета'**
+  String get accountsAllAccounts;
+
+  /// No description provided for @accountsMine.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои счета'**
+  String get accountsMine;
+
+  /// No description provided for @reconcileBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сверка баланса'**
+  String get reconcileBalance;
 }
 
 class _AppLocalizationsDelegate
