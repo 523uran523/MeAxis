@@ -1214,4 +1214,30 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emptyGroup => 'Пусто';
+
+  @override
+  String get goalsAndSavingsTitle => 'Цели и накопления';
+
+  @override
+  String get noGoalsYet => 'Нет целей';
+
+  @override
+  String get addGoalGeneric => 'Добавьте цель накопления';
+
+  @override
+  String get goalsHelpSave => 'Цели помогают накопить.';
+
+  @override
+  String get commonCreateAction => 'Создать';
+
+  @override
+  String get actionsWithGoal => 'Действия с целью';
+
+  @override
+  String get deleteGoalQuestion => 'Удалить цель?';
+
+  @override
+  String goalNoLongerTracked(String title) {
+    return '«$title» больше не будет учитываться в накоплениях.';
+  }
 }

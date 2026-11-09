@@ -1209,4 +1209,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyGroup => 'Empty';
+
+  @override
+  String get goalsAndSavingsTitle => 'Goals and savings';
+
+  @override
+  String get noGoalsYet => 'No goals';
+
+  @override
+  String get addGoalGeneric => 'Add a savings goal';
+
+  @override
+  String get goalsHelpSave => 'Goals help you save.';
+
+  @override
+  String get commonCreateAction => 'Create';
+
+  @override
+  String get actionsWithGoal => 'Actions with goal';
+
+  @override
+  String get deleteGoalQuestion => 'Delete goal?';
+
+  @override
+  String goalNoLongerTracked(String title) {
+    return '“$title” will no longer count toward savings.';
+  }
 }

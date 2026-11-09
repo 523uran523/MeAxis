@@ -515,5 +515,20 @@
   "categoriesExpenseGroup": "Категории расходов",
   "categoriesIncomeGroup": "Категории доходов",
   "defaultCategoryLabel": "По умолчанию",
-  "emptyGroup": "Пусто"
+  "emptyGroup": "Пусто",
+  "goalsAndSavingsTitle": "Цели и накопления",
+  "noGoalsYet": "Нет целей",
+  "addGoalGeneric": "Добавьте цель накопления",
+  "goalsHelpSave": "Цели помогают накопить.",
+  "commonCreateAction": "Создать",
+  "actionsWithGoal": "Действия с целью",
+  "deleteGoalQuestion": "Удалить цель?",
+  "goalNoLongerTracked": "«{title}» больше не будет учитываться в накоплениях.",
+  "@goalNoLongerTracked": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

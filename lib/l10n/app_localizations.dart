@@ -2363,6 +2363,54 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Пусто'**
   String get emptyGroup;
+
+  /// No description provided for @goalsAndSavingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели и накопления'**
+  String get goalsAndSavingsTitle;
+
+  /// No description provided for @noGoalsYet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет целей'**
+  String get noGoalsYet;
+
+  /// No description provided for @addGoalGeneric.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте цель накопления'**
+  String get addGoalGeneric;
+
+  /// No description provided for @goalsHelpSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели помогают накопить.'**
+  String get goalsHelpSave;
+
+  /// No description provided for @commonCreateAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get commonCreateAction;
+
+  /// No description provided for @actionsWithGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с целью'**
+  String get actionsWithGoal;
+
+  /// No description provided for @deleteGoalQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить цель?'**
+  String get deleteGoalQuestion;
+
+  /// No description provided for @goalNoLongerTracked.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{title}» больше не будет учитываться в накоплениях.'**
+  String goalNoLongerTracked(String title);
 }
 
 class _AppLocalizationsDelegate

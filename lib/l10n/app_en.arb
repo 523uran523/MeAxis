@@ -511,5 +511,20 @@
   "categoriesExpenseGroup": "Expense categories",
   "categoriesIncomeGroup": "Income categories",
   "defaultCategoryLabel": "Default",
-  "emptyGroup": "Empty"
+  "emptyGroup": "Empty",
+  "goalsAndSavingsTitle": "Goals and savings",
+  "noGoalsYet": "No goals",
+  "addGoalGeneric": "Add a savings goal",
+  "goalsHelpSave": "Goals help you save.",
+  "commonCreateAction": "Create",
+  "actionsWithGoal": "Actions with goal",
+  "deleteGoalQuestion": "Delete goal?",
+  "goalNoLongerTracked": "“{title}” will no longer count toward savings.",
+  "@goalNoLongerTracked": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

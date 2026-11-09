@@ -361,7 +361,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                                 } else if (e.goalId != null) {
                                   Navigator.of(context).push(
                                     CupertinoPageRoute(
-                                      builder: (_) => const GoalsScreen(),
+                                      builder: (_) => GoalsScreen(),
                                     ),
                                   );
                                 }

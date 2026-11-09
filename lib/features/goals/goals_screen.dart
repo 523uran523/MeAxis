@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -9,7 +10,7 @@ import '../goals/goal_form_screen.dart';
 import '../../state/finance_store.dart';
 
 class GoalsScreen extends StatelessWidget {
-  const GoalsScreen({super.key});
+   GoalsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,14 +20,14 @@ class GoalsScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Цели и накопления'),
+        middle:  Text(AppLocalizations.of(context)!.goalsAndSavingsTitle),
         backgroundColor: colors.bar,
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
+          child:  Icon(CupertinoIcons.add),
           onPressed: () => Navigator.of(context).push(
             CupertinoPageRoute(
-              builder: (_) => const GoalFormScreen(),
+              builder: (_) =>  GoalFormScreen(),
               fullscreenDialog: true,
             ),
           ),
@@ -35,19 +36,19 @@ class GoalsScreen extends StatelessWidget {
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
+            constraints:  BoxConstraints(maxWidth: 800),
             child: store.goals.isEmpty
                 ? Center(
                     child: EmptyState(
-                      title: 'Нет целей',
-                      message: 'Добавьте цель накопления',
-                      tip: 'Цели помогают накопить.',
+                      title: AppLocalizations.of(context)!.noGoalsYet,
+                      message: AppLocalizations.of(context)!.addGoalGeneric,
+                      tip: AppLocalizations.of(context)!.goalsHelpSave,
                       actions: [
                         PrimaryButton(
-                          label: 'Создать',
+                          label: AppLocalizations.of(context)!.commonCreateAction,
                           onPressed: () => Navigator.of(context).push(
                             CupertinoPageRoute(
-                              builder: (_) => const GoalFormScreen(),
+                              builder: (_) =>  GoalFormScreen(),
                               fullscreenDialog: true,
                             ),
                           ),
@@ -56,12 +57,12 @@ class GoalsScreen extends StatelessWidget {
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding:  EdgeInsets.all(16),
                     itemCount: store.goals.length,
                     itemBuilder: (context, i) {
                       final g = store.goals[i];
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding:  EdgeInsets.only(bottom: 8),
                         child: AppCard(
                           onTap: () => Navigator.of(context).push(
                             CupertinoPageRoute(
@@ -87,14 +88,14 @@ class GoalsScreen extends StatelessWidget {
                                   ),
                                   CupertinoButton(
                                     padding: EdgeInsets.zero,
-                                    minimumSize: const Size(32, 32),
+                                    minimumSize:  Size(32, 32),
                                     onPressed: () =>
                                         _showGoalActions(context, store, g),
                                     child: Icon(
                                       CupertinoIcons.ellipsis,
                                       size: 18,
                                       color: colors.tertiaryLabel,
-                                      semanticLabel: 'Действия с целью',
+                                      semanticLabel: AppLocalizations.of(context)!.actionsWithGoal,
                                     ),
                                   ),
                                   Text(
@@ -106,7 +107,7 @@ class GoalsScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 6),
+                               SizedBox(height: 6),
                               Builder(
                                 builder: (_) {
                                   final parts = <String>[];
@@ -123,10 +124,10 @@ class GoalsScreen extends StatelessWidget {
                                     parts.add(g.note!.trim());
                                   }
                                   if (parts.isEmpty) {
-                                    return const SizedBox.shrink();
+                                    return  SizedBox.shrink();
                                   }
                                   return Padding(
-                                    padding: const EdgeInsets.only(bottom: 4),
+                                    padding:  EdgeInsets.only(bottom: 4),
                                     child: Text(
                                       parts.join(' · '),
                                       style: TextStyle(
@@ -145,7 +146,7 @@ class GoalsScreen extends StatelessWidget {
                               ),
                               if (g.monthlyContributionMinor > 0) ...[
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 6),
+                                  padding:  EdgeInsets.only(top: 6),
                                   child: Text(
                                     'Взнос в месяц: ${formatMoney(g.monthlyContributionMinor)}',
                                     style: TextStyle(
@@ -156,7 +157,7 @@ class GoalsScreen extends StatelessWidget {
                                 ),
                                 if (!g.isDone)
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 2),
+                                    padding:  EdgeInsets.only(top: 2),
                                     child: Text(
                                       'Прогноз: ${_forecastMonths(g)} мес.',
                                       style: TextStyle(
@@ -188,8 +189,8 @@ Future<void> _showGoalActions(
   final choice = await showAppActionSheet<String>(
     context,
     title: goal.title,
-    options: const <String>['edit', 'delete'],
-    labelOf: (value) => value == 'edit' ? 'Изменить' : 'Удалить',
+    options:  <String>['edit', 'delete'],
+    labelOf: (value) => value == 'edit' ? AppLocalizations.of(context)!.commonEdit : AppLocalizations.of(context)!.commonDeleteCap,
   );
   if (!context.mounted) return;
   switch (choice) {
@@ -203,7 +204,7 @@ Future<void> _showGoalActions(
     case 'delete':
       final ok = await showAppConfirm(
         context,
-        title: 'Удалить цель?',
+        title: AppLocalizations.of(context)!.deleteGoalQuestion,
         message: '«${goal.title}» больше не будет учитываться в накоплениях.',
         destructive: true,
       );
