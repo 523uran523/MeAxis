@@ -14,6 +14,7 @@ import '../../data/models/account.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class TransactionFormScreen extends StatefulWidget {
   const TransactionFormScreen({super.key, this.transaction});
@@ -208,23 +209,23 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: Text(
-          widget.transaction == null ? 'Новая операция' : 'Редактировать',
+          widget.transaction == null ? AppLocalizations.of(context)!.tfNewTitle : AppLocalizations.of(context)!.tfEditTitle,
         ),
         backgroundColor: colors.bar,
         border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child:  Text(AppLocalizations.of(context)!.tfCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Semantics(
-          label: 'Сохранить',
+          label: AppLocalizations.of(context)!.tfSave,
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _save(store),
             child: Text(
-              'Сохранить',
+              AppLocalizations.of(context)!.tfSave,
               style: TextStyle(
                 fontSize: AppText.headline,
                 fontWeight: FontWeight.w600,
@@ -265,7 +266,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                 if (store.transactions.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
                   AppListTile(
-                    title: 'Повторить последнюю операцию',
+                    title: AppLocalizations.of(context)!.tfRepeatLast,
                     icon: CupertinoIcons.arrow_counterclockwise,
                     dense: true,
                     onTap: () => _repeatLast(store),
@@ -273,7 +274,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 AppSection(
-                  title: isTransfer ? 'Со счёта' : 'Счёт',
+                  title: isTransfer ? AppLocalizations.of(context)!.tfFromAccount : AppLocalizations.of(context)!.tfAccount,
                   children: [
                     for (final account in accounts)
                       AppListTile(
@@ -294,7 +295,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                 ),
                 if (isTransfer)
                   AppSection(
-                    title: 'Куда',
+                    title: AppLocalizations.of(context)!.tfWhere,
                     children: [
                       for (final account in accounts)
                         AppListTile(
@@ -316,7 +317,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                   ),
                 if (!isTransfer)
                   AppSection(
-                    title: 'Категория',
+                    title: AppLocalizations.of(context)!.tfCategory,
                     compact: true,
                     children: [
                       Padding(
@@ -345,7 +346,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                   ),
                 if (!isTransfer && members.isNotEmpty)
                   AppSection(
-                    title: 'Участник',
+                    title: AppLocalizations.of(context)!.tfMember,
                     compact: true,
                     children: [
                       Padding(
@@ -373,10 +374,10 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                     ],
                   ),
                 AppSection(
-                  title: 'Детали',
+                  title: AppLocalizations.of(context)!.tfDetails,
                   children: [
                     AppListTile(
-                      title: 'Дата',
+                      title: AppLocalizations.of(context)!.tfDate,
                       icon: CupertinoIcons.calendar,
                       trailing: Text(
                         formatFullDate(_date),
@@ -395,7 +396,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                       child: AppField(
                         controller: _noteController,
                         focusNode: _noteFocusNode,
-                        label: 'Заметка',
+                        label: AppLocalizations.of(context)!.tfNote,
                         icon: CupertinoIcons.text_alignleft,
                         textInputAction: TextInputAction.next,
                       ),
@@ -407,7 +408,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                       ),
                       child: AppField(
                         controller: _tagsController,
-                        label: 'Теги через запятую',
+                        label: AppLocalizations.of(context)!.tfTagsHint,
                         icon: CupertinoIcons.tag,
                         textInputAction: TextInputAction.done,
                       ),
@@ -415,21 +416,21 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Чек',
+                  title: AppLocalizations.of(context)!.tfReceipt,
                   children: [
                     AppListTile(
                       title: _receiptPath == null
-                          ? 'Прикрепить фото'
-                          : 'Фото прикреплено',
+                          ? AppLocalizations.of(context)!.tfAttachPhoto
+                          : AppLocalizations.of(context)!.tfPhotoAttached,
                       subtitle: _receiptPath == null
-                          ? 'Квитанция, снимок экрана'
-                          : 'Нажмите, чтобы заменить',
+                          ? AppLocalizations.of(context)!.tfReceiptHint
+                          : AppLocalizations.of(context)!.tfTapToReplace,
                       icon: CupertinoIcons.photo,
                       showChevron: false,
                       trailing: _receiptPath == null
                           ? null
                           : Semantics(
-                              label: 'Удалить чек',
+                              label: AppLocalizations.of(context)!.tfDeleteReceipt,
                               button: true,
                               child: CupertinoButton(
                                 padding: EdgeInsets.zero,
@@ -464,7 +465,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                             errorBuilder: (_, _, _) => Padding(
                               padding: const EdgeInsets.all(AppSpacing.md),
                               child: Text(
-                                'Фото недоступно',
+                                AppLocalizations.of(context)!.tfPhotoUnavailable,
                                 style: TextStyle(
                                   fontSize: AppText.footnote,
                                   color: colors.tertiaryLabel,
@@ -477,7 +478,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                   ],
                 ),
                 SecondaryButton(
-                  label: 'Разбить чек по категориям',
+                  label: AppLocalizations.of(context)!.tfSplitReceipt,
                   icon: CupertinoIcons.square_split_1x2,
                   onPressed: () => _splitReceipt(store),
                 ),
@@ -658,7 +659,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     final picked = await showAppDatePicker(
       context,
       initial: _date,
-      title: 'Дата операции',
+      title: AppLocalizations.of(context)!.tfOpDate,
       maximumDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (picked == null || !mounted) return;
@@ -686,7 +687,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
         )
         .toList();
     if (cats.isEmpty) {
-      await showAppAlert(context, title: 'Нет категорий');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.tfNoCategories);
       return;
     }
     final rows = <_SplitRow>[_SplitRow(category: cats.first.id)];
@@ -725,7 +726,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Разбиение чека',
+                                AppLocalizations.of(context)!.tfReceiptSplit,
                                 style: TextStyle(
                                   fontSize: 19,
                                   fontWeight: FontWeight.w700,
@@ -753,7 +754,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                                 Navigator.of(sheetContext).pop(out);
                               },
                               child: Text(
-                                'Готово',
+                                AppLocalizations.of(context)!.tfDone,
                                 style: TextStyle(
                                   fontSize: AppText.headline,
                                   fontWeight: FontWeight.w600,
@@ -780,7 +781,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                                       Expanded(
                                         child: AppField(
                                           controller: row.amount,
-                                          hint: 'Сумма',
+                                          hint: AppLocalizations.of(context)!.tfAmount,
                                           prefixText: '₽',
                                           keyboardType:
                                               const TextInputType.numberWithOptions(
@@ -806,7 +807,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                                           final picked =
                                               await showAppActionSheet<String>(
                                                 context,
-                                                title: 'Категория',
+                                                title: AppLocalizations.of(context)!.tfCategory,
                                                 options: [
                                                   for (final c in cats) c.id,
                                                 ],
@@ -825,7 +826,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                                         },
                                       ),
                                       Semantics(
-                                        label: 'Удалить строку',
+                                        label: AppLocalizations.of(context)!.tfDeleteRow,
                                         button: true,
                                         child: CupertinoButton(
                                           padding: EdgeInsets.zero,
@@ -845,7 +846,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                                 ),
                               const SizedBox(height: AppSpacing.xs),
                               SecondaryButton(
-                                label: 'Добавить строку',
+                                label: AppLocalizations.of(context)!.tfAddRow,
                                 icon: CupertinoIcons.add,
                                 onPressed: () => setSheetState(
                                   () => rows.add(
@@ -868,7 +869,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     if (result == null || result.isEmpty) return;
     if (_accountId == null) {
       if (!mounted) return;
-      await showAppAlert(context, title: 'Выберите счёт');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.tfSelectAccount);
       return;
     }
     final now = DateTime.now();
@@ -916,7 +917,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       setState(() => _receiptPath = newPath);
     } catch (e) {
       if (mounted) {
-        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+        await showAppAlert(context, title: AppLocalizations.of(context)!.tfError, message: e.toString());
       }
     }
   }
@@ -925,22 +926,22 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     FocusScope.of(context).unfocus();
     final amount = parseMoneyToMinor(_amountController.text);
     if (amount <= 0) {
-      await showAppAlert(context, title: 'Введите сумму');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.tfEnterAmount);
       return;
     }
     if (_accountId == null) {
-      await showAppAlert(context, title: 'Выберите счёт');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.tfSelectAccount);
       return;
     }
     if (_type == TransactionType.transfer && _toAccountId == _accountId) {
       await showAppAlert(
         context,
-        title: 'Счёт отправителя и получателя должны различаться',
+        title: AppLocalizations.of(context)!.tfSameAccountError,
       );
       return;
     }
     if (_type != TransactionType.transfer && _categoryId == null) {
-      await showAppAlert(context, title: 'Выберите категорию');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.tfSelectCategory);
       return;
     }
     final now = DateTime.now();
