@@ -10,6 +10,7 @@ import '../../state/finance_store.dart';
 import '../../state/requests_store.dart';
 import '../licensing/limit_checks.dart';
 import 'request_sheet.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Табы экран запросов.
 enum _ReqTab { pending, decided }
@@ -62,9 +63,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
 
     final ok = await showAppConfirm(
       ctx,
-      title: 'Одобрить запрос',
+      title: AppLocalizations.of(context)!.requestsApproveTitle,
       message: '${request.title} — ${formatMoney(request.amountMinor)}',
-      confirmLabel: 'Одобрить',
+      confirmLabel: AppLocalizations.of(context)!.requestsApprove,
     );
     if (!ok) return;
     final success = await store.approve(request.id, accountId: targetAccountId);
@@ -78,9 +79,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
   ) async {
     final ok = await showAppConfirm(
       ctx,
-      title: 'Отклонить запрос',
+      title: AppLocalizations.of(context)!.requestsRejectTitle,
       message: '${request.title} — ${formatMoney(request.amountMinor)}',
-      confirmLabel: 'Отклонить',
+      confirmLabel: AppLocalizations.of(context)!.requestsReject,
       destructive: true,
     );
     if (!ok) return;
@@ -95,9 +96,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
   ) async {
     final ok = await showAppConfirm(
       ctx,
-      title: 'Отменить запрос',
+      title: AppLocalizations.of(context)!.requestsCancelTitle,
       message: request.title,
-      confirmLabel: 'Отменить',
+      confirmLabel: AppLocalizations.of(context)!.requestsCancelBtn,
     );
     if (!ok) return;
     await store.cancel(request.id);
@@ -115,11 +116,11 @@ class _RequestsScreenState extends State<RequestsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Запросы'),
+        middle: Text(AppLocalizations.of(context)!.requestsTitle),
         backgroundColor: colors.bar,
         trailing: Semantics(
           button: true,
-          label: 'Создать запрос',
+          label: AppLocalizations.of(context)!.requestsCreate,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _create(store),
@@ -134,8 +135,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
               values: _ReqTab.values,
               selected: _tab,
               labelOf: (t) => switch (t) {
-                _ReqTab.pending => 'Ожидает',
-                _ReqTab.decided => 'Решённые',
+                _ReqTab.pending => AppLocalizations.of(context)!.requestsPending,
+                _ReqTab.decided => AppLocalizations.of(context)!.requestsDecided,
               },
               onChanged: (t) => setState(() => _tab = t),
               padding: EdgeInsets.fromLTRB(
@@ -150,13 +151,13 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   ? pendingCount == 0
                       ? Center(
                           child: EmptyState(
-                            title: 'Ожиданий нет',
+                            title: AppLocalizations.of(context)!.requestsNoPending,
                             message:
-                                'Все запросы решены или ещё не было обращений.',
-                            tip: 'Ребёнок может запросить покупку на главной.',
+                                AppLocalizations.of(context)!.requestsNoPendingDesc,
+                            tip: AppLocalizations.of(context)!.requestsChildCanAsk,
                             actions: [
                               PrimaryButton(
-                                label: 'Создать запрос',
+                                label: AppLocalizations.of(context)!.requestsCreate,
                                 onPressed: () => _create(store),
                               ),
                             ],
@@ -178,9 +179,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
                           ],
                         )
                   : decided.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Решённых запросов пока нет',
+                            AppLocalizations.of(context)!.requestsNoDecided,
                             style: TextStyle(
                               fontSize: AppText.body,
                               color: CupertinoColors.inactiveGray,
@@ -300,7 +301,7 @@ class _PendingRequestTile extends StatelessWidget {
             children: [
               Expanded(
                 child: SecondaryButton(
-                  label: 'Одобрить',
+                  label: AppLocalizations.of(context)!.requestsApprove,
                   onPressed: onApprove,
                   icon: CupertinoIcons.checkmark,
                 ),
@@ -308,7 +309,7 @@ class _PendingRequestTile extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: SecondaryButton(
-                  label: 'Отклонить',
+                  label: AppLocalizations.of(context)!.requestsReject,
                   onPressed: onDecline,
                   destructive: true,
                   icon: CupertinoIcons.xmark,

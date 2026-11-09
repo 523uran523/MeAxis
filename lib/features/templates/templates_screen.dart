@@ -12,6 +12,7 @@ import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../../state/lists_store.dart';
 import '../../state/settings_controller.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Готовые наборы данных: «Мой день», «Семейный котёл», «Покупки».
 ///
@@ -37,7 +38,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
           '${template.description}\n\n'
           'Создастся ${template.steps.length} элементов. '
           'Повторное применение ничего не задублирует.',
-      confirmLabel: 'Применить',
+      confirmLabel: AppLocalizations.of(context)!.templatesApply,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -53,9 +54,9 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     });
     await showAppAlert(
       context,
-      title: result.isEmpty ? 'Уже применено' : 'Готово',
+      title: result.isEmpty ? AppLocalizations.of(context)!.templatesAlreadyApplied : AppLocalizations.of(context)!.templatesDone,
       message: result.isEmpty
-          ? 'Все элементы этого шаблона уже есть.'
+          ? AppLocalizations.of(context)!.templatesAllExist
           : 'Создано ${result.createdCount} из ${template.steps.length}.',
     );
   }
@@ -67,7 +68,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
       context,
       title: 'Отменить применение?',
       message: 'Будут удалены только элементы, созданные этим шаблоном.',
-      confirmLabel: 'Отменить',
+      confirmLabel: AppLocalizations.of(context)!.templatesCancelBtn,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -98,7 +99,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Шаблоны'),
+        middle: Text(AppLocalizations.of(context)!.templatesTitle),
         backgroundColor: colors.bar,
       ),
       child: SafeArea(
@@ -145,7 +146,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                 if (applied != null && !applied.isEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   SecondaryButton(
-                    label: 'Отменить последний шаблон',
+                    label: AppLocalizations.of(context)!.templatesUndoLast,
                     icon: CupertinoIcons.arrow_uturn_left,
                     destructive: true,
                     onPressed: _busy ? null : _rollback,

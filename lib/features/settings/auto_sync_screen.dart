@@ -6,6 +6,7 @@ import '../../core/sync/bluetooth_transport.dart';
 import '../../core/sync/lan_transport.dart';
 import '../../state/finance_store.dart';
 import '../../app/ui.dart';
+import '../../l10n/app_localizations.dart';
 
 class AutoSyncScreen extends StatefulWidget {
   const AutoSyncScreen({super.key});
@@ -42,17 +43,17 @@ class _AutoSyncScreenState extends State<AutoSyncScreen> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Авто-синхронизация'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(AppLocalizations.of(context)!.autoSyncTitle),
       ),
       child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _sectionCard('Общее', [
+            _sectionCard(AppLocalizations.of(context)!.autoSyncGeneral, [
               _toggleTile(
-                title: 'Авто-синхронизация',
-                subtitle: 'Передавать изменения в фоне',
+                title: AppLocalizations.of(context)!.autoSyncTitle,
+                subtitle: AppLocalizations.of(context)!.autoSyncBackground,
                 value: _enabled,
                 onChanged: (v) async {
                   setState(() => _enabled = v);
@@ -65,14 +66,14 @@ class _AutoSyncScreenState extends State<AutoSyncScreen> {
                 },
               ),
               _toggleTile(
-                title: 'Только Wi-Fi',
-                subtitle: 'Не передавать через мобильную сеть',
+                title: AppLocalizations.of(context)!.autoSyncWifiOnly,
+                subtitle: AppLocalizations.of(context)!.autoSyncNoMobile,
                 value: _wifiOnly,
                 onChanged: (v) => setState(() => _autoSync.wifiOnly = _wifiOnly = v),
               ),
             ]),
             const SizedBox(height: 16),
-            _sectionCard('Интервал', [
+            _sectionCard(AppLocalizations.of(context)!.autoSyncInterval, [
               _sliderTile(
                 title: 'Каждые $_intervalMinutes минут',
                 value: _intervalMinutes.toDouble(),
@@ -88,12 +89,12 @@ class _AutoSyncScreenState extends State<AutoSyncScreen> {
             const SizedBox(height: 16),
             _sectionCard('Транспорты', [
               _infoTile('LAN', 'UDP broadcast + TCP (Wi-Fi)', CupertinoIcons.wifi),
-              _infoTile('Bluetooth', 'BLE GATT (рядом)', CupertinoIcons.antenna_radiowaves_left_right),
-              _infoTile('Yandex.Disk', 'Пока не подключено', CupertinoIcons.cloud),
-              _infoTile('Файл', 'Ручной экспорт/импорт', CupertinoIcons.doc),
+              _infoTile('Bluetooth', AppLocalizations.of(context)!.autoSyncBle, CupertinoIcons.antenna_radiowaves_left_right),
+              _infoTile('Yandex.Disk', AppLocalizations.of(context)!.autoSyncBleNotConnected, CupertinoIcons.cloud),
+              _infoTile(AppLocalizations.of(context)!.autoSyncFile, AppLocalizations.of(context)!.autoSyncManual, CupertinoIcons.doc),
             ]),
             const SizedBox(height: 16),
-            _sectionCard('Тест', [
+            _sectionCard(AppLocalizations.of(context)!.autoSyncTest, [
               SizedBox(
                 width: double.infinity,
                 child: CupertinoButton.filled(
@@ -102,12 +103,12 @@ class _AutoSyncScreenState extends State<AutoSyncScreen> {
                     if (!context.mounted) return;
                     await showAppAlert(
                       context,
-                      title: result.success ? 'Успешно' : (result.skipped ? 'Пропущено' : 'Ошибка'),
+                      title: result.success ? AppLocalizations.of(context)!.autoSyncSuccess : (result.skipped ? AppLocalizations.of(context)!.autoSyncSkipped : AppLocalizations.of(context)!.autoSyncError),
                       message: result.message ?? result.transportName ?? '',
                     );
                   },
                   borderRadius: BorderRadius.circular(10),
-                  child: const Text('Синхронизировать сейчас'),
+                  child: Text(AppLocalizations.of(context)!.autoSyncSyncNow),
                 ),
               ),
             ]),

@@ -9,6 +9,7 @@ import '../../data/models/category.dart';
 import '../../data/models/task_list.dart';
 import '../../state/finance_store.dart';
 import '../../state/lists_store.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Позиции списка: добавить, отметить, превратить отмеченное в расход.
 class ListDetailScreen extends StatefulWidget {
@@ -41,14 +42,21 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
       context,
       title: item.title,
       options: const ['Цена', 'Количество', 'Переименовать', 'Удалить'],
-      labelOf: (value) => value,
+      labelOf: (value) {
+        final l10n = AppLocalizations.of(context)!;
+        if (value == 'Цена') return l10n.listDetailPrice;
+        if (value == 'Количество') return l10n.listDetailQty;
+        if (value == 'Переименовать') return l10n.listDetailRename;
+        if (value == 'Удалить') return l10n.listDetailDelete;
+        return value;
+      },
     );
     if (choice == null || !mounted) return;
     switch (choice) {
       case 'Цена':
         final value = await showAppTextInput(
           context,
-          title: 'Цена, ₽',
+          title: AppLocalizations.of(context)!.listDetailPriceRub,
           initial: item.amountMinor == null
               ? ''
               : (item.amountMinor! / 100).toStringAsFixed(2),
@@ -67,7 +75,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
           context,
           title: 'Количество',
           initial: item.qty ?? '',
-          hint: '2 шт, 1 кг',
+          hint: AppLocalizations.of(context)!.listDetailUnitExample,
         );
         if (value == null) return;
         await store.updateItem(
@@ -79,7 +87,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
       case 'Переименовать':
         final value = await showAppTextInput(
           context,
-          title: 'Название',
+          title: AppLocalizations.of(context)!.listDetailNameLabel,
           initial: item.title,
         );
         if (value == null) return;
@@ -101,8 +109,8 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     if (accounts.isEmpty) {
       await showAppAlert(
         context,
-        title: 'Нет счетов',
-        message: 'Сначала добавьте счёт, с которого оплачена покупка.',
+        title: AppLocalizations.of(context)!.listDetailNoAccounts,
+        message: AppLocalizations.of(context)!.listDetailNoAccountsDesc,
       );
       return;
     }
@@ -110,8 +118,8 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     if (total <= 0) {
       await showAppAlert(
         context,
-        title: 'Нет суммы',
-        message: 'У отмеченных позиций не указана цена.',
+        title: AppLocalizations.of(context)!.listDetailNoAmount,
+        message: AppLocalizations.of(context)!.listDetailNoAmountDesc,
       );
       return;
     }
@@ -127,7 +135,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     if (categories.isNotEmpty) {
       category = await showAppActionSheet<Category>(
         context,
-        title: 'Категория',
+        title: AppLocalizations.of(context)!.listDetailCategory,
         options: categories,
         labelOf: (c) => c.name,
       );
@@ -141,7 +149,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     if (!mounted || spent <= 0) return;
     await showAppAlert(
       context,
-      title: 'Готово',
+      title: AppLocalizations.of(context)!.listDetailDone,
       message: 'Создан расход на ${formatMoney(spent)}.',
     );
   }
@@ -155,10 +163,10 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
       return CupertinoPageScaffold(
         backgroundColor: colors.background,
         navigationBar: CupertinoNavigationBar(
-          middle: const Text('Список'),
+          middle: Text(AppLocalizations.of(context)!.listDetailList),
           backgroundColor: colors.bar,
         ),
-        child: const SafeArea(child: Center(child: Text('Список удалён'))),
+        child: SafeArea(child: Center(child: Text(AppLocalizations.of(context)!.listDetailListDeleted))),
       );
     }
     final items = store.itemsOf(list.id);
@@ -185,7 +193,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: AppField(
                     controller: _newItem,
-                    hint: 'Добавить позицию',
+                    hint: AppLocalizations.of(context)!.listDetailAddItem,
                     icon: CupertinoIcons.add_circled,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _add(store),
@@ -193,7 +201,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                 ),
                 Expanded(
                   child: items.isEmpty
-                      ? const Center(child: Text('Список пуст'))
+                      ? Center(child: Text(AppLocalizations.of(context)!.listDetailEmpty))
                       : ListView(
                           padding: const EdgeInsets.fromLTRB(
                             AppSpacing.lg,

@@ -2208,4 +2208,259 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loanFormNoAccount => 'Не привязывать';
+
+  @override
+  String get listsTitle => 'Списки';
+
+  @override
+  String get listsCreateList => 'Создать список';
+
+  @override
+  String get listsNameLabel => 'Название списка';
+
+  @override
+  String get listsCreateBtn => 'Создать';
+
+  @override
+  String get listsEmpty => 'Списков пока нет';
+
+  @override
+  String get listsEmptyDesc =>
+      'Продукты, сборы в поездку, «хочу купить» — всё в одном месте.';
+
+  @override
+  String get listsEmptyAction =>
+      'Отмеченные покупки можно превратить в одну операцию.';
+
+  @override
+  String get listsArchiveEmpty => 'Архив пуст';
+
+  @override
+  String get listsArchiveEmptyDesc => 'Архивных списков нет.';
+
+  @override
+  String get listsToActive => 'К активным';
+
+  @override
+  String get listsArchive => 'Архив';
+
+  @override
+  String get listsMyLists => 'Мои списки';
+
+  @override
+  String get listsHideArchive => 'Скрыть архив';
+
+  @override
+  String listsShowArchive(Object count) {
+    return 'Показать архив ($count)';
+  }
+
+  @override
+  String get listDetailQty => 'Количество';
+
+  @override
+  String get listDetailRename => 'Переименовать';
+
+  @override
+  String get listDetailDelete => 'Удалить';
+
+  @override
+  String get listDetailPrice => 'Цена';
+
+  @override
+  String get listDetailPriceRub => 'Цена, ₽';
+
+  @override
+  String get listDetailUnitExample => '2 шт, 1 кг';
+
+  @override
+  String get listDetailNameLabel => 'Название';
+
+  @override
+  String get listDetailNoAccounts => 'Нет счетов';
+
+  @override
+  String get listDetailNoAccountsDesc =>
+      'Сначала добавьте счёт, с которого оплачена покупка.';
+
+  @override
+  String get listDetailNoAmount => 'Нет суммы';
+
+  @override
+  String get listDetailNoAmountDesc => 'У отмеченных позиций не указана цена.';
+
+  @override
+  String listDetailCharge(Object amount) {
+    return 'Списать $amount со счёта';
+  }
+
+  @override
+  String get listDetailCategory => 'Категория';
+
+  @override
+  String get listDetailDone => 'Готово';
+
+  @override
+  String listDetailExpenseCreated(Object amount) {
+    return 'Создан расход на $amount.';
+  }
+
+  @override
+  String get listDetailList => 'Список';
+
+  @override
+  String get listDetailListDeleted => 'Список удалён';
+
+  @override
+  String get listDetailAddItem => 'Добавить позицию';
+
+  @override
+  String get listDetailEmpty => 'Список пуст';
+
+  @override
+  String get templatesTitle => 'Шаблоны';
+
+  @override
+  String get templatesDesc =>
+      'Шаблон создаёт задачи, привычки, списки и бюджеты. Его можно применить повторно — дубли не появятся.';
+
+  @override
+  String templatesWillCreate(Object count) {
+    return 'Создастся $count элементов.';
+  }
+
+  @override
+  String get templatesNoDuplicates =>
+      'Повторное применение ничего не задублирует.';
+
+  @override
+  String get templatesApply => 'Применить';
+
+  @override
+  String get templatesAlreadyApplied => 'Уже применено';
+
+  @override
+  String get templatesDone => 'Готово';
+
+  @override
+  String get templatesAllExist => 'Все элементы этого шаблона уже есть.';
+
+  @override
+  String templatesCreated(Object created, Object total) {
+    return 'Создано $created из $total.';
+  }
+
+  @override
+  String get templatesCancelQ => 'Отменить применение?';
+
+  @override
+  String get templatesCancelDesc =>
+      'Будут удалены только элементы, созданные этим шаблоном.';
+
+  @override
+  String get templatesCancelBtn => 'Отменить';
+
+  @override
+  String get templatesUndoLast => 'Отменить последний шаблон';
+
+  @override
+  String get requestsTitle => 'Запросы';
+
+  @override
+  String get requestsCreate => 'Создать запрос';
+
+  @override
+  String get requestsApproveTitle => 'Одобрить запрос';
+
+  @override
+  String get requestsApprove => 'Одобрить';
+
+  @override
+  String get requestsRejectTitle => 'Отклонить запрос';
+
+  @override
+  String get requestsReject => 'Отклонить';
+
+  @override
+  String get requestsCancelTitle => 'Отменить запрос';
+
+  @override
+  String get requestsCancelBtn => 'Отменить';
+
+  @override
+  String get requestsPending => 'Ожидает';
+
+  @override
+  String get requestsDecided => 'Решённые';
+
+  @override
+  String get requestsNoPending => 'Ожиданий нет';
+
+  @override
+  String get requestsNoPendingDesc =>
+      'Все запросы решены или ещё не было обращений.';
+
+  @override
+  String get requestsChildCanAsk =>
+      'Ребёнок может запросить покупку на главной.';
+
+  @override
+  String get requestsNoDecided => 'Решённых запросов пока нет';
+
+  @override
+  String get autoSyncTitle => 'Авто-синхронизация';
+
+  @override
+  String get autoSyncGeneral => 'Общее';
+
+  @override
+  String get autoSyncBackground => 'Передавать изменения в фоне';
+
+  @override
+  String get autoSyncWifiOnly => 'Только Wi-Fi';
+
+  @override
+  String get autoSyncNoMobile => 'Не передавать через мобильную сеть';
+
+  @override
+  String get autoSyncInterval => 'Интервал';
+
+  @override
+  String autoSyncEvery(Object minutes) {
+    return 'Каждые $minutes минут';
+  }
+
+  @override
+  String get autoSyncTransports => 'Транспорты';
+
+  @override
+  String get autoSyncBle => 'BLE GATT (рядом)';
+
+  @override
+  String get autoSyncBleNotConnected => 'Пока не подключено';
+
+  @override
+  String get autoSyncFile => 'Файл';
+
+  @override
+  String get autoSyncManual => 'Ручной экспорт/импорт';
+
+  @override
+  String get autoSyncTest => 'Тест';
+
+  @override
+  String get autoSyncSuccess => 'Успешно';
+
+  @override
+  String get autoSyncSkipped => 'Пропущено';
+
+  @override
+  String get autoSyncError => 'Ошибка';
+
+  @override
+  String get autoSyncSyncNow => 'Синхронизировать сейчас';
+
+  @override
+  String get autoSyncPriorityNote =>
+      'Транспорты пробуются по приоритету: LAN → Bluetooth → Yandex.Disk → Файл';
 }

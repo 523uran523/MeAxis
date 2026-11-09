@@ -2199,4 +2199,254 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loanFormNoAccount => 'Don\'t link';
+
+  @override
+  String get listsTitle => 'Lists';
+
+  @override
+  String get listsCreateList => 'Create list';
+
+  @override
+  String get listsNameLabel => 'List name';
+
+  @override
+  String get listsCreateBtn => 'Create';
+
+  @override
+  String get listsEmpty => 'No lists yet';
+
+  @override
+  String get listsEmptyDesc =>
+      'Groceries, trip packing, wishlists — all in one place.';
+
+  @override
+  String get listsEmptyAction => 'Checked items can become a single expense.';
+
+  @override
+  String get listsArchiveEmpty => 'Archive empty';
+
+  @override
+  String get listsArchiveEmptyDesc => 'No archived lists.';
+
+  @override
+  String get listsToActive => 'To active';
+
+  @override
+  String get listsArchive => 'Archive';
+
+  @override
+  String get listsMyLists => 'My lists';
+
+  @override
+  String get listsHideArchive => 'Hide archive';
+
+  @override
+  String listsShowArchive(Object count) {
+    return 'Show archive ($count)';
+  }
+
+  @override
+  String get listDetailQty => 'Quantity';
+
+  @override
+  String get listDetailRename => 'Rename';
+
+  @override
+  String get listDetailDelete => 'Delete';
+
+  @override
+  String get listDetailPrice => 'Price';
+
+  @override
+  String get listDetailPriceRub => 'Price, ₽';
+
+  @override
+  String get listDetailUnitExample => '2 pcs, 1 kg';
+
+  @override
+  String get listDetailNameLabel => 'Name';
+
+  @override
+  String get listDetailNoAccounts => 'No accounts';
+
+  @override
+  String get listDetailNoAccountsDesc => 'First add an account to pay from.';
+
+  @override
+  String get listDetailNoAmount => 'No amount';
+
+  @override
+  String get listDetailNoAmountDesc => 'Checked items have no price.';
+
+  @override
+  String listDetailCharge(Object amount) {
+    return 'Charge $amount from account';
+  }
+
+  @override
+  String get listDetailCategory => 'Category';
+
+  @override
+  String get listDetailDone => 'Done';
+
+  @override
+  String listDetailExpenseCreated(Object amount) {
+    return 'Expense of $amount created.';
+  }
+
+  @override
+  String get listDetailList => 'List';
+
+  @override
+  String get listDetailListDeleted => 'List deleted';
+
+  @override
+  String get listDetailAddItem => 'Add item';
+
+  @override
+  String get listDetailEmpty => 'List is empty';
+
+  @override
+  String get templatesTitle => 'Templates';
+
+  @override
+  String get templatesDesc =>
+      'Template creates tasks, habits, lists and budgets. Reapply — no duplicates.';
+
+  @override
+  String templatesWillCreate(Object count) {
+    return 'Will create $count items.';
+  }
+
+  @override
+  String get templatesNoDuplicates => 'Reapplying creates no duplicates.';
+
+  @override
+  String get templatesApply => 'Apply';
+
+  @override
+  String get templatesAlreadyApplied => 'Already applied';
+
+  @override
+  String get templatesDone => 'Done';
+
+  @override
+  String get templatesAllExist => 'All items of this template already exist.';
+
+  @override
+  String templatesCreated(Object created, Object total) {
+    return 'Created $created of $total.';
+  }
+
+  @override
+  String get templatesCancelQ => 'Cancel application?';
+
+  @override
+  String get templatesCancelDesc =>
+      'Only items created by this template will be removed.';
+
+  @override
+  String get templatesCancelBtn => 'Cancel';
+
+  @override
+  String get templatesUndoLast => 'Undo last template';
+
+  @override
+  String get requestsTitle => 'Requests';
+
+  @override
+  String get requestsCreate => 'Create request';
+
+  @override
+  String get requestsApproveTitle => 'Approve request';
+
+  @override
+  String get requestsApprove => 'Approve';
+
+  @override
+  String get requestsRejectTitle => 'Reject request';
+
+  @override
+  String get requestsReject => 'Reject';
+
+  @override
+  String get requestsCancelTitle => 'Cancel request';
+
+  @override
+  String get requestsCancelBtn => 'Cancel';
+
+  @override
+  String get requestsPending => 'Pending';
+
+  @override
+  String get requestsDecided => 'Decided';
+
+  @override
+  String get requestsNoPending => 'No pending';
+
+  @override
+  String get requestsNoPendingDesc => 'All requests resolved or none yet.';
+
+  @override
+  String get requestsChildCanAsk => 'Child can request a purchase on home.';
+
+  @override
+  String get requestsNoDecided => 'No decided requests yet';
+
+  @override
+  String get autoSyncTitle => 'Auto-sync';
+
+  @override
+  String get autoSyncGeneral => 'General';
+
+  @override
+  String get autoSyncBackground => 'Sync changes in background';
+
+  @override
+  String get autoSyncWifiOnly => 'Wi-Fi only';
+
+  @override
+  String get autoSyncNoMobile => 'Don\'t use mobile data';
+
+  @override
+  String get autoSyncInterval => 'Interval';
+
+  @override
+  String autoSyncEvery(Object minutes) {
+    return 'Every $minutes minutes';
+  }
+
+  @override
+  String get autoSyncTransports => 'Transports';
+
+  @override
+  String get autoSyncBle => 'BLE GATT (nearby)';
+
+  @override
+  String get autoSyncBleNotConnected => 'Not connected yet';
+
+  @override
+  String get autoSyncFile => 'File';
+
+  @override
+  String get autoSyncManual => 'Manual export/import';
+
+  @override
+  String get autoSyncTest => 'Test';
+
+  @override
+  String get autoSyncSuccess => 'Success';
+
+  @override
+  String get autoSyncSkipped => 'Skipped';
+
+  @override
+  String get autoSyncError => 'Error';
+
+  @override
+  String get autoSyncSyncNow => 'Sync now';
+
+  @override
+  String get autoSyncPriorityNote =>
+      'Transports tried by priority: LAN → Bluetooth → Yandex.Disk → File';
 }

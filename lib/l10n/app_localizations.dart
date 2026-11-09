@@ -4307,6 +4307,474 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Не привязывать'**
   String get loanFormNoAccount;
+
+  /// No description provided for @listsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списки'**
+  String get listsTitle;
+
+  /// No description provided for @listsCreateList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать список'**
+  String get listsCreateList;
+
+  /// No description provided for @listsNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название списка'**
+  String get listsNameLabel;
+
+  /// No description provided for @listsCreateBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get listsCreateBtn;
+
+  /// No description provided for @listsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списков пока нет'**
+  String get listsEmpty;
+
+  /// No description provided for @listsEmptyDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продукты, сборы в поездку, «хочу купить» — всё в одном месте.'**
+  String get listsEmptyDesc;
+
+  /// No description provided for @listsEmptyAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмеченные покупки можно превратить в одну операцию.'**
+  String get listsEmptyAction;
+
+  /// No description provided for @listsArchiveEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив пуст'**
+  String get listsArchiveEmpty;
+
+  /// No description provided for @listsArchiveEmptyDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивных списков нет.'**
+  String get listsArchiveEmptyDesc;
+
+  /// No description provided for @listsToActive.
+  ///
+  /// In ru, this message translates to:
+  /// **'К активным'**
+  String get listsToActive;
+
+  /// No description provided for @listsArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив'**
+  String get listsArchive;
+
+  /// No description provided for @listsMyLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои списки'**
+  String get listsMyLists;
+
+  /// No description provided for @listsHideArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть архив'**
+  String get listsHideArchive;
+
+  /// No description provided for @listsShowArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать архив ({count})'**
+  String listsShowArchive(Object count);
+
+  /// No description provided for @listDetailQty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество'**
+  String get listDetailQty;
+
+  /// No description provided for @listDetailRename.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get listDetailRename;
+
+  /// No description provided for @listDetailDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get listDetailDelete;
+
+  /// No description provided for @listDetailPrice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена'**
+  String get listDetailPrice;
+
+  /// No description provided for @listDetailPriceRub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цена, ₽'**
+  String get listDetailPriceRub;
+
+  /// No description provided for @listDetailUnitExample.
+  ///
+  /// In ru, this message translates to:
+  /// **'2 шт, 1 кг'**
+  String get listDetailUnitExample;
+
+  /// No description provided for @listDetailNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get listDetailNameLabel;
+
+  /// No description provided for @listDetailNoAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет счетов'**
+  String get listDetailNoAccounts;
+
+  /// No description provided for @listDetailNoAccountsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала добавьте счёт, с которого оплачена покупка.'**
+  String get listDetailNoAccountsDesc;
+
+  /// No description provided for @listDetailNoAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет суммы'**
+  String get listDetailNoAmount;
+
+  /// No description provided for @listDetailNoAmountDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'У отмеченных позиций не указана цена.'**
+  String get listDetailNoAmountDesc;
+
+  /// No description provided for @listDetailCharge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списать {amount} со счёта'**
+  String listDetailCharge(Object amount);
+
+  /// No description provided for @listDetailCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get listDetailCategory;
+
+  /// No description provided for @listDetailDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get listDetailDone;
+
+  /// No description provided for @listDetailExpenseCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создан расход на {amount}.'**
+  String listDetailExpenseCreated(Object amount);
+
+  /// No description provided for @listDetailList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get listDetailList;
+
+  /// No description provided for @listDetailListDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список удалён'**
+  String get listDetailListDeleted;
+
+  /// No description provided for @listDetailAddItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить позицию'**
+  String get listDetailAddItem;
+
+  /// No description provided for @listDetailEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список пуст'**
+  String get listDetailEmpty;
+
+  /// No description provided for @templatesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблоны'**
+  String get templatesTitle;
+
+  /// No description provided for @templatesDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон создаёт задачи, привычки, списки и бюджеты. Его можно применить повторно — дубли не появятся.'**
+  String get templatesDesc;
+
+  /// No description provided for @templatesWillCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создастся {count} элементов.'**
+  String templatesWillCreate(Object count);
+
+  /// No description provided for @templatesNoDuplicates.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторное применение ничего не задублирует.'**
+  String get templatesNoDuplicates;
+
+  /// No description provided for @templatesApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить'**
+  String get templatesApply;
+
+  /// No description provided for @templatesAlreadyApplied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже применено'**
+  String get templatesAlreadyApplied;
+
+  /// No description provided for @templatesDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get templatesDone;
+
+  /// No description provided for @templatesAllExist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все элементы этого шаблона уже есть.'**
+  String get templatesAllExist;
+
+  /// No description provided for @templatesCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создано {created} из {total}.'**
+  String templatesCreated(Object created, Object total);
+
+  /// No description provided for @templatesCancelQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить применение?'**
+  String get templatesCancelQ;
+
+  /// No description provided for @templatesCancelDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будут удалены только элементы, созданные этим шаблоном.'**
+  String get templatesCancelDesc;
+
+  /// No description provided for @templatesCancelBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get templatesCancelBtn;
+
+  /// No description provided for @templatesUndoLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить последний шаблон'**
+  String get templatesUndoLast;
+
+  /// No description provided for @requestsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запросы'**
+  String get requestsTitle;
+
+  /// No description provided for @requestsCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать запрос'**
+  String get requestsCreate;
+
+  /// No description provided for @requestsApproveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одобрить запрос'**
+  String get requestsApproveTitle;
+
+  /// No description provided for @requestsApprove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одобрить'**
+  String get requestsApprove;
+
+  /// No description provided for @requestsRejectTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонить запрос'**
+  String get requestsRejectTitle;
+
+  /// No description provided for @requestsReject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отклонить'**
+  String get requestsReject;
+
+  /// No description provided for @requestsCancelTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить запрос'**
+  String get requestsCancelTitle;
+
+  /// No description provided for @requestsCancelBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get requestsCancelBtn;
+
+  /// No description provided for @requestsPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидает'**
+  String get requestsPending;
+
+  /// No description provided for @requestsDecided.
+  ///
+  /// In ru, this message translates to:
+  /// **'Решённые'**
+  String get requestsDecided;
+
+  /// No description provided for @requestsNoPending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожиданий нет'**
+  String get requestsNoPending;
+
+  /// No description provided for @requestsNoPendingDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все запросы решены или ещё не было обращений.'**
+  String get requestsNoPendingDesc;
+
+  /// No description provided for @requestsChildCanAsk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ребёнок может запросить покупку на главной.'**
+  String get requestsChildCanAsk;
+
+  /// No description provided for @requestsNoDecided.
+  ///
+  /// In ru, this message translates to:
+  /// **'Решённых запросов пока нет'**
+  String get requestsNoDecided;
+
+  /// No description provided for @autoSyncTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Авто-синхронизация'**
+  String get autoSyncTitle;
+
+  /// No description provided for @autoSyncGeneral.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общее'**
+  String get autoSyncGeneral;
+
+  /// No description provided for @autoSyncBackground.
+  ///
+  /// In ru, this message translates to:
+  /// **'Передавать изменения в фоне'**
+  String get autoSyncBackground;
+
+  /// No description provided for @autoSyncWifiOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только Wi-Fi'**
+  String get autoSyncWifiOnly;
+
+  /// No description provided for @autoSyncNoMobile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не передавать через мобильную сеть'**
+  String get autoSyncNoMobile;
+
+  /// No description provided for @autoSyncInterval.
+  ///
+  /// In ru, this message translates to:
+  /// **'Интервал'**
+  String get autoSyncInterval;
+
+  /// No description provided for @autoSyncEvery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждые {minutes} минут'**
+  String autoSyncEvery(Object minutes);
+
+  /// No description provided for @autoSyncTransports.
+  ///
+  /// In ru, this message translates to:
+  /// **'Транспорты'**
+  String get autoSyncTransports;
+
+  /// No description provided for @autoSyncBle.
+  ///
+  /// In ru, this message translates to:
+  /// **'BLE GATT (рядом)'**
+  String get autoSyncBle;
+
+  /// No description provided for @autoSyncBleNotConnected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока не подключено'**
+  String get autoSyncBleNotConnected;
+
+  /// No description provided for @autoSyncFile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл'**
+  String get autoSyncFile;
+
+  /// No description provided for @autoSyncManual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ручной экспорт/импорт'**
+  String get autoSyncManual;
+
+  /// No description provided for @autoSyncTest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тест'**
+  String get autoSyncTest;
+
+  /// No description provided for @autoSyncSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Успешно'**
+  String get autoSyncSuccess;
+
+  /// No description provided for @autoSyncSkipped.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущено'**
+  String get autoSyncSkipped;
+
+  /// No description provided for @autoSyncError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get autoSyncError;
+
+  /// No description provided for @autoSyncSyncNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизировать сейчас'**
+  String get autoSyncSyncNow;
+
+  /// No description provided for @autoSyncPriorityNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Транспорты пробуются по приоритету: LAN → Bluetooth → Yandex.Disk → Файл'**
+  String get autoSyncPriorityNote;
 }
 
 class _AppLocalizationsDelegate

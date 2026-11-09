@@ -7,6 +7,7 @@ import '../../data/models/task_list.dart';
 import '../../state/lists_store.dart';
 import '../licensing/limit_checks.dart';
 import 'list_detail_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Все списки: продукты, сборы, чек-листы, «хочу купить».
 class ListsScreen extends StatefulWidget {
@@ -31,9 +32,9 @@ class _ListsScreenState extends State<ListsScreen> {
     if (kind == null || !mounted) return;
     final title = await showAppTextInput(
       context,
-      title: 'Название списка',
+      title: AppLocalizations.of(context)!.listsNameLabel,
       initial: kind.label,
-      confirmLabel: 'Создать',
+      confirmLabel: AppLocalizations.of(context)!.listsCreateBtn,
     );
     if (title == null || title.trim().isEmpty) return;
     final list = await store.createList(title: title, kind: kind);
@@ -54,11 +55,11 @@ class _ListsScreenState extends State<ListsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Списки'),
+        middle: Text(AppLocalizations.of(context)!.listsTitle),
         backgroundColor: colors.bar,
         trailing: Semantics(
           button: true,
-          label: 'Создать список',
+          label: AppLocalizations.of(context)!.listsCreateList,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _create(store),
@@ -73,13 +74,13 @@ class _ListsScreenState extends State<ListsScreen> {
             child: store.lists.isEmpty && store.archivedLists.isEmpty
                 ? Center(
                     child: EmptyState(
-                      title: 'Списков пока нет',
+                      title: AppLocalizations.of(context)!.listsEmpty,
                       message:
-                          'Продукты, сборы в поездку, «хочу купить» — всё в одном месте.',
-                      tip: 'Отмеченные покупки можно превратить в одну операцию.',
+                          AppLocalizations.of(context)!.listsEmptyDesc,
+                      tip: AppLocalizations.of(context)!.listsEmptyAction,
                       actions: [
                         PrimaryButton(
-                          label: 'Создать список',
+                          label: AppLocalizations.of(context)!.listsCreateList,
                           onPressed: () => _create(store),
                         ),
                       ],
@@ -95,11 +96,11 @@ class _ListsScreenState extends State<ListsScreen> {
                     children: [
                       if (lists.isEmpty)
                         EmptyState(
-                          title: 'Архив пуст',
-                          message: 'Архивных списков нет.',
+                          title: AppLocalizations.of(context)!.listsArchiveEmpty,
+                          message: AppLocalizations.of(context)!.listsArchiveEmptyDesc,
                           actions: [
                             PrimaryButton(
-                              label: 'К активным',
+                              label: AppLocalizations.of(context)!.listsToActive,
                               onPressed: () =>
                                   setState(() => _showArchived = false),
                             ),
@@ -107,7 +108,7 @@ class _ListsScreenState extends State<ListsScreen> {
                         )
                       else
                         AppSection(
-                          title: _showArchived ? 'Архив' : 'Мои списки',
+                          title: _showArchived ? AppLocalizations.of(context)!.listsArchive : AppLocalizations.of(context)!.listsMyLists,
                           margin: EdgeInsets.zero,
                           children: [
                             for (final list in lists)
@@ -128,7 +129,7 @@ class _ListsScreenState extends State<ListsScreen> {
                         const SizedBox(height: AppSpacing.md),
                         SecondaryButton(
                           label: _showArchived
-                              ? 'Скрыть архив'
+                              ? AppLocalizations.of(context)!.listsHideArchive
                               : 'Показать архив (${store.archivedLists.length})',
                           icon: _showArchived
                               ? CupertinoIcons.chevron_up
