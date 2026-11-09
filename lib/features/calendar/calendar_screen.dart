@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +16,7 @@ import '../loans/debts_screen.dart';
 import '../goals/goals_screen.dart';
 
 class FinanceCalendarScreen extends StatefulWidget {
-  const FinanceCalendarScreen({super.key});
+   FinanceCalendarScreen({super.key});
 
   @override
   State<FinanceCalendarScreen> createState() => _FinanceCalendarScreenState();
@@ -86,7 +87,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
           .putIfAbsent(key, () => [])
           .add(
             _CalendarEvent(
-              title: item.title ?? 'Плановый доход',
+              title: item.title ?? AppLocalizations.of(context)!.calPlannedIncome,
               subtitle: '+${formatMoney(item.plannedMinor)}',
               amountMinor: item.plannedMinor,
               icon: CupertinoIcons.money_dollar,
@@ -105,7 +106,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
           .add(
             _CalendarEvent(
               title: task.title,
-              subtitle: 'Задача',
+              subtitle: AppLocalizations.of(context)!.calTask,
               amountMinor: 0,
               icon: CupertinoIcons.checkmark_square,
               color: context.colors.accent,
@@ -140,7 +141,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
           .add(
             _CalendarEvent(
               title: goal.title,
-              subtitle: 'Цель',
+              subtitle: AppLocalizations.of(context)!.calGoal,
               amountMinor: 0,
               icon: CupertinoIcons.flag,
               color: context.colors.accent,
@@ -158,7 +159,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
     final cells = <Widget>[];
     // leading empties
     for (var i = 0; i < firstWeekday; i++) {
-      cells.add(const SizedBox());
+      cells.add( SizedBox());
     }
     for (var d = 1; d <= daysInMonth; d++) {
       final day = DateTime(_month.year, _month.month, d);
@@ -180,12 +181,12 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
     }
     // fill trailing up to multiple of 7 (max 42)
     while (cells.length < 42) {
-      cells.add(const SizedBox());
+      cells.add( SizedBox());
     }
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Календарь'),
+        middle:  Text(AppLocalizations.of(context)!.calTitle),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => _shiftMonth(1),
@@ -195,14 +196,14 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
       child: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding:  EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
             // month + navigation
             Row(
               children: [
                 Semantics(
                   button: true,
-                  label: 'Предыдущий месяц',
+                  label: AppLocalizations.of(context)!.calPrevMonth,
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
                     onPressed: () => _shiftMonth(-1),
@@ -226,7 +227,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                 ),
                 Semantics(
                   button: true,
-                  label: 'Следующий месяц',
+                  label: AppLocalizations.of(context)!.calNextMonth,
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
                     onPressed: () => _shiftMonth(1),
@@ -238,10 +239,10 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+             SizedBox(height: 12),
             // weekday headers
             Row(
-              children: const ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']
+              children:  [AppLocalizations.of(context)!.calMon, AppLocalizations.of(context)!.calTue, AppLocalizations.of(context)!.calWed, AppLocalizations.of(context)!.calThu, AppLocalizations.of(context)!.calFri, AppLocalizations.of(context)!.calSat, AppLocalizations.of(context)!.calSun]
                   .map(
                     (s) => Expanded(
                       child: Center(
@@ -258,23 +259,23 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                   )
                   .toList(),
             ),
-            const SizedBox(height: 8),
+             SizedBox(height: 8),
             GridView.count(
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              physics:  NeverScrollableScrollPhysics(),
               crossAxisCount: 7,
               mainAxisSpacing: 6,
               crossAxisSpacing: 6,
               children: cells,
             ),
-            const SizedBox(height: 16),
+             SizedBox(height: 16),
             SectionLabel(
               _selectedDay == null
-                  ? 'События'
+                  ? AppLocalizations.of(context)!.calEvents
                   : DateFormat('d MMMM', 'ru').format(_selectedDay!),
             ),
             if (_selectedDay == null)
-              const Text('')
+               Text('')
             else
               (_eventsForDay(_selectedDay!, events).isEmpty)
                   ? AppCard(
@@ -282,15 +283,15 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Нет событий',
+                            AppLocalizations.of(context)!.calNoEvents,
                             style: TextStyle(
                               color: context.colors.secondaryLabel,
                               fontSize: 13.5,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                           SizedBox(height: 10),
                           SecondaryButton(
-                            label: 'Регулярный платёж',
+                            label: AppLocalizations.of(context)!.calRecurringPayment,
                             icon: CupertinoIcons.arrow_2_circlepath,
                             onPressed: () => Navigator.of(context).push(
                               CupertinoPageRoute(
@@ -304,13 +305,13 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                   : Column(
                       children: [
                         AppCard(
-                          padding: const EdgeInsets.all(12),
+                          padding:  EdgeInsets.all(12),
                           child: Row(
                             children: [
                               Expanded(
                                 child: Text(
                                   'Событий: ${_eventsForDay(_selectedDay!, events).length}',
-                                  style: const TextStyle(
+                                  style:  TextStyle(
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -333,10 +334,10 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 8),
+                         SizedBox(height: 8),
                         for (final e in _eventsForDay(_selectedDay!, events))
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding:  EdgeInsets.only(bottom: 8),
                             child: GestureDetector(
                               onTap: () {
                                 if (e.taskId != null) {
@@ -355,7 +356,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                                 } else if (e.debtId != null) {
                                   Navigator.of(context).push(
                                     CupertinoPageRoute(
-                                      builder: (_) => const DebtsScreen(),
+                                      builder: (_) =>  DebtsScreen(),
                                     ),
                                   );
                                 } else if (e.goalId != null) {
@@ -367,11 +368,11 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                                 }
                               },
                               child: AppCard(
-                                padding: const EdgeInsets.all(12),
+                                padding:  EdgeInsets.all(12),
                                 child: Row(
                                   children: [
                                     Icon(e.icon, color: e.color, size: 20),
-                                    const SizedBox(width: 12),
+                                     SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -379,7 +380,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                                         children: [
                                           Text(
                                             e.title,
-                                            style: const TextStyle(
+                                            style:  TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -426,7 +427,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
   List<_CalendarEvent> _eventsForDay(
     DateTime day,
     Map<DateTime, List<_CalendarEvent>> events,
-  ) => events[_dayKey(day)] ?? const [];
+  ) => events[_dayKey(day)] ??  [];
 
   void _shiftMonth(int delta) {
     setState(() {
@@ -475,7 +476,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell({
+   _DayCell({
     required this.day,
     required this.hasEvents,
     required this.isToday,
@@ -525,7 +526,7 @@ class _DayCell extends StatelessWidget {
             ),
             if (hasEvents)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding:  EdgeInsets.only(top: 2),
                 child: Container(
                   width: 4,
                   height: 4,
@@ -537,7 +538,7 @@ class _DayCell extends StatelessWidget {
               ),
             if (isNegativeForecast && !hasEvents)
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding:  EdgeInsets.only(top: 2),
                 child: Container(
                   width: 4,
                   height: 4,
@@ -555,7 +556,7 @@ class _DayCell extends StatelessWidget {
 }
 
 class _CalendarEvent {
-  const _CalendarEvent({
+   _CalendarEvent({
     required this.title,
     required this.subtitle,
     required this.icon,

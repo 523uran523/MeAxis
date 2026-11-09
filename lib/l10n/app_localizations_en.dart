@@ -1421,4 +1421,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurringOverdue => '...';
+
+  @override
+  String get calTitle => 'Calendar';
+
+  @override
+  String get calPrevMonth => 'Previous month';
+
+  @override
+  String get calNextMonth => 'Next month';
+
+  @override
+  String get calMon => 'Mon';
+
+  @override
+  String get calTue => 'Tue';
+
+  @override
+  String get calWed => 'Wed';
+
+  @override
+  String get calThu => 'Thu';
+
+  @override
+  String get calFri => 'Fri';
+
+  @override
+  String get calSat => 'Sat';
+
+  @override
+  String get calSun => 'Sun';
+
+  @override
+  String get calPlannedIncome => 'Planned income';
+
+  @override
+  String get calTask => 'Task';
+
+  @override
+  String get calGoal => 'Goal';
+
+  @override
+  String get calRecurringPayment => 'Recurring payment';
+
+  @override
+  String get calEvents => 'Events';
+
+  @override
+  String get calNoEvents => 'No events';
 }

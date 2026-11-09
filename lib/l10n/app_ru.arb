@@ -591,5 +591,21 @@
   "postpone1Day": "...",
   "postpone7Days": "...",
   "remindCancelBy": "...",
-  "recurringOverdue": "..."
+  "recurringOverdue": "...",
+  "calTitle": "Календарь",
+  "calPrevMonth": "Предыдущий месяц",
+  "calNextMonth": "Следующий месяц",
+  "calMon": "пн",
+  "calTue": "вт",
+  "calWed": "ср",
+  "calThu": "чт",
+  "calFri": "пт",
+  "calSat": "сб",
+  "calSun": "вс",
+  "calPlannedIncome": "Плановый доход",
+  "calTask": "Задача",
+  "calGoal": "Цель",
+  "calRecurringPayment": "Регулярный платёж",
+  "calEvents": "События",
+  "calNoEvents": "Нет событий"
 }

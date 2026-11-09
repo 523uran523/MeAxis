@@ -2777,6 +2777,102 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'...'**
   String get recurringOverdue;
+
+  /// No description provided for @calTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get calTitle;
+
+  /// No description provided for @calPrevMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Предыдущий месяц'**
+  String get calPrevMonth;
+
+  /// No description provided for @calNextMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий месяц'**
+  String get calNextMonth;
+
+  /// No description provided for @calMon.
+  ///
+  /// In ru, this message translates to:
+  /// **'пн'**
+  String get calMon;
+
+  /// No description provided for @calTue.
+  ///
+  /// In ru, this message translates to:
+  /// **'вт'**
+  String get calTue;
+
+  /// No description provided for @calWed.
+  ///
+  /// In ru, this message translates to:
+  /// **'ср'**
+  String get calWed;
+
+  /// No description provided for @calThu.
+  ///
+  /// In ru, this message translates to:
+  /// **'чт'**
+  String get calThu;
+
+  /// No description provided for @calFri.
+  ///
+  /// In ru, this message translates to:
+  /// **'пт'**
+  String get calFri;
+
+  /// No description provided for @calSat.
+  ///
+  /// In ru, this message translates to:
+  /// **'сб'**
+  String get calSat;
+
+  /// No description provided for @calSun.
+  ///
+  /// In ru, this message translates to:
+  /// **'вс'**
+  String get calSun;
+
+  /// No description provided for @calPlannedIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плановый доход'**
+  String get calPlannedIncome;
+
+  /// No description provided for @calTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача'**
+  String get calTask;
+
+  /// No description provided for @calGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель'**
+  String get calGoal;
+
+  /// No description provided for @calRecurringPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярный платёж'**
+  String get calRecurringPayment;
+
+  /// No description provided for @calEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'События'**
+  String get calEvents;
+
+  /// No description provided for @calNoEvents.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет событий'**
+  String get calNoEvents;
 }
 
 class _AppLocalizationsDelegate

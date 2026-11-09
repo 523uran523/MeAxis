@@ -587,5 +587,21 @@
   "postpone1Day": "...",
   "postpone7Days": "...",
   "remindCancelBy": "...",
-  "recurringOverdue": "..."
+  "recurringOverdue": "...",
+  "calTitle": "Calendar",
+  "calPrevMonth": "Previous month",
+  "calNextMonth": "Next month",
+  "calMon": "Mon",
+  "calTue": "Tue",
+  "calWed": "Wed",
+  "calThu": "Thu",
+  "calFri": "Fri",
+  "calSat": "Sat",
+  "calSun": "Sun",
+  "calPlannedIncome": "Planned income",
+  "calTask": "Task",
+  "calGoal": "Goal",
+  "calRecurringPayment": "Recurring payment",
+  "calEvents": "Events",
+  "calNoEvents": "No events"
 }

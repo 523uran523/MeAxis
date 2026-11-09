@@ -1429,4 +1429,52 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recurringOverdue => '...';
+
+  @override
+  String get calTitle => 'Календарь';
+
+  @override
+  String get calPrevMonth => 'Предыдущий месяц';
+
+  @override
+  String get calNextMonth => 'Следующий месяц';
+
+  @override
+  String get calMon => 'пн';
+
+  @override
+  String get calTue => 'вт';
+
+  @override
+  String get calWed => 'ср';
+
+  @override
+  String get calThu => 'чт';
+
+  @override
+  String get calFri => 'пт';
+
+  @override
+  String get calSat => 'сб';
+
+  @override
+  String get calSun => 'вс';
+
+  @override
+  String get calPlannedIncome => 'Плановый доход';
+
+  @override
+  String get calTask => 'Задача';
+
+  @override
+  String get calGoal => 'Цель';
+
+  @override
+  String get calRecurringPayment => 'Регулярный платёж';
+
+  @override
+  String get calEvents => 'События';
+
+  @override
+  String get calNoEvents => 'Нет событий';
 }
