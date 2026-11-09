@@ -1554,4 +1554,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get insightsTasksMany => 'задач';
+
+  @override
+  String get loansTitle => 'Кредиты';
+
+  @override
+  String get loansNone => 'Нет кредитов';
+
+  @override
+  String get loansAddDesc => 'Добавьте кредит или ипотеку';
+
+  @override
+  String get loansScheduleCalc => 'Кредит рассчитает график платежей';
+
+  @override
+  String get commonCreateLabel => 'Создать';
 }

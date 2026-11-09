@@ -632,5 +632,10 @@
   "insightsProductivity": "Продуктивность",
   "insightsTask": "задача",
   "insightsTasks2": "задачи",
-  "insightsTasksMany": "задач"
+  "insightsTasksMany": "задач",
+  "loansTitle": "Кредиты",
+  "loansNone": "Нет кредитов",
+  "loansAddDesc": "Добавьте кредит или ипотеку",
+  "loansScheduleCalc": "Кредит рассчитает график платежей",
+  "commonCreateLabel": "Создать"
 }

@@ -3023,6 +3023,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'задач'**
   String get insightsTasksMany;
+
+  /// No description provided for @loansTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредиты'**
+  String get loansTitle;
+
+  /// No description provided for @loansNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет кредитов'**
+  String get loansNone;
+
+  /// No description provided for @loansAddDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте кредит или ипотеку'**
+  String get loansAddDesc;
+
+  /// No description provided for @loansScheduleCalc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кредит рассчитает график платежей'**
+  String get loansScheduleCalc;
+
+  /// No description provided for @commonCreateLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get commonCreateLabel;
 }
 
 class _AppLocalizationsDelegate

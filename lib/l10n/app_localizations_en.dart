@@ -1546,4 +1546,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsTasksMany => 'tasks';
+
+  @override
+  String get loansTitle => 'Loans';
+
+  @override
+  String get loansNone => 'No loans';
+
+  @override
+  String get loansAddDesc => 'Add a loan or mortgage';
+
+  @override
+  String get loansScheduleCalc => 'Loan builds payment schedule';
+
+  @override
+  String get commonCreateLabel => 'Create';
 }

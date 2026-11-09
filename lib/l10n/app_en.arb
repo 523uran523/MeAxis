@@ -628,5 +628,10 @@
   "insightsProductivity": "Productivity",
   "insightsTask": "task",
   "insightsTasks2": "tasks",
-  "insightsTasksMany": "tasks"
+  "insightsTasksMany": "tasks",
+  "loansTitle": "Loans",
+  "loansNone": "No loans",
+  "loansAddDesc": "Add a loan or mortgage",
+  "loansScheduleCalc": "Loan builds payment schedule",
+  "commonCreateLabel": "Create"
 }

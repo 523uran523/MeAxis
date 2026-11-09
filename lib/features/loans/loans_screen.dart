@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
@@ -10,7 +11,7 @@ import '../loans/loan_form_screen.dart';
 import '../../state/finance_store.dart';
 
 class LoansScreen extends StatelessWidget {
-  const LoansScreen({super.key});
+   LoansScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,14 +21,14 @@ class LoansScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Кредиты'),
+        middle:  Text(AppLocalizations.of(context)!.loansTitle),
         backgroundColor: colors.bar,
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
+          child:  Icon(CupertinoIcons.add),
           onPressed: () => Navigator.of(context).push(
             CupertinoPageRoute(
-              builder: (_) => const LoanFormScreen(),
+              builder: (_) =>  LoanFormScreen(),
               fullscreenDialog: true,
             ),
           ),
@@ -36,19 +37,19 @@ class LoansScreen extends StatelessWidget {
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
+            constraints:  BoxConstraints(maxWidth: 800),
             child: store.loans.isEmpty
                 ? Center(
                     child: EmptyState(
-                      title: 'Нет кредитов',
-                      message: 'Добавьте кредит или ипотеку',
-                      tip: 'Кредит рассчитает график платежей',
+                      title: AppLocalizations.of(context)!.loansNone,
+                      message: AppLocalizations.of(context)!.loansAddDesc,
+                      tip: AppLocalizations.of(context)!.loansScheduleCalc,
                       actions: [
                         PrimaryButton(
-                          label: 'Создать',
+                          label: AppLocalizations.of(context)!.commonCreateLabel,
                           onPressed: () => Navigator.of(context).push(
                             CupertinoPageRoute(
-                              builder: (_) => const LoanFormScreen(),
+                              builder: (_) =>  LoanFormScreen(),
                               fullscreenDialog: true,
                             ),
                           ),
@@ -57,7 +58,7 @@ class LoansScreen extends StatelessWidget {
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding:  EdgeInsets.all(16),
                     itemCount: store.loans.length,
                     itemBuilder: (context, i) {
                       final l = store.loans[i];
@@ -72,7 +73,7 @@ class LoansScreen extends StatelessWidget {
                           ? sched.first.paymentMinor
                           : 0;
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding:  EdgeInsets.only(bottom: 8),
                         child: AppCard(
                           onTap: () => Navigator.of(context).push(
                             CupertinoPageRoute(
