@@ -11105,6 +11105,252 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
+
+  /// No description provided for @debtSettleFooter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Достаточно {count} {word} — каждый закрывает разницу целиком.'**
+  String debtSettleFooter(Object count, Object word);
+
+  /// No description provided for @debtSettleNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет счёта'**
+  String get debtSettleNoAccount;
+
+  /// No description provided for @debtSettleNoAccountMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала создайте счёт, чтобы записать расчёт.'**
+  String get debtSettleNoAccountMsg;
+
+  /// No description provided for @debtSettleConfirmTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть расчёт?'**
+  String get debtSettleConfirmTitle;
+
+  /// No description provided for @debtSettleConfirmMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будет записана одна операция на «{account}» и закрыты все долги этой пары.'**
+  String debtSettleConfirmMsg(Object account);
+
+  /// No description provided for @debtSettleAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рассчитаться'**
+  String get debtSettleAction;
+
+  /// No description provided for @debtPartialPayTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Частичное погашение'**
+  String get debtPartialPayTitle;
+
+  /// No description provided for @debtReducedMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг уменьшен на {amount}'**
+  String debtReducedMsg(Object amount);
+
+  /// No description provided for @reconcileInvalidAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверная сумма'**
+  String get reconcileInvalidAmount;
+
+  /// No description provided for @reconcileInvalidAmountMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите число, например 1250,50.'**
+  String get reconcileInvalidAmountMsg;
+
+  /// No description provided for @reconcileAdjustNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корректировка баланса'**
+  String get reconcileAdjustNote;
+
+  /// No description provided for @reconcileSheetTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сверка: {name}'**
+  String reconcileSheetTitle(Object name);
+
+  /// No description provided for @reconcileBookedBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Учтённый баланс: {money}'**
+  String reconcileBookedBalance(Object money);
+
+  /// No description provided for @reconcileActualHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фактический баланс'**
+  String get reconcileActualHint;
+
+  /// No description provided for @reconcileDateLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата сверки'**
+  String get reconcileDateLabel;
+
+  /// No description provided for @reconcileEnterActual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите фактический баланс'**
+  String get reconcileEnterActual;
+
+  /// No description provided for @reconcileMatchNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс совпадает — будет только отмечена дата сверки.'**
+  String get reconcileMatchNote;
+
+  /// No description provided for @reconcileAdjustLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корректировка: '**
+  String get reconcileAdjustLabel;
+
+  /// No description provided for @reconcileMarkOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить сверенным'**
+  String get reconcileMarkOk;
+
+  /// No description provided for @mgTaskArchived.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве · {tasks}'**
+  String mgTaskArchived(Object tasks);
+
+  /// No description provided for @listDetailProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total}'**
+  String listDetailProgress(Object done, Object total);
+
+  /// No description provided for @listDetailCreateExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать расход на {amount}'**
+  String listDetailCreateExpense(Object amount);
+
+  /// No description provided for @listDetailTitleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название списка'**
+  String get listDetailTitleLabel;
+
+  /// No description provided for @listActionUnarchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть из архива'**
+  String get listActionUnarchive;
+
+  /// No description provided for @listActionArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архив'**
+  String get listActionArchive;
+
+  /// No description provided for @listDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить список?'**
+  String get listDeleteQ;
+
+  /// No description provided for @listDeleteDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список и его позиции будут удалены.'**
+  String get listDeleteDesc;
+
+  /// No description provided for @insightsAvgDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средний день'**
+  String get insightsAvgDay;
+
+  /// No description provided for @insightsGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели'**
+  String get insightsGoals;
+
+  /// No description provided for @insightsMoreDetail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подробнее'**
+  String get insightsMoreDetail;
+
+  /// No description provided for @insightsReports.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёты'**
+  String get insightsReports;
+
+  /// No description provided for @insightsReportsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы, расходы и бюджеты по месяцам'**
+  String get insightsReportsSub;
+
+  /// No description provided for @insightsFocusStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика фокуса'**
+  String get insightsFocusStats;
+
+  /// No description provided for @insightsFocusStatsSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессии, теги и недельная цель'**
+  String get insightsFocusStatsSub;
+
+  /// No description provided for @insightsPeriodDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'День'**
+  String get insightsPeriodDay;
+
+  /// No description provided for @insightsPeriodWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get insightsPeriodWeek;
+
+  /// No description provided for @insightsPeriodMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get insightsPeriodMonth;
+
+  /// No description provided for @insightsPeriodYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Год'**
+  String get insightsPeriodYear;
+
+  /// No description provided for @insightsNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'новое'**
+  String get insightsNew;
+
+  /// No description provided for @insightsGoalProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{title}, {current} из {target}'**
+  String insightsGoalProgress(Object current, Object target, Object title);
+
+  /// No description provided for @insightsYearLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{year} год'**
+  String insightsYearLabel(Object year);
 }
 
 class _AppLocalizationsDelegate

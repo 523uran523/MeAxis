@@ -73,7 +73,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
       case 'Количество':
         final value = await showAppTextInput(
           context,
-          title: 'Количество',
+          title: AppLocalizations.of(context)!.listDetailQty,
           initial: item.qty ?? '',
           hint: AppLocalizations.of(context)!.listDetailUnitExample,
         );
@@ -125,7 +125,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     }
     final account = await showAppActionSheet<Account>(
       context,
-      title: 'Списать ${formatMoney(total)} со счёта',
+      title: AppLocalizations.of(context)!.listDetailCharge(formatMoney(total)),
       options: accounts,
       labelOf: (a) => '${a.name} · ${formatMoney(a.balanceMinor, currency: a.currency)}',
     );
@@ -150,7 +150,9 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
     await showAppAlert(
       context,
       title: AppLocalizations.of(context)!.listDetailDone,
-      message: 'Создан расход на ${formatMoney(spent)}.',
+      message: AppLocalizations.of(context)!.listDetailExpenseCreated(
+        formatMoney(spent),
+      ),
     );
   }
 
@@ -211,8 +213,11 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                           ),
                           children: [
                             AppSection(
-                              title:
-                                  '${store.doneCountOf(list.id)} из ${items.length}',
+                              title: AppLocalizations.of(context)!
+                                  .listDetailProgress(
+                                    store.doneCountOf(list.id),
+                                    items.length,
+                                  ),
                               margin: EdgeInsets.zero,
                               children: [
                                 for (final item in items)
@@ -248,8 +253,10 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
                             if (doneTotal > 0) ...[
                               const SizedBox(height: AppSpacing.md),
                               PrimaryButton(
-                                label:
-                                    'Создать расход на ${formatMoney(doneTotal)}',
+                                label: AppLocalizations.of(context)!
+                                    .listDetailCreateExpense(
+                                    formatMoney(doneTotal),
+                                  ),
                                 icon: CupertinoIcons.creditcard,
                                 onPressed: () => _convert(store),
                               ),
@@ -266,28 +273,29 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
   }
 
   Future<void> _listActions(ListsStore store, TaskList list) async {
+    final l10n = AppLocalizations.of(context)!;
     final actions = <String, Future<void> Function()>{
-      'Переименовать': () async {
+      l10n.listDetailRename: () async {
         final value = await showAppTextInput(
           context,
-          title: 'Название списка',
+          title: l10n.listDetailTitleLabel,
           initial: list.title,
         );
         if (value != null) await store.renameList(list.id, value);
       },
       if (list.archived)
-        'Вернуть из архива': () => store.archiveList(list.id, false)
+        l10n.listActionUnarchive: () => store.archiveList(list.id, false)
       else
-        'В архив': () async {
+        l10n.listActionArchive: () async {
           await store.archiveList(list.id, true);
           if (mounted) Navigator.of(context).pop();
         },
-      'Удалить': () async {
+      l10n.commonDelete: () async {
         final ok = await showAppConfirm(
           context,
-          title: 'Удалить список?',
-          message: 'Список и его позиции будут удалены.',
-          confirmLabel: 'Удалить',
+          title: l10n.listDeleteQ,
+          message: l10n.listDeleteDesc,
+          confirmLabel: l10n.commonDelete,
           destructive: true,
         );
         if (!ok) return;

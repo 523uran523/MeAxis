@@ -93,7 +93,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               padding: AppSpacing.page,
               children: [
                 Text(
-                  _rangeLabel(_period, range),
+                  _rangeLabel(context, _period, range),
                   style: TextStyle(
                     fontSize: AppText.title,
                     fontWeight: FontWeight.w700,
@@ -308,7 +308,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 Expanded(
                                   child: _Metric(
                                     label: AppLocalizations.of(context)!.insightsStreak,
-                                    value: '${focus.streakDays()} дн.',
+                                    value:
+                                        '${focus.streakDays()} ${AppLocalizations.of(context)!.insightsFocusDays}',
                                     color: colors.orange,
                                   ),
                                 ),
@@ -334,7 +335,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 ),
                                 Expanded(
                                   child: _Metric(
-                                    label: 'Средний день',
+                                    label: AppLocalizations.of(context)!.insightsAvgDay,
                                     value: formatMinutes(
                                       _avgPerDay(currentMinutes, range),
                                     ),
@@ -350,14 +351,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   ),
                   if (advanced && goals.isNotEmpty)
                     AppSection(
-                      title: 'Цели',
+                      title: AppLocalizations.of(context)!.insightsGoals,
                       trailing: CupertinoButton(
                         padding: EdgeInsets.zero,
                         minimumSize:  Size(0, 32),
                         onPressed: () =>
                             _push(context,  UnifiedGoalsScreen()),
                         child: Text(
-                          'Все',
+                          AppLocalizations.of(context)!.all,
                           style: TextStyle(
                             fontSize: AppText.subhead,
                             color: colors.accent,
@@ -378,17 +379,17 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     ),
                   if (detailed)
                     AppSection(
-                      title: 'Подробнее',
+                      title: AppLocalizations.of(context)!.insightsMoreDetail,
                       children: [
                         AppListTile(
-                          title: 'Отчёты',
-                          subtitle: 'Доходы, расходы и бюджеты по месяцам',
+                          title: AppLocalizations.of(context)!.insightsReports,
+                          subtitle: AppLocalizations.of(context)!.insightsReportsSub,
                           icon: CupertinoIcons.chart_bar,
                           onTap: () => _push(context,  ReportsScreen()),
                         ),
                         AppListTile(
-                          title: 'Статистика фокуса',
-                          subtitle: 'Сессии, теги и недельная цель',
+                          title: AppLocalizations.of(context)!.insightsFocusStats,
+                          subtitle: AppLocalizations.of(context)!.insightsFocusStatsSub,
                           icon: CupertinoIcons.graph_square,
                           onTap: () => _push(context,  StatsScreen()),
                         ),
@@ -423,16 +424,20 @@ class _InsightsScreenState extends State<InsightsScreen> {
         .fold<int>(0, (sum, tx) => sum + tx.amountMinor);
   }
 
-  static String _periodLabel(InsightsPeriod p) => switch (p) {
-    InsightsPeriod.day => 'День',
-    InsightsPeriod.week => 'Неделя',
-    InsightsPeriod.month => 'Месяц',
-    InsightsPeriod.year => 'Год',
-  };
+  String _periodLabel(InsightsPeriod p) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (p) {
+      InsightsPeriod.day => l10n.insightsPeriodDay,
+      InsightsPeriod.week => l10n.insightsPeriodWeek,
+      InsightsPeriod.month => l10n.insightsPeriodMonth,
+      InsightsPeriod.year => l10n.insightsPeriodYear,
+    };
+  }
 
   String _categoryName(FinanceStore finance, String id) {
-    if (id == 'none') return 'Без категории';
-    return finance.categoryById(id)?.name ?? 'Без категории';
+    final l10n = AppLocalizations.of(context)!;
+    if (id == 'none') return l10n.withoutCategory;
+    return finance.categoryById(id)?.name ?? l10n.withoutCategory;
   }
 
   Color _categoryColor(FinanceStore finance, String id) {
@@ -510,8 +515,9 @@ _Range _previousRange(InsightsPeriod period, _Range current) {
   }
 }
 
-String _rangeLabel(InsightsPeriod period, _Range range) {
-   const locale = 'ru';
+String _rangeLabel(BuildContext context, InsightsPeriod period, _Range range) {
+  final locale = Localizations.localeOf(context).toString();
+  final l10n = AppLocalizations.of(context)!;
   switch (period) {
     case InsightsPeriod.day:
       return DateFormat('d MMMM yyyy', locale).format(range.start);
@@ -523,7 +529,7 @@ String _rangeLabel(InsightsPeriod period, _Range range) {
       final label = DateFormat('LLLL yyyy', locale).format(range.start);
       return '${label[0].toUpperCase()}${label.substring(1)}';
     case InsightsPeriod.year:
-      return '${range.start.year} год';
+      return l10n.insightsYearLabel(range.start.year);
   }
 }
 
@@ -682,7 +688,9 @@ class _DeltaBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    if (delta == null) return Pill('новое', color: colors.accent);
+    if (delta == null) {
+      return Pill(AppLocalizations.of(context)!.insightsNew, color: colors.accent);
+    }
     if (delta == 0) return Pill('0%', color: colors.tertiaryLabel);
     final positive = delta! > 0;
     final good = invert ? !positive : positive;
@@ -848,7 +856,11 @@ class _GoalRow extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '$title, ${formatMoney(currentMinor)} из ${formatMoney(targetMinor)}',
+          AppLocalizations.of(context)!.insightsGoalProgress(
+            title,
+            formatMoney(currentMinor),
+            formatMoney(targetMinor),
+          ),
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         pressedOpacity: 0.7,

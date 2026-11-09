@@ -5906,4 +5906,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskKindEventHint => 'Event or calendar date';
+
+  @override
+  String debtSettleFooter(Object count, Object word) {
+    return '$count $word are enough — each covers the difference in full.';
+  }
+
+  @override
+  String get debtSettleNoAccount => 'No account';
+
+  @override
+  String get debtSettleNoAccountMsg =>
+      'Create an account first to record a settlement.';
+
+  @override
+  String get debtSettleConfirmTitle => 'Settle up?';
+
+  @override
+  String debtSettleConfirmMsg(Object account) {
+    return 'One operation will be recorded on \'$account\' and all debts between this pair will be closed.';
+  }
+
+  @override
+  String get debtSettleAction => 'Settle';
+
+  @override
+  String get debtPartialPayTitle => 'Partial payment';
+
+  @override
+  String debtReducedMsg(Object amount) {
+    return 'Debt reduced by $amount';
+  }
+
+  @override
+  String get reconcileInvalidAmount => 'Invalid amount';
+
+  @override
+  String get reconcileInvalidAmountMsg => 'Enter a number, e.g. 1250.50.';
+
+  @override
+  String get reconcileAdjustNote => 'Balance adjustment';
+
+  @override
+  String reconcileSheetTitle(Object name) {
+    return 'Reconciliation: $name';
+  }
+
+  @override
+  String reconcileBookedBalance(Object money) {
+    return 'Booked balance: $money';
+  }
+
+  @override
+  String get reconcileActualHint => 'Actual balance';
+
+  @override
+  String get reconcileDateLabel => 'Reconciliation date';
+
+  @override
+  String get reconcileEnterActual => 'Enter the actual balance';
+
+  @override
+  String get reconcileMatchNote =>
+      'Balances match — only the reconciliation date will be marked.';
+
+  @override
+  String get reconcileAdjustLabel => 'Adjustment: ';
+
+  @override
+  String get reconcileMarkOk => 'Mark as reconciled';
+
+  @override
+  String mgTaskArchived(Object tasks) {
+    return 'In archive · $tasks';
+  }
+
+  @override
+  String listDetailProgress(Object done, Object total) {
+    return '$done of $total';
+  }
+
+  @override
+  String listDetailCreateExpense(Object amount) {
+    return 'Create expense for $amount';
+  }
+
+  @override
+  String get listDetailTitleLabel => 'List name';
+
+  @override
+  String get listActionUnarchive => 'Unarchive';
+
+  @override
+  String get listActionArchive => 'Archive';
+
+  @override
+  String get listDeleteQ => 'Delete list?';
+
+  @override
+  String get listDeleteDesc => 'The list and its items will be deleted.';
+
+  @override
+  String get insightsAvgDay => 'Average day';
+
+  @override
+  String get insightsGoals => 'Goals';
+
+  @override
+  String get insightsMoreDetail => 'More details';
+
+  @override
+  String get insightsReports => 'Reports';
+
+  @override
+  String get insightsReportsSub => 'Income, expenses and budgets by month';
+
+  @override
+  String get insightsFocusStats => 'Focus stats';
+
+  @override
+  String get insightsFocusStatsSub => 'Sessions, tags and weekly goal';
+
+  @override
+  String get insightsPeriodDay => 'Day';
+
+  @override
+  String get insightsPeriodWeek => 'Week';
+
+  @override
+  String get insightsPeriodMonth => 'Month';
+
+  @override
+  String get insightsPeriodYear => 'Year';
+
+  @override
+  String get insightsNew => 'new';
+
+  @override
+  String insightsGoalProgress(Object current, Object target, Object title) {
+    return '$title, $current of $target';
+  }
+
+  @override
+  String insightsYearLabel(Object year) {
+    return '$year';
+  }
 }

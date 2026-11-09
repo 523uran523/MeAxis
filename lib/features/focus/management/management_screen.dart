@@ -252,7 +252,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final ok = await showAppConfirm(
       context,
       title: AppLocalizations.of(context)!.mgDeleteProjectQ,
-      message: 'Задачи из «${project.name}» останутся без проекта.',
+      message: AppLocalizations.of(context)!.mgDeleteProjectDesc(project.name),
       destructive: true,
       confirmLabel: AppLocalizations.of(context)!.mgDeleteProj,
     );
@@ -275,14 +275,14 @@ class _ManagementScreenState extends State<ManagementScreen> {
         context,
         title: AppLocalizations.of(context)!.mgNoTargetProject,
         message:
-            'Создайте другой проект, чтобы объединить с ним «${source.name}».',
+            AppLocalizations.of(context)!.mgCreateOtherProject(source.name),
       );
       return;
     }
 
     final targetId = await showAppActionSheet<String>(
       context,
-      title: 'Объединить «${source.name}» с',
+      title: AppLocalizations.of(context)!.mgMergeWith(source.name),
       options: [for (final project in candidates) project.id],
       labelOf: (id) => candidates.firstWhere((p) => p.id == id).name,
     );
@@ -292,9 +292,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final ok = await showAppConfirm(
       context,
       title: AppLocalizations.of(context)!.mgMergeProjectsQ,
-      message:
-          'Все задачи из «${source.name}» перейдут в «${target.name}», '
-          'а «${source.name}» будет удалён.',
+      message: AppLocalizations.of(context)!
+          .mgMergeProjectsDesc(source.name, target.name),
       confirmLabel: AppLocalizations.of(context)!.mgMerge,
       destructive: true,
     );
@@ -556,11 +555,18 @@ class _ManagementScreenState extends State<ManagementScreen> {
   }
 
   String _projectSubtitle(FocusStore store, Project project) {
+    final l10n = AppLocalizations.of(context)!;
     final count = store.tasks.where((t) => t.projectId == project.id).length;
     final tasks = count == 0
-        ? AppLocalizations.of(context)!.mgNoProjects
-        : '$count ${pluralRu(count, ['задача', 'задачи', 'задач'])}';
-    return project.archived ? 'В архиве · $tasks' : tasks;
+        ? l10n.mgNoProjects
+        : l10n.mgTasksCount(
+            count,
+            pluralRu(
+              count,
+              [l10n.insightsTask, l10n.insightsTasks2, l10n.insightsTasksMany],
+            ),
+          );
+    return project.archived ? l10n.mgTaskArchived(tasks) : tasks;
   }
 
   Map<String, int> _tagUsage(FocusStore store) {
@@ -606,7 +612,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 ),
                 showChevron: false,
                 trailing: _rowMenu(
-                  label: 'Действия с проектом ${project.name}',
+                  label: AppLocalizations.of(context)!.mgProjectActions(project.name),
                   onPressed: () => _showProjectActions(project),
                 ),
               ),
@@ -648,7 +654,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 subtitle: switch (usage[tag.id] ?? 0) {
                   0 => AppLocalizations.of(context)!.mgTagNotUsed,
                   1 => AppLocalizations.of(context)!.mgTagUsed1,
-                  final count => 'Используется в $count задачах',
+                  final count =>
+                      AppLocalizations.of(context)!.mgTagUsedMany(count),
                 },
                 leading: Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.md),
@@ -660,7 +667,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 ),
                 showChevron: false,
                 trailing: _rowMenu(
-                  label: 'Действия с тегом ${tag.name}',
+                  label: AppLocalizations.of(context)!.mgTagActions(tag.name),
                   onPressed: () => _showTagActions(tag),
                 ),
               ),
@@ -734,7 +741,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               _HabitStreak(habitId: habit.id, checkinsCount: checkins.length),
               const SizedBox(width: AppSpacing.xxs),
               _rowMenu(
-                label: 'Действия с привычкой ${habit.title}',
+                label: AppLocalizations.of(context)!.mgHabitActions(habit.title),
                 onPressed: () => _showHabitActions(habit),
               ),
             ],
@@ -831,7 +838,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
           SecondaryButton(
             label: _showArchivedHabits
                 ? AppLocalizations.of(context)!.mgHideArchive
-                : 'Показать архив (${archived.length})',
+                : AppLocalizations.of(context)!.mgShowArchive(archived.length),
             icon: _showArchivedHabits
                 ? CupertinoIcons.chevron_up
                 : CupertinoIcons.archivebox,
@@ -872,7 +879,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 title: task.title,
                 subtitle: task.deletedAt == null
                     ? null
-                    : 'Удалено ${formatFullDate(task.deletedAt!)}',
+                    : AppLocalizations.of(context)!.mgDeletedAt(formatFullDate(task.deletedAt!)),
                 icon: CupertinoIcons.trash,
                 iconColor: colors.red,
                 showChevron: false,
@@ -881,7 +888,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                   children: [
                     Semantics(
                       button: true,
-                      label: 'Восстановить задачу ${task.title}',
+                      label: AppLocalizations.of(context)!.mgRestoreTask(task.title),
                       child: CupertinoButton(
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(32, 32),
@@ -896,7 +903,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                     const SizedBox(width: AppSpacing.xs),
                     Semantics(
                       button: true,
-                      label: 'Удалить задачу ${task.title} навсегда',
+                      label: AppLocalizations.of(context)!.mgDeleteForeverTask(task.title),
                       child: CupertinoButton(
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(32, 32),
@@ -984,7 +991,7 @@ class _ColorSwatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Цвет $hex',
+      label: AppLocalizations.of(context)!.mgColorLabel(hex),
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(40, 40),

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
@@ -65,8 +66,8 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
     if (diff == null) {
       await showAppAlert(
         context,
-        title: 'Неверная сумма',
-        message: 'Введите число, например 1250,50.',
+        title: AppLocalizations.of(context)!.reconcileInvalidAmount,
+        message: AppLocalizations.of(context)!.reconcileInvalidAmountMsg,
       );
       return;
     }
@@ -81,7 +82,7 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
           amountMinor: diff.abs(),
           accountId: widget.account.id,
           date: reconciledAt,
-          note: 'Корректировка баланса',
+          note: AppLocalizations.of(context)!.reconcileAdjustNote,
           tags: const ['adjustment'],
           createdAt: DateTime.now(),
           updatedAt: DateTime.now(),
@@ -115,7 +116,9 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Сверка: ${widget.account.name}',
+              AppLocalizations.of(context)!.reconcileSheetTitle(
+                widget.account.name,
+              ),
               style: TextStyle(
                 color: colors.label,
                 fontSize: 17,
@@ -124,13 +127,15 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Учтённый баланс: ${formatMoney(widget.account.balanceMinor)}',
+              AppLocalizations.of(context)!.reconcileBookedBalance(
+                formatMoney(widget.account.balanceMinor),
+              ),
               style: TextStyle(color: colors.secondaryLabel, fontSize: 13),
             ),
             const SizedBox(height: AppSpacing.md),
             AppField(
               controller: _controller,
-              hint: 'Фактический баланс',
+              hint: AppLocalizations.of(context)!.reconcileActualHint,
               icon: CupertinoIcons.money_dollar,
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(
@@ -141,7 +146,7 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
             ),
             const SizedBox(height: AppSpacing.sm),
             AppListTile(
-              title: 'Дата сверки',
+              title: AppLocalizations.of(context)!.reconcileDateLabel,
               icon: CupertinoIcons.calendar,
               iconColor: colors.secondaryLabel,
               info: formatFullDate(_date),
@@ -150,18 +155,17 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
             const SizedBox(height: AppSpacing.sm),
             if (diff == null)
               Text(
-                'Введите фактический баланс',
+                AppLocalizations.of(context)!.reconcileEnterActual,
                 style: TextStyle(color: colors.tertiaryLabel, fontSize: 13),
               )
             else if (diff == 0)
               Text(
-                'Баланс совпадает — будет только отмечена дата сверки.',
+                AppLocalizations.of(context)!.reconcileMatchNote,
                 style: TextStyle(color: colors.green, fontSize: 13),
               )
             else
               Text(
-                'Корректировка: '
-                '${diff > 0 ? "+" : "−"}${formatMoney(diff.abs())}',
+                '${AppLocalizations.of(context)!.reconcileAdjustLabel}${diff > 0 ? "+" : "−"}${formatMoney(diff.abs())}',
                 style: TextStyle(
                   color: diff > 0 ? colors.green : colors.red,
                   fontSize: 13,
@@ -170,7 +174,9 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
               ),
             const SizedBox(height: AppSpacing.md),
             PrimaryButton(
-              label: diff == 0 ? 'Отметить сверенным' : 'Применить',
+              label: diff == 0
+                  ? AppLocalizations.of(context)!.reconcileMarkOk
+                  : AppLocalizations.of(context)!.commonApply,
               icon: CupertinoIcons.checkmark_circle,
               onPressed: _busy ? null : () => _apply(context.read<FinanceStore>()),
             ),
@@ -184,7 +190,7 @@ class _ReconcileSheetState extends State<ReconcileSheet> {
     final picked = await showAppDatePicker(
       context,
       initial: _date,
-      title: 'Дата сверки',
+      title: AppLocalizations.of(context)!.reconcileDateLabel,
     );
     if (picked != null) {
       setState(

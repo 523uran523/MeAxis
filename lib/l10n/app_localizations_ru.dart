@@ -5934,4 +5934,149 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get taskKindEventHint => 'Встреча или дата в календаре';
+
+  @override
+  String debtSettleFooter(Object count, Object word) {
+    return 'Достаточно $count $word — каждый закрывает разницу целиком.';
+  }
+
+  @override
+  String get debtSettleNoAccount => 'Нет счёта';
+
+  @override
+  String get debtSettleNoAccountMsg =>
+      'Сначала создайте счёт, чтобы записать расчёт.';
+
+  @override
+  String get debtSettleConfirmTitle => 'Закрыть расчёт?';
+
+  @override
+  String debtSettleConfirmMsg(Object account) {
+    return 'Будет записана одна операция на «$account» и закрыты все долги этой пары.';
+  }
+
+  @override
+  String get debtSettleAction => 'Рассчитаться';
+
+  @override
+  String get debtPartialPayTitle => 'Частичное погашение';
+
+  @override
+  String debtReducedMsg(Object amount) {
+    return 'Долг уменьшен на $amount';
+  }
+
+  @override
+  String get reconcileInvalidAmount => 'Неверная сумма';
+
+  @override
+  String get reconcileInvalidAmountMsg => 'Введите число, например 1250,50.';
+
+  @override
+  String get reconcileAdjustNote => 'Корректировка баланса';
+
+  @override
+  String reconcileSheetTitle(Object name) {
+    return 'Сверка: $name';
+  }
+
+  @override
+  String reconcileBookedBalance(Object money) {
+    return 'Учтённый баланс: $money';
+  }
+
+  @override
+  String get reconcileActualHint => 'Фактический баланс';
+
+  @override
+  String get reconcileDateLabel => 'Дата сверки';
+
+  @override
+  String get reconcileEnterActual => 'Введите фактический баланс';
+
+  @override
+  String get reconcileMatchNote =>
+      'Баланс совпадает — будет только отмечена дата сверки.';
+
+  @override
+  String get reconcileAdjustLabel => 'Корректировка: ';
+
+  @override
+  String get reconcileMarkOk => 'Отметить сверенным';
+
+  @override
+  String mgTaskArchived(Object tasks) {
+    return 'В архиве · $tasks';
+  }
+
+  @override
+  String listDetailProgress(Object done, Object total) {
+    return '$done из $total';
+  }
+
+  @override
+  String listDetailCreateExpense(Object amount) {
+    return 'Создать расход на $amount';
+  }
+
+  @override
+  String get listDetailTitleLabel => 'Название списка';
+
+  @override
+  String get listActionUnarchive => 'Вернуть из архива';
+
+  @override
+  String get listActionArchive => 'В архив';
+
+  @override
+  String get listDeleteQ => 'Удалить список?';
+
+  @override
+  String get listDeleteDesc => 'Список и его позиции будут удалены.';
+
+  @override
+  String get insightsAvgDay => 'Средний день';
+
+  @override
+  String get insightsGoals => 'Цели';
+
+  @override
+  String get insightsMoreDetail => 'Подробнее';
+
+  @override
+  String get insightsReports => 'Отчёты';
+
+  @override
+  String get insightsReportsSub => 'Доходы, расходы и бюджеты по месяцам';
+
+  @override
+  String get insightsFocusStats => 'Статистика фокуса';
+
+  @override
+  String get insightsFocusStatsSub => 'Сессии, теги и недельная цель';
+
+  @override
+  String get insightsPeriodDay => 'День';
+
+  @override
+  String get insightsPeriodWeek => 'Неделя';
+
+  @override
+  String get insightsPeriodMonth => 'Месяц';
+
+  @override
+  String get insightsPeriodYear => 'Год';
+
+  @override
+  String get insightsNew => 'новое';
+
+  @override
+  String insightsGoalProgress(Object current, Object target, Object title) {
+    return '$title, $current из $target';
+  }
+
+  @override
+  String insightsYearLabel(Object year) {
+    return '$year год';
+  }
 }

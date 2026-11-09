@@ -101,9 +101,17 @@ class _SettleUpSection extends StatelessWidget {
         margin: EdgeInsets.zero,
         footer: transfers.isEmpty
             ? AppLocalizations.of(context)!.debtsAllSettled
-            : 'Достаточно ${transfers.length} '
-                  '${pluralRu(transfers.length, const ['перевод', 'перевода', 'переводов'])} '
-                  '— каждый закрывает разницу целиком.',
+            : AppLocalizations.of(context)!.debtSettleFooter(
+                  transfers.length,
+                  pluralRu(
+                    transfers.length,
+                    [
+                      AppLocalizations.of(context)!.debtsTransferSingle,
+                      AppLocalizations.of(context)!.debtsTransferFew,
+                      AppLocalizations.of(context)!.debtsTransferMany,
+                    ],
+                  ),
+                ),
         children: [
           if (transfers.isEmpty)
             AppListTile(
@@ -135,18 +143,16 @@ class _SettleUpSection extends StatelessWidget {
     if (account == null) {
       await showAppAlert(
         context,
-        title: 'Нет счёта',
-        message: 'Сначала создайте счёт, чтобы записать расчёт.',
+        title: AppLocalizations.of(context)!.debtSettleNoAccount,
+        message: AppLocalizations.of(context)!.debtSettleNoAccountMsg,
       );
       return;
     }
     final ok = await showAppConfirm(
       context,
-      title: 'Закрыть расчёт?',
-      message:
-          'Будет записана одна операция на «${account.name}» и закрыты '
-          'все долги этой пары.',
-      confirmLabel: 'Рассчитаться',
+      title: AppLocalizations.of(context)!.debtSettleConfirmTitle,
+      message: AppLocalizations.of(context)!.debtSettleConfirmMsg(account.name),
+      confirmLabel: AppLocalizations.of(context)!.debtSettleAction,
     );
     if (!ok || !context.mounted) return;
     await store.settleUp(
@@ -190,7 +196,8 @@ class _DebtCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${d.counterparty} · ${isIOwe ? "я должен" : "мне должны"}',
+                  '${d.counterparty} · '
+                  '${isIOwe ? AppLocalizations.of(context)!.debtIOwe : AppLocalizations.of(context)!.debtOwedToMe}',
                   style: TextStyle(
                     color: colors.secondaryLabel,
                     fontSize: 12,
@@ -262,20 +269,20 @@ Future<void> _payDebt(
   final text = await showCupertinoDialog<String>(
     context: context,
     builder: (dialogContext) => CupertinoAlertDialog(
-      title: const Text('Частичное погашение'),
+      title: Text(AppLocalizations.of(dialogContext)!.debtPartialPayTitle),
       content: CupertinoTextField(
         controller: controller,
-        placeholder: 'Сумма',
+        placeholder: AppLocalizations.of(dialogContext)!.debtAmountLabel,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
       ),
       actions: [
         CupertinoDialogAction(
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(dialogContext)!.commonCancel),
           onPressed: () => Navigator.of(dialogContext).pop(),
         ),
         CupertinoDialogAction(
           isDefaultAction: true,
-          child: const Text('Применить'),
+          child: Text(AppLocalizations.of(dialogContext)!.commonApply),
           onPressed: () => Navigator.of(dialogContext).pop(controller.text),
         ),
       ],
@@ -289,8 +296,9 @@ Future<void> _payDebt(
   if (context.mounted) {
     await showAppAlert(
       context,
-      title: 'Готово',
-      message: 'Долг уменьшен на ${formatMoney(amount)}',
+      title: AppLocalizations.of(context)!.commonFinish,
+      message: AppLocalizations.of(context)!
+          .debtReducedMsg(formatMoney(amount)),
     );
   }
 }
