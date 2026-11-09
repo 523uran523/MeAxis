@@ -50,3 +50,6 @@ OLD/
 server/*_ledger.jsonl
 server/*_queue.txt
 server/*.key
+
+# Release artifacts (APKs, update metadata) — not for version control
+release/
