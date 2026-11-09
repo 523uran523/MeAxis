@@ -1837,4 +1837,131 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get debtAmountHint => 'Введите сумму';
+
+  @override
+  String get memberFormNewTitle => 'Новый участник';
+
+  @override
+  String get memberFormEditTitle => 'Редактировать';
+
+  @override
+  String get memberFormCancel => 'Отмена';
+
+  @override
+  String get memberFormDelete => 'Удалить';
+
+  @override
+  String get memberFormDeleteQ => 'Удалить участника?';
+
+  @override
+  String get memberFormCannotUndo => 'Действие нельзя отменить.';
+
+  @override
+  String get memberFormSave => 'Сохранить';
+
+  @override
+  String get memberFormNameLabel => 'Имя';
+
+  @override
+  String get memberFormRoleLabel => 'Роль';
+
+  @override
+  String get memberRoleAdult => 'Взрослый';
+
+  @override
+  String get memberRoleChild => 'Ребёнок';
+
+  @override
+  String get memberFormColor => 'Цвет';
+
+  @override
+  String get memberFormNameHint => 'Введите имя';
+
+  @override
+  String get recurrFormTitle => 'Регулярные платежи';
+
+  @override
+  String get recurrFormCancel => 'Отмена';
+
+  @override
+  String get recurrFormSave => 'Сохранить';
+
+  @override
+  String get recurrFormKindLabel => 'Вид';
+
+  @override
+  String get recurrFormNameLabel => 'Название';
+
+  @override
+  String get recurrFormAmountLabel => 'Сумма';
+
+  @override
+  String get recurrFormFrequencyLabel => 'Частота';
+
+  @override
+  String get recurrFormAccountCategory => 'Счёт и категория';
+
+  @override
+  String get recurrFormAccountLabel => 'Счёт';
+
+  @override
+  String get recurrFormCategoryLabel => 'Категория';
+
+  @override
+  String get recurrFormSubscription => 'Подписка';
+
+  @override
+  String get recurrFormCancelDeadlineNote =>
+      'Дедлайн отмены считается от даты списания: успейте отменить раньше, иначе спишут сумму.';
+
+  @override
+  String get recurrFormTrialEnd => 'Пробный период до';
+
+  @override
+  String get recurrFormNotSpecified => 'Не указан';
+
+  @override
+  String get recurrFormAutoRenew => 'Автопродление';
+
+  @override
+  String get recurrFormRemindCancel => 'Напомнить отменить за N дней';
+
+  @override
+  String get recurrFormRemindExample => 'Например, 3';
+
+  @override
+  String get recurrFormNote => 'Заметка';
+
+  @override
+  String get recurrFormSettings => 'Настройки';
+
+  @override
+  String get recurrFormNextCharge => 'Следующее списание';
+
+  @override
+  String get recurrFormAutoCredit => 'Автозачисление';
+
+  @override
+  String get recurrFormReminder => 'Напоминание';
+
+  @override
+  String get recurrFormVerifyPayment => 'Проверить оплату';
+
+  @override
+  String get recurrFormVerifyCredit => 'Проверить зачисление';
+
+  @override
+  String get recurrFormPaymentEnabled => 'Оплата включена';
+
+  @override
+  String get recurrFormTrialEndLabel => 'Конец пробного периода';
+
+  @override
+  String get recurrFormIncomeKind => 'Доходный платёж';
+
+  @override
+  String get recurrFormExpenseKind => 'Расходный платёж';
+
+  @override
+  String get recurrFormAmountHint => 'Введите сумму';
 }

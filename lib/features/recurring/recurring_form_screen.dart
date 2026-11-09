@@ -9,6 +9,7 @@ import '../../data/models/recurring_payment.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
 import '../licensing/limit_checks.dart';
+import '../../l10n/app_localizations.dart';
 
 class RecurringFormScreen extends StatefulWidget {
   const RecurringFormScreen({super.key, this.payment});
@@ -91,19 +92,19 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Регулярные платежи'),
+        middle: Text(AppLocalizations.of(context)!.recurrFormTitle),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.recurrFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Semantics(
-          label: 'Сохранить',
+          label: AppLocalizations.of(context)!.recurrFormSave,
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
-            child: const Text('Сохранить'),
+            child: Text(AppLocalizations.of(context)!.recurrFormSave),
             onPressed: () => _save(store),
           ),
         ),
@@ -116,7 +117,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
               padding: AppSpacing.page,
               children: [
                 AppSection(
-                  title: 'Вид',
+                  title: AppLocalizations.of(context)!.recurrFormKindLabel,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -140,7 +141,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                 ),
                 AppField(
                   controller: _titleController,
-                  hint: 'Название',
+                  hint: AppLocalizations.of(context)!.recurrFormNameLabel,
                   icon: CupertinoIcons.textbox,
                   autofocus: true,
                   textInputAction: TextInputAction.next,
@@ -148,7 +149,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _amountController,
-                  hint: 'Сумма',
+                  hint: AppLocalizations.of(context)!.recurrFormAmountLabel,
                   icon: CupertinoIcons.money_dollar,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -157,7 +158,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Частота',
+                  title: AppLocalizations.of(context)!.recurrFormFrequencyLabel,
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -175,10 +176,10 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Счёт и категория',
+                  title: AppLocalizations.of(context)!.recurrFormAccountCategory,
                   children: [
                     AppPickerTile<String>(
-                      title: 'Счёт',
+                      title: AppLocalizations.of(context)!.recurrFormAccountLabel,
                       icon: CupertinoIcons.creditcard,
                       iconColor: colors.secondaryLabel,
                       options: store.activeAccounts.map((a) => a.id).toList(),
@@ -188,19 +189,19 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                               .where((a) => a.id == id)
                               .firstOrNull
                               ?.name ??
-                          'Счёт',
+                          AppLocalizations.of(context)!.recurrFormAccountLabel,
                       onChanged: (id) => setState(() => _accountId = id),
                     ),
                     if (cats.isNotEmpty)
                       AppPickerTile<String>(
-                        title: 'Категория',
+                        title: AppLocalizations.of(context)!.recurrFormCategoryLabel,
                         icon: CupertinoIcons.tag,
                         iconColor: colors.secondaryLabel,
                         options: cats.map((c) => c.id).toList(),
                         selected: _categoryId ?? cats.first.id,
                         labelOf: (id) =>
                             cats.where((c) => c.id == id).firstOrNull?.name ??
-                            'Категория',
+                            AppLocalizations.of(context)!.recurrFormCategoryLabel,
                         onChanged: (id) => setState(() => _categoryId = id),
                       ),
                   ],
@@ -208,22 +209,22 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                 if (_kind == RecurringKind.subscription) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppSection(
-                    title: 'Подписка',
+                    title: AppLocalizations.of(context)!.recurrFormSubscription,
                     footer:
                         'Дедлайн отмены считается от даты списания: '
                         'успейте отменить раньше, иначе спишут сумму.',
                     children: [
                       AppListTile(
-                        title: 'Пробный период до',
+                        title: AppLocalizations.of(context)!.recurrFormTrialEnd,
                         icon: CupertinoIcons.hourglass,
                         iconColor: colors.secondaryLabel,
                         info: _trialEndsAt == null
-                            ? 'Не указан'
+                            ? AppLocalizations.of(context)!.recurrFormNotSpecified
                             : formatFullDate(_trialEndsAt!),
                         onTap: _pickTrialEnd,
                       ),
                       AppListTile(
-                        title: 'Автопродление',
+                        title: AppLocalizations.of(context)!.recurrFormAutoRenew,
                         icon: CupertinoIcons.arrow_2_circlepath,
                         iconColor: colors.secondaryLabel,
                         showChevron: false,
@@ -234,8 +235,8 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                       ),
                       AppField(
                         controller: _cancelDaysController,
-                        label: 'Напомнить отменить за N дней',
-                        hint: 'Например, 3',
+                        label: AppLocalizations.of(context)!.recurrFormRemindCancel,
+                        hint: AppLocalizations.of(context)!.recurrFormRemindExample,
                         icon: CupertinoIcons.bell,
                         keyboardType: TextInputType.number,
                         textInputAction: TextInputAction.done,
@@ -245,23 +246,23 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                 ],
                 AppField(
                   controller: _noteController,
-                  hint: 'Заметка',
+                  hint: AppLocalizations.of(context)!.recurrFormNote,
                   icon: CupertinoIcons.pencil,
                   textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Настройки',
+                  title: AppLocalizations.of(context)!.recurrFormSettings,
                   children: [
                     AppListTile(
-                      title: 'Следующее списание',
+                      title: AppLocalizations.of(context)!.recurrFormNextCharge,
                       icon: CupertinoIcons.calendar,
                       iconColor: colors.secondaryLabel,
                       info: formatFullDate(_nextDue),
                       onTap: _pickDate,
                     ),
                     AppListTile(
-                      title: 'Автозачисление',
+                      title: AppLocalizations.of(context)!.recurrFormAutoCredit,
                       icon: CupertinoIcons.arrow_right,
                       iconColor: colors.secondaryLabel,
                       showChevron: false,
@@ -271,10 +272,10 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                       ),
                     ),
                     AppListTile(
-                      title: 'Напоминание',
+                      title: AppLocalizations.of(context)!.recurrFormReminder,
                       subtitle: _type == TransactionType.expense
-                          ? 'Проверить оплату'
-                          : 'Проверить зачисление',
+                          ? AppLocalizations.of(context)!.recurrFormVerifyPayment
+                          : AppLocalizations.of(context)!.recurrFormVerifyCredit,
                       icon: CupertinoIcons.bell,
                       iconColor: colors.secondaryLabel,
                       showChevron: false,
@@ -284,7 +285,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                       ),
                     ),
                     AppListTile(
-                      title: 'Оплата включена',
+                      title: AppLocalizations.of(context)!.recurrFormPaymentEnabled,
                       icon: CupertinoIcons.checkmark,
                       iconColor: colors.secondaryLabel,
                       showChevron: false,
@@ -307,7 +308,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     final picked = await showAppDatePicker(
       context,
       initial: _nextDue,
-      title: 'Следующее списание',
+      title: AppLocalizations.of(context)!.recurrFormNextCharge,
     );
     if (picked != null) setState(() => _nextDue = picked);
   }
@@ -316,7 +317,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     final picked = await showAppDatePicker(
       context,
       initial: _trialEndsAt ?? _nextDue,
-      title: 'Конец пробного периода',
+      title: AppLocalizations.of(context)!.recurrFormTrialEndLabel,
     );
     if (picked != null) setState(() => _trialEndsAt = picked);
   }
@@ -327,13 +328,13 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     final title = typedTitle.isNotEmpty
         ? typedTitle
         : (_kind == RecurringKind.subscription
-              ? 'Подписка'
+              ? AppLocalizations.of(context)!.recurrFormSubscription
               : _type == TransactionType.income
-              ? 'Доходный платёж'
-              : 'Расходный платёж');
+              ? AppLocalizations.of(context)!.recurrFormIncomeKind
+              : AppLocalizations.of(context)!.recurrFormExpenseKind);
     final amount = parseMoneyToMinor(_amountController.text);
     if (amount <= 0) {
-      await showAppAlert(context, title: 'Введите сумму');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.recurrFormAmountHint);
       return;
     }
     if (_accountId == null) {

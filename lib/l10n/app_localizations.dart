@@ -3581,6 +3581,258 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Введите сумму'**
   String get debtAmountHint;
+
+  /// No description provided for @memberFormNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый участник'**
+  String get memberFormNewTitle;
+
+  /// No description provided for @memberFormEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get memberFormEditTitle;
+
+  /// No description provided for @memberFormCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get memberFormCancel;
+
+  /// No description provided for @memberFormDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get memberFormDelete;
+
+  /// No description provided for @memberFormDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить участника?'**
+  String get memberFormDeleteQ;
+
+  /// No description provided for @memberFormCannotUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие нельзя отменить.'**
+  String get memberFormCannotUndo;
+
+  /// No description provided for @memberFormSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get memberFormSave;
+
+  /// No description provided for @memberFormNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Имя'**
+  String get memberFormNameLabel;
+
+  /// No description provided for @memberFormRoleLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get memberFormRoleLabel;
+
+  /// No description provided for @memberRoleAdult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взрослый'**
+  String get memberRoleAdult;
+
+  /// No description provided for @memberRoleChild.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ребёнок'**
+  String get memberRoleChild;
+
+  /// No description provided for @memberFormColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get memberFormColor;
+
+  /// No description provided for @memberFormNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите имя'**
+  String get memberFormNameHint;
+
+  /// No description provided for @recurrFormTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярные платежи'**
+  String get recurrFormTitle;
+
+  /// No description provided for @recurrFormCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get recurrFormCancel;
+
+  /// No description provided for @recurrFormSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get recurrFormSave;
+
+  /// No description provided for @recurrFormKindLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид'**
+  String get recurrFormKindLabel;
+
+  /// No description provided for @recurrFormNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get recurrFormNameLabel;
+
+  /// No description provided for @recurrFormAmountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get recurrFormAmountLabel;
+
+  /// No description provided for @recurrFormFrequencyLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Частота'**
+  String get recurrFormFrequencyLabel;
+
+  /// No description provided for @recurrFormAccountCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт и категория'**
+  String get recurrFormAccountCategory;
+
+  /// No description provided for @recurrFormAccountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get recurrFormAccountLabel;
+
+  /// No description provided for @recurrFormCategoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get recurrFormCategoryLabel;
+
+  /// No description provided for @recurrFormSubscription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка'**
+  String get recurrFormSubscription;
+
+  /// No description provided for @recurrFormCancelDeadlineNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дедлайн отмены считается от даты списания: успейте отменить раньше, иначе спишут сумму.'**
+  String get recurrFormCancelDeadlineNote;
+
+  /// No description provided for @recurrFormTrialEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пробный период до'**
+  String get recurrFormTrialEnd;
+
+  /// No description provided for @recurrFormNotSpecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указан'**
+  String get recurrFormNotSpecified;
+
+  /// No description provided for @recurrFormAutoRenew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автопродление'**
+  String get recurrFormAutoRenew;
+
+  /// No description provided for @recurrFormRemindCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напомнить отменить за N дней'**
+  String get recurrFormRemindCancel;
+
+  /// No description provided for @recurrFormRemindExample.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, 3'**
+  String get recurrFormRemindExample;
+
+  /// No description provided for @recurrFormNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get recurrFormNote;
+
+  /// No description provided for @recurrFormSettings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки'**
+  String get recurrFormSettings;
+
+  /// No description provided for @recurrFormNextCharge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующее списание'**
+  String get recurrFormNextCharge;
+
+  /// No description provided for @recurrFormAutoCredit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автозачисление'**
+  String get recurrFormAutoCredit;
+
+  /// No description provided for @recurrFormReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание'**
+  String get recurrFormReminder;
+
+  /// No description provided for @recurrFormVerifyPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить оплату'**
+  String get recurrFormVerifyPayment;
+
+  /// No description provided for @recurrFormVerifyCredit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить зачисление'**
+  String get recurrFormVerifyCredit;
+
+  /// No description provided for @recurrFormPaymentEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата включена'**
+  String get recurrFormPaymentEnabled;
+
+  /// No description provided for @recurrFormTrialEndLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец пробного периода'**
+  String get recurrFormTrialEndLabel;
+
+  /// No description provided for @recurrFormIncomeKind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходный платёж'**
+  String get recurrFormIncomeKind;
+
+  /// No description provided for @recurrFormExpenseKind.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходный платёж'**
+  String get recurrFormExpenseKind;
+
+  /// No description provided for @recurrFormAmountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите сумму'**
+  String get recurrFormAmountHint;
 }
 
 class _AppLocalizationsDelegate

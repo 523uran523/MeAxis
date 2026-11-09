@@ -1829,4 +1829,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debtAmountHint => 'Enter amount';
+
+  @override
+  String get memberFormNewTitle => 'New member';
+
+  @override
+  String get memberFormEditTitle => 'Edit';
+
+  @override
+  String get memberFormCancel => 'Cancel';
+
+  @override
+  String get memberFormDelete => 'Delete';
+
+  @override
+  String get memberFormDeleteQ => 'Delete member?';
+
+  @override
+  String get memberFormCannotUndo => 'Action cannot be undone.';
+
+  @override
+  String get memberFormSave => 'Save';
+
+  @override
+  String get memberFormNameLabel => 'Name';
+
+  @override
+  String get memberFormRoleLabel => 'Role';
+
+  @override
+  String get memberRoleAdult => 'Adult';
+
+  @override
+  String get memberRoleChild => 'Child';
+
+  @override
+  String get memberFormColor => 'Color';
+
+  @override
+  String get memberFormNameHint => 'Enter name';
+
+  @override
+  String get recurrFormTitle => 'Recurring payments';
+
+  @override
+  String get recurrFormCancel => 'Cancel';
+
+  @override
+  String get recurrFormSave => 'Save';
+
+  @override
+  String get recurrFormKindLabel => 'Kind';
+
+  @override
+  String get recurrFormNameLabel => 'Name';
+
+  @override
+  String get recurrFormAmountLabel => 'Amount';
+
+  @override
+  String get recurrFormFrequencyLabel => 'Frequency';
+
+  @override
+  String get recurrFormAccountCategory => 'Account & category';
+
+  @override
+  String get recurrFormAccountLabel => 'Account';
+
+  @override
+  String get recurrFormCategoryLabel => 'Category';
+
+  @override
+  String get recurrFormSubscription => 'Subscription';
+
+  @override
+  String get recurrFormCancelDeadlineNote =>
+      'Cancel deadline is from charge date: cancel before to avoid charge.';
+
+  @override
+  String get recurrFormTrialEnd => 'Trial ends';
+
+  @override
+  String get recurrFormNotSpecified => 'Not specified';
+
+  @override
+  String get recurrFormAutoRenew => 'Auto-renew';
+
+  @override
+  String get recurrFormRemindCancel => 'Remind to cancel N days before';
+
+  @override
+  String get recurrFormRemindExample => 'E.g., 3';
+
+  @override
+  String get recurrFormNote => 'Note';
+
+  @override
+  String get recurrFormSettings => 'Settings';
+
+  @override
+  String get recurrFormNextCharge => 'Next charge';
+
+  @override
+  String get recurrFormAutoCredit => 'Auto-credit';
+
+  @override
+  String get recurrFormReminder => 'Reminder';
+
+  @override
+  String get recurrFormVerifyPayment => 'Verify payment';
+
+  @override
+  String get recurrFormVerifyCredit => 'Verify credit';
+
+  @override
+  String get recurrFormPaymentEnabled => 'Payment enabled';
+
+  @override
+  String get recurrFormTrialEndLabel => 'Trial end';
+
+  @override
+  String get recurrFormIncomeKind => 'Income payment';
+
+  @override
+  String get recurrFormExpenseKind => 'Expense payment';
+
+  @override
+  String get recurrFormAmountHint => 'Enter amount';
 }

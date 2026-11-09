@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/member.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class MemberFormScreen extends StatefulWidget {
   const MemberFormScreen({super.key, this.member});
@@ -53,13 +54,13 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: Text(
-          widget.member == null ? 'Новый участник' : 'Редактировать',
+          widget.member == null ? AppLocalizations.of(context)!.memberFormNewTitle : AppLocalizations.of(context)!.memberFormEditTitle,
         ),
         backgroundColor: colors.bar,
         border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.memberFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Row(
@@ -69,18 +70,18 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                 !(widget.member!.isChild || _isChildRestricted(context)))
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text(
-                  'Удалить',
+                child: Text(
+                  AppLocalizations.of(context)!.memberFormDelete,
                   style: TextStyle(color: CupertinoColors.destructiveRed),
                 ),
                 onPressed: () async {
                   final store = context.read<FinanceStore>();
                   final ok = await showAppConfirm(
                     context,
-                    title: 'Удалить участника?',
-                    message: 'Действие нельзя отменить.',
+                    title: AppLocalizations.of(context)!.memberFormDeleteQ,
+                    message: AppLocalizations.of(context)!.memberFormCannotUndo,
                     destructive: true,
-                    confirmLabel: 'Удалить',
+                    confirmLabel: AppLocalizations.of(context)!.memberFormDelete,
                   );
                   if (!ok) return;
                   await store.deleteMember(widget.member!.id);
@@ -88,11 +89,11 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                 },
               ),
             Semantics(
-              label: 'Сохранить',
+              label: AppLocalizations.of(context)!.memberFormSave,
               button: true,
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text('Сохранить'),
+                child: Text(AppLocalizations.of(context)!.memberFormSave),
                 onPressed: () => _save(context),
               ),
             ),
@@ -109,21 +110,21 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
               children: [
                 AppField(
                   controller: _nameController,
-                  hint: 'Имя',
+                  hint: AppLocalizations.of(context)!.memberFormNameLabel,
                   icon: CupertinoIcons.person,
                   autofocus: true,
                   textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Роль',
+                  title: AppLocalizations.of(context)!.memberFormRoleLabel,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       child: AppSegmented<String>(
                         values: const ['adult', 'child'],
                         selected: _role,
-                        labelOf: (r) => r == 'adult' ? 'Взрослый' : 'Ребёнок',
+                        labelOf: (r) => r == 'adult' ? AppLocalizations.of(context)!.memberRoleAdult : AppLocalizations.of(context)!.memberRoleChild,
                         onChanged: (v) => setState(() => _role = v),
                         padding: EdgeInsets.zero,
                       ),
@@ -131,7 +132,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Цвет',
+                  title: AppLocalizations.of(context)!.memberFormColor,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -163,7 +164,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     final store = context.read<FinanceStore>();
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      await showAppAlert(context, title: 'Введите имя');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.memberFormNameHint);
       return;
     }
     final now = DateTime.now();
@@ -201,7 +202,7 @@ class _ColorDot extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Цвет',
+      label: AppLocalizations.of(context)!.memberFormColor,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(0, 0),
