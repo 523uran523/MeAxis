@@ -2603,6 +2603,180 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тип'**
   String get commonType;
+
+  /// No description provided for @recurrNoPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет регулярных платежей'**
+  String get recurrNoPayments;
+
+  /// No description provided for @recurrAddDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте зарплату, подписки, кредиты или коммунальные'**
+  String get recurrAddDesc;
+
+  /// No description provided for @recurrIncomeExpenseNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь регулярные доходы и расходы.'**
+  String get recurrIncomeExpenseNote;
+
+  /// No description provided for @commonNothingFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get commonNothingFound;
+
+  /// No description provided for @commonChangeQuery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените запрос или фильтр типа'**
+  String get commonChangeQuery;
+
+  /// No description provided for @commonResetFilter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить фильтр'**
+  String get commonResetFilter;
+
+  /// No description provided for @commonOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get commonOverdue;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этой неделе'**
+  String get thisWeek;
+
+  /// No description provided for @later.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позже'**
+  String get later;
+
+  /// No description provided for @commonUnsubscribe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить подписку'**
+  String get commonUnsubscribe;
+
+  /// No description provided for @commonUnsubscribeQuestion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить подписку?'**
+  String get commonUnsubscribeQuestion;
+
+  /// No description provided for @commonUnsubscribeDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка отменена'**
+  String get commonUnsubscribeDone;
+
+  /// No description provided for @commonReminderAlready.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание уже создано'**
+  String get commonReminderAlready;
+
+  /// No description provided for @commonReminderCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание создано'**
+  String get commonReminderCreated;
+
+  /// No description provided for @commonPause.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get commonPause;
+
+  /// No description provided for @commonResume.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возобновить'**
+  String get commonResume;
+
+  /// No description provided for @commonIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get commonIncome;
+
+  /// No description provided for @rx_commonExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get rx_commonExpense;
+
+  /// No description provided for @recurrDeletePayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить платёж?'**
+  String get recurrDeletePayment;
+
+  /// No description provided for @recurrPaymentsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярные платежи'**
+  String get recurrPaymentsTitle;
+
+  /// No description provided for @recurrPause.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get recurrPause;
+
+  /// No description provided for @recurrResume.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возобновить'**
+  String get recurrResume;
+
+  /// No description provided for @commonSubscription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка'**
+  String get commonSubscription;
+
+  /// No description provided for @commonPaymentMarkedDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'...'**
+  String get commonPaymentMarkedDone;
+
+  /// No description provided for @paymentMarkedDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'...'**
+  String get paymentMarkedDone;
+
+  /// No description provided for @postpone1Day.
+  ///
+  /// In ru, this message translates to:
+  /// **'...'**
+  String get postpone1Day;
+
+  /// No description provided for @postpone7Days.
+  ///
+  /// In ru, this message translates to:
+  /// **'...'**
+  String get postpone7Days;
+
+  /// No description provided for @remindCancelBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'...'**
+  String get remindCancelBy;
+
+  /// No description provided for @recurringOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'...'**
+  String get recurringOverdue;
 }
 
 class _AppLocalizationsDelegate

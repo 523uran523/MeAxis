@@ -134,7 +134,7 @@ class SettingsHomeScreen extends StatelessWidget {
                   icon: CupertinoIcons.repeat,
                   title: 'Регулярные платежи',
                   subtitle: 'Подписки, автоплатежи и регулярные доходы',
-                  onTap: () => _push(context, const RecurringScreen()),
+                  onTap: () => _push(context, RecurringScreen()),
                 ),
               ],
             ),

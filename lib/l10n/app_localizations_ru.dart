@@ -1341,4 +1341,92 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonType => 'Тип';
+
+  @override
+  String get recurrNoPayments => 'Нет регулярных платежей';
+
+  @override
+  String get recurrAddDesc =>
+      'Добавьте зарплату, подписки, кредиты или коммунальные';
+
+  @override
+  String get recurrIncomeExpenseNote => 'Здесь регулярные доходы и расходы.';
+
+  @override
+  String get commonNothingFound => 'Ничего не найдено';
+
+  @override
+  String get commonChangeQuery => 'Измените запрос или фильтр типа';
+
+  @override
+  String get commonResetFilter => 'Сбросить фильтр';
+
+  @override
+  String get commonOverdue => 'Просрочено';
+
+  @override
+  String get thisWeek => 'На этой неделе';
+
+  @override
+  String get later => 'Позже';
+
+  @override
+  String get commonUnsubscribe => 'Отменить подписку';
+
+  @override
+  String get commonUnsubscribeQuestion => 'Отменить подписку?';
+
+  @override
+  String get commonUnsubscribeDone => 'Подписка отменена';
+
+  @override
+  String get commonReminderAlready => 'Напоминание уже создано';
+
+  @override
+  String get commonReminderCreated => 'Напоминание создано';
+
+  @override
+  String get commonPause => 'Пауза';
+
+  @override
+  String get commonResume => 'Возобновить';
+
+  @override
+  String get commonIncome => 'Доход';
+
+  @override
+  String get rx_commonExpense => 'Расход';
+
+  @override
+  String get recurrDeletePayment => 'Удалить платёж?';
+
+  @override
+  String get recurrPaymentsTitle => 'Регулярные платежи';
+
+  @override
+  String get recurrPause => 'Пауза';
+
+  @override
+  String get recurrResume => 'Возобновить';
+
+  @override
+  String get commonSubscription => 'Подписка';
+
+  @override
+  String get commonPaymentMarkedDone => '...';
+
+  @override
+  String get paymentMarkedDone => '...';
+
+  @override
+  String get postpone1Day => '...';
+
+  @override
+  String get postpone7Days => '...';
+
+  @override
+  String get remindCancelBy => '...';
+
+  @override
+  String get recurringOverdue => '...';
 }

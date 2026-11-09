@@ -1333,4 +1333,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonType => 'Type';
+
+  @override
+  String get recurrNoPayments => 'No recurring payments';
+
+  @override
+  String get recurrAddDesc => 'Add salary, subscriptions, loans or utilities';
+
+  @override
+  String get recurrIncomeExpenseNote =>
+      'Regular income and expenses are listed here.';
+
+  @override
+  String get commonNothingFound => 'Nothing found';
+
+  @override
+  String get commonChangeQuery => 'Change query or filter type';
+
+  @override
+  String get commonResetFilter => 'Reset filter';
+
+  @override
+  String get commonOverdue => 'Overdue';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get commonUnsubscribe => 'Cancel subscription';
+
+  @override
+  String get commonUnsubscribeQuestion => 'Cancel subscription?';
+
+  @override
+  String get commonUnsubscribeDone => 'Subscription cancelled';
+
+  @override
+  String get commonReminderAlready => 'Reminder already created';
+
+  @override
+  String get commonReminderCreated => 'Reminder created';
+
+  @override
+  String get commonPause => 'Pause';
+
+  @override
+  String get commonResume => 'Resume';
+
+  @override
+  String get commonIncome => 'Income';
+
+  @override
+  String get rx_commonExpense => 'Expense';
+
+  @override
+  String get recurrDeletePayment => 'Delete payment?';
+
+  @override
+  String get recurrPaymentsTitle => 'Recurring payments';
+
+  @override
+  String get recurrPause => 'Pause';
+
+  @override
+  String get recurrResume => 'Resume';
+
+  @override
+  String get commonSubscription => 'Subscription';
+
+  @override
+  String get commonPaymentMarkedDone => '...';
+
+  @override
+  String get paymentMarkedDone => '...';
+
+  @override
+  String get postpone1Day => '...';
+
+  @override
+  String get postpone7Days => '...';
+
+  @override
+  String get remindCancelBy => '...';
+
+  @override
+  String get recurringOverdue => '...';
 }

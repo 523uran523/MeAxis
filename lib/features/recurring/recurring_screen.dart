@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +14,7 @@ import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 
 class RecurringScreen extends StatefulWidget {
-  const RecurringScreen({super.key});
+   RecurringScreen({super.key});
 
   @override
   State<RecurringScreen> createState() => _RecurringScreenState();
@@ -72,14 +73,14 @@ class _RecurringScreenState extends State<RecurringScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Регулярные платежи'),
+        middle:  Text(AppLocalizations.of(context)!.recurrPaymentsTitle),
         backgroundColor: colors.bar,
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Icon(CupertinoIcons.add),
+          child:  Icon(CupertinoIcons.add),
           onPressed: () => Navigator.of(context).push(
             CupertinoPageRoute(
-              builder: (_) => const RecurringFormScreen(),
+              builder: (_) =>  RecurringFormScreen(),
               fullscreenDialog: true,
             ),
           ),
@@ -89,16 +90,16 @@ class _RecurringScreenState extends State<RecurringScreen> {
         child: emptyStore
             ? Center(
                 child: EmptyState(
-                  title: 'Нет регулярных платежей',
+                  title: AppLocalizations.of(context)!.recurrNoPayments,
                   message:
-                      'Добавьте зарплату, подписки, кредиты или коммунальные',
-                  tip: 'Здесь регулярные доходы и расходы.',
+                      AppLocalizations.of(context)!.recurrAddDesc,
+                  tip: AppLocalizations.of(context)!.recurrIncomeExpenseNote,
                   actions: [
                     PrimaryButton(
-                      label: 'Создать',
+                      label: AppLocalizations.of(context)!.commonCreateAction,
                       onPressed: () => Navigator.of(context).push(
                         CupertinoPageRoute(
-                          builder: (_) => const RecurringFormScreen(),
+                          builder: (_) =>  RecurringFormScreen(),
                           fullscreenDialog: true,
                         ),
                       ),
@@ -109,14 +110,14 @@ class _RecurringScreenState extends State<RecurringScreen> {
             : Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    padding:  EdgeInsets.fromLTRB(16, 8, 16, 8),
                     child: CupertinoSearchTextField(
                       controller: _search,
                       onChanged: (v) => setState(() => _query = v),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding:  EdgeInsets.symmetric(horizontal: 16),
                     child: CupertinoButton(
                       color: colors.cardElevated,
                       borderRadius: BorderRadius.circular(10),
@@ -180,16 +181,16 @@ class _RecurringScreenState extends State<RecurringScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                   SizedBox(height: 6),
                   Expanded(
                     child: filtered.isEmpty
                         ? Center(
                             child: EmptyState(
-                              title: 'Ничего не найдено',
-                              message: 'Измените запрос или фильтр типа',
+                              title: AppLocalizations.of(context)!.commonNothingFound,
+                              message: AppLocalizations.of(context)!.commonChangeQuery,
                               actions: [
                                 PrimaryButton(
-                                  label: 'Сбросить фильтр',
+                                  label: AppLocalizations.of(context)!.commonResetFilter,
                                   onPressed: () => setState(() {
                                     _query = '';
                                     _typeFilter = null;
@@ -200,7 +201,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                             ),
                           )
                         : ListView(
-                            padding: const EdgeInsets.all(12),
+                            padding:  EdgeInsets.all(12),
                             children: [
                               for (final freq in sections)
                                 _FrequencySection(
@@ -220,7 +221,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
 }
 
 class _FrequencySection extends StatefulWidget {
-  const _FrequencySection({
+   _FrequencySection({
     super.key,
     required this.frequency,
     required this.payments,
@@ -244,7 +245,7 @@ class _FrequencySectionState extends State<_FrequencySection> {
     final store = widget.store;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding:  EdgeInsets.only(bottom: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -260,7 +261,7 @@ class _FrequencySectionState extends State<_FrequencySection> {
                   size: 16,
                   color: colors.secondaryLabel,
                 ),
-                const SizedBox(width: 8),
+                 SizedBox(width: 8),
                 Text(
                   widget.frequency.label,
                   style: TextStyle(
@@ -268,7 +269,7 @@ class _FrequencySectionState extends State<_FrequencySection> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 6),
+                 SizedBox(width: 6),
                 Text(
                   '(${widget.payments.length})',
                   style: TextStyle(color: colors.secondaryLabel, fontSize: 12),
@@ -277,7 +278,7 @@ class _FrequencySectionState extends State<_FrequencySection> {
             ),
           ),
           if (_expanded) ...[
-            const SizedBox(height: 6),
+             SizedBox(height: 6),
             for (final p in widget.payments)
               _RecurringTile(payment: p, store: store),
           ],
@@ -288,7 +289,7 @@ class _FrequencySectionState extends State<_FrequencySection> {
 }
 
 class _RecurringTile extends StatefulWidget {
-  const _RecurringTile({required this.payment, required this.store});
+   _RecurringTile({required this.payment, required this.store});
 
   final RecurringPayment payment;
   final FinanceStore store;
@@ -313,12 +314,12 @@ class _RecurringTileState extends State<_RecurringTile> {
   }
 
   String? _statusLabel() {
-    if (!p.isActive) return 'Пауза';
+    if (!p.isActive) return AppLocalizations.of(context)!.recurrPause;
     final days = _daysUntilDue();
-    if (days < 0) return 'Просрочено';
-    if (days == 0) return 'Сегодня';
-    if (days <= 7) return 'На этой неделе';
-    return 'Позже';
+    if (days < 0) return AppLocalizations.of(context)!.recurringOverdue;
+    if (days == 0) return AppLocalizations.of(context)!.todayScreenAll;
+    if (days <= 7) return AppLocalizations.of(context)!.thisWeek;
+    return AppLocalizations.of(context)!.later;
   }
 
   Color _statusColor() {
@@ -339,7 +340,7 @@ class _RecurringTileState extends State<_RecurringTile> {
     if (mounted) {
       await showAppAlert(
         context,
-        title: 'Готово',
+        title: AppLocalizations.of(context)!.commonFinish,
         message: 'Платёж отложен на $days дн.',
       );
     }
@@ -350,8 +351,8 @@ class _RecurringTileState extends State<_RecurringTile> {
     if (mounted) {
       await showAppAlert(
         context,
-        title: 'Готово',
-        message: 'Платёж отмечен как выполненный',
+        title: AppLocalizations.of(context)!.commonFinish,
+        message: AppLocalizations.of(context)!.paymentMarkedDone,
       );
     }
   }
@@ -365,33 +366,33 @@ class _RecurringTileState extends State<_RecurringTile> {
           if (!p.autoPost)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(mc).pop('pay'),
-              child: const Text('Отметить оплаченным'),
+              child:  Text('Отметить оплаченным'),
             ),
           if (p.isSubscription) ...[
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(mc).pop('cancel'),
-              child: const Text('Отменить подписку'),
+              child:  Text(AppLocalizations.of(context)!.commonUnsubscribe),
             ),
             if (p.cancelDeadline != null)
               CupertinoActionSheetAction(
                 onPressed: () => Navigator.of(mc).pop('remind_cancel'),
-                child: Text('Напомнить отменить до '
-                    '${formatDay(p.cancelDeadline!)}'),
+                child: Text(
+                    'Напомнить отменить до ${formatDay(p.cancelDeadline!)}'),
               ),
           ],
           CupertinoActionSheetAction(
             onPressed: () => Navigator.of(mc).pop('snooze_1'),
-            child: const Text('Отложить на 1 день'),
+            child:  Text(AppLocalizations.of(context)!.postpone1Day),
           ),
           CupertinoActionSheetAction(
             onPressed: () => Navigator.of(mc).pop('snooze_7'),
-            child: const Text('Отложить на 7 дней'),
+            child:  Text(AppLocalizations.of(context)!.postpone7Days),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.of(mc).pop(),
           isDestructiveAction: true,
-          child: const Text('Отмена'),
+          child:  Text(AppLocalizations.of(context)!.commonCancel),
         ),
       ),
     );
@@ -406,7 +407,7 @@ class _RecurringTileState extends State<_RecurringTile> {
   Future<void> _cancelSubscription() async {
     final ok = await showAppConfirm(
       context,
-      title: 'Отменить подписку?',
+      title: AppLocalizations.of(context)!.commonUnsubscribeQuestion,
       message: 'Подписка «${p.title}» будет отключена и больше не списывается.',
       confirmLabel: 'Отменить',
       destructive: true,
@@ -414,7 +415,7 @@ class _RecurringTileState extends State<_RecurringTile> {
     if (!ok || !mounted) return;
     await store.updateRecurring(p.copyWith(isActive: false, updatedAt: DateTime.now()));
     if (mounted) {
-      await showAppAlert(context, title: 'Готово', message: 'Подписка отменена');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.commonFinish, message: AppLocalizations.of(context)!.commonUnsubscribeDone);
     }
   }
 
@@ -426,7 +427,7 @@ class _RecurringTileState extends State<_RecurringTile> {
       return t.description.contains('remind_cancel:${p.id}');
     }).firstOrNull;
     if (existing != null) {
-      await showAppAlert(context, title: 'Готово', message: 'Напоминание уже создано');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.commonFinish, message: AppLocalizations.of(context)!.commonReminderAlready);
       return;
     }
     await focus.createTask(
@@ -438,7 +439,7 @@ class _RecurringTileState extends State<_RecurringTile> {
           'remind_cancel:${p.id}',
     );
     if (mounted) {
-      await showAppAlert(context, title: 'Готово', message: 'Напоминание создано');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.commonFinish, message: AppLocalizations.of(context)!.commonReminderCreated);
     }
   }
 
@@ -447,26 +448,26 @@ class _RecurringTileState extends State<_RecurringTile> {
     final colors = context.colors;
     final cat = store.categoryById(p.categoryId ?? '');
     final color = p.type == TransactionType.income ? colors.green : colors.red;
-    final typeLabel = p.type == TransactionType.income ? 'Доход' : 'Расход';
+    final typeLabel = p.type == TransactionType.income ? AppLocalizations.of(context)!.commonIncome : AppLocalizations.of(context)!.rx_commonExpense;
     final next = DateFormat('dd.MM', 'ru').format(p.nextDueDate);
     final status = _statusLabel();
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding:  EdgeInsets.only(bottom: 6),
       child: Dismissible(
         key: Key(p.id),
         direction: DismissDirection.endToStart,
         background: Container(
           alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
+          padding:  EdgeInsets.only(right: 20),
           color: colors.red,
-          child: const Icon(CupertinoIcons.delete, color: Color(0xFFFFFFFF)),
+          child:  Icon(CupertinoIcons.delete, color: Color(0xFFFFFFFF)),
         ),
         confirmDismiss: (_) async {
           return await showAppConfirm(
             context,
-            title: 'Удалить платёж?',
-            message: 'Действие нельзя отменить.',
+            title: AppLocalizations.of(context)!.recurrDeletePayment,
+            message: AppLocalizations.of(context)!.historyActionCannotUndo,
             destructive: true,
           );
         },
@@ -497,7 +498,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                               fontSize: 16,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                           SizedBox(width: 4),
                           Text(
                             typeLabel,
                             style: TextStyle(
@@ -508,7 +509,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                       SizedBox(height: 6),
                       Text(
                         '${cat?.name ?? 'Без категории'} · ${p.frequency.label}',
                         style: TextStyle(
@@ -516,7 +517,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                           fontSize: 13,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                       SizedBox(height: 6),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
@@ -531,7 +532,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                           ),
                           if (!p.isActive)
                             Container(
-                              padding: const EdgeInsets.symmetric(
+                              padding:  EdgeInsets.symmetric(
                                 horizontal: 8,
                                 vertical: 3.5,
                               ),
@@ -542,7 +543,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'Пауза',
+                                AppLocalizations.of(context)!.recurrPause,
                                 style: TextStyle(
                                   color: colors.tertiaryLabel,
                                   fontSize: 11,
@@ -555,7 +556,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                           ],
                           if (p.isSubscription)
                             Pill(
-                              'Подписка',
+                              AppLocalizations.of(context)!.commonSubscription,
                               color: p.autoRenew ? colors.purple : colors.orange,
                             ),
                           if (p.isSubscription &&
@@ -576,14 +577,14 @@ class _RecurringTileState extends State<_RecurringTile> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                 SizedBox(width: 10),
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     if (!p.isActive)
                       CupertinoButton(
-                        padding: const EdgeInsets.symmetric(
+                        padding:  EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 6,
                         ),
@@ -592,8 +593,8 @@ class _RecurringTileState extends State<_RecurringTile> {
                             p.copyWith(isActive: true),
                           );
                         },
-                        child: const Text(
-                          'Возобновить',
+                        child:  Text(
+                          AppLocalizations.of(context)!.commonResume,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -602,15 +603,15 @@ class _RecurringTileState extends State<_RecurringTile> {
                       )
                     else ...[
                       CupertinoButton(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding:  EdgeInsets.symmetric(horizontal: 6),
                         onPressed: _showActions,
-                        child: const Icon(CupertinoIcons.ellipsis, size: 20),
+                        child:  Icon(CupertinoIcons.ellipsis, size: 20),
                       ),
                       if (!p.autoPost) ...[
                         CupertinoButton(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          padding:  EdgeInsets.symmetric(horizontal: 8),
                           onPressed: _pay,
-                          child: const Text(
+                          child:  Text(
                             'Отметить оплаченным',
                             style: TextStyle(
                               fontSize: 11.5,

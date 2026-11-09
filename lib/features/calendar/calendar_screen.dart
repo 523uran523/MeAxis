@@ -294,7 +294,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                             icon: CupertinoIcons.arrow_2_circlepath,
                             onPressed: () => Navigator.of(context).push(
                               CupertinoPageRoute(
-                                builder: (_) => const RecurringScreen(),
+                                builder: (_) => RecurringScreen(),
                               ),
                             ),
                           ),
@@ -349,7 +349,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
                                 } else if (e.recurringPaymentId != null) {
                                   Navigator.of(context).push(
                                     CupertinoPageRoute(
-                                      builder: (_) => const RecurringScreen(),
+                                      builder: (_) => RecurringScreen(),
                                     ),
                                   );
                                 } else if (e.debtId != null) {
