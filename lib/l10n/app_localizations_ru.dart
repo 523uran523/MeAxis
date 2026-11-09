@@ -1569,4 +1569,272 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonCreateLabel => 'Создать';
+
+  @override
+  String get goalFormNewTitle => 'Новая цель';
+
+  @override
+  String get goalFormEditTitle => 'Редактировать';
+
+  @override
+  String get goalFormCancel => 'Отмена';
+
+  @override
+  String get goalFormDelete => 'Удалить';
+
+  @override
+  String get goalFormDeleteQ => 'Удалить цель?';
+
+  @override
+  String get goalFormCannotUndo => 'Действие нельзя отменить.';
+
+  @override
+  String get goalFormSave => 'Сохранить';
+
+  @override
+  String get goalFormNameLabel => 'Название цели';
+
+  @override
+  String get goalFormTargetAmount => 'Целевая сумма';
+
+  @override
+  String get goalFormAlreadySaved => 'Уже накоплено';
+
+  @override
+  String get goalFormMonthlyContrib => 'Ежемесячный взнос';
+
+  @override
+  String get goalFormTermAccount => 'Срок и счёт';
+
+  @override
+  String get goalFormTerm => 'Срок';
+
+  @override
+  String get goalFormNotSpecified => 'Не указан';
+
+  @override
+  String get goalFormAccountLabel => 'Счёт';
+
+  @override
+  String get goalFormNoAccount => 'Не привязывать';
+
+  @override
+  String get goalFormAccountUnbound => 'Счёт (не привязан)';
+
+  @override
+  String get goalFormNote => 'Заметка';
+
+  @override
+  String get goalFormTermLabel => 'Срок цели';
+
+  @override
+  String get goalFormNameHint => 'Введите название';
+
+  @override
+  String get goalFormAmountHint => 'Введите целевую сумму';
+
+  @override
+  String get accountFormEditTitle => 'Редактировать счёт';
+
+  @override
+  String get accountFormNewTitle => 'Новый счёт';
+
+  @override
+  String get accountFormRestore => 'Восстановить';
+
+  @override
+  String get accountFormArchive => 'Архивировать';
+
+  @override
+  String get accountFormRestoreQ => 'Восстановить счёт?';
+
+  @override
+  String get accountFormArchiveQ => 'Архивировать счёт?';
+
+  @override
+  String get accountFormWillReturn => 'Счёт вернётся в списки.';
+
+  @override
+  String get accountFormWillHide =>
+      'Он скроется из списков, но останется в истории.';
+
+  @override
+  String get accountFormNameLabel => 'Название счёта';
+
+  @override
+  String get accountFormTypeLabel => 'Тип счёта';
+
+  @override
+  String get accountTypeCash => 'Наличные';
+
+  @override
+  String get accountTypeCard => 'Карта';
+
+  @override
+  String get accountTypeDeposit => 'Вклад';
+
+  @override
+  String get accountTypeSavings => 'Накоп.';
+
+  @override
+  String get accountFormColor => 'Цвет';
+
+  @override
+  String get accountFormIcon => 'Иконка';
+
+  @override
+  String get accountFormBalance => 'Баланс';
+
+  @override
+  String get accountFormCurrency => 'Валюта';
+
+  @override
+  String get accountFormWhoseLabel => 'Чей счёт';
+
+  @override
+  String get accountFormPersonalDesc =>
+      'Личный счёт не попадает в семейный котёл. «Скрытый\" не показывается в семейных отчётах.';
+
+  @override
+  String get accountFormOwner => 'Владелец';
+
+  @override
+  String get accountFormShared => 'Общий счёт';
+
+  @override
+  String get accountFormMember => 'Участник';
+
+  @override
+  String get accountFormVisibility => 'Видимость';
+
+  @override
+  String get accountFormNameHint => 'Введите название';
+
+  @override
+  String get catFormNewTitle => 'Новая категория';
+
+  @override
+  String get catFormEditTitle => 'Редактировать';
+
+  @override
+  String get catFormCancel => 'Отмена';
+
+  @override
+  String get catFormRestore => 'Восстановить';
+
+  @override
+  String get catFormArchive => 'Архивировать';
+
+  @override
+  String get catFormArchiveQ => 'Архивировать категорию?';
+
+  @override
+  String get catFormRestoreQ => 'Восстановить категорию?';
+
+  @override
+  String get catFormWillHide =>
+      'Она скроется из списков, но останется в истории.';
+
+  @override
+  String get catFormWillShow => 'Категория снова появится в списках.';
+
+  @override
+  String get catFormSave => 'Сохранить';
+
+  @override
+  String get catFormNameLabel => 'Название';
+
+  @override
+  String get catTypeExpense => 'Расход';
+
+  @override
+  String get catTypeIncome => 'Доход';
+
+  @override
+  String get catFormColor => 'Цвет';
+
+  @override
+  String get catFormIcon => 'Иконка';
+
+  @override
+  String get catFormNameHint => 'Введите название';
+
+  @override
+  String get debtFormNewTitle => 'Новый долг';
+
+  @override
+  String get debtFormEditTitle => 'Редактировать';
+
+  @override
+  String get debtFormCancel => 'Отмена';
+
+  @override
+  String get debtFormSave => 'Сохранить';
+
+  @override
+  String get debtFormNameLabel => 'Название';
+
+  @override
+  String get debtFormCounterparty => 'Контрагент';
+
+  @override
+  String get debtFormDirection => 'Направление';
+
+  @override
+  String get debtIOwe => 'Я должен';
+
+  @override
+  String get debtOwedToMe => 'Мне должны';
+
+  @override
+  String get debtBetweenMembers => 'Между участниками';
+
+  @override
+  String get debtFamilyNote =>
+      'Долг внутри семьи попадёт в сводку «Кто кому должен» и закрывается одним расчётом.';
+
+  @override
+  String get debtWhoOwes => 'Кто должен';
+
+  @override
+  String get debtToWhom => 'Кому должен';
+
+  @override
+  String get debtExternal => 'Внешний контрагент';
+
+  @override
+  String get debtAmountLabel => 'Сумма';
+
+  @override
+  String get debtNoteLabel => 'Заметка';
+
+  @override
+  String get debtTermAccount => 'Срок и счёт';
+
+  @override
+  String get debtTermLabel => 'Срок';
+
+  @override
+  String get debtTermNotSpecified => 'Не указан';
+
+  @override
+  String get debtAccountLabel => 'Счёт';
+
+  @override
+  String get debtNoAccount => 'Не привязывать';
+
+  @override
+  String get debtAccountUnbound => 'Счёт (не привязан)';
+
+  @override
+  String get debtMemberLabel => 'Участник';
+
+  @override
+  String get debtTermLabel2 => 'Срок долга';
+
+  @override
+  String get debtNameHint => 'Введите название';
+
+  @override
+  String get debtAmountHint => 'Введите сумму';
 }

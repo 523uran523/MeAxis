@@ -9,6 +9,7 @@ import '../../data/models/money_visibility.dart';
 import '../../state/finance_store.dart';
 import '../../state/settings_controller.dart';
 import '../licensing/limit_checks.dart';
+import '../../l10n/app_localizations.dart';
 
 class DebtFormScreen extends StatefulWidget {
   const DebtFormScreen({super.key, this.debt});
@@ -66,19 +67,19 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.debt == null ? 'Новый долг' : 'Редактировать'),
+        middle: Text(widget.debt == null ? AppLocalizations.of(context)!.debtFormNewTitle : AppLocalizations.of(context)!.debtFormEditTitle),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.debtFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Semantics(
-          label: 'Сохранить',
+          label: AppLocalizations.of(context)!.debtFormSave,
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
-            child: const Text('Сохранить'),
+            child: Text(AppLocalizations.of(context)!.debtFormSave),
             onPressed: () => _save(context),
           ),
         ),
@@ -92,7 +93,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
               children: [
                 AppField(
                   controller: _titleController,
-                  hint: 'Название',
+                  hint: AppLocalizations.of(context)!.debtFormNameLabel,
                   icon: CupertinoIcons.arrow_left_right,
                   autofocus: true,
                   textInputAction: TextInputAction.done,
@@ -100,20 +101,20 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _counterpartyController,
-                  hint: 'Контрагент',
+                  hint: AppLocalizations.of(context)!.debtFormCounterparty,
                   icon: CupertinoIcons.person_2,
                   textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Направление',
+                  title: AppLocalizations.of(context)!.debtFormDirection,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       child: AppSegmented<String>(
                         values: const ['iOwe', 'owedToMe'],
                         selected: _type,
-                        labelOf: (t) => t == 'iOwe' ? 'Я должен' : 'Мне должны',
+                        labelOf: (t) => t == 'iOwe' ? AppLocalizations.of(context)!.debtIOwe : AppLocalizations.of(context)!.debtOwedToMe,
                         onChanged: (v) => setState(() => _type = v),
                         padding: EdgeInsets.zero,
                       ),
@@ -123,13 +124,13 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 if (store.isFamilyMode && store.activeMembers.length > 1) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppSection(
-                    title: 'Между участниками',
+                    title: AppLocalizations.of(context)!.debtBetweenMembers,
                     footer:
                         'Долг внутри семьи попадёт в сводку «Кто кому должен» '
                         'и закрывается одним расчётом.',
                     children: [
                       AppPickerTile<String>(
-                        title: 'Кто должен',
+                        title: AppLocalizations.of(context)!.debtWhoOwes,
                         icon: CupertinoIcons.person,
                         iconColor: colors.secondaryLabel,
                         options: store.activeMembers.map((m) => m.id).toList(),
@@ -138,7 +139,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                         onChanged: (id) => setState(() => _ownerMemberId = id),
                       ),
                       AppPickerTile<String>(
-                        title: 'Кому должен',
+                        title: AppLocalizations.of(context)!.debtToWhom,
                         icon: CupertinoIcons.person_2,
                         iconColor: colors.secondaryLabel,
                         options: <String>[
@@ -149,7 +150,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                         ],
                         selected: _counterpartyMemberId ?? _noMember,
                         labelOf: (id) => id == _noMember
-                            ? 'Внешний контрагент'
+                            ? AppLocalizations.of(context)!.debtExternal
                             : _memberName(store, id),
                         onChanged: (id) => setState(
                           () => _counterpartyMemberId =
@@ -161,7 +162,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 ],
                 AppField(
                   controller: _amountController,
-                  hint: 'Сумма',
+                  hint: AppLocalizations.of(context)!.debtAmountLabel,
                   icon: CupertinoIcons.money_dollar,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -171,33 +172,33 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _noteController,
-                  hint: 'Заметка',
+                  hint: AppLocalizations.of(context)!.debtNoteLabel,
                   icon: CupertinoIcons.pencil,
                   textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Срок и счёт',
+                  title: AppLocalizations.of(context)!.debtTermAccount,
                   children: [
                     AppListTile(
-                      title: 'Срок',
+                      title: AppLocalizations.of(context)!.debtTermLabel,
                       icon: CupertinoIcons.calendar,
                       iconColor: colors.secondaryLabel,
                       info: _dueDate == null
-                          ? 'Не указан'
+                          ? AppLocalizations.of(context)!.debtTermNotSpecified
                           : formatFullDate(_dueDate!),
                       onTap: _pickDate,
                     ),
                     AppPickerTile<String>(
-                      title: 'Счёт',
+                      title: AppLocalizations.of(context)!.debtAccountLabel,
                       icon: CupertinoIcons.creditcard,
                       iconColor: colors.secondaryLabel,
                       options: _accountOptions(store),
                       selected: _accountId ?? _noAccount,
                       labelOf: (id) => id == _noAccount
-                          ? 'Не привязывать'
+                          ? AppLocalizations.of(context)!.debtNoAccount
                           : _accountName(store, id),
-                      placeholder: 'Счёт (не привязан)',
+                      placeholder: AppLocalizations.of(context)!.debtAccountUnbound,
                       onChanged: (id) => setState(
                         () => _accountId = id == _noAccount ? null : id,
                       ),
@@ -217,7 +218,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
 
   String _memberName(FinanceStore store, String id) {
     final matches = store.activeMembers.where((m) => m.id == id).toList();
-    return matches.isEmpty ? 'Участник' : matches.first.name;
+    return matches.isEmpty ? AppLocalizations.of(context)!.debtMemberLabel : matches.first.name;
   }
 
   List<String> _accountOptions(FinanceStore store) => [
@@ -227,14 +228,14 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
 
   String _accountName(FinanceStore store, String id) {
     final matches = store.accounts.where((a) => a.id == id).toList();
-    return matches.isEmpty ? 'Счёт' : matches.first.name;
+    return matches.isEmpty ? AppLocalizations.of(context)!.debtAccountLabel : matches.first.name;
   }
 
   Future<void> _pickDate() async {
     final picked = await showAppDatePicker(
       context,
       initial: _dueDate ?? DateTime.now(),
-      title: 'Срок долга',
+      title: AppLocalizations.of(context)!.debtTermLabel2,
     );
     if (picked != null) setState(() => _dueDate = picked);
   }
@@ -244,12 +245,12 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     final store = context.read<FinanceStore>();
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      await showAppAlert(context, title: 'Введите название');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.debtNameHint);
       return;
     }
     final amount = parseMoneyToMinor(_amountController.text);
     if (amount <= 0) {
-      await showAppAlert(context, title: 'Введите сумму');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.debtAmountHint);
       return;
     }
     final now = DateTime.now();

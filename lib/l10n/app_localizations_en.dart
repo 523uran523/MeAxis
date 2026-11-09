@@ -1561,4 +1561,272 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCreateLabel => 'Create';
+
+  @override
+  String get goalFormNewTitle => 'New goal';
+
+  @override
+  String get goalFormEditTitle => 'Edit';
+
+  @override
+  String get goalFormCancel => 'Cancel';
+
+  @override
+  String get goalFormDelete => 'Delete';
+
+  @override
+  String get goalFormDeleteQ => 'Delete goal?';
+
+  @override
+  String get goalFormCannotUndo => 'Action cannot be undone.';
+
+  @override
+  String get goalFormSave => 'Save';
+
+  @override
+  String get goalFormNameLabel => 'Goal name';
+
+  @override
+  String get goalFormTargetAmount => 'Target amount';
+
+  @override
+  String get goalFormAlreadySaved => 'Already saved';
+
+  @override
+  String get goalFormMonthlyContrib => 'Monthly contribution';
+
+  @override
+  String get goalFormTermAccount => 'Term & account';
+
+  @override
+  String get goalFormTerm => 'Term';
+
+  @override
+  String get goalFormNotSpecified => 'Not specified';
+
+  @override
+  String get goalFormAccountLabel => 'Account';
+
+  @override
+  String get goalFormNoAccount => 'Don\'t link';
+
+  @override
+  String get goalFormAccountUnbound => 'Account (unbound)';
+
+  @override
+  String get goalFormNote => 'Note';
+
+  @override
+  String get goalFormTermLabel => 'Goal term';
+
+  @override
+  String get goalFormNameHint => 'Enter name';
+
+  @override
+  String get goalFormAmountHint => 'Enter target amount';
+
+  @override
+  String get accountFormEditTitle => 'Edit account';
+
+  @override
+  String get accountFormNewTitle => 'New account';
+
+  @override
+  String get accountFormRestore => 'Restore';
+
+  @override
+  String get accountFormArchive => 'Archive';
+
+  @override
+  String get accountFormRestoreQ => 'Restore account?';
+
+  @override
+  String get accountFormArchiveQ => 'Archive account?';
+
+  @override
+  String get accountFormWillReturn => 'Account will return to lists.';
+
+  @override
+  String get accountFormWillHide =>
+      'It will hide from lists but remain in history.';
+
+  @override
+  String get accountFormNameLabel => 'Account name';
+
+  @override
+  String get accountFormTypeLabel => 'Account type';
+
+  @override
+  String get accountTypeCash => 'Cash';
+
+  @override
+  String get accountTypeCard => 'Card';
+
+  @override
+  String get accountTypeDeposit => 'Deposit';
+
+  @override
+  String get accountTypeSavings => 'Savings';
+
+  @override
+  String get accountFormColor => 'Color';
+
+  @override
+  String get accountFormIcon => 'Icon';
+
+  @override
+  String get accountFormBalance => 'Balance';
+
+  @override
+  String get accountFormCurrency => 'Currency';
+
+  @override
+  String get accountFormWhoseLabel => 'Whose account';
+
+  @override
+  String get accountFormPersonalDesc =>
+      'Personal account doesn\'t go into family pot. \"Hidden\" doesn\'t show in family reports.';
+
+  @override
+  String get accountFormOwner => 'Owner';
+
+  @override
+  String get accountFormShared => 'Shared account';
+
+  @override
+  String get accountFormMember => 'Member';
+
+  @override
+  String get accountFormVisibility => 'Visibility';
+
+  @override
+  String get accountFormNameHint => 'Enter name';
+
+  @override
+  String get catFormNewTitle => 'New category';
+
+  @override
+  String get catFormEditTitle => 'Edit';
+
+  @override
+  String get catFormCancel => 'Cancel';
+
+  @override
+  String get catFormRestore => 'Restore';
+
+  @override
+  String get catFormArchive => 'Archive';
+
+  @override
+  String get catFormArchiveQ => 'Archive category?';
+
+  @override
+  String get catFormRestoreQ => 'Restore category?';
+
+  @override
+  String get catFormWillHide =>
+      'It will hide from lists but remain in history.';
+
+  @override
+  String get catFormWillShow => 'Category will appear in lists again.';
+
+  @override
+  String get catFormSave => 'Save';
+
+  @override
+  String get catFormNameLabel => 'Name';
+
+  @override
+  String get catTypeExpense => 'Expense';
+
+  @override
+  String get catTypeIncome => 'Income';
+
+  @override
+  String get catFormColor => 'Color';
+
+  @override
+  String get catFormIcon => 'Icon';
+
+  @override
+  String get catFormNameHint => 'Enter name';
+
+  @override
+  String get debtFormNewTitle => 'New debt';
+
+  @override
+  String get debtFormEditTitle => 'Edit';
+
+  @override
+  String get debtFormCancel => 'Cancel';
+
+  @override
+  String get debtFormSave => 'Save';
+
+  @override
+  String get debtFormNameLabel => 'Name';
+
+  @override
+  String get debtFormCounterparty => 'Counterparty';
+
+  @override
+  String get debtFormDirection => 'Direction';
+
+  @override
+  String get debtIOwe => 'I owe';
+
+  @override
+  String get debtOwedToMe => 'Owed to me';
+
+  @override
+  String get debtBetweenMembers => 'Between members';
+
+  @override
+  String get debtFamilyNote =>
+      'Family debt goes into \"Who owes whom\" summary and settles in one go.';
+
+  @override
+  String get debtWhoOwes => 'Who owes';
+
+  @override
+  String get debtToWhom => 'To whom';
+
+  @override
+  String get debtExternal => 'External counterparty';
+
+  @override
+  String get debtAmountLabel => 'Amount';
+
+  @override
+  String get debtNoteLabel => 'Note';
+
+  @override
+  String get debtTermAccount => 'Term & account';
+
+  @override
+  String get debtTermLabel => 'Term';
+
+  @override
+  String get debtTermNotSpecified => 'Not specified';
+
+  @override
+  String get debtAccountLabel => 'Account';
+
+  @override
+  String get debtNoAccount => 'Don\'t link';
+
+  @override
+  String get debtAccountUnbound => 'Account (unbound)';
+
+  @override
+  String get debtMemberLabel => 'Member';
+
+  @override
+  String get debtTermLabel2 => 'Debt term';
+
+  @override
+  String get debtNameHint => 'Enter name';
+
+  @override
+  String get debtAmountHint => 'Enter amount';
 }

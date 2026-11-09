@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/category.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class CategoryFormScreen extends StatefulWidget {
   const CategoryFormScreen({super.key, this.category});
@@ -68,13 +69,13 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: Text(
-          widget.category == null ? 'Новая категория' : 'Редактировать',
+          widget.category == null ? AppLocalizations.of(context)!.catFormNewTitle : AppLocalizations.of(context)!.catFormEditTitle,
         ),
         backgroundColor: colors.bar,
         border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.catFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Row(
@@ -84,7 +85,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 child: Text(
-                  widget.category!.isArchived ? 'Восстановить' : 'Архивировать',
+                  widget.category!.isArchived ? AppLocalizations.of(context)!.catFormRestore : AppLocalizations.of(context)!.catFormArchive,
                   style: const TextStyle(color: CupertinoColors.destructiveRed),
                 ),
                 onPressed: () async {
@@ -93,13 +94,13 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                   final ok = await showAppConfirm(
                     context,
                     title: archiving
-                        ? 'Архивировать категорию?'
-                        : 'Восстановить категорию?',
+                        ? AppLocalizations.of(context)!.catFormArchiveQ
+                        : AppLocalizations.of(context)!.catFormRestoreQ,
                     message: archiving
-                        ? 'Она скроется из списков, но останется в истории.'
-                        : 'Категория снова появится в списках.',
+                        ? AppLocalizations.of(context)!.catFormWillHide
+                        : AppLocalizations.of(context)!.catFormWillShow,
                     destructive: archiving,
-                    confirmLabel: archiving ? 'Архивировать' : 'Восстановить',
+                    confirmLabel: archiving ? AppLocalizations.of(context)!.catFormArchive : AppLocalizations.of(context)!.catFormRestore,
                   );
                   if (!ok) return;
                   await store.archiveCategory(widget.category!.id, archiving);
@@ -107,11 +108,11 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                 },
               ),
             Semantics(
-              label: 'Сохранить',
+              label: AppLocalizations.of(context)!.catFormSave,
               button: true,
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text('Сохранить'),
+                child: Text(AppLocalizations.of(context)!.catFormSave),
                 onPressed: () => _save(context),
               ),
             ),
@@ -128,7 +129,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
               children: [
                 AppField(
                   controller: _nameController,
-                  hint: 'Название',
+                  hint: AppLocalizations.of(context)!.catFormNameLabel,
                   autofocus: true,
                   textInputAction: TextInputAction.done,
                 ),
@@ -137,12 +138,12 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                   values: CategoryType.values,
                   selected: _type,
                   labelOf: (t) =>
-                      t == CategoryType.expense ? 'Расход' : 'Доход',
+                      t == CategoryType.expense ? AppLocalizations.of(context)!.catTypeExpense : AppLocalizations.of(context)!.catTypeIncome,
                   onChanged: (v) => setState(() => _type = v),
                   padding: EdgeInsets.zero,
                 ),
                 AppSection(
-                  title: 'Цвет',
+                  title: AppLocalizations.of(context)!.catFormColor,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -162,7 +163,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Иконка',
+                  title: AppLocalizations.of(context)!.catFormIcon,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -194,7 +195,7 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
     final store = context.read<FinanceStore>();
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      await showAppAlert(context, title: 'Введите название');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.catFormNameHint);
       return;
     }
     final now = DateTime.now();
@@ -235,7 +236,7 @@ class _PaletteDot extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Цвет',
+      label: AppLocalizations.of(context)!.catFormColor,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(0, 0),
@@ -281,7 +282,7 @@ class _IconChoice extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Иконка',
+      label: AppLocalizations.of(context)!.catFormIcon,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(0, 0),

@@ -7,6 +7,7 @@ import '../../core/utils/app_utils.dart';
 import '../../data/models/goal.dart';
 import '../../state/finance_store.dart';
 import '../licensing/limit_checks.dart';
+import '../../l10n/app_localizations.dart';
 
 class GoalFormScreen extends StatefulWidget {
   const GoalFormScreen({super.key, this.goal});
@@ -63,12 +64,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.goal == null ? 'Новая цель' : 'Редактировать'),
+        middle: Text(widget.goal == null ? AppLocalizations.of(context)!.goalFormNewTitle : AppLocalizations.of(context)!.goalFormEditTitle),
         backgroundColor: colors.bar,
         border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.goalFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Row(
@@ -77,18 +78,18 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
             if (widget.goal != null)
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text(
-                  'Удалить',
+                child: Text(
+                  AppLocalizations.of(context)!.goalFormDelete,
                   style: TextStyle(color: CupertinoColors.destructiveRed),
                 ),
                 onPressed: () async {
                   final store = context.read<FinanceStore>();
                   final ok = await showAppConfirm(
                     context,
-                    title: 'Удалить цель?',
-                    message: 'Действие нельзя отменить.',
+                    title: AppLocalizations.of(context)!.goalFormDeleteQ,
+                    message: AppLocalizations.of(context)!.goalFormCannotUndo,
                     destructive: true,
-                    confirmLabel: 'Удалить',
+                    confirmLabel: AppLocalizations.of(context)!.goalFormDelete,
                   );
                   if (!ok) return;
                   await store.deleteGoal(widget.goal!.id);
@@ -96,11 +97,11 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 },
               ),
             Semantics(
-              label: 'Сохранить',
+              label: AppLocalizations.of(context)!.goalFormSave,
               button: true,
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
-                child: const Text('Сохранить'),
+                child: Text(AppLocalizations.of(context)!.goalFormSave),
                 onPressed: () => _save(context),
               ),
             ),
@@ -117,7 +118,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
               children: [
                 AppField(
                   controller: _titleController,
-                  hint: 'Название цели',
+                  hint: AppLocalizations.of(context)!.goalFormNameLabel,
                   icon: CupertinoIcons.scope,
                   autofocus: true,
                   textInputAction: TextInputAction.done,
@@ -125,7 +126,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _targetController,
-                  hint: 'Целевая сумма',
+                  hint: AppLocalizations.of(context)!.goalFormTargetAmount,
                   icon: CupertinoIcons.money_dollar,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -135,7 +136,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _currentController,
-                  hint: 'Уже накоплено',
+                  hint: AppLocalizations.of(context)!.goalFormAlreadySaved,
                   icon: CupertinoIcons.chart_bar,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -145,7 +146,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _contributionController,
-                  hint: 'Ежемесячный взнос',
+                  hint: AppLocalizations.of(context)!.goalFormMonthlyContrib,
                   icon: CupertinoIcons.arrow_down_circle,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -154,27 +155,27 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Срок и счёт',
+                  title: AppLocalizations.of(context)!.goalFormTermAccount,
                   children: [
                     AppListTile(
-                      title: 'Срок',
+                      title: AppLocalizations.of(context)!.goalFormTerm,
                       icon: CupertinoIcons.calendar,
                       iconColor: colors.secondaryLabel,
                       info: _dueDate == null
-                          ? 'Не указан'
+                          ? AppLocalizations.of(context)!.goalFormNotSpecified
                           : formatFullDate(_dueDate!),
                       onTap: _pickDate,
                     ),
                     AppPickerTile<String>(
-                      title: 'Счёт',
+                      title: AppLocalizations.of(context)!.goalFormAccountLabel,
                       icon: CupertinoIcons.creditcard,
                       iconColor: colors.secondaryLabel,
                       options: _accountOptions(context),
                       selected: _accountId ?? _noAccount,
                       labelOf: (id) => id == _noAccount
-                          ? 'Не привязывать'
+                          ? AppLocalizations.of(context)!.goalFormNoAccount
                           : _accountName(context, id),
-                      placeholder: 'Счёт (не привязан)',
+                      placeholder: AppLocalizations.of(context)!.goalFormAccountUnbound,
                       onChanged: (id) => setState(
                         () => _accountId = id == _noAccount ? null : id,
                       ),
@@ -183,7 +184,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                 ),
                 AppField(
                   controller: _noteController,
-                  hint: 'Заметка',
+                  hint: AppLocalizations.of(context)!.goalFormNote,
                   icon: CupertinoIcons.pencil,
                   textInputAction: TextInputAction.done,
                 ),
@@ -205,14 +206,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   String _accountName(BuildContext context, String id) {
     final store = context.read<FinanceStore>();
     final matches = store.accounts.where((a) => a.id == id).toList();
-    return matches.isEmpty ? 'Счёт' : matches.first.name;
+    return matches.isEmpty ? AppLocalizations.of(context)!.goalFormAccountLabel : matches.first.name;
   }
 
   Future<void> _pickDate() async {
     final picked = await showAppDatePicker(
       context,
       initial: _dueDate ?? DateTime.now(),
-      title: 'Срок цели',
+      title: AppLocalizations.of(context)!.goalFormTermLabel,
     );
     if (picked != null) setState(() => _dueDate = picked);
   }
@@ -222,12 +223,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final store = context.read<FinanceStore>();
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      await showAppAlert(context, title: 'Введите название');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.goalFormNameHint);
       return;
     }
     final target = parseMoneyToMinor(_targetController.text);
     if (target <= 0) {
-      await showAppAlert(context, title: 'Введите целевую сумму');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.goalFormAmountHint);
       return;
     }
     final now = DateTime.now();

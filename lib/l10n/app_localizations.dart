@@ -3053,6 +3053,534 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Создать'**
   String get commonCreateLabel;
+
+  /// No description provided for @goalFormNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая цель'**
+  String get goalFormNewTitle;
+
+  /// No description provided for @goalFormEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get goalFormEditTitle;
+
+  /// No description provided for @goalFormCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get goalFormCancel;
+
+  /// No description provided for @goalFormDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get goalFormDelete;
+
+  /// No description provided for @goalFormDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить цель?'**
+  String get goalFormDeleteQ;
+
+  /// No description provided for @goalFormCannotUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие нельзя отменить.'**
+  String get goalFormCannotUndo;
+
+  /// No description provided for @goalFormSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get goalFormSave;
+
+  /// No description provided for @goalFormNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название цели'**
+  String get goalFormNameLabel;
+
+  /// No description provided for @goalFormTargetAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Целевая сумма'**
+  String get goalFormTargetAmount;
+
+  /// No description provided for @goalFormAlreadySaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже накоплено'**
+  String get goalFormAlreadySaved;
+
+  /// No description provided for @goalFormMonthlyContrib.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежемесячный взнос'**
+  String get goalFormMonthlyContrib;
+
+  /// No description provided for @goalFormTermAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок и счёт'**
+  String get goalFormTermAccount;
+
+  /// No description provided for @goalFormTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок'**
+  String get goalFormTerm;
+
+  /// No description provided for @goalFormNotSpecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указан'**
+  String get goalFormNotSpecified;
+
+  /// No description provided for @goalFormAccountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get goalFormAccountLabel;
+
+  /// No description provided for @goalFormNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не привязывать'**
+  String get goalFormNoAccount;
+
+  /// No description provided for @goalFormAccountUnbound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт (не привязан)'**
+  String get goalFormAccountUnbound;
+
+  /// No description provided for @goalFormNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get goalFormNote;
+
+  /// No description provided for @goalFormTermLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок цели'**
+  String get goalFormTermLabel;
+
+  /// No description provided for @goalFormNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название'**
+  String get goalFormNameHint;
+
+  /// No description provided for @goalFormAmountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите целевую сумму'**
+  String get goalFormAmountHint;
+
+  /// No description provided for @accountFormEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать счёт'**
+  String get accountFormEditTitle;
+
+  /// No description provided for @accountFormNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый счёт'**
+  String get accountFormNewTitle;
+
+  /// No description provided for @accountFormRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить'**
+  String get accountFormRestore;
+
+  /// No description provided for @accountFormArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивировать'**
+  String get accountFormArchive;
+
+  /// No description provided for @accountFormRestoreQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить счёт?'**
+  String get accountFormRestoreQ;
+
+  /// No description provided for @accountFormArchiveQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивировать счёт?'**
+  String get accountFormArchiveQ;
+
+  /// No description provided for @accountFormWillReturn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт вернётся в списки.'**
+  String get accountFormWillReturn;
+
+  /// No description provided for @accountFormWillHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Он скроется из списков, но останется в истории.'**
+  String get accountFormWillHide;
+
+  /// No description provided for @accountFormNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название счёта'**
+  String get accountFormNameLabel;
+
+  /// No description provided for @accountFormTypeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип счёта'**
+  String get accountFormTypeLabel;
+
+  /// No description provided for @accountTypeCash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличные'**
+  String get accountTypeCash;
+
+  /// No description provided for @accountTypeCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта'**
+  String get accountTypeCard;
+
+  /// No description provided for @accountTypeDeposit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вклад'**
+  String get accountTypeDeposit;
+
+  /// No description provided for @accountTypeSavings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накоп.'**
+  String get accountTypeSavings;
+
+  /// No description provided for @accountFormColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get accountFormColor;
+
+  /// No description provided for @accountFormIcon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иконка'**
+  String get accountFormIcon;
+
+  /// No description provided for @accountFormBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс'**
+  String get accountFormBalance;
+
+  /// No description provided for @accountFormCurrency.
+  ///
+  /// In ru, this message translates to:
+  /// **'Валюта'**
+  String get accountFormCurrency;
+
+  /// No description provided for @accountFormWhoseLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чей счёт'**
+  String get accountFormWhoseLabel;
+
+  /// No description provided for @accountFormPersonalDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный счёт не попадает в семейный котёл. «Скрытый\" не показывается в семейных отчётах.'**
+  String get accountFormPersonalDesc;
+
+  /// No description provided for @accountFormOwner.
+  ///
+  /// In ru, this message translates to:
+  /// **'Владелец'**
+  String get accountFormOwner;
+
+  /// No description provided for @accountFormShared.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий счёт'**
+  String get accountFormShared;
+
+  /// No description provided for @accountFormMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get accountFormMember;
+
+  /// No description provided for @accountFormVisibility.
+  ///
+  /// In ru, this message translates to:
+  /// **'Видимость'**
+  String get accountFormVisibility;
+
+  /// No description provided for @accountFormNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название'**
+  String get accountFormNameHint;
+
+  /// No description provided for @catFormNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая категория'**
+  String get catFormNewTitle;
+
+  /// No description provided for @catFormEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get catFormEditTitle;
+
+  /// No description provided for @catFormCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get catFormCancel;
+
+  /// No description provided for @catFormRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить'**
+  String get catFormRestore;
+
+  /// No description provided for @catFormArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивировать'**
+  String get catFormArchive;
+
+  /// No description provided for @catFormArchiveQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архивировать категорию?'**
+  String get catFormArchiveQ;
+
+  /// No description provided for @catFormRestoreQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить категорию?'**
+  String get catFormRestoreQ;
+
+  /// No description provided for @catFormWillHide.
+  ///
+  /// In ru, this message translates to:
+  /// **'Она скроется из списков, но останется в истории.'**
+  String get catFormWillHide;
+
+  /// No description provided for @catFormWillShow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория снова появится в списках.'**
+  String get catFormWillShow;
+
+  /// No description provided for @catFormSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get catFormSave;
+
+  /// No description provided for @catFormNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get catFormNameLabel;
+
+  /// No description provided for @catTypeExpense.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расход'**
+  String get catTypeExpense;
+
+  /// No description provided for @catTypeIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get catTypeIncome;
+
+  /// No description provided for @catFormColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get catFormColor;
+
+  /// No description provided for @catFormIcon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Иконка'**
+  String get catFormIcon;
+
+  /// No description provided for @catFormNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название'**
+  String get catFormNameHint;
+
+  /// No description provided for @debtFormNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый долг'**
+  String get debtFormNewTitle;
+
+  /// No description provided for @debtFormEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get debtFormEditTitle;
+
+  /// No description provided for @debtFormCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get debtFormCancel;
+
+  /// No description provided for @debtFormSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get debtFormSave;
+
+  /// No description provided for @debtFormNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get debtFormNameLabel;
+
+  /// No description provided for @debtFormCounterparty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Контрагент'**
+  String get debtFormCounterparty;
+
+  /// No description provided for @debtFormDirection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Направление'**
+  String get debtFormDirection;
+
+  /// No description provided for @debtIOwe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Я должен'**
+  String get debtIOwe;
+
+  /// No description provided for @debtOwedToMe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мне должны'**
+  String get debtOwedToMe;
+
+  /// No description provided for @debtBetweenMembers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Между участниками'**
+  String get debtBetweenMembers;
+
+  /// No description provided for @debtFamilyNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг внутри семьи попадёт в сводку «Кто кому должен» и закрывается одним расчётом.'**
+  String get debtFamilyNote;
+
+  /// No description provided for @debtWhoOwes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто должен'**
+  String get debtWhoOwes;
+
+  /// No description provided for @debtToWhom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кому должен'**
+  String get debtToWhom;
+
+  /// No description provided for @debtExternal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внешний контрагент'**
+  String get debtExternal;
+
+  /// No description provided for @debtAmountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get debtAmountLabel;
+
+  /// No description provided for @debtNoteLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get debtNoteLabel;
+
+  /// No description provided for @debtTermAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок и счёт'**
+  String get debtTermAccount;
+
+  /// No description provided for @debtTermLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок'**
+  String get debtTermLabel;
+
+  /// No description provided for @debtTermNotSpecified.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не указан'**
+  String get debtTermNotSpecified;
+
+  /// No description provided for @debtAccountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get debtAccountLabel;
+
+  /// No description provided for @debtNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не привязывать'**
+  String get debtNoAccount;
+
+  /// No description provided for @debtAccountUnbound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт (не привязан)'**
+  String get debtAccountUnbound;
+
+  /// No description provided for @debtMemberLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get debtMemberLabel;
+
+  /// No description provided for @debtTermLabel2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок долга'**
+  String get debtTermLabel2;
+
+  /// No description provided for @debtNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите название'**
+  String get debtNameHint;
+
+  /// No description provided for @debtAmountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите сумму'**
+  String get debtAmountHint;
 }
 
 class _AppLocalizationsDelegate

@@ -9,6 +9,7 @@ import '../../data/models/money_visibility.dart';
 import '../../state/finance_store.dart';
 import '../../state/settings_controller.dart';
 import '../licensing/limit_checks.dart';
+import '../../l10n/app_localizations.dart';
 
 class AccountFormScreen extends StatefulWidget {
   const AccountFormScreen({super.key, this.account});
@@ -85,12 +86,12 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(isEdit ? 'Редактировать счёт' : 'Новый счёт'),
+        middle: Text(isEdit ? AppLocalizations.of(context)!.accountFormEditTitle : AppLocalizations.of(context)!.accountFormNewTitle),
         backgroundColor: colors.bar,
         border: null,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.goalFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Row(
@@ -100,7 +101,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 child: Text(
-                  _archived ? 'Восстановить' : 'Архивировать',
+                  _archived ? AppLocalizations.of(context)!.accountFormRestore : AppLocalizations.of(context)!.accountFormArchive,
                   style: const TextStyle(color: CupertinoColors.destructiveRed),
                 ),
                 onPressed: () async {
@@ -108,13 +109,13 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   final ok = await showAppConfirm(
                     context,
                     title: _archived
-                        ? 'Восстановить счёт?'
-                        : 'Архивировать счёт?',
+                        ? AppLocalizations.of(context)!.accountFormRestoreQ
+                        : AppLocalizations.of(context)!.accountFormArchiveQ,
                     message: _archived
-                        ? 'Счёт вернётся в списки.'
-                        : 'Он скроется из списков, но останется в истории.',
+                        ? AppLocalizations.of(context)!.accountFormWillReturn
+                        : AppLocalizations.of(context)!.accountFormWillHide,
                     destructive: !_archived,
-                    confirmLabel: _archived ? 'Восстановить' : 'Архивировать',
+                    confirmLabel: _archived ? AppLocalizations.of(context)!.accountFormRestore : AppLocalizations.of(context)!.accountFormArchive,
                   );
                   if (!ok) return;
                   await store.archiveAccount(widget.account!.id, !_archived);
@@ -122,12 +123,12 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                 },
               ),
             Semantics(
-              label: 'Сохранить',
+              label: AppLocalizations.of(context)!.goalFormSave,
               button: true,
               child: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: _save,
-                child: const Text('Сохранить'),
+                child: Text(AppLocalizations.of(context)!.goalFormSave),
               ),
             ),
           ],
@@ -143,14 +144,14 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
               children: [
                 AppField(
                   controller: _nameController,
-                  hint: 'Название счёта',
+                  hint: AppLocalizations.of(context)!.accountFormNameLabel,
                   icon: CupertinoIcons.creditcard,
                   autofocus: true,
                   textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Тип счёта',
+                  title: AppLocalizations.of(context)!.accountFormTypeLabel,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -158,12 +159,12 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                         values: AccountType.values,
                         selected: _type,
                         labelOf: (t) => t == AccountType.cash
-                            ? 'Наличные'
+                            ? AppLocalizations.of(context)!.accountTypeCash
                             : t == AccountType.card
-                            ? 'Карта'
+                            ? AppLocalizations.of(context)!.accountTypeCard
                             : t == AccountType.deposit
-                            ? 'Вклад'
-                            : 'Накоп.',
+                            ? AppLocalizations.of(context)!.accountTypeDeposit
+                            : AppLocalizations.of(context)!.accountTypeSavings,
                         onChanged: (v) => setState(() => _type = v),
                         padding: EdgeInsets.zero,
                       ),
@@ -171,7 +172,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Цвет',
+                  title: AppLocalizations.of(context)!.accountFormColor,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -191,7 +192,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Иконка',
+                  title: AppLocalizations.of(context)!.accountFormIcon,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -212,7 +213,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                 ),
                 AppField(
                   controller: _balanceController,
-                  hint: 'Баланс',
+                  hint: AppLocalizations.of(context)!.accountFormBalance,
                   icon: CupertinoIcons.money_dollar,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -232,7 +233,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                           color: colors.secondaryLabel,
                         ),
                         const SizedBox(width: AppSpacing.md),
-                        Expanded(child: Text('Валюта')),
+                        Expanded(child: Text(AppLocalizations.of(context)!.accountFormCurrency)),
                         Text(
                           _currency,
                           style: TextStyle(color: colors.secondaryLabel),
@@ -250,13 +251,13 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                 if (store.isFamilyMode && store.activeMembers.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppSection(
-                    title: 'Чей счёт',
+                    title: AppLocalizations.of(context)!.accountFormWhoseLabel,
                     footer:
                         'Личный счёт не попадает в семейный котёл. «Скрытый» '
                         'не показывается в семейных отчётах.',
                     children: [
                       AppPickerTile<String>(
-                        title: 'Владелец',
+                        title: AppLocalizations.of(context)!.accountFormOwner,
                         icon: CupertinoIcons.person,
                         iconColor: colors.secondaryLabel,
                         options: <String>[
@@ -265,12 +266,12 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                         ],
                         selected: _ownerMemberId ?? _sharedOwnerValue,
                         labelOf: (id) => id == _sharedOwnerValue
-                            ? 'Общий счёт'
+                            ? AppLocalizations.of(context)!.accountFormShared
                             : store.activeMembers
                                       .where((m) => m.id == id)
                                       .firstOrNull
                                       ?.name ??
-                                  'Участник',
+                                  AppLocalizations.of(context)!.accountFormMember,
                         onChanged: (id) => setState(() {
                           _ownerMemberId = id == _sharedOwnerValue ? null : id;
                           _visibility = _ownerMemberId == null
@@ -280,7 +281,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
                       ),
                       if (_ownerMemberId != null)
                         AppPickerTile<MoneyVisibility>(
-                          title: 'Видимость',
+                          title: AppLocalizations.of(context)!.accountFormVisibility,
                           icon: CupertinoIcons.eye,
                           iconColor: colors.secondaryLabel,
                           options: const [
@@ -307,7 +308,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     const currencies = ['RUB', 'USD', 'EUR'];
     final result = await showAppActionSheet<String>(
       context,
-      title: 'Валюта',
+      title: AppLocalizations.of(context)!.accountFormCurrency,
       options: currencies,
       selected: _currency,
       labelOf: (c) => c,
@@ -319,7 +320,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     final store = context.read<FinanceStore>();
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      await showAppAlert(context, title: 'Введите название');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.accountFormNameHint);
       return;
     }
     if (widget.account == null && !await Limits.account(context)) return;
@@ -376,7 +377,7 @@ class _PaletteDot extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Цвет',
+      label: AppLocalizations.of(context)!.accountFormColor,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(0, 0),
@@ -422,7 +423,7 @@ class _IconChoice extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Иконка',
+      label: AppLocalizations.of(context)!.accountFormIcon,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: const Size(0, 0),
