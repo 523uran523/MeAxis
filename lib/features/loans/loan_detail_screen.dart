@@ -9,6 +9,7 @@ import 'loan_form_screen.dart';
 import '../../data/models/loan.dart';
 import '../../data/models/loan_payment.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class LoanDetailScreen extends StatefulWidget {
   const LoanDetailScreen({super.key, required this.loanId});
@@ -87,10 +88,10 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
               onPressed: () async {
                 final ok = await showAppConfirm(
                   context,
-                  title: 'Удалить кредит?',
-                  message: 'Действие нельзя отменить.',
+                  title: AppLocalizations.of(context)!.loanDetailDeleteQ,
+                  message: AppLocalizations.of(context)!.loanDetailCannotUndo,
                   destructive: true,
-                  confirmLabel: 'Удалить',
+                  confirmLabel: AppLocalizations.of(context)!.loanDetailDelete,
                 );
                 if (!ok) return;
                 await store.deleteLoan(loan.id);
@@ -112,26 +113,26 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _row(
-                        'Сумма кредита',
+                        AppLocalizations.of(context)!.loanDetailAmount,
                         formatMoney(loan.principalMinor),
                         colors,
                       ),
-                      _row('Остаток', formatMoney(loan.remainingMinor), colors),
+                      _row(AppLocalizations.of(context)!.loanDetailRemaining, formatMoney(loan.remainingMinor), colors),
                       _row(
-                        'Ставка',
+                        AppLocalizations.of(context)!.loanDetailRate,
                         '${loan.annualRatePercent.toStringAsFixed(2)}%',
                         colors,
                       ),
-                      _row('Срок', '${loan.termMonths} мес.', colors),
+                      _row(AppLocalizations.of(context)!.loanDetailTerm, '${loan.termMonths} мес.', colors),
                       _row(
-                        'Тип',
+                        AppLocalizations.of(context)!.loanDetailType,
                         loan.loanType == 'annuity'
-                            ? 'Аннуитет'
-                            : 'Дифференцированный',
+                            ? AppLocalizations.of(context)!.loanDetailAnnuity
+                            : AppLocalizations.of(context)!.loanDetailDifferential,
                         colors,
                       ),
                       _row(
-                        'Переплата (план)',
+                        AppLocalizations.of(context)!.loanDetailOverpayment,
                         formatMoney(
                           LoanCalculator.totalOverpayment(
                             sched,
@@ -146,7 +147,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                 const SizedBox(height: 12),
                 if (hasMore)
                   PrimaryButton(
-                    label: 'Отметить платёж',
+                    label: AppLocalizations.of(context)!.loanDetailMarkPayment,
                     onPressed: () async {
                       final e = sched.first;
                       final payment = LoanPayment(
@@ -171,11 +172,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                   ),
                 const SizedBox(height: 12),
                 SecondaryButton(
-                  label: 'Досрочное погашение',
+                  label: AppLocalizations.of(context)!.loanDetailEarlyRepay,
                   onPressed: () => _prepay(store, loan),
                 ),
                 const SizedBox(height: 12),
-                SectionLabel('График'),
+                SectionLabel(AppLocalizations.of(context)!.loanDetailSchedule),
                 ...sched.map(
                   (e) => Padding(
                     padding: const EdgeInsets.only(bottom: 6),
@@ -238,7 +239,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
     final text = await showCupertinoDialog<String>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Досрочное погашение'),
+        title: Text(AppLocalizations.of(context)!.loanDetailEarlyRepay),
         content: CupertinoTextField(
           controller: controller,
           placeholder: 'Сумма',

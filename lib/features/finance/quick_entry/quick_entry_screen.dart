@@ -12,6 +12,7 @@ import '../../../app/ui.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/settings_controller.dart';
 import '../../../core/utils/app_utils.dart';
+import '../../../l10n/app_localizations.dart';
 
 class QuickEntrySheet extends StatefulWidget {
   const QuickEntrySheet({super.key});
@@ -121,7 +122,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
         : raw;
     final amount = parseMoneyToMinor(digits);
     if (amount <= 0) {
-      await showAppAlert(context, title: 'Введите сумму больше нуля');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.quickEntryAmountError);
       return;
     }
 
@@ -150,7 +151,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
       }
     }
     if (_selectedAccountId == null) {
-      await showAppAlert(context, title: 'Добавьте счёт');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.quickEntryAddAccount);
       return;
     }
 
@@ -349,7 +350,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
-              SectionLabel('Недавние пары', padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
+              SectionLabel(AppLocalizations.of(context)!.quickEntryRecentPairs, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: 0,
@@ -370,7 +371,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Быстрый ввод',
+                      AppLocalizations.of(context)!.quickEntryTitle,
                       style: TextStyle(
                         fontSize: AppText.title,
                         fontWeight: FontWeight.w700,
@@ -475,12 +476,12 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              SectionLabel('Счёт', padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
+              SectionLabel(AppLocalizations.of(context)!.quickEntryAccountLabel, padding: const EdgeInsets.fromLTRB(4, 0, 4, 8)),
               if (accounts.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: Text(
-                    'Сначала добавьте счёт в разделе «Финансы».',
+                    AppLocalizations.of(context)!.quickEntryNoAccountDesc,
                     style: TextStyle(
                       fontSize: AppText.subhead,
                       color: colors.secondaryLabel,
@@ -503,7 +504,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 ),
               const SizedBox(height: AppSpacing.lg),
               SectionLabel(
-                'Категория',
+                AppLocalizations.of(context)!.quickEntryCategoryLabel,
                 padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
               ),
               Wrap(
@@ -511,7 +512,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                 runSpacing: 0,
                 children: [
                   AppChip(
-                    label: 'Без категории',
+                    label: AppLocalizations.of(context)!.quickEntryNoCategory,
                     selected: _selectedCategoryId == null,
                     onTap: () => setState(() => _selectedCategoryId = null),
                   ),
@@ -539,7 +540,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
-                          'Сохранено · отменить в течение 5 секунд',
+                          AppLocalizations.of(context)!.quickEntrySavedUndo,
                           style: TextStyle(
                             fontSize: AppText.footnote,
                             color: colors.secondaryLabel,
@@ -548,7 +549,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       SecondaryButton(
-                        label: 'Отменить',
+                        label: AppLocalizations.of(context)!.quickEntryUndo,
                         icon: CupertinoIcons.arrow_uturn_left,
                         onPressed: () => _undoSave(store),
                       ),
@@ -556,7 +557,7 @@ class _QuickEntrySheetState extends State<QuickEntrySheet> {
                   ),
                 ),
               PrimaryButton(
-                label: _pendingUndoId != null ? 'Далее' : 'Сохранить',
+                label: _pendingUndoId != null ? AppLocalizations.of(context)!.quickEntryNext : AppLocalizations.of(context)!.quickEntrySave,
                 icon: CupertinoIcons.checkmark,
                 onPressed: () => _save(store),
               ),

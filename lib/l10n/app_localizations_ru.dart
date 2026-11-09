@@ -1964,4 +1964,248 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recurrFormAmountHint => 'Введите сумму';
+
+  @override
+  String get budgetsTitle => 'Бюджеты';
+
+  @override
+  String get budgetsEmpty => 'Нет бюджетов';
+
+  @override
+  String get budgetsAddLimitDesc => 'Добавьте лимит на месяц';
+
+  @override
+  String get budgetsSetLimitDesc => 'Установите лимит на месяц.';
+
+  @override
+  String get budgetsCreate => 'Создать бюджет';
+
+  @override
+  String get budgetsTotal => 'Общий бюджет';
+
+  @override
+  String get budgetsDeleteQ => 'Удалить бюджет?';
+
+  @override
+  String get budgetsCannotUndo => 'Действие нельзя отменить.';
+
+  @override
+  String get budgetFormNewTitle => 'Новый бюджет';
+
+  @override
+  String get budgetFormEditTitle => 'Редактировать';
+
+  @override
+  String get budgetFormCancel => 'Отмена';
+
+  @override
+  String get budgetFormSave => 'Сохранить';
+
+  @override
+  String get budgetFormLimitLabel => 'Лимит';
+
+  @override
+  String get budgetFormPeriodLabel => 'Период';
+
+  @override
+  String get budgetFormPeriodMonth => 'Месяц';
+
+  @override
+  String get budgetFormPeriodWeek => 'Неделя';
+
+  @override
+  String get budgetFormPeriodYear => 'Год';
+
+  @override
+  String get budgetFormStartLabel => 'Начало периода';
+
+  @override
+  String get budgetFormCarryOver => 'Переносить остаток';
+
+  @override
+  String get budgetFormCarryOverDesc =>
+      'Неиспользованный лимит переходит в следующий период';
+
+  @override
+  String get budgetFormCategoryLabel => 'Категория';
+
+  @override
+  String get budgetFormNoCategoryDesc =>
+      'Без категории бюджет считается по всем расходам.';
+
+  @override
+  String get quickEntryTitle => 'Быстрый ввод';
+
+  @override
+  String get quickEntryAmountError => 'Введите сумму больше нуля';
+
+  @override
+  String get quickEntryAddAccount => 'Добавьте счёт';
+
+  @override
+  String get quickEntryRecentPairs => 'Недавние пары';
+
+  @override
+  String get quickEntryAccountLabel => 'Счёт';
+
+  @override
+  String get quickEntryNoAccountDesc =>
+      'Сначала добавьте счёт в разделе «Финансы».';
+
+  @override
+  String get quickEntryCategoryLabel => 'Категория';
+
+  @override
+  String get quickEntryNoCategory => 'Без категории';
+
+  @override
+  String get quickEntrySavedUndo => 'Сохранено · отменить в течение 5 секунд';
+
+  @override
+  String get quickEntryUndo => 'Отменить';
+
+  @override
+  String get quickEntryNext => 'Далее';
+
+  @override
+  String get quickEntrySave => 'Сохранить';
+
+  @override
+  String get debtsTitle => 'Долги';
+
+  @override
+  String get debtsEmpty => 'Нет долгов';
+
+  @override
+  String get debtsAddDesc => 'Добавьте «я должен» или «мне должны»';
+
+  @override
+  String get debtsPartialNote => 'Долг учитывает частичные погашения';
+
+  @override
+  String get debtsCreate => 'Создать';
+
+  @override
+  String get debtsMember => 'Участник';
+
+  @override
+  String get debtsWhoOwesWhom => 'Кто кому должен';
+
+  @override
+  String get debtsAllSettled => 'Все внутренние расчёты закрыты.';
+
+  @override
+  String debtsTransfersNeeded(Object count, Object sum) {
+    return 'Достаточно \$$count переводов на \$$sum.';
+  }
+
+  @override
+  String get debtsTransferSingle => 'перевод';
+
+  @override
+  String get debtsTransferFew => 'перевода';
+
+  @override
+  String get debtsTransferMany => 'переводов';
+
+  @override
+  String get debtsEachCloses => '— каждый закрывает разницу целиком.';
+
+  @override
+  String get debtsSettled => 'Расчёты закрыты';
+
+  @override
+  String get debtsTransferCloses => 'Перевод закрывает разницу';
+
+  @override
+  String get loanDetailDeleteQ => 'Удалить кредит?';
+
+  @override
+  String get loanDetailCannotUndo => 'Действие нельзя отменить.';
+
+  @override
+  String get loanDetailDelete => 'Удалить';
+
+  @override
+  String get loanDetailAmount => 'Сумма кредита';
+
+  @override
+  String get loanDetailRemaining => 'Остаток';
+
+  @override
+  String get loanDetailRate => 'Ставка';
+
+  @override
+  String get loanDetailTerm => 'Срок';
+
+  @override
+  String loanDetailMonths(Object months) {
+    return '\$$months мес.';
+  }
+
+  @override
+  String get loanDetailType => 'Тип';
+
+  @override
+  String get loanDetailAnnuity => 'Аннуитет';
+
+  @override
+  String get loanDetailDifferential => 'Дифференцированный';
+
+  @override
+  String get loanDetailOverpayment => 'Переплата (план)';
+
+  @override
+  String get loanDetailMarkPayment => 'Отметить платёж';
+
+  @override
+  String get loanDetailEarlyRepay => 'Досрочное погашение';
+
+  @override
+  String get loanDetailSchedule => 'График';
+
+  @override
+  String get loanFormNewTitle => 'Новый кредит';
+
+  @override
+  String get loanFormEditTitle => 'Редактировать';
+
+  @override
+  String get loanFormCancel => 'Отмена';
+
+  @override
+  String get loanFormSave => 'Сохранить';
+
+  @override
+  String get loanFormNameLabel => 'Название кредита';
+
+  @override
+  String get loanFormPaymentType => 'Тип платежа';
+
+  @override
+  String get loanFormAnnuity => 'Аннуитет';
+
+  @override
+  String get loanFormDifferential => 'Дифф.';
+
+  @override
+  String get loanFormAmountLabel => 'Сумма кредита';
+
+  @override
+  String get loanFormRateLabel => 'Ставка % годовых';
+
+  @override
+  String get loanFormTermLabel => 'Срок (мес.)';
+
+  @override
+  String get loanFormConditions => 'Условия';
+
+  @override
+  String get loanFormStartLabel => 'Начало';
+
+  @override
+  String get loanFormAccountLabel => 'Счёт';
+
+  @override
+  String get loanFormNoAccount => 'Не привязывать';
 }

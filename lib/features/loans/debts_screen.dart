@@ -8,6 +8,7 @@ import '../../core/utils/app_utils.dart';
 import '../../data/models/debt.dart';
 import '../loans/debt_form_screen.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class DebtsScreen extends StatelessWidget {
   const DebtsScreen({super.key});
@@ -20,7 +21,7 @@ class DebtsScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Долги'),
+        middle: Text(AppLocalizations.of(context)!.debtsTitle),
         backgroundColor: colors.bar,
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -40,12 +41,12 @@ class DebtsScreen extends StatelessWidget {
             child: store.debts.isEmpty
                 ? Center(
                     child: EmptyState(
-                      title: 'Нет долгов',
-                      message: 'Добавьте «я должен» или «мне должны»',
-                      tip: 'Долг учитывает частичные погашения',
+                      title: AppLocalizations.of(context)!.debtsEmpty,
+                      message: AppLocalizations.of(context)!.debtsAddDesc,
+                      tip: AppLocalizations.of(context)!.debtsPartialNote,
                       actions: [
                         PrimaryButton(
-                          label: 'Создать',
+                          label: AppLocalizations.of(context)!.debtsCreate,
                           onPressed: () => Navigator.of(context).push(
                             CupertinoPageRoute(
                               builder: (_) => const DebtFormScreen(),
@@ -91,22 +92,22 @@ class _SettleUpSection extends StatelessWidget {
     final transfers = SettleUpCalculator.minimalTransfers(nets);
     String nameOf(String id) =>
         store.activeMembers.where((m) => m.id == id).firstOrNull?.name ??
-        'Участник';
+        AppLocalizations.of(context)!.debtsMember;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: AppSection(
-        title: 'Кто кому должен',
+        title: AppLocalizations.of(context)!.debtsWhoOwesWhom,
         margin: EdgeInsets.zero,
         footer: transfers.isEmpty
-            ? 'Все внутренние расчёты закрыты.'
+            ? AppLocalizations.of(context)!.debtsAllSettled
             : 'Достаточно ${transfers.length} '
                   '${pluralRu(transfers.length, const ['перевод', 'перевода', 'переводов'])} '
                   '— каждый закрывает разницу целиком.',
         children: [
           if (transfers.isEmpty)
-            const AppListTile(
-              title: 'Расчёты закрыты',
+            AppListTile(
+              title: AppLocalizations.of(context)!.debtsSettled,
               showChevron: false,
             )
           else
@@ -117,7 +118,7 @@ class _SettleUpSection extends StatelessWidget {
                 title:
                     '${nameOf(transfer.fromMemberId)} → '
                     '${nameOf(transfer.toMemberId)}',
-                subtitle: 'Перевод закрывает разницу',
+                subtitle: AppLocalizations.of(context)!.debtsTransferCloses,
                 info: formatMoney(transfer.amountMinor),
                 onTap: () => _settle(context, transfer),
               ),

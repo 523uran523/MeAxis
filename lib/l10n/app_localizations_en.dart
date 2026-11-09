@@ -1956,4 +1956,247 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurrFormAmountHint => 'Enter amount';
+
+  @override
+  String get budgetsTitle => 'Budgets';
+
+  @override
+  String get budgetsEmpty => 'No budgets';
+
+  @override
+  String get budgetsAddLimitDesc => 'Add a monthly limit';
+
+  @override
+  String get budgetsSetLimitDesc => 'Set a limit for the month.';
+
+  @override
+  String get budgetsCreate => 'Create budget';
+
+  @override
+  String get budgetsTotal => 'Total budget';
+
+  @override
+  String get budgetsDeleteQ => 'Delete budget?';
+
+  @override
+  String get budgetsCannotUndo => 'Action cannot be undone.';
+
+  @override
+  String get budgetFormNewTitle => 'New budget';
+
+  @override
+  String get budgetFormEditTitle => 'Edit';
+
+  @override
+  String get budgetFormCancel => 'Cancel';
+
+  @override
+  String get budgetFormSave => 'Save';
+
+  @override
+  String get budgetFormLimitLabel => 'Limit';
+
+  @override
+  String get budgetFormPeriodLabel => 'Period';
+
+  @override
+  String get budgetFormPeriodMonth => 'Month';
+
+  @override
+  String get budgetFormPeriodWeek => 'Week';
+
+  @override
+  String get budgetFormPeriodYear => 'Year';
+
+  @override
+  String get budgetFormStartLabel => 'Period start';
+
+  @override
+  String get budgetFormCarryOver => 'Carry over remainder';
+
+  @override
+  String get budgetFormCarryOverDesc => 'Unused limit carries to next period';
+
+  @override
+  String get budgetFormCategoryLabel => 'Category';
+
+  @override
+  String get budgetFormNoCategoryDesc =>
+      'Without category budget counts all expenses.';
+
+  @override
+  String get quickEntryTitle => 'Quick entry';
+
+  @override
+  String get quickEntryAmountError => 'Enter amount greater than zero';
+
+  @override
+  String get quickEntryAddAccount => 'Add account';
+
+  @override
+  String get quickEntryRecentPairs => 'Recent pairs';
+
+  @override
+  String get quickEntryAccountLabel => 'Account';
+
+  @override
+  String get quickEntryNoAccountDesc =>
+      'First add an account in Finance section.';
+
+  @override
+  String get quickEntryCategoryLabel => 'Category';
+
+  @override
+  String get quickEntryNoCategory => 'No category';
+
+  @override
+  String get quickEntrySavedUndo => 'Saved · undo within 5 seconds';
+
+  @override
+  String get quickEntryUndo => 'Undo';
+
+  @override
+  String get quickEntryNext => 'Next';
+
+  @override
+  String get quickEntrySave => 'Save';
+
+  @override
+  String get debtsTitle => 'Debts';
+
+  @override
+  String get debtsEmpty => 'No debts';
+
+  @override
+  String get debtsAddDesc => 'Add \"I owe\" or \"owed to me\"';
+
+  @override
+  String get debtsPartialNote => 'Debt tracks partial repayments';
+
+  @override
+  String get debtsCreate => 'Create';
+
+  @override
+  String get debtsMember => 'Member';
+
+  @override
+  String get debtsWhoOwesWhom => 'Who owes whom';
+
+  @override
+  String get debtsAllSettled => 'All internal settlements closed.';
+
+  @override
+  String debtsTransfersNeeded(Object count, Object sum) {
+    return 'Enough \$$count transfers for \$$sum.';
+  }
+
+  @override
+  String get debtsTransferSingle => 'transfer';
+
+  @override
+  String get debtsTransferFew => 'transfers';
+
+  @override
+  String get debtsTransferMany => 'transfers';
+
+  @override
+  String get debtsEachCloses => '— each closes the difference entirely.';
+
+  @override
+  String get debtsSettled => 'Settled';
+
+  @override
+  String get debtsTransferCloses => 'Transfer closes difference';
+
+  @override
+  String get loanDetailDeleteQ => 'Delete loan?';
+
+  @override
+  String get loanDetailCannotUndo => 'Action cannot be undone.';
+
+  @override
+  String get loanDetailDelete => 'Delete';
+
+  @override
+  String get loanDetailAmount => 'Loan amount';
+
+  @override
+  String get loanDetailRemaining => 'Remaining';
+
+  @override
+  String get loanDetailRate => 'Rate';
+
+  @override
+  String get loanDetailTerm => 'Term';
+
+  @override
+  String loanDetailMonths(Object months) {
+    return '\$$months mo.';
+  }
+
+  @override
+  String get loanDetailType => 'Type';
+
+  @override
+  String get loanDetailAnnuity => 'Annuity';
+
+  @override
+  String get loanDetailDifferential => 'Differential';
+
+  @override
+  String get loanDetailOverpayment => 'Overpayment (plan)';
+
+  @override
+  String get loanDetailMarkPayment => 'Mark payment';
+
+  @override
+  String get loanDetailEarlyRepay => 'Early repayment';
+
+  @override
+  String get loanDetailSchedule => 'Schedule';
+
+  @override
+  String get loanFormNewTitle => 'New loan';
+
+  @override
+  String get loanFormEditTitle => 'Edit';
+
+  @override
+  String get loanFormCancel => 'Cancel';
+
+  @override
+  String get loanFormSave => 'Save';
+
+  @override
+  String get loanFormNameLabel => 'Loan name';
+
+  @override
+  String get loanFormPaymentType => 'Payment type';
+
+  @override
+  String get loanFormAnnuity => 'Annuity';
+
+  @override
+  String get loanFormDifferential => 'Diff.';
+
+  @override
+  String get loanFormAmountLabel => 'Loan amount';
+
+  @override
+  String get loanFormRateLabel => 'Rate % per year';
+
+  @override
+  String get loanFormTermLabel => 'Term (months)';
+
+  @override
+  String get loanFormConditions => 'Conditions';
+
+  @override
+  String get loanFormStartLabel => 'Start';
+
+  @override
+  String get loanFormAccountLabel => 'Account';
+
+  @override
+  String get loanFormNoAccount => 'Don\'t link';
 }

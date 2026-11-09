@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../budgets/budget_form_screen.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});
@@ -98,12 +99,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         child: bs.isEmpty
             ? Center(
                 child: EmptyState(
-                  title: 'Нет бюджетов',
-                  message: 'Добавьте лимит на месяц',
-                  tip: 'Установите лимит на месяц.',
+                  title: AppLocalizations.of(context)!.budgetsEmpty,
+                  message: AppLocalizations.of(context)!.budgetsAddLimitDesc,
+                  tip: AppLocalizations.of(context)!.budgetsSetLimitDesc,
                   actions: [
                     PrimaryButton(
-                      label: 'Создать бюджет',
+                      label: AppLocalizations.of(context)!.budgetsCreate,
                       onPressed: () => Navigator.of(context).push(
                         CupertinoPageRoute(
                           builder: (_) => const BudgetFormScreen(),
@@ -147,7 +148,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                   children: [
                                     Flexible(
                                       child: Text(
-                                        cat?.name ?? 'Общий бюджет',
+                                        cat?.name ?? AppLocalizations.of(context)!.budgetsTotal,
                                         style: TextStyle(
                                           color: colors.label,
                                           fontWeight: FontWeight.w600,
@@ -175,8 +176,8 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                   onPressed: () async {
                                     final ok = await showAppConfirm(
                                       context,
-                                      title: 'Удалить бюджет?',
-                                      message: 'Действие нельзя отменить.',
+                                      title: AppLocalizations.of(context)!.budgetsDeleteQ,
+                                      message: AppLocalizations.of(context)!.budgetsCannotUndo,
                                       destructive: true,
                                     );
                                     if (ok) await store.deleteBudget(b.id);
@@ -197,7 +198,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             value: pct.clamp(0.0, 1.0),
                             color: over ? colors.red : colors.accent,
                             semanticLabel:
-                                'Использовано бюджета ${cat?.name ?? 'Общий бюджет'}',
+                                'Использовано бюджета ${cat?.name ?? AppLocalizations.of(context)!.budgetsTotal}',
                           ),
                           if (over)
                             Padding(

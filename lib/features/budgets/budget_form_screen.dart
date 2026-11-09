@@ -8,6 +8,7 @@ import '../../data/models/budget.dart';
 import '../../data/models/category.dart';
 import '../../data/models/money_visibility.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class BudgetFormScreen extends StatefulWidget {
   const BudgetFormScreen({super.key, this.budget});
@@ -136,19 +137,19 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.budget == null ? 'Новый бюджет' : 'Редактировать'),
+        middle: Text(widget.budget == null ? AppLocalizations.of(context)!.budgetFormNewTitle : AppLocalizations.of(context)!.budgetFormEditTitle),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.budgetFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Semantics(
-          label: 'Сохранить',
+          label: AppLocalizations.of(context)!.budgetFormSave,
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
-            child: const Text('Сохранить'),
+            child: Text(AppLocalizations.of(context)!.budgetFormSave),
             onPressed: () => _save(store),
           ),
         ),
@@ -162,7 +163,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
               children: [
                 AppField(
                   controller: _limitController,
-                  hint: 'Лимит',
+                  hint: AppLocalizations.of(context)!.budgetFormLimitLabel,
                   icon: CupertinoIcons.money_dollar,
                   autofocus: true,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -172,7 +173,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Период',
+                  title: AppLocalizations.of(context)!.budgetFormPeriodLabel,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -180,10 +181,10 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                         values: const ['month', 'week', 'year'],
                         selected: _period,
                         labelOf: (p) => p == 'month'
-                            ? 'Месяц'
+                            ? AppLocalizations.of(context)!.budgetFormPeriodMonth
                             : p == 'week'
-                            ? 'Неделя'
-                            : 'Год',
+                            ? AppLocalizations.of(context)!.budgetFormPeriodWeek
+                            : AppLocalizations.of(context)!.budgetFormPeriodYear,
                         onChanged: (v) => setState(() {
                           _period = v;
                           _periodKey = _normalizePeriodKey(v, _periodKey);
@@ -195,14 +196,14 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                       ),
                     ),
                     AppListTile(
-                      title: 'Начало периода',
+                      title: AppLocalizations.of(context)!.budgetFormStartLabel,
                       icon: CupertinoIcons.calendar,
                       iconColor: colors.secondaryLabel,
                       info: _periodKey,
                       onTap: _pickPeriod,
                     ),
                     AppListTile(
-                      title: 'Переносить остаток',
+                      title: AppLocalizations.of(context)!.budgetFormCarryOver,
                       subtitle: 'Неиспользованный лимит переходит в следующий '
                           'период',
                       icon: CupertinoIcons.arrow_uturn_right,
@@ -217,8 +218,8 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Категория',
-                  footer: 'Без категории бюджет считается по всем расходам.',
+                  title: AppLocalizations.of(context)!.budgetFormCategoryLabel,
+                  footer: AppLocalizations.of(context)!.budgetFormNoCategoryDesc,
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -234,7 +235,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                                       .where((c) => c.id == id)
                                       .firstOrNull
                                       ?.name ??
-                                  'Категория'),
+                                  AppLocalizations.of(context)!.budgetFormCategoryLabel),
                         onSelected: (id) => setState(
                           () => _categoryId = id == _overall ? null : id,
                         ),

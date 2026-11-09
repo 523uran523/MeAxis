@@ -3833,6 +3833,480 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Введите сумму'**
   String get recurrFormAmountHint;
+
+  /// No description provided for @budgetsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджеты'**
+  String get budgetsTitle;
+
+  /// No description provided for @budgetsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет бюджетов'**
+  String get budgetsEmpty;
+
+  /// No description provided for @budgetsAddLimitDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте лимит на месяц'**
+  String get budgetsAddLimitDesc;
+
+  /// No description provided for @budgetsSetLimitDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Установите лимит на месяц.'**
+  String get budgetsSetLimitDesc;
+
+  /// No description provided for @budgetsCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать бюджет'**
+  String get budgetsCreate;
+
+  /// No description provided for @budgetsTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий бюджет'**
+  String get budgetsTotal;
+
+  /// No description provided for @budgetsDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить бюджет?'**
+  String get budgetsDeleteQ;
+
+  /// No description provided for @budgetsCannotUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие нельзя отменить.'**
+  String get budgetsCannotUndo;
+
+  /// No description provided for @budgetFormNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый бюджет'**
+  String get budgetFormNewTitle;
+
+  /// No description provided for @budgetFormEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get budgetFormEditTitle;
+
+  /// No description provided for @budgetFormCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get budgetFormCancel;
+
+  /// No description provided for @budgetFormSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get budgetFormSave;
+
+  /// No description provided for @budgetFormLimitLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит'**
+  String get budgetFormLimitLabel;
+
+  /// No description provided for @budgetFormPeriodLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get budgetFormPeriodLabel;
+
+  /// No description provided for @budgetFormPeriodMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get budgetFormPeriodMonth;
+
+  /// No description provided for @budgetFormPeriodWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get budgetFormPeriodWeek;
+
+  /// No description provided for @budgetFormPeriodYear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Год'**
+  String get budgetFormPeriodYear;
+
+  /// No description provided for @budgetFormStartLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало периода'**
+  String get budgetFormStartLabel;
+
+  /// No description provided for @budgetFormCarryOver.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переносить остаток'**
+  String get budgetFormCarryOver;
+
+  /// No description provided for @budgetFormCarryOverDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неиспользованный лимит переходит в следующий период'**
+  String get budgetFormCarryOverDesc;
+
+  /// No description provided for @budgetFormCategoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get budgetFormCategoryLabel;
+
+  /// No description provided for @budgetFormNoCategoryDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без категории бюджет считается по всем расходам.'**
+  String get budgetFormNoCategoryDesc;
+
+  /// No description provided for @quickEntryTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрый ввод'**
+  String get quickEntryTitle;
+
+  /// No description provided for @quickEntryAmountError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите сумму больше нуля'**
+  String get quickEntryAmountError;
+
+  /// No description provided for @quickEntryAddAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте счёт'**
+  String get quickEntryAddAccount;
+
+  /// No description provided for @quickEntryRecentPairs.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недавние пары'**
+  String get quickEntryRecentPairs;
+
+  /// No description provided for @quickEntryAccountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get quickEntryAccountLabel;
+
+  /// No description provided for @quickEntryNoAccountDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала добавьте счёт в разделе «Финансы».'**
+  String get quickEntryNoAccountDesc;
+
+  /// No description provided for @quickEntryCategoryLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get quickEntryCategoryLabel;
+
+  /// No description provided for @quickEntryNoCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без категории'**
+  String get quickEntryNoCategory;
+
+  /// No description provided for @quickEntrySavedUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено · отменить в течение 5 секунд'**
+  String get quickEntrySavedUndo;
+
+  /// No description provided for @quickEntryUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get quickEntryUndo;
+
+  /// No description provided for @quickEntryNext.
+  ///
+  /// In ru, this message translates to:
+  /// **'Далее'**
+  String get quickEntryNext;
+
+  /// No description provided for @quickEntrySave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get quickEntrySave;
+
+  /// No description provided for @debtsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги'**
+  String get debtsTitle;
+
+  /// No description provided for @debtsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет долгов'**
+  String get debtsEmpty;
+
+  /// No description provided for @debtsAddDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте «я должен» или «мне должны»'**
+  String get debtsAddDesc;
+
+  /// No description provided for @debtsPartialNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг учитывает частичные погашения'**
+  String get debtsPartialNote;
+
+  /// No description provided for @debtsCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get debtsCreate;
+
+  /// No description provided for @debtsMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get debtsMember;
+
+  /// No description provided for @debtsWhoOwesWhom.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кто кому должен'**
+  String get debtsWhoOwesWhom;
+
+  /// No description provided for @debtsAllSettled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все внутренние расчёты закрыты.'**
+  String get debtsAllSettled;
+
+  /// No description provided for @debtsTransfersNeeded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Достаточно \${count} переводов на \${sum}.'**
+  String debtsTransfersNeeded(Object count, Object sum);
+
+  /// No description provided for @debtsTransferSingle.
+  ///
+  /// In ru, this message translates to:
+  /// **'перевод'**
+  String get debtsTransferSingle;
+
+  /// No description provided for @debtsTransferFew.
+  ///
+  /// In ru, this message translates to:
+  /// **'перевода'**
+  String get debtsTransferFew;
+
+  /// No description provided for @debtsTransferMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'переводов'**
+  String get debtsTransferMany;
+
+  /// No description provided for @debtsEachCloses.
+  ///
+  /// In ru, this message translates to:
+  /// **'— каждый закрывает разницу целиком.'**
+  String get debtsEachCloses;
+
+  /// No description provided for @debtsSettled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расчёты закрыты'**
+  String get debtsSettled;
+
+  /// No description provided for @debtsTransferCloses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перевод закрывает разницу'**
+  String get debtsTransferCloses;
+
+  /// No description provided for @loanDetailDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить кредит?'**
+  String get loanDetailDeleteQ;
+
+  /// No description provided for @loanDetailCannotUndo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действие нельзя отменить.'**
+  String get loanDetailCannotUndo;
+
+  /// No description provided for @loanDetailDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get loanDetailDelete;
+
+  /// No description provided for @loanDetailAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма кредита'**
+  String get loanDetailAmount;
+
+  /// No description provided for @loanDetailRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток'**
+  String get loanDetailRemaining;
+
+  /// No description provided for @loanDetailRate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка'**
+  String get loanDetailRate;
+
+  /// No description provided for @loanDetailTerm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок'**
+  String get loanDetailTerm;
+
+  /// No description provided for @loanDetailMonths.
+  ///
+  /// In ru, this message translates to:
+  /// **'\${months} мес.'**
+  String loanDetailMonths(Object months);
+
+  /// No description provided for @loanDetailType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип'**
+  String get loanDetailType;
+
+  /// No description provided for @loanDetailAnnuity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аннуитет'**
+  String get loanDetailAnnuity;
+
+  /// No description provided for @loanDetailDifferential.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дифференцированный'**
+  String get loanDetailDifferential;
+
+  /// No description provided for @loanDetailOverpayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переплата (план)'**
+  String get loanDetailOverpayment;
+
+  /// No description provided for @loanDetailMarkPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить платёж'**
+  String get loanDetailMarkPayment;
+
+  /// No description provided for @loanDetailEarlyRepay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Досрочное погашение'**
+  String get loanDetailEarlyRepay;
+
+  /// No description provided for @loanDetailSchedule.
+  ///
+  /// In ru, this message translates to:
+  /// **'График'**
+  String get loanDetailSchedule;
+
+  /// No description provided for @loanFormNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый кредит'**
+  String get loanFormNewTitle;
+
+  /// No description provided for @loanFormEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get loanFormEditTitle;
+
+  /// No description provided for @loanFormCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get loanFormCancel;
+
+  /// No description provided for @loanFormSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get loanFormSave;
+
+  /// No description provided for @loanFormNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название кредита'**
+  String get loanFormNameLabel;
+
+  /// No description provided for @loanFormPaymentType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип платежа'**
+  String get loanFormPaymentType;
+
+  /// No description provided for @loanFormAnnuity.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аннуитет'**
+  String get loanFormAnnuity;
+
+  /// No description provided for @loanFormDifferential.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дифф.'**
+  String get loanFormDifferential;
+
+  /// No description provided for @loanFormAmountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма кредита'**
+  String get loanFormAmountLabel;
+
+  /// No description provided for @loanFormRateLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ставка % годовых'**
+  String get loanFormRateLabel;
+
+  /// No description provided for @loanFormTermLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок (мес.)'**
+  String get loanFormTermLabel;
+
+  /// No description provided for @loanFormConditions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Условия'**
+  String get loanFormConditions;
+
+  /// No description provided for @loanFormStartLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало'**
+  String get loanFormStartLabel;
+
+  /// No description provided for @loanFormAccountLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get loanFormAccountLabel;
+
+  /// No description provided for @loanFormNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не привязывать'**
+  String get loanFormNoAccount;
 }
 
 class _AppLocalizationsDelegate

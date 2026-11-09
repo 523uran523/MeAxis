@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/loan.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class LoanFormScreen extends StatefulWidget {
   const LoanFormScreen({super.key, this.loan});
@@ -61,19 +62,19 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.loan == null ? 'Новый кредит' : 'Редактировать'),
+        middle: Text(widget.loan == null ? AppLocalizations.of(context)!.loanFormNewTitle : AppLocalizations.of(context)!.loanFormEditTitle),
         backgroundColor: colors.bar,
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.loanFormCancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         trailing: Semantics(
-          label: 'Сохранить',
+          label: AppLocalizations.of(context)!.loanFormSave,
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
-            child: const Text('Сохранить'),
+            child: Text(AppLocalizations.of(context)!.loanFormSave),
             onPressed: () => _save(store),
           ),
         ),
@@ -87,21 +88,21 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
               children: [
                 AppField(
                   controller: _titleController,
-                  hint: 'Название кредита',
+                  hint: AppLocalizations.of(context)!.loanFormNameLabel,
                   icon: CupertinoIcons.doc_text,
                   autofocus: true,
                   textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Тип платежа',
+                  title: AppLocalizations.of(context)!.loanFormPaymentType,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       child: AppSegmented<String>(
                         values: const ['annuity', 'differentiated'],
                         selected: _type,
-                        labelOf: (t) => t == 'annuity' ? 'Аннуитет' : 'Дифф.',
+                        labelOf: (t) => t == 'annuity' ? AppLocalizations.of(context)!.loanFormAnnuity : AppLocalizations.of(context)!.loanFormDifferential,
                         onChanged: (v) => setState(() => _type = v),
                         padding: EdgeInsets.zero,
                       ),
@@ -110,7 +111,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                 ),
                 AppField(
                   controller: _principalController,
-                  hint: 'Сумма кредита',
+                  hint: AppLocalizations.of(context)!.loanFormAmountLabel,
                   icon: CupertinoIcons.money_dollar,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -120,7 +121,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _rateController,
-                  hint: 'Ставка % годовых',
+                  hint: AppLocalizations.of(context)!.loanFormRateLabel,
                   icon: CupertinoIcons.percent,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -130,30 +131,30 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppField(
                   controller: _termController,
-                  hint: 'Срок (мес.)',
+                  hint: AppLocalizations.of(context)!.loanFormTermLabel,
                   icon: CupertinoIcons.calendar,
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AppSection(
-                  title: 'Условия',
+                  title: AppLocalizations.of(context)!.loanFormConditions,
                   children: [
                     AppListTile(
-                      title: 'Начало',
+                      title: AppLocalizations.of(context)!.loanFormStartLabel,
                       icon: CupertinoIcons.calendar,
                       iconColor: colors.secondaryLabel,
                       info: formatFullDate(_startDate),
                       onTap: _pickDate,
                     ),
                     AppPickerTile<String>(
-                      title: 'Счёт',
+                      title: AppLocalizations.of(context)!.loanFormAccountLabel,
                       icon: CupertinoIcons.creditcard,
                       iconColor: colors.secondaryLabel,
                       options: _accountOptions(store),
                       selected: _accountId ?? _noAccount,
                       labelOf: (id) => id == _noAccount
-                          ? 'Не привязывать'
+                          ? AppLocalizations.of(context)!.loanFormNoAccount
                           : _accountName(store, id),
                       placeholder: 'Счёт (не привязан)',
                       onChanged: (id) => setState(
@@ -179,7 +180,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
 
   String _accountName(FinanceStore store, String id) {
     final matches = store.accounts.where((a) => a.id == id).toList();
-    return matches.isEmpty ? 'Счёт' : matches.first.name;
+    return matches.isEmpty ? AppLocalizations.of(context)!.loanFormAccountLabel : matches.first.name;
   }
 
   Future<void> _pickDate() async {
