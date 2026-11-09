@@ -10,7 +10,7 @@ import '../goals/goal_form_screen.dart';
 import '../../state/finance_store.dart';
 
 class GoalsScreen extends StatelessWidget {
-   GoalsScreen({super.key});
+  const GoalsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

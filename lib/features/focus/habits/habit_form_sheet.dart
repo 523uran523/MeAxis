@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../data/models/habit.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Результат формы привычки.
 class HabitFormResult {
@@ -87,17 +88,17 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
   String get _quantLabel {
     if (_targetCount <= 1 && _unit == 'times') {
       return _period == 'day'
-          ? 'Каждый день'
+          ? AppLocalizations.of(context)!.hfEveryDay
           : 'Раз в ${_periodWord(_period)}';
     }
-    final unit = _unit == 'minutes' ? 'мин' : 'раз';
+    final unit = _unit == 'minutes' ? AppLocalizations.of(context)!.hfUnitMinutes : AppLocalizations.of(context)!.hfUnitTimes;
     return '$_targetCount $unit в ${_periodWord(_period)}';
   }
 
   String _periodWord(String period) => switch (period) {
-    'week' => 'неделю',
-    'month' => 'месяц',
-    _ => 'день',
+    'week' => AppLocalizations.of(context)!.hfPeriodWeek,
+    'month' => AppLocalizations.of(context)!.hfPeriodMonth,
+    _ => AppLocalizations.of(context)!.hfPeriodDay,
   };
 
   @override
@@ -134,7 +135,7 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                     padding: EdgeInsets.zero,
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
-                      'Отмена',
+                      AppLocalizations.of(context)!.hfCancel,
                       style: TextStyle(
                         fontSize: AppText.body,
                         color: colors.secondaryLabel,
@@ -143,7 +144,7 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                   ),
                   Expanded(
                     child: Text(
-                      widget.habit == null ? 'Новая привычка' : 'Привычка',
+                      widget.habit == null ? AppLocalizations.of(context)!.hfNewHabit : AppLocalizations.of(context)!.hfEditHabit,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: AppText.headline,
@@ -157,7 +158,7 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                     padding: EdgeInsets.zero,
                     onPressed: _submit,
                     child: Text(
-                      widget.habit == null ? 'Добавить' : 'Сохранить',
+                      widget.habit == null ? AppLocalizations.of(context)!.hfAdd : AppLocalizations.of(context)!.hfSave,
                       style: TextStyle(
                         fontSize: AppText.body,
                         fontWeight: FontWeight.w600,
@@ -174,7 +175,7 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                 children: [
                   AppField(
                     controller: _titleController,
-                    hint: 'Например, Зарядка',
+                    hint: AppLocalizations.of(context)!.hfNameHint,
                     icon: CupertinoIcons.flame,
                     autofocus: widget.habit == null,
                     onChanged: (_) => setState(() {}),
@@ -187,20 +188,20 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   AppSection(
-                    title: 'Сколько и как часто',
+                    title: AppLocalizations.of(context)!.hfHowOften,
                     margin: EdgeInsets.zero,
                     children: [
                       AppListTile(
-                        title: 'Период',
+                        title: AppLocalizations.of(context)!.hfPeriod,
                         icon: CupertinoIcons.calendar,
                         showChevron: false,
                         trailing: AppSegmented<String>(
                           values: const ['day', 'week', 'month'],
                           selected: _period,
                           labelOf: (period) => switch (period) {
-                            'week' => 'Неделя',
-                            'month' => 'Месяц',
-                            _ => 'День',
+                            'week' => AppLocalizations.of(context)!.hfPeriodWeek,
+                            'month' => AppLocalizations.of(context)!.hfPeriodMonth,
+                            _ => AppLocalizations.of(context)!.hfPeriodDay,
                           },
                           onChanged: (period) => setState(() {
                             _period = period;
@@ -214,21 +215,21 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                         ),
                       ),
                       AppListTile(
-                        title: 'Единица',
+                        title: AppLocalizations.of(context)!.hfUnit,
                         icon: CupertinoIcons.timer,
                         showChevron: false,
                         trailing: AppSegmented<String>(
                           values: const ['times', 'minutes'],
                           selected: _unit,
                           labelOf: (unit) =>
-                              unit == 'minutes' ? 'Минуты' : 'Раз',
+                              unit == 'minutes' ? AppLocalizations.of(context)!.hfUnitMinutes : AppLocalizations.of(context)!.hfUnitTimes,
                           onChanged: (unit) =>
                               setState(() => _unit = unit),
                           padding: EdgeInsets.zero,
                         ),
                       ),
                       AppListTile(
-                        title: 'Цель',
+                        title: AppLocalizations.of(context)!.hfTarget,
                         icon: CupertinoIcons.number,
                         showChevron: false,
                         trailing: Row(
@@ -270,10 +271,10 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                   if (isWeekly) ...[
                     const SizedBox(height: AppSpacing.md),
                     AppSection(
-                      title: 'Дни недели',
+                      title: AppLocalizations.of(context)!.hfWeekdays,
                       margin: EdgeInsets.zero,
                       footer: _weekdays.isEmpty
-                          ? 'Без выбранных дней — гибкий график.'
+                          ? AppLocalizations.of(context)!.hfFlexibleSchedule
                           : null,
                       children: [
                         Padding(
@@ -287,7 +288,7 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                             children: [
                               for (var day = 1; day <= 7; day++)
                                 AppChip(
-                                  label: _weekdayLabel(day),
+                                  label: _weekdayLabel(context, day),
                                   selected: _weekdays.contains(day),
                                   onTap: () => setState(() {
                                     if (!_weekdays.add(day)) {
@@ -310,14 +311,14 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
     );
   }
 
-  static String _weekdayLabel(int day) => switch (day) {
-    DateTime.monday => 'Пн',
-    DateTime.tuesday => 'Вт',
-    DateTime.wednesday => 'Ср',
-    DateTime.thursday => 'Чт',
-    DateTime.friday => 'Пт',
-    DateTime.saturday => 'Сб',
-    _ => 'Вс',
+  static String _weekdayLabel(BuildContext context, int day) => switch (day) {
+    DateTime.monday => AppLocalizations.of(context)!.hfMon,
+    DateTime.tuesday => AppLocalizations.of(context)!.hfTue,
+    DateTime.wednesday => AppLocalizations.of(context)!.hfWed,
+    DateTime.thursday => AppLocalizations.of(context)!.hfThu,
+    DateTime.friday => AppLocalizations.of(context)!.hfFri,
+    DateTime.saturday => AppLocalizations.of(context)!.hfSat,
+    _ => AppLocalizations.of(context)!.hfSun,
   };
 }
 

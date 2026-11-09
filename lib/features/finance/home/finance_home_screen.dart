@@ -27,7 +27,7 @@ import '../../reports/reports_screen.dart';
 import '../../transactions/transactions_screen.dart';
 
 class FinanceHomeScreen extends StatelessWidget {
-   FinanceHomeScreen({super.key});
+  const FinanceHomeScreen({super.key});
 
   Future<void> _quickEntry(BuildContext context) async {
     await QuickEntrySheet.show(context);
@@ -290,7 +290,7 @@ class _SimpleModeNotice extends StatelessWidget {
 }
 
 class _BalanceHero extends StatelessWidget {
-   _BalanceHero({
+  const _BalanceHero({
     required this.totalBalanceMinor,
     required this.accountsCount,
     required this.monthIncomeMinor,
@@ -396,7 +396,7 @@ class _BalanceHero extends StatelessWidget {
 }
 
 class _TransactionRow extends StatelessWidget {
-   _TransactionRow({
+  const _TransactionRow({
     required this.transaction,
     required this.categoryName,
   });

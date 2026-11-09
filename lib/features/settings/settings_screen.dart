@@ -1485,7 +1485,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _generalGroup == group;
   }
 
-  static  List<String> _groupOrder = [
+  static const List<String> _groupOrder = [
     'data',
     'appearance',
     'sync',

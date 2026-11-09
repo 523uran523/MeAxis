@@ -9,7 +9,7 @@ import '../../state/finance_store.dart';
 import '../categories/category_form_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
-   CategoriesScreen({super.key});
+  const CategoriesScreen({super.key});
 
   @override
   State<CategoriesScreen> createState() => _CategoriesScreenState();

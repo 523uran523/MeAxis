@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:flutter/widgets.dart';
+import '../../l10n/app_localizations.dart';
 
 enum TaskStatus {
   queue,
@@ -45,14 +47,14 @@ enum TaskKind {
 }
 
 extension TaskKindLabel on TaskKind {
-  String get label => switch (this) {
-    TaskKind.task => 'Задача',
-    TaskKind.event => 'Событие',
+  String label(BuildContext context) => switch (this) {
+    TaskKind.task => AppLocalizations.of(context)!.taskKindTask,
+    TaskKind.event => AppLocalizations.of(context)!.taskKindEvent,
   };
 
-  String get hint => switch (this) {
-    TaskKind.task => 'Дело, которое нужно сделать',
-    TaskKind.event => 'Встреча или дата в календаре',
+  String hint(BuildContext context) => switch (this) {
+    TaskKind.task => AppLocalizations.of(context)!.taskKindTaskHint,
+    TaskKind.event => AppLocalizations.of(context)!.taskKindEventHint,
   };
 }
 
@@ -138,11 +140,11 @@ class RepeatRule {
 }
 
 extension TaskStatusLabel on TaskStatus {
-  String get label => switch (this) {
-    TaskStatus.queue => 'Очередь',
-    TaskStatus.inProgress => 'В работе',
-    TaskStatus.review => 'Проверка',
-    TaskStatus.done => 'Закрыто',
+  String label(BuildContext context) => switch (this) {
+    TaskStatus.queue => AppLocalizations.of(context)!.tskStatusNew,
+    TaskStatus.inProgress => AppLocalizations.of(context)!.tskStatusProgress,
+    TaskStatus.review => AppLocalizations.of(context)!.tskStatusReview,
+    TaskStatus.done => AppLocalizations.of(context)!.tskStatusDone,
   };
 
   String get dbValue => switch (this) {
@@ -154,25 +156,25 @@ extension TaskStatusLabel on TaskStatus {
 }
 
 extension RepeatTypeLabel on RepeatType {
-  String get label => switch (this) {
-    RepeatType.custom => 'Настраиваемое',
-    RepeatType.daily => 'Ежедневно',
-    RepeatType.everyNDays => 'Каждые N дней',
-    RepeatType.everyNMonths => 'Каждые N месяцев',
-    RepeatType.everyNWeeks => 'Каждые N недель',
-    RepeatType.monthly => 'Ежемесячно',
-    RepeatType.weekdays => 'По будням',
-    RepeatType.weekly => 'Еженедельно',
-    RepeatType.yearly => 'Ежегодно',
+  String label(BuildContext context) => switch (this) {
+    RepeatType.custom => AppLocalizations.of(context)!.tdCustomReminder,
+    RepeatType.daily => AppLocalizations.of(context)!.tdDaily,
+    RepeatType.everyNDays => AppLocalizations.of(context)!.tdEveryNDays,
+    RepeatType.everyNMonths => AppLocalizations.of(context)!.tdMonthly,
+    RepeatType.everyNWeeks => AppLocalizations.of(context)!.tdWeekly,
+    RepeatType.monthly => AppLocalizations.of(context)!.tdMonthly,
+    RepeatType.weekdays => AppLocalizations.of(context)!.tdWeekdays,
+    RepeatType.weekly => AppLocalizations.of(context)!.tdWeekly,
+    RepeatType.yearly => AppLocalizations.of(context)!.tdYearly,
   };
 }
 
 extension TaskPriorityLabel on TaskPriority {
-  String get label => switch (this) {
-    TaskPriority.low => 'Низкий',
-    TaskPriority.medium => 'Средний',
-    TaskPriority.high => 'Высокий',
-    TaskPriority.urgent => 'Срочный',
+  String label(BuildContext context) => switch (this) {
+    TaskPriority.low => AppLocalizations.of(context)!.tskPriorityLow,
+    TaskPriority.medium => AppLocalizations.of(context)!.tskPriorityNormal,
+    TaskPriority.high => AppLocalizations.of(context)!.tskPriorityHigh,
+    TaskPriority.urgent => AppLocalizations.of(context)!.tskPriorityUrgent,
   };
 
   String get dbValue => switch (this) {

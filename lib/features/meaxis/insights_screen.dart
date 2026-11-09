@@ -24,7 +24,7 @@ import 'unified_goals_screen.dart';
 enum InsightsPeriod { day, week, month, year }
 
 class InsightsScreen extends StatefulWidget {
-   InsightsScreen({super.key});
+  const InsightsScreen({super.key});
 
   @override
   State<InsightsScreen> createState() => _InsightsScreenState();
@@ -674,7 +674,7 @@ class _MoneyTotals {
 // --- widgets ---
 
 class _DeltaBadge extends StatelessWidget {
-   _DeltaBadge({required this.delta, this.invert = false});
+  const _DeltaBadge({required this.delta, this.invert = false});
 
   final double? delta;
   final bool invert;
@@ -695,7 +695,7 @@ class _DeltaBadge extends StatelessWidget {
 }
 
 class _Metric extends StatelessWidget {
-   _Metric({
+  const _Metric({
     required this.label,
     required this.value,
     required this.color,
@@ -747,7 +747,7 @@ class _Metric extends StatelessWidget {
 }
 
 class _CategoryRow extends StatelessWidget {
-   _CategoryRow({
+  const _CategoryRow({
     required this.name,
     required this.color,
     required this.amount,
@@ -828,7 +828,7 @@ class _CategoryRow extends StatelessWidget {
 }
 
 class _GoalRow extends StatelessWidget {
-   _GoalRow({
+  const _GoalRow({
     required this.title,
     required this.currentMinor,
     required this.targetMinor,
@@ -899,7 +899,7 @@ class _GoalRow extends StatelessWidget {
 }
 
 class _DynamicsCard extends StatelessWidget {
-   _DynamicsCard({
+  const _DynamicsCard({
     required this.buckets,
     required this.totals,
     required this.transactions,
@@ -963,7 +963,7 @@ class _DynamicsCard extends StatelessWidget {
 }
 
 class _LegendDot extends StatelessWidget {
-   _LegendDot({required this.color, required this.label});
+  const _LegendDot({required this.color, required this.label});
 
   final Color color;
   final String label;
@@ -996,7 +996,7 @@ class _LegendDot extends StatelessWidget {
 }
 
 class _BucketBars extends StatelessWidget {
-   _BucketBars({
+  const _BucketBars({
     required this.label,
     required this.money,
     required this.minutes,
@@ -1046,7 +1046,7 @@ class _BucketBars extends StatelessWidget {
 }
 
 class _Bar extends StatelessWidget {
-   _Bar({required this.value, required this.max, required this.color});
+  const _Bar({required this.value, required this.max, required this.color});
 
   final double value;
   final double max;

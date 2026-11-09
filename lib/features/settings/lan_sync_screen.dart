@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/sync/lan_transport.dart';
@@ -251,9 +250,9 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -370,9 +369,9 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: CupertinoColors.systemBlue.withOpacity(0.1),
+            color: CupertinoColors.systemBlue.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: CupertinoColors.systemBlue.withOpacity(0.3)),
+            border: Border.all(color: CupertinoColors.systemBlue.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -413,9 +412,9 @@ class _LanSyncScreenState extends State<LanSyncScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: CupertinoColors.systemYellow.withOpacity(0.1),
+            color: CupertinoColors.systemYellow.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: CupertinoColors.systemYellow.withOpacity(0.3)),
+            border: Border.all(color: CupertinoColors.systemYellow.withValues(alpha: 0.3)),
           ),
           child: Text(
             l10n.lanWarningPort,

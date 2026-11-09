@@ -29,7 +29,12 @@ class TaskPhraseParser {
     tokenParsers: TokenParsers.all,
   );
 
-  TaskPhraseParseResult parse(String raw) {
+  /// Parses [raw] into a task draft.
+  ///
+  /// [now] is the reference moment relative to which relative dates
+  /// ("сегодня", "завтра", "в пятницу", ...) are resolved. Defaults to
+  /// `DateTime.now()`. Pass a fixed value in tests for deterministic results.
+  TaskPhraseParseResult parse(String raw, [DateTime? now]) {
     final input = raw.trim();
     if (input.isEmpty) {
       return const TaskPhraseParseResult(
@@ -177,7 +182,7 @@ class TaskPhraseParser {
       }
     }
 
-    final horsResult = _hors.parse(working.trim());
+    final horsResult = _hors.parse(working.trim(), now);
     DateTime? deadline;
     if (horsResult.tokens.isNotEmpty) {
       deadline = horsResult.tokens.first.date;

@@ -16,7 +16,7 @@ import '../loans/debts_screen.dart';
 import '../goals/goals_screen.dart';
 
 class FinanceCalendarScreen extends StatefulWidget {
-   FinanceCalendarScreen({super.key});
+  const FinanceCalendarScreen({super.key});
 
   @override
   State<FinanceCalendarScreen> createState() => _FinanceCalendarScreenState();
@@ -476,7 +476,7 @@ class _FinanceCalendarScreenState extends State<FinanceCalendarScreen> {
 }
 
 class _DayCell extends StatelessWidget {
-   _DayCell({
+  const _DayCell({
     required this.day,
     required this.hasEvents,
     required this.isToday,

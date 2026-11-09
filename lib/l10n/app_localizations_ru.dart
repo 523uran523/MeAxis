@@ -4275,7 +4275,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get mcUnclosedTasks => 'Незакрытые задачи';
+  String mcUnclosedTasks(Object count) {
+    return 'Не закрыто приоритетных задач: $count. Сфокусируйтесь на них до окончания месяца.';
+  }
 
   @override
   String get mcIncomeBelowExpenses =>
@@ -4409,8 +4411,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tdQuickAction => 'Быстрое дело';
 
   @override
-  String tdOverdue(Object count) {
-    return 'Просрочено ($count)';
+  String tdOverdue(Object date) {
+    return 'Просрочено · $date';
   }
 
   @override
@@ -4427,9 +4429,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String tdTomorrow(Object count) {
-    return 'Завтра ($count)';
-  }
+  String get tdTomorrow => 'Завтра, 19:00';
 
   @override
   String get tdDailyGoal => 'Дневная цель';
@@ -4525,9 +4525,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String tdDuration(Object minutes) {
-    return '$minutes мин';
-  }
+  String get tdDuration => 'Длительность';
 
   @override
   String tdMarkDone(Object title) {
@@ -4538,4 +4536,1402 @@ class AppLocalizationsRu extends AppLocalizations {
   String mcRolloverLimit(Object limit) {
     return 'Лимит $limit';
   }
+
+  @override
+  String get tdNewTask => 'Новая задача';
+
+  @override
+  String get tdDone => 'Готово';
+
+  @override
+  String get tdPriority => 'Приоритет';
+
+  @override
+  String get tdStatus => 'Статус';
+
+  @override
+  String get tdProject => 'Проект';
+
+  @override
+  String get tdNoProject => 'Без проекта';
+
+  @override
+  String get tdNewProject => 'Новый проект';
+
+  @override
+  String get tdNewProjectHint => 'Название проекта';
+
+  @override
+  String get tdCreate => 'Создать';
+
+  @override
+  String get tdAssignee => 'Ответственный';
+
+  @override
+  String get tdNoAssignee => 'Без ответственного';
+
+  @override
+  String get tdParticipantsSummary => 'Только я';
+
+  @override
+  String get tdNoParticipants => 'Нет участников';
+
+  @override
+  String get tdAddPeopleFirst => 'Сначала добавьте людей в разделе «Семья».';
+
+  @override
+  String get tdDeadline => 'Дедлайн';
+
+  @override
+  String get tdToday => 'Сегодня, 19:00';
+
+  @override
+  String get tdWeek => 'Через 7 дней';
+
+  @override
+  String get tdClearDeadline => 'Убрать дедлайн';
+
+  @override
+  String get tdPickDateTime => 'Выбрать дату и время';
+
+  @override
+  String get tdDeadlineTitle => 'Дедлайн';
+
+  @override
+  String get tdDurationHint => 'Минуты';
+
+  @override
+  String get tdRepeat => 'Повторение';
+
+  @override
+  String get tdNone => 'Не повторяется';
+
+  @override
+  String get tdDaily => 'Ежедневно';
+
+  @override
+  String get tdWeekly => 'Еженедельно';
+
+  @override
+  String get tdMonthly => 'Ежемесячно';
+
+  @override
+  String get tdYearly => 'Ежегодно';
+
+  @override
+  String get tdWeekdays => 'По будням';
+
+  @override
+  String get tdEveryNDays => 'Каждые N дней';
+
+  @override
+  String get tdEveryNDaysTitle => 'Каждые N дней';
+
+  @override
+  String get tdDaysHint => 'Количество дней';
+
+  @override
+  String get tdRepeatMode => 'Режим повторения';
+
+  @override
+  String get tdBySchedule => 'По расписанию';
+
+  @override
+  String get tdAfterCompletion => 'Через N после выполнения';
+
+  @override
+  String get tdEnd => 'Окончание';
+
+  @override
+  String get tdEndDate => 'Дата';
+
+  @override
+  String get tdEndCount => 'Количество';
+
+  @override
+  String get tdNever => 'Никогда';
+
+  @override
+  String get tdRepeatUntil => 'Повторять до';
+
+  @override
+  String get tdRepeatCount => 'Сколько повторов';
+
+  @override
+  String get tdCountHint => 'Число';
+
+  @override
+  String get tdReminder => 'Напоминание';
+
+  @override
+  String get tdAtDue => 'В момент срока';
+
+  @override
+  String get td5Min => 'За 5 минут';
+
+  @override
+  String get td15Min => 'За 15 минут';
+
+  @override
+  String get td30Min => 'За 30 минут';
+
+  @override
+  String get td1Hour => 'За 1 час';
+
+  @override
+  String get td1Day => 'За 1 день';
+
+  @override
+  String get tdCustomReminder => 'Своя дата и время';
+
+  @override
+  String get tdRemindAt => 'Напомнить';
+
+  @override
+  String get tdSnooze => 'Отложить на';
+
+  @override
+  String get td10Min => '10 минут';
+
+  @override
+  String get td1HourSnooze => '1 час';
+
+  @override
+  String get tdEvening => 'Вечером';
+
+  @override
+  String get tdTomorrowMorning => 'Завтра утром';
+
+  @override
+  String get tdSubtask => 'Подзадача';
+
+  @override
+  String get tdSubtaskHint => 'Название';
+
+  @override
+  String get tdRename => 'Переименовать';
+
+  @override
+  String get tdMoveUp => 'Переместить вверх';
+
+  @override
+  String get tdMoveDown => 'Переместить вниз';
+
+  @override
+  String get tdDeleteSubtask => 'Удалить';
+
+  @override
+  String get tdNewTag => 'Новый тег';
+
+  @override
+  String get tdNewTagHint => 'Название тега';
+
+  @override
+  String get tdDeleteTaskQ => 'Удалить задачу?';
+
+  @override
+  String get tdDeleteTaskDesc => 'Подзадачи и связи будут удалены.';
+
+  @override
+  String get tdDelete => 'Удалить';
+
+  @override
+  String tdCopyTitle(Object title) {
+    return '$title (копия)';
+  }
+
+  @override
+  String get tdTaskBudget => 'Бюджет задачи';
+
+  @override
+  String get tdChangeBudget => 'Изменить бюджет';
+
+  @override
+  String get tdBudgetHint => 'Сумма';
+
+  @override
+  String get tdDeleteBudgetQ => 'Удалить бюджет задачи?';
+
+  @override
+  String get tdDeleteBudgetDesc =>
+      'Сумма перестанет учитываться в бюджете задач.';
+
+  @override
+  String get tdNoAccount => 'Нет счёта';
+
+  @override
+  String get tdCreateAccountFirst =>
+      'Сначала создайте счёт в разделе «Финансы».';
+
+  @override
+  String get tdTaskTitle => 'Задача';
+
+  @override
+  String tdBudgetNote(Object title) {
+    return 'Бюджет задачи: $title';
+  }
+
+  @override
+  String get tdNoDeadline => 'Нет';
+
+  @override
+  String tdUntilDate(Object day, Object month, Object year) {
+    return 'до $day.$month.$year';
+  }
+
+  @override
+  String tdRepeatProgress(Object done, Object total) {
+    return '$done/$total повторов';
+  }
+
+  @override
+  String get tdRepeatInfinite => 'бесконечно';
+
+  @override
+  String tdSubtaskProgress(Object done, Object total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get tdSubtaskActions => 'Действия с подзадачей';
+
+  @override
+  String get tdAddSubtask => 'Новая подзадача';
+
+  @override
+  String get tdDescription => 'Описание';
+
+  @override
+  String get tdDescriptionHint => 'Добавьте детали, ссылки или шаги';
+
+  @override
+  String get tdDescriptionLabel => 'Описание задачи';
+
+  @override
+  String get tdTags => 'Теги';
+
+  @override
+  String get tdTagSearch => 'Найти или создать тег';
+
+  @override
+  String get tdAddTag => 'Новый тег';
+
+  @override
+  String get tdBudget => 'Бюджет';
+
+  @override
+  String get tdNoBudget => 'Бюджет не задан';
+
+  @override
+  String get tdWillEnterBudget => 'Задача попадёт в бюджет задач';
+
+  @override
+  String get tdPaid => 'Оплачено — расход записан';
+
+  @override
+  String get tdUnpaid => 'Не оплачено';
+
+  @override
+  String get tdRemoveBudget => 'Удалить бюджет';
+
+  @override
+  String get tdRepeatSection => 'Повторение';
+
+  @override
+  String get tdRepeatLabel => 'Повтор';
+
+  @override
+  String get tdNextRepeat => 'Следующий повтор';
+
+  @override
+  String get tdSkipRepeat => 'Пропустить повтор';
+
+  @override
+  String get tdReminders => 'Напоминания';
+
+  @override
+  String get tdRemoveReminder => 'Удалить напоминание';
+
+  @override
+  String get tdAddReminder => 'Добавить напоминание';
+
+  @override
+  String get tdSave => 'Сохранить';
+
+  @override
+  String get tdDuplicate => 'Дублировать';
+
+  @override
+  String get tdArchive => 'В архив';
+
+  @override
+  String get tdTaskNameHint => 'Название задачи';
+
+  @override
+  String get tdTaskNameLabel => 'Название задачи';
+
+  @override
+  String get tdType => 'Тип';
+
+  @override
+  String get tdTaskStatus => 'Статус';
+
+  @override
+  String get tdTaskPriority => 'Приоритет';
+
+  @override
+  String get tdTaskProject => 'Проект';
+
+  @override
+  String get tdTaskAssignee => 'Ответственный';
+
+  @override
+  String get tdUnassigned => 'Не назначен';
+
+  @override
+  String get tdParticipants => 'Участники';
+
+  @override
+  String get tdAllDay => 'Весь день';
+
+  @override
+  String get tdRemoveDeadline => 'Убрать дедлайн';
+
+  @override
+  String get tdPinned => 'Закрепить';
+
+  @override
+  String get tdSubtasks => 'Подзадачи';
+
+  @override
+  String get tskProcesses => 'Процессы';
+
+  @override
+  String get tskList => 'Список';
+
+  @override
+  String get tskCalendar => 'Календарь';
+
+  @override
+  String get tskSortManual => 'Как есть';
+
+  @override
+  String get tskSortDeadline => 'По дедлайну';
+
+  @override
+  String get tskSortPriority => 'По приоритету';
+
+  @override
+  String get tskSortProject => 'По проекту';
+
+  @override
+  String get tskFilterAll => 'Все';
+
+  @override
+  String get tskFilterToday => 'Сегодня';
+
+  @override
+  String get tskFilterTomorrow => 'Завтра';
+
+  @override
+  String get tskFilterOverdue => 'Просрочено';
+
+  @override
+  String get tskFilterNoDate => 'Без даты';
+
+  @override
+  String get tskAllStatuses => 'Все статусы';
+
+  @override
+  String get tskAll => 'Все';
+
+  @override
+  String get tskAdults => 'Взрослые';
+
+  @override
+  String get tskChildren => 'Дети';
+
+  @override
+  String get tskFiltersSort => 'Фильтры и сортировка';
+
+  @override
+  String get tskReset => 'Сбросить';
+
+  @override
+  String get tskFilterStatus => 'Статус';
+
+  @override
+  String get tskFilterDue => 'Срок';
+
+  @override
+  String get tskFilterAssignee => 'Ответственный';
+
+  @override
+  String get tskFilterRole => 'Роль';
+
+  @override
+  String get tskSort => 'Сортировка';
+
+  @override
+  String get tskPriority => 'Приоритет';
+
+  @override
+  String get tskProjects => 'Проекты';
+
+  @override
+  String get tskTags => 'Теги';
+
+  @override
+  String get tskDone => 'Готово';
+
+  @override
+  String get tskView => 'Вид';
+
+  @override
+  String get tskCancel => 'Отмена';
+
+  @override
+  String get tskActionOpen => 'Открыть';
+
+  @override
+  String get tskActionProgress => 'Взять в работу';
+
+  @override
+  String get tskActionDone => 'Завершить';
+
+  @override
+  String get tskActionPin => 'Закрепить';
+
+  @override
+  String get tskActionUnpin => 'Открепить';
+
+  @override
+  String get tskActionMove => 'Переместить';
+
+  @override
+  String get tskActionDelete => 'Удалить';
+
+  @override
+  String get tskMoveTask => 'Переместить задачу';
+
+  @override
+  String get tskDeleteTaskQ => 'Удалить задачу?';
+
+  @override
+  String tskDeleteTaskDesc(Object title) {
+    return '«$title» попадёт в корзину.';
+  }
+
+  @override
+  String get tskDeleteTasksQ => 'Удалить задачи?';
+
+  @override
+  String get tskDeleteTasksDesc => 'Выбранные задачи попадут в корзину.';
+
+  @override
+  String get tskNewStatus => 'Новый статус';
+
+  @override
+  String get tskProject => 'Проект';
+
+  @override
+  String get tskNoProject => 'Без проекта';
+
+  @override
+  String get tskMergeTasks => 'Объединить задачи';
+
+  @override
+  String get tskNewTaskName => 'Название новой задачи';
+
+  @override
+  String get tskNewTask => 'Новая задача';
+
+  @override
+  String get tskTaskHint => 'Что нужно сделать?';
+
+  @override
+  String get tskHints =>
+      'Подсказки: «завтра», «в 18:00», «!!важно», «#дом», «на 30 мин», «каждый день».';
+
+  @override
+  String get tskCreate => 'Создать';
+
+  @override
+  String get tskTitle => 'Задачи';
+
+  @override
+  String get tskCloseSearch => 'Закрыть поиск';
+
+  @override
+  String get tskSearch => 'Поиск';
+
+  @override
+  String get tskExitSelection => 'Выйти из выбора';
+
+  @override
+  String get tskSelectMultiple => 'Выбрать несколько';
+
+  @override
+  String get tskNewTaskBtn => 'Новая задача';
+
+  @override
+  String tskDeletedCount(Object count) {
+    return 'Удалено: $count';
+  }
+
+  @override
+  String tskCompletedCount(Object count) {
+    return 'Завершено: $count';
+  }
+
+  @override
+  String get tskCancelAction => 'Отменить';
+
+  @override
+  String get tskSearchHint => 'Название, тег или проект';
+
+  @override
+  String get tskFiltersLabel => 'Фильтры';
+
+  @override
+  String tskFiltersWithCount(Object count) {
+    return 'Фильтры · $count';
+  }
+
+  @override
+  String tskTaskCount(Object count, Object word) {
+    return '$count $word';
+  }
+
+  @override
+  String tskSelectedCount(Object count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get tskClearSelection => 'Снять выбор';
+
+  @override
+  String get tskApply => 'Готово';
+
+  @override
+  String get tskBulkStatus => 'Статус';
+
+  @override
+  String get tskBulkProject => 'Проект';
+
+  @override
+  String get tskBulkTomorrow => 'Завтра';
+
+  @override
+  String get tskBulkMerge => 'Объединить';
+
+  @override
+  String get tskBulkDelete => 'Удалить';
+
+  @override
+  String get tskNothingFound => 'Ничего не найдено';
+
+  @override
+  String get tskNoTasks => 'Задач пока нет';
+
+  @override
+  String get tskChangeFilters => 'Измените фильтры или поисковый запрос.';
+
+  @override
+  String get tskAddTaskHint =>
+      'Добавьте задачу — можно одной фразой: «Позвонить маме завтра в 18:00».';
+
+  @override
+  String get tskCreateTask => 'Создать задачу';
+
+  @override
+  String get tskDeleteConfirmQ => 'Удалить задачу?';
+
+  @override
+  String get tskDeleteConfirmDesc => 'Подзадачи и связи тоже будут удалены.';
+
+  @override
+  String get tskKanbanToday => 'Сегодня';
+
+  @override
+  String get tskKanbanTomorrow => 'Завтра';
+
+  @override
+  String get tskKanbanLater => 'Позже';
+
+  @override
+  String get tskEmpty => 'Пусто';
+
+  @override
+  String get tskWeekdayNames => 'пн, вт, ср, чт, пт, сб, вс';
+
+  @override
+  String get tskStatusNew => 'Новые';
+
+  @override
+  String get tskStatusProgress => 'В работе';
+
+  @override
+  String get tskStatusReview => 'Проверка';
+
+  @override
+  String get tskStatusDone => 'Закрытые';
+
+  @override
+  String get tskReturnToWork => 'Вернуть в работу';
+
+  @override
+  String get tskCompleteTask => 'Завершить задачу';
+
+  @override
+  String tskSubtasksProgress(Object done, Object total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get tskPinned => 'Закреплено';
+
+  @override
+  String tskOverdue(Object date) {
+    return 'Просрочено · $date';
+  }
+
+  @override
+  String get tskSubtasksLabel => 'Подзадачи';
+
+  @override
+  String get mgWeekdays => 'пн, вт, ср, чт, пт, сб, вс';
+
+  @override
+  String get mgCancel => 'Отмена';
+
+  @override
+  String get mgColor => 'Цвет';
+
+  @override
+  String get mgNewProject => 'Новый проект';
+
+  @override
+  String get mgCreateProject => 'Создать';
+
+  @override
+  String get mgProjectHint => 'Например, Работа';
+
+  @override
+  String get mgEditProject => 'Проект';
+
+  @override
+  String get mgSaveProject => 'Сохранить';
+
+  @override
+  String get mgProjectNameHint => 'Название проекта';
+
+  @override
+  String get mgDeleteProjectQ => 'Удалить проект?';
+
+  @override
+  String mgDeleteProjectDesc(Object name) {
+    return 'Задачи из «$name» останутся без проекта.';
+  }
+
+  @override
+  String get mgDeleteProj => 'Удалить';
+
+  @override
+  String get mgNoTargetProject => 'Нет целевого проекта';
+
+  @override
+  String mgCreateOtherProject(Object name) {
+    return 'Создайте другой проект, чтобы объединить с ним «$name».';
+  }
+
+  @override
+  String mgMergeWith(Object name) {
+    return 'Объединить «$name» с';
+  }
+
+  @override
+  String get mgMergeProjectsQ => 'Объединить проекты?';
+
+  @override
+  String mgMergeProjectsDesc(Object source, Object target) {
+    return 'Все задачи из «$source» перейдут в «$target», а «$source» будет удалён.';
+  }
+
+  @override
+  String get mgMerge => 'Объединить';
+
+  @override
+  String get mgActionEdit => 'Редактировать';
+
+  @override
+  String get mgActionMerge => 'Объединить с…';
+
+  @override
+  String get mgActionUnarchive => 'Вернуть из архива';
+
+  @override
+  String get mgActionArchive => 'В архив';
+
+  @override
+  String get mgActionDelete => 'Удалить';
+
+  @override
+  String get mgNewTag => 'Новый тег';
+
+  @override
+  String get mgCreateTag => 'Создать';
+
+  @override
+  String get mgTagHint => 'Например, Срочно';
+
+  @override
+  String get mgEditTag => 'Тег';
+
+  @override
+  String get mgSaveTag => 'Сохранить';
+
+  @override
+  String get mgTagNameHint => 'Название тега';
+
+  @override
+  String get mgDeleteTagQ => 'Удалить тег?';
+
+  @override
+  String get mgDeleteTagDesc => 'Тег исчезнет из всех задач.';
+
+  @override
+  String get mgDeleteTag => 'Удалить';
+
+  @override
+  String get mgTagActionEdit => 'Редактировать';
+
+  @override
+  String get mgTagActionDelete => 'Удалить';
+
+  @override
+  String get mgDeleteHabitQ => 'Удалить привычку?';
+
+  @override
+  String get mgDeleteHabitDesc => 'Привычка и её отметки будут удалены.';
+
+  @override
+  String get mgDeleteHabit => 'Удалить';
+
+  @override
+  String get mgHabitActionEdit => 'Редактировать';
+
+  @override
+  String get mgHabitActionUnarchive => 'Вернуть из архива';
+
+  @override
+  String get mgHabitActionArchive => 'В архив';
+
+  @override
+  String get mgHabitActionDelete => 'Удалить';
+
+  @override
+  String get mgDeleteForeverQ => 'Удалить навсегда?';
+
+  @override
+  String get mgDeleteForeverDesc =>
+      'Задача будет удалена без возможности восстановления.';
+
+  @override
+  String get mgTabTags => 'Теги';
+
+  @override
+  String get mgTabHabits => 'Привычки';
+
+  @override
+  String get mgTabTrash => 'Корзина';
+
+  @override
+  String get mgTabProjects => 'Проекты';
+
+  @override
+  String get mgAdd => 'Добавить';
+
+  @override
+  String mgTasksCount(Object count, Object word) {
+    return '$count $word';
+  }
+
+  @override
+  String mgArchivedTasks(Object tasks) {
+    return 'В архиве · $tasks';
+  }
+
+  @override
+  String get mgNoProjects => 'Нет проектов';
+
+  @override
+  String get mgProjectsGroup => 'Проекты группируют задачи по направлениям.';
+
+  @override
+  String get mgCreateFirstProject =>
+      'Нажмите «+», чтобы создать первый проект.';
+
+  @override
+  String get mgCreateProjectBtn => 'Создать проект';
+
+  @override
+  String get mgProjectsTitle => 'Проекты';
+
+  @override
+  String mgProjectActions(Object name) {
+    return 'Действия с проектом $name';
+  }
+
+  @override
+  String get mgNewProjectBtn => 'Новый проект';
+
+  @override
+  String get mgNoTags => 'Нет тегов';
+
+  @override
+  String get mgTagsHelp => 'Теги помогают быстро находить похожие задачи.';
+
+  @override
+  String get mgCreateFirstTag => 'Нажмите «+», чтобы создать первый тег.';
+
+  @override
+  String get mgCreateTagBtn => 'Создать тег';
+
+  @override
+  String get mgTagsTitle => 'Теги';
+
+  @override
+  String get mgTagNotUsed => 'Пока не используется';
+
+  @override
+  String get mgTagUsed1 => 'Используется в 1 задаче';
+
+  @override
+  String mgTagUsedMany(Object count) {
+    return 'Используется в $count задачах';
+  }
+
+  @override
+  String mgTagActions(Object name) {
+    return 'Действия с тегом $name';
+  }
+
+  @override
+  String get mgNewTagBtn => 'Новый тег';
+
+  @override
+  String get mgArchive => 'Архив';
+
+  @override
+  String mgHabitActions(Object name) {
+    return 'Действия с привычкой $name';
+  }
+
+  @override
+  String get mgNoHabits => 'Нет привычек';
+
+  @override
+  String get mgHabitsHelp =>
+      'Отмечайте прогресс каждый день, чтобы не потерять ритм.';
+
+  @override
+  String get mgCreateFirstHabit =>
+      'Нажмите «+», чтобы завести первую привычку.';
+
+  @override
+  String get mgCreateHabitBtn => 'Создать привычку';
+
+  @override
+  String get mgHabitsTitle => 'Привычки';
+
+  @override
+  String get mgHideArchive => 'Скрыть архив';
+
+  @override
+  String mgShowArchive(Object count) {
+    return 'Показать архив ($count)';
+  }
+
+  @override
+  String get mgNewHabitBtn => 'Новая привычка';
+
+  @override
+  String get mgTrashEmpty => 'Корзина пуста';
+
+  @override
+  String get mgTrashHelp => 'Удалённые задачи будут храниться здесь 30 дней.';
+
+  @override
+  String get mgTrashTitle => 'Удалённые задачи';
+
+  @override
+  String get mgTrashFooter =>
+      'Задачи в корзине можно восстановить или удалить навсегда.';
+
+  @override
+  String mgDeletedAt(Object date) {
+    return 'Удалено $date';
+  }
+
+  @override
+  String mgRestoreTask(Object title) {
+    return 'Восстановить задачу $title';
+  }
+
+  @override
+  String mgDeleteForeverTask(Object title) {
+    return 'Удалить задачу $title навсегда';
+  }
+
+  @override
+  String get mgOrganizer => 'Органайзер';
+
+  @override
+  String mgColorLabel(Object hex) {
+    return 'Цвет $hex';
+  }
+
+  @override
+  String mgHabitCaption(Object caption, Object day, Object status) {
+    return '$caption $day, $status';
+  }
+
+  @override
+  String get mgDone => 'выполнено';
+
+  @override
+  String get mgNotMarked => 'не отмечено';
+
+  @override
+  String get fsInvalidValue => 'Неверное значение';
+
+  @override
+  String get fsPositiveNumbers => 'Введите числа больше 0.';
+
+  @override
+  String get fsSaved => 'Сохранено';
+
+  @override
+  String get fsGoalsUpdated => 'Цели обновлены.';
+
+  @override
+  String get fsReminderTime => 'Время напоминания';
+
+  @override
+  String get fsDone => 'Готово';
+
+  @override
+  String get fsBackupSaved => 'Резервная копия сохранена.';
+
+  @override
+  String get fsRestoreQ => 'Восстановить данные?';
+
+  @override
+  String get fsRestoreDesc => 'Текущие сессии и цели будут заменены.';
+
+  @override
+  String get fsRestore => 'Восстановить';
+
+  @override
+  String get fsEmergencyBackupFailed => 'Не удалось создать аварийную копию';
+
+  @override
+  String fsRestored(Object count) {
+    return 'Восстановлено сессий: $count.';
+  }
+
+  @override
+  String get fsRestoreError => 'Ошибка восстановления';
+
+  @override
+  String fsRestoreErrorDesc(Object error, Object safety) {
+    return 'Данные сохранены. Копия безопасности: $safety. $error';
+  }
+
+  @override
+  String get fsError => 'Ошибка';
+
+  @override
+  String get fsCsvSaved => 'CSV сохранён';
+
+  @override
+  String get fsImportTasks => 'Импорт задач';
+
+  @override
+  String get fsImportCsv => 'Импорт CSV';
+
+  @override
+  String get fsNothingToImport => 'Нечего импортировать';
+
+  @override
+  String fsImportedCount(Object count) {
+    return 'Импортировано $count';
+  }
+
+  @override
+  String get fsClearDataQ => 'Очистить данные?';
+
+  @override
+  String get fsClearDataDesc =>
+      'Все сессии будут удалены. Действие нельзя отменить.';
+
+  @override
+  String get fsClear => 'Очистить';
+
+  @override
+  String get fsCleared => 'Данные очищены.';
+
+  @override
+  String get fsTabReminders => 'Напоминания';
+
+  @override
+  String get fsTabGoals => 'Цели';
+
+  @override
+  String get fsTabFocusMode => 'Фокус-режим';
+
+  @override
+  String get fsTabBackup => 'Автобэкап';
+
+  @override
+  String get fsTabData => 'Данные';
+
+  @override
+  String get fsSettingsGroup => 'Группа настроек';
+
+  @override
+  String get fsTitle => 'Настройки фокуса';
+
+  @override
+  String get fsSection => 'Раздел';
+
+  @override
+  String get fsRemindersTitle => 'Напоминания';
+
+  @override
+  String get fsExactAlarmsDesc =>
+      'Точные будильники нужны, чтобы напоминание приходило минута в минуту, а не с задержкой системы.';
+
+  @override
+  String get fsDailyReminder => 'Ежедневное напоминание';
+
+  @override
+  String get fsDailyReminderDesc => 'Напомнить о цели на день';
+
+  @override
+  String get fsTime => 'Время';
+
+  @override
+  String get fsAllowExactAlarms => 'Разрешить точные будильники';
+
+  @override
+  String get fsAccessGranted => 'Доступ есть';
+
+  @override
+  String get fsExactAlarmsAvailable => 'Точные будильники доступны.';
+
+  @override
+  String fsAccessStatus(Object status) {
+    return '$status';
+  }
+
+  @override
+  String get fsExactAlarmsOn => 'Точные будильники доступны.';
+
+  @override
+  String get fsExactAlarmsOff =>
+      'Разрешите доступ в системных настройках Android.';
+
+  @override
+  String get fsGoalsTitle => 'Цели';
+
+  @override
+  String get fsGoalsFooter =>
+      'Цель считается по времени в фокусе за день и за неделю.';
+
+  @override
+  String get fsDayMins => 'День, мин';
+
+  @override
+  String get fsWeekMins => 'Неделя, мин';
+
+  @override
+  String get fsSaveGoals => 'Сохранить цели';
+
+  @override
+  String get fsFocusModeTitle => 'Фокус-режим';
+
+  @override
+  String get fsDNDDuringSession => 'Не беспокоить во время сессии';
+
+  @override
+  String get fsDNDDesc => 'Android: отключить уведомления';
+
+  @override
+  String get fsCheckAccess => 'Проверить доступ';
+
+  @override
+  String fsDNDStatus(Object status) {
+    return '$status';
+  }
+
+  @override
+  String get fsDNDOn => 'Не беспокоить включится автоматически.';
+
+  @override
+  String get fsDNDOff => 'Разрешите доступ в настройках Android.';
+
+  @override
+  String get fsNoBackups => 'Резервных копий нет';
+
+  @override
+  String fsLastBackup(Object date) {
+    return 'Последняя: $date';
+  }
+
+  @override
+  String get fsAutoBackupTitle => 'Автобэкап';
+
+  @override
+  String get fsAutoBackupDesc =>
+      'Копия создаётся раз в сутки и хранится на устройстве.';
+
+  @override
+  String get fsDailyBackup => 'Ежедневный бэкап';
+
+  @override
+  String get fsBackupsTitle => 'Резервные копии';
+
+  @override
+  String fsBackupsFound(Object count) {
+    return 'Найдено: $count';
+  }
+
+  @override
+  String get fsBackupNow => 'Выполнить бэкап сейчас';
+
+  @override
+  String fsBackupResult(Object result) {
+    return '$result';
+  }
+
+  @override
+  String get fsBackupError => 'Ошибка';
+
+  @override
+  String get fsBackupSuccess => 'Готово';
+
+  @override
+  String get fsFocusData => 'Данные фокуса';
+
+  @override
+  String get fsChildProfileExport =>
+      'В детском профиле доступен только экспорт.';
+
+  @override
+  String get fsFilesLocal =>
+      'Файлы сохраняются на устройство и никуда не отправляются.';
+
+  @override
+  String get fsExportJson => 'Экспорт JSON';
+
+  @override
+  String get fsRestoreJson => 'Восстановить JSON';
+
+  @override
+  String get fsExportCsv => 'Экспорт CSV';
+
+  @override
+  String get fsImportCsvTitle => 'Импорт CSV';
+
+  @override
+  String get fsClearDataTitle => 'Очистить данные';
+
+  @override
+  String get fsFocusSettingsTitle => 'Настройки фокуса';
+
+  @override
+  String get hfResult => 'Результат формы привычки.';
+
+  @override
+  String get hfFormDesc =>
+      'Форма привычки: имя, цвет, квант («3 раза в неделю», «30 минут в день») и дни недели.';
+
+  @override
+  String get hfEveryDay => 'Каждый день';
+
+  @override
+  String hfPeriodWord(Object period) {
+    return 'Раз в $period';
+  }
+
+  @override
+  String hfTargetUnit(Object count, Object period, Object unit) {
+    return '$count $unit в $period';
+  }
+
+  @override
+  String get hfUnitMinutes => 'Минуты';
+
+  @override
+  String get hfUnitTimes => 'Раз';
+
+  @override
+  String get hfPeriodWeek => 'Неделя';
+
+  @override
+  String get hfPeriodMonth => 'Месяц';
+
+  @override
+  String get hfPeriodDay => 'День';
+
+  @override
+  String get hfCancel => 'Отмена';
+
+  @override
+  String get hfNewHabit => 'Новая привычка';
+
+  @override
+  String get hfEditHabit => 'Привычка';
+
+  @override
+  String get hfAdd => 'Добавить';
+
+  @override
+  String get hfSave => 'Сохранить';
+
+  @override
+  String get hfNameHint => 'Например, Зарядка';
+
+  @override
+  String get hfHowOften => 'Сколько и как часто';
+
+  @override
+  String get hfPeriod => 'Период';
+
+  @override
+  String get hfUnit => 'Единица';
+
+  @override
+  String get hfTarget => 'Цель';
+
+  @override
+  String get hfWeekdays => 'Дни недели';
+
+  @override
+  String get hfFlexibleSchedule => 'Без выбранных дней — гибкий график.';
+
+  @override
+  String get hfMon => 'Пн';
+
+  @override
+  String get hfTue => 'Вт';
+
+  @override
+  String get hfWed => 'Ср';
+
+  @override
+  String get hfThu => 'Чт';
+
+  @override
+  String get hfFri => 'Пт';
+
+  @override
+  String get hfSat => 'Сб';
+
+  @override
+  String get hfSun => 'Вс';
+
+  @override
+  String hfColorLabel(Object hex) {
+    return 'Цвет $hex';
+  }
+
+  @override
+  String get rqQuickForm =>
+      'Быстрая форма «Мама, можно купить?» — создаёт SpendingRequest.';
+
+  @override
+  String get rqNoAccount => 'Не выбран';
+
+  @override
+  String get rqNoCategory => 'Не выбрана';
+
+  @override
+  String get rqNewRequest => 'Новый запрос';
+
+  @override
+  String get rqSend => 'Отправить';
+
+  @override
+  String get rqWhatToBuy => 'Что купить?';
+
+  @override
+  String get rqBuyHint => 'Например, шоколадка';
+
+  @override
+  String get rqAmount => 'Сумма';
+
+  @override
+  String get rqComment => 'Комментарий';
+
+  @override
+  String get rqCommentHint => 'Зачем — необязательно';
+
+  @override
+  String get rqAccount => 'Счёт';
+
+  @override
+  String get rqCategory => 'Категория';
+
+  @override
+  String get rqDecisionAfterSync =>
+      'Решение появится после синхронизации с устройством взрослого.';
+
+  @override
+  String tdTaskHash(Object hash) {
+    return 'Задача #$hash';
+  }
+
+  @override
+  String get tdRepeatAfter => ' после выполнения';
+
+  @override
+  String mrSpaceInfo(Object code, Object members) {
+    return 'Код: $code · участников: $members';
+  }
+
+  @override
+  String mrSpaceMembers(Object members) {
+    return 'Участников: $members';
+  }
+
+  @override
+  String get tskPriorityLow => 'Низкий';
+
+  @override
+  String get tskPriorityNormal => 'Обычный';
+
+  @override
+  String get tskPriorityHigh => 'Высокий';
+
+  @override
+  String get tskPriorityUrgent => 'Срочный';
+
+  @override
+  String get tskDelete => 'Удалить';
+
+  @override
+  String get taskKindTask => 'Задача';
+
+  @override
+  String get taskKindEvent => 'Событие';
+
+  @override
+  String get taskKindTaskHint => 'Дело, которое нужно сделать';
+
+  @override
+  String get taskKindEventHint => 'Встреча или дата в календаре';
 }

@@ -1,5 +1,4 @@
 import '../../../l10n/app_localizations.dart';
-import '../../../l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +10,7 @@ import '../../../data/models/focus_session.dart';
 import '../../../state/focus_store.dart';
 
 class HistoryScreen extends StatelessWidget {
-   HistoryScreen({super.key});
+  const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

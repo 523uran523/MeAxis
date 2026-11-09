@@ -6,7 +6,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/ui.dart';
 
 class LegalScreen extends StatefulWidget {
-   LegalScreen({super.key});
+  const LegalScreen({super.key});
 
   @override
   State<LegalScreen> createState() => _LegalScreenState();

@@ -19,6 +19,7 @@ import '../../../data/models/task.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/focus_store.dart';
 import '../../../state/settings_controller.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Публичная панель настроек фокуса. Встраивается в общие настройки
 /// (вкладка «Фокус») или может использоваться как отдельный мини-экран.
@@ -77,8 +78,8 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
     if (day == null || day <= 0 || week == null || week <= 0) {
       await showAppAlert(
         context,
-        title: 'Неверное значение',
-        message: 'Введите числа больше 0.',
+        title: AppLocalizations.of(context)!.fsInvalidValue,
+        message: AppLocalizations.of(context)!.fsPositiveNumbers,
       );
       return;
     }
@@ -88,8 +89,8 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
     if (mounted) {
       await showAppAlert(
         context,
-        title: 'Сохранено',
-        message: 'Цели обновлены.',
+        title: AppLocalizations.of(context)!.fsSaved,
+        message: AppLocalizations.of(context)!.fsGoalsUpdated,
       );
     }
   }
@@ -104,7 +105,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
         settings.reminderHour,
         settings.reminderMinute,
       ),
-      title: 'Время напоминания',
+      title: AppLocalizations.of(context)!.fsReminderTime,
       mode: CupertinoDatePickerMode.time,
     );
     if (picked == null || !mounted) return;
@@ -126,8 +127,8 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
       if (mounted && ok) {
         await showAppAlert(
           context,
-          title: 'Готово',
-          message: 'Резервная копия сохранена.',
+          title: AppLocalizations.of(context)!.fsDone,
+          message: AppLocalizations.of(context)!.fsBackupSaved,
         );
       }
     } finally {
@@ -139,10 +140,10 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Восстановить данные?',
-      message: 'Текущие сессии и цели будут заменены.',
+      title: AppLocalizations.of(context)!.fsRestoreQ,
+      message: AppLocalizations.of(context)!.fsRestoreDesc,
       destructive: true,
-      confirmLabel: 'Восстановить',
+      confirmLabel: AppLocalizations.of(context)!.fsRestore,
     );
     if (!ok) return;
     setState(() => _busy = true);
@@ -152,7 +153,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
       FocusStore.validateFocusBackup(data);
       final safetyPath = await AutoBackupService.run();
       if (safetyPath == null) {
-        throw const FormatException('Не удалось создать аварийную копию');
+        throw  FormatException(AppLocalizations.of(context)!.fsEmergencyBackupFailed);
       }
       await AutoBackupService.validateEmergencyBackup(safetyPath);
       try {
@@ -161,7 +162,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
         if (mounted) {
           await showAppAlert(
             context,
-            title: 'Готово',
+            title: AppLocalizations.of(context)!.fsDone,
             message: 'Восстановлено сессий: ${result.sessions}.',
           );
         }
@@ -177,7 +178,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
         if (mounted) {
           await showAppAlert(
             context,
-            title: 'Ошибка восстановления',
+            title: AppLocalizations.of(context)!.fsRestoreError,
             message:
                 'Данные сохранены. Копия безопасности: ${safetyPath ?? 'не создана'}. $e',
           );
@@ -186,7 +187,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
       }
     } catch (e) {
       if (mounted) {
-        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+        await showAppAlert(context, title: AppLocalizations.of(context)!.fsError, message: e.toString());
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -230,11 +231,11 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
         mimeType: 'text/csv',
       );
       if (mounted && uri != null) {
-        await showAppAlert(context, title: 'Готово', message: 'CSV сохранён');
+        await showAppAlert(context, title: AppLocalizations.of(context)!.fsDone, message: AppLocalizations.of(context)!.fsCsvSaved);
       }
     } catch (e) {
       if (mounted) {
-        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+        await showAppAlert(context, title: AppLocalizations.of(context)!.fsError, message: e.toString());
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -247,7 +248,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
       final result = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['csv'],
-        dialogTitle: 'Импорт задач',
+        dialogTitle: AppLocalizations.of(context)!.fsImportTasks,
       );
       if (result == null) return;
 
@@ -261,8 +262,8 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
         if (mounted) {
           await showAppAlert(
             context,
-            title: 'Импорт CSV',
-            message: 'Нечего импортировать',
+            title: AppLocalizations.of(context)!.fsImportCsv,
+            message: AppLocalizations.of(context)!.fsNothingToImport,
           );
         }
         return;
@@ -340,20 +341,20 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
         if (count == 0) {
           await showAppAlert(
             context,
-            title: 'Импорт CSV',
-            message: 'Нечего импортировать',
+            title: AppLocalizations.of(context)!.fsImportCsv,
+            message: AppLocalizations.of(context)!.fsNothingToImport,
           );
         } else {
           await showAppAlert(
             context,
-            title: 'Импорт CSV',
+            title: AppLocalizations.of(context)!.fsImportCsv,
             message: 'Импортировано $count',
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        await showAppAlert(context, title: 'Ошибка', message: e.toString());
+        await showAppAlert(context, title: AppLocalizations.of(context)!.fsError, message: e.toString());
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -364,33 +365,33 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Очистить данные?',
-      message: 'Все сессии будут удалены. Действие нельзя отменить.',
+      title: AppLocalizations.of(context)!.fsClearDataQ,
+      message: AppLocalizations.of(context)!.fsClearDataDesc,
       destructive: true,
-      confirmLabel: 'Очистить',
+      confirmLabel: AppLocalizations.of(context)!.fsClear,
     );
     if (!ok) return;
     await store.clearAll();
     if (mounted) {
-      await showAppAlert(context, title: 'Готово', message: 'Данные очищены.');
+      await showAppAlert(context, title: AppLocalizations.of(context)!.fsDone, message: AppLocalizations.of(context)!.fsCleared);
     }
   }
 
   String _focusGroupLabel(String value) {
     return switch (value) {
-      'reminders' => 'Напоминания',
-      'goals' => 'Цели',
-      'focusmode' => 'Фокус-режим',
-      'backup' => 'Автобэкап',
-      'data' => 'Данные',
-      _ => 'Напоминания',
+      'reminders' => AppLocalizations.of(context)!.fsTabReminders,
+      'goals' => AppLocalizations.of(context)!.fsTabGoals,
+      'focusmode' => AppLocalizations.of(context)!.fsTabFocusMode,
+      'backup' => AppLocalizations.of(context)!.fsTabBackup,
+      'data' => AppLocalizations.of(context)!.fsTabData,
+      _ => AppLocalizations.of(context)!.fsTabReminders,
     };
   }
 
   Future<void> _pickFocusGroup() async {
     final result = await showAppActionSheet<String>(
       context,
-      title: 'Группа настроек',
+      title: AppLocalizations.of(context)!.fsSettingsGroup,
       options: _focusGroups,
       labelOf: _focusGroupLabel,
       selected: _focusGroup,
@@ -404,11 +405,11 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
 
   Widget _groupSelector() {
     return AppSection(
-      title: 'Настройки фокуса',
+      title: AppLocalizations.of(context)!.fsTitle,
       margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: [
         AppListTile(
-          title: 'Раздел',
+          title: AppLocalizations.of(context)!.fsSection,
           info: _focusGroupLabel(_focusGroup),
           icon: CupertinoIcons.slider_horizontal_3,
           onTap: _pickFocusGroup,
@@ -419,14 +420,14 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
 
   Widget _remindersSection(SettingsController settings) {
     return AppSection(
-      title: 'Напоминания',
+      title: AppLocalizations.of(context)!.fsRemindersTitle,
       footer:
           'Точные будильники нужны, чтобы напоминание приходило минута в '
           'минуту, а не с задержкой системы.',
       children: [
         AppListTile(
-          title: 'Ежедневное напоминание',
-          subtitle: 'Напомнить о цели на день',
+          title: AppLocalizations.of(context)!.fsDailyReminder,
+          subtitle: AppLocalizations.of(context)!.fsDailyReminderDesc,
           icon: CupertinoIcons.bell,
           trailing: CupertinoSwitch(
             value: settings.reminderEnabled,
@@ -447,7 +448,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
         ),
         if (settings.reminderEnabled)
           AppListTile(
-            title: 'Время',
+            title: AppLocalizations.of(context)!.fsTime,
             info: _reminderTimeLabel,
             icon: CupertinoIcons.clock,
             onTap: () => _pickReminderTime(settings),
@@ -458,7 +459,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
             vertical: AppSpacing.xs,
           ),
           child: SecondaryButton(
-            label: 'Разрешить точные будильники',
+            label: AppLocalizations.of(context)!.fsAllowExactAlarms,
             icon: CupertinoIcons.alarm,
             onPressed: () async {
               final granted = await ExactAlarmService.canScheduleExactAlarms();
@@ -466,8 +467,8 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
               if (granted) {
                 await showAppAlert(
                   context,
-                  title: 'Доступ есть',
-                  message: 'Точные будильники доступны.',
+                  title: AppLocalizations.of(context)!.fsAccessGranted,
+                  message: AppLocalizations.of(context)!.fsExactAlarmsAvailable,
                 );
                 return;
               }
@@ -476,10 +477,10 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
               if (!context.mounted) return;
               await showAppAlert(
                 context,
-                title: after ? 'Доступ есть' : 'Нет доступа',
+                title: after ? AppLocalizations.of(context)!.fsAccessGranted : AppLocalizations.of(context)!.fsNoBackups,
                 message: after
-                    ? 'Точные будильники доступны.'
-                    : 'Разрешите доступ в системных настройках Android.',
+                    ? AppLocalizations.of(context)!.fsExactAlarmsOn
+                    : AppLocalizations.of(context)!.fsExactAlarmsOff,
               );
             },
           ),
@@ -490,8 +491,8 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
 
   Widget _goalsSection() {
     return AppSection(
-      title: 'Цели',
-      footer: 'Цель считается по времени в фокусе за день и за неделю.',
+      title: AppLocalizations.of(context)!.fsGoalsTitle,
+      footer: AppLocalizations.of(context)!.fsGoalsFooter,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(
@@ -500,7 +501,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
           ),
           child: AppField(
             controller: _dayGoalController,
-            label: 'День, мин',
+            label: AppLocalizations.of(context)!.fsDayMins,
             keyboardType: TextInputType.number,
           ),
         ),
@@ -511,7 +512,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
           ),
           child: AppField(
             controller: _weekGoalController,
-            label: 'Неделя, мин',
+            label: AppLocalizations.of(context)!.fsWeekMins,
             keyboardType: TextInputType.number,
           ),
         ),
@@ -521,7 +522,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
             vertical: AppSpacing.xs,
           ),
           child: PrimaryButton(
-            label: 'Сохранить цели',
+            label: AppLocalizations.of(context)!.fsSaveGoals,
             icon: CupertinoIcons.checkmark_alt,
             onPressed: _saveGoals,
           ),
@@ -532,11 +533,11 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
 
   Widget _focusModeSection(SettingsController settings) {
     return AppSection(
-      title: 'Фокус-режим',
+      title: AppLocalizations.of(context)!.fsFocusModeTitle,
       children: [
         AppListTile(
-          title: 'Не беспокоить во время сессии',
-          subtitle: 'Android: отключить уведомления',
+          title: AppLocalizations.of(context)!.fsDNDDuringSession,
+          subtitle: AppLocalizations.of(context)!.fsDNDDesc,
           icon: CupertinoIcons.moon,
           trailing: CupertinoSwitch(
             value: settings.dndEnabled,
@@ -557,16 +558,16 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
               vertical: AppSpacing.xs,
             ),
             child: SecondaryButton(
-              label: 'Проверить доступ',
+              label: AppLocalizations.of(context)!.fsCheckAccess,
               onPressed: () async {
                 final granted = await DndService.isAccessGranted();
                 if (!context.mounted) return;
                 await showAppAlert(
                   context,
-                  title: granted ? 'Доступ есть' : 'Нет доступа',
+                  title: granted ? AppLocalizations.of(context)!.fsAccessGranted : AppLocalizations.of(context)!.fsNoBackups,
                   message: granted
-                      ? 'Не беспокоить включится автоматически.'
-                      : 'Разрешите доступ в настройках Android.',
+                      ? AppLocalizations.of(context)!.fsDNDOn
+                      : AppLocalizations.of(context)!.fsDNDOff,
                 );
               },
             ),
@@ -577,14 +578,14 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
 
   Widget _backupSection(SettingsController settings) {
     final latest = _autoBackupLatest == null
-        ? 'Резервных копий нет'
+        ? AppLocalizations.of(context)!.fsNoBackups
         : 'Последняя: ${DateFormat('dd.MM.yyyy HH:mm').format(_autoBackupLatest!)}';
     return AppSection(
-      title: 'Автобэкап',
-      footer: 'Копия создаётся раз в сутки и хранится на устройстве.',
+      title: AppLocalizations.of(context)!.fsAutoBackupTitle,
+      footer: AppLocalizations.of(context)!.fsAutoBackupDesc,
       children: [
         AppListTile(
-          title: 'Ежедневный бэкап',
+          title: AppLocalizations.of(context)!.fsDailyBackup,
           icon: CupertinoIcons.arrow_2_circlepath,
           trailing: CupertinoSwitch(
             value: settings.autoBackupEnabled,
@@ -606,7 +607,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
           ),
         ),
         AppListTile(
-          title: 'Резервные копии',
+          title: AppLocalizations.of(context)!.fsBackupsTitle,
           subtitle: latest,
           info: '$_autoBackupCount',
           icon: CupertinoIcons.archivebox,
@@ -615,7 +616,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
             if (!context.mounted) return;
             await showAppAlert(
               context,
-              title: 'Резервные копии',
+              title: AppLocalizations.of(context)!.fsBackupsTitle,
               message: 'Найдено: $_autoBackupCount',
             );
           },
@@ -626,15 +627,15 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
             vertical: AppSpacing.xs,
           ),
           child: SecondaryButton(
-            label: 'Выполнить бэкап сейчас',
+            label: AppLocalizations.of(context)!.fsBackupNow,
             icon: CupertinoIcons.cloud_download,
             onPressed: () async {
               final path = await AutoBackupService.run();
               if (!context.mounted) return;
               await showAppAlert(
                 context,
-                title: path == null ? 'Ошибка' : 'Готово',
-                message: path ?? 'Не удалось создать бэкап.',
+                title: path == null ? AppLocalizations.of(context)!.fsError : AppLocalizations.of(context)!.fsDone,
+                message: path ?? AppLocalizations.of(context)!.fsError,
               );
             },
           ),
@@ -646,36 +647,36 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
   Widget _dataSection() {
     final restricted = _isChildRestricted(context);
     return AppSection(
-      title: 'Данные фокуса',
+      title: AppLocalizations.of(context)!.fsFocusData,
       footer: restricted
-          ? 'В детском профиле доступен только экспорт.'
-          : 'Файлы сохраняются на устройство и никуда не отправляются.',
+          ? AppLocalizations.of(context)!.fsChildProfileExport
+          : AppLocalizations.of(context)!.fsFilesLocal,
       children: [
         AppListTile(
-          title: 'Экспорт JSON',
+          title: AppLocalizations.of(context)!.fsExportJson,
           icon: CupertinoIcons.arrow_up_doc,
           onTap: _exportBackup,
         ),
         if (!restricted)
           AppListTile(
-            title: 'Восстановить JSON',
+            title: AppLocalizations.of(context)!.fsRestoreJson,
             icon: CupertinoIcons.arrow_down_doc,
             onTap: _importBackup,
           ),
         AppListTile(
-          title: 'Экспорт CSV',
+          title: AppLocalizations.of(context)!.fsExportCsv,
           icon: CupertinoIcons.table,
           onTap: _exportCsv,
         ),
         if (!restricted)
           AppListTile(
-            title: 'Импорт CSV',
+            title: AppLocalizations.of(context)!.fsImportCsv,
             icon: CupertinoIcons.table,
             onTap: _importCsv,
           ),
         if (!restricted)
           AppListTile(
-            title: 'Очистить данные',
+            title: AppLocalizations.of(context)!.fsClearDataTitle,
             icon: CupertinoIcons.trash,
             destructive: true,
             onTap: _clearData,
@@ -719,7 +720,7 @@ class SettingsScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Настройки фокуса'),
+        middle: Text(AppLocalizations.of(context)!.fsFocusSettingsTitle),
         backgroundColor: colors.bar,
         border: null,
       ),

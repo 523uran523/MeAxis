@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meaxis/core/task_phrase_parser.dart';
 
+// ignore_for_file: avoid_print
+
 void main() {
   group('TaskPhraseParser golden tests', () {
     late TaskPhraseParser parser;
@@ -11,8 +13,9 @@ void main() {
 
     setUpAll(() {
       parser = const TaskPhraseParser();
-      // Use a fixed reference date for deterministic tests
-      referenceDate = DateTime(2026, 11, 8, 12, 0, 0);
+      // Fixed reference date matching the golden fixture generation date
+      // (2026-11-09): relative dates like "завтра" resolve against it.
+      referenceDate = DateTime(2026, 11, 9, 12, 0, 0);
     });
 
     List<dynamic> loadGolden() {
@@ -43,7 +46,7 @@ void main() {
         final input = caseData['input'] as String;
         final expected = caseData['expected'] as Map<String, dynamic>;
 
-        final result = parser.parse(input);
+        final result = parser.parse(input, referenceDate);
 
         // Check title
         if (result.title != expected['title']) {

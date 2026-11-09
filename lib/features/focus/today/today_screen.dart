@@ -410,7 +410,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 _taskSection(
                   colors: colors,
                   store: store,
-                  title: AppLocalizations.of(context)!.tdTomorrow(tomorrow.length),
+                  title: AppLocalizations.of(context)!.tdTomorrow,
                   tasks: tomorrow,
                 ),
               ],

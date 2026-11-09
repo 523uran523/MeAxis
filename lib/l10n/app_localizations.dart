@@ -8067,8 +8067,8 @@ abstract class AppLocalizations {
   /// No description provided for @mcUnclosedTasks.
   ///
   /// In ru, this message translates to:
-  /// **'Незакрытые задачи'**
-  String get mcUnclosedTasks;
+  /// **'Не закрыто приоритетных задач: {count}. Сфокусируйтесь на них до окончания месяца.'**
+  String mcUnclosedTasks(Object count);
 
   /// No description provided for @mcIncomeBelowExpenses.
   ///
@@ -8313,8 +8313,8 @@ abstract class AppLocalizations {
   /// No description provided for @tdOverdue.
   ///
   /// In ru, this message translates to:
-  /// **'Просрочено ({count})'**
-  String tdOverdue(Object count);
+  /// **'Просрочено · {date}'**
+  String tdOverdue(Object date);
 
   /// No description provided for @tdMove.
   ///
@@ -8337,8 +8337,8 @@ abstract class AppLocalizations {
   /// No description provided for @tdTomorrow.
   ///
   /// In ru, this message translates to:
-  /// **'Завтра ({count})'**
-  String tdTomorrow(Object count);
+  /// **'Завтра, 19:00'**
+  String get tdTomorrow;
 
   /// No description provided for @tdDailyGoal.
   ///
@@ -8505,8 +8505,8 @@ abstract class AppLocalizations {
   /// No description provided for @tdDuration.
   ///
   /// In ru, this message translates to:
-  /// **'{minutes} мин'**
-  String tdDuration(Object minutes);
+  /// **'Длительность'**
+  String get tdDuration;
 
   /// No description provided for @tdMarkDone.
   ///
@@ -8519,6 +8519,2592 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Лимит {limit}'**
   String mcRolloverLimit(Object limit);
+
+  /// No description provided for @tdNewTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая задача'**
+  String get tdNewTask;
+
+  /// No description provided for @tdDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get tdDone;
+
+  /// No description provided for @tdPriority.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приоритет'**
+  String get tdPriority;
+
+  /// No description provided for @tdStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get tdStatus;
+
+  /// No description provided for @tdProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проект'**
+  String get tdProject;
+
+  /// No description provided for @tdNoProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без проекта'**
+  String get tdNoProject;
+
+  /// No description provided for @tdNewProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый проект'**
+  String get tdNewProject;
+
+  /// No description provided for @tdNewProjectHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название проекта'**
+  String get tdNewProjectHint;
+
+  /// No description provided for @tdCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get tdCreate;
+
+  /// No description provided for @tdAssignee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответственный'**
+  String get tdAssignee;
+
+  /// No description provided for @tdNoAssignee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без ответственного'**
+  String get tdNoAssignee;
+
+  /// No description provided for @tdParticipantsSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только я'**
+  String get tdParticipantsSummary;
+
+  /// No description provided for @tdNoParticipants.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет участников'**
+  String get tdNoParticipants;
+
+  /// No description provided for @tdAddPeopleFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала добавьте людей в разделе «Семья».'**
+  String get tdAddPeopleFirst;
+
+  /// No description provided for @tdDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дедлайн'**
+  String get tdDeadline;
+
+  /// No description provided for @tdToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня, 19:00'**
+  String get tdToday;
+
+  /// No description provided for @tdWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Через 7 дней'**
+  String get tdWeek;
+
+  /// No description provided for @tdClearDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать дедлайн'**
+  String get tdClearDeadline;
+
+  /// No description provided for @tdPickDateTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать дату и время'**
+  String get tdPickDateTime;
+
+  /// No description provided for @tdDeadlineTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дедлайн'**
+  String get tdDeadlineTitle;
+
+  /// No description provided for @tdDurationHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минуты'**
+  String get tdDurationHint;
+
+  /// No description provided for @tdRepeat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторение'**
+  String get tdRepeat;
+
+  /// No description provided for @tdNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не повторяется'**
+  String get tdNone;
+
+  /// No description provided for @tdDaily.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневно'**
+  String get tdDaily;
+
+  /// No description provided for @tdWeekly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Еженедельно'**
+  String get tdWeekly;
+
+  /// No description provided for @tdMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежемесячно'**
+  String get tdMonthly;
+
+  /// No description provided for @tdYearly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежегодно'**
+  String get tdYearly;
+
+  /// No description provided for @tdWeekdays.
+  ///
+  /// In ru, this message translates to:
+  /// **'По будням'**
+  String get tdWeekdays;
+
+  /// No description provided for @tdEveryNDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждые N дней'**
+  String get tdEveryNDays;
+
+  /// No description provided for @tdEveryNDaysTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждые N дней'**
+  String get tdEveryNDaysTitle;
+
+  /// No description provided for @tdDaysHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество дней'**
+  String get tdDaysHint;
+
+  /// No description provided for @tdRepeatMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Режим повторения'**
+  String get tdRepeatMode;
+
+  /// No description provided for @tdBySchedule.
+  ///
+  /// In ru, this message translates to:
+  /// **'По расписанию'**
+  String get tdBySchedule;
+
+  /// No description provided for @tdAfterCompletion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Через N после выполнения'**
+  String get tdAfterCompletion;
+
+  /// No description provided for @tdEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Окончание'**
+  String get tdEnd;
+
+  /// No description provided for @tdEndDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get tdEndDate;
+
+  /// No description provided for @tdEndCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Количество'**
+  String get tdEndCount;
+
+  /// No description provided for @tdNever.
+  ///
+  /// In ru, this message translates to:
+  /// **'Никогда'**
+  String get tdNever;
+
+  /// No description provided for @tdRepeatUntil.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторять до'**
+  String get tdRepeatUntil;
+
+  /// No description provided for @tdRepeatCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько повторов'**
+  String get tdRepeatCount;
+
+  /// No description provided for @tdCountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Число'**
+  String get tdCountHint;
+
+  /// No description provided for @tdReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминание'**
+  String get tdReminder;
+
+  /// No description provided for @tdAtDue.
+  ///
+  /// In ru, this message translates to:
+  /// **'В момент срока'**
+  String get tdAtDue;
+
+  /// No description provided for @td5Min.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 5 минут'**
+  String get td5Min;
+
+  /// No description provided for @td15Min.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 15 минут'**
+  String get td15Min;
+
+  /// No description provided for @td30Min.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 30 минут'**
+  String get td30Min;
+
+  /// No description provided for @td1Hour.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 1 час'**
+  String get td1Hour;
+
+  /// No description provided for @td1Day.
+  ///
+  /// In ru, this message translates to:
+  /// **'За 1 день'**
+  String get td1Day;
+
+  /// No description provided for @tdCustomReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Своя дата и время'**
+  String get tdCustomReminder;
+
+  /// No description provided for @tdRemindAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напомнить'**
+  String get tdRemindAt;
+
+  /// No description provided for @tdSnooze.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить на'**
+  String get tdSnooze;
+
+  /// No description provided for @td10Min.
+  ///
+  /// In ru, this message translates to:
+  /// **'10 минут'**
+  String get td10Min;
+
+  /// No description provided for @td1HourSnooze.
+  ///
+  /// In ru, this message translates to:
+  /// **'1 час'**
+  String get td1HourSnooze;
+
+  /// No description provided for @tdEvening.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вечером'**
+  String get tdEvening;
+
+  /// No description provided for @tdTomorrowMorning.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра утром'**
+  String get tdTomorrowMorning;
+
+  /// No description provided for @tdSubtask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подзадача'**
+  String get tdSubtask;
+
+  /// No description provided for @tdSubtaskHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название'**
+  String get tdSubtaskHint;
+
+  /// No description provided for @tdRename.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переименовать'**
+  String get tdRename;
+
+  /// No description provided for @tdMoveUp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить вверх'**
+  String get tdMoveUp;
+
+  /// No description provided for @tdMoveDown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить вниз'**
+  String get tdMoveDown;
+
+  /// No description provided for @tdDeleteSubtask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get tdDeleteSubtask;
+
+  /// No description provided for @tdNewTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый тег'**
+  String get tdNewTag;
+
+  /// No description provided for @tdNewTagHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название тега'**
+  String get tdNewTagHint;
+
+  /// No description provided for @tdDeleteTaskQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить задачу?'**
+  String get tdDeleteTaskQ;
+
+  /// No description provided for @tdDeleteTaskDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подзадачи и связи будут удалены.'**
+  String get tdDeleteTaskDesc;
+
+  /// No description provided for @tdDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get tdDelete;
+
+  /// No description provided for @tdCopyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'{title} (копия)'**
+  String tdCopyTitle(Object title);
+
+  /// No description provided for @tdTaskBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет задачи'**
+  String get tdTaskBudget;
+
+  /// No description provided for @tdChangeBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить бюджет'**
+  String get tdChangeBudget;
+
+  /// No description provided for @tdBudgetHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get tdBudgetHint;
+
+  /// No description provided for @tdDeleteBudgetQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить бюджет задачи?'**
+  String get tdDeleteBudgetQ;
+
+  /// No description provided for @tdDeleteBudgetDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма перестанет учитываться в бюджете задач.'**
+  String get tdDeleteBudgetDesc;
+
+  /// No description provided for @tdNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет счёта'**
+  String get tdNoAccount;
+
+  /// No description provided for @tdCreateAccountFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала создайте счёт в разделе «Финансы».'**
+  String get tdCreateAccountFirst;
+
+  /// No description provided for @tdTaskTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача'**
+  String get tdTaskTitle;
+
+  /// No description provided for @tdBudgetNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет задачи: {title}'**
+  String tdBudgetNote(Object title);
+
+  /// No description provided for @tdNoDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get tdNoDeadline;
+
+  /// No description provided for @tdUntilDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'до {day}.{month}.{year}'**
+  String tdUntilDate(Object day, Object month, Object year);
+
+  /// No description provided for @tdRepeatProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done}/{total} повторов'**
+  String tdRepeatProgress(Object done, Object total);
+
+  /// No description provided for @tdRepeatInfinite.
+  ///
+  /// In ru, this message translates to:
+  /// **'бесконечно'**
+  String get tdRepeatInfinite;
+
+  /// No description provided for @tdSubtaskProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total}'**
+  String tdSubtaskProgress(Object done, Object total);
+
+  /// No description provided for @tdSubtaskActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с подзадачей'**
+  String get tdSubtaskActions;
+
+  /// No description provided for @tdAddSubtask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая подзадача'**
+  String get tdAddSubtask;
+
+  /// No description provided for @tdDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get tdDescription;
+
+  /// No description provided for @tdDescriptionHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте детали, ссылки или шаги'**
+  String get tdDescriptionHint;
+
+  /// No description provided for @tdDescriptionLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание задачи'**
+  String get tdDescriptionLabel;
+
+  /// No description provided for @tdTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги'**
+  String get tdTags;
+
+  /// No description provided for @tdTagSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найти или создать тег'**
+  String get tdTagSearch;
+
+  /// No description provided for @tdAddTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый тег'**
+  String get tdAddTag;
+
+  /// No description provided for @tdBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет'**
+  String get tdBudget;
+
+  /// No description provided for @tdNoBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет не задан'**
+  String get tdNoBudget;
+
+  /// No description provided for @tdWillEnterBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача попадёт в бюджет задач'**
+  String get tdWillEnterBudget;
+
+  /// No description provided for @tdPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачено — расход записан'**
+  String get tdPaid;
+
+  /// No description provided for @tdUnpaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не оплачено'**
+  String get tdUnpaid;
+
+  /// No description provided for @tdRemoveBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить бюджет'**
+  String get tdRemoveBudget;
+
+  /// No description provided for @tdRepeatSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повторение'**
+  String get tdRepeatSection;
+
+  /// No description provided for @tdRepeatLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Повтор'**
+  String get tdRepeatLabel;
+
+  /// No description provided for @tdNextRepeat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Следующий повтор'**
+  String get tdNextRepeat;
+
+  /// No description provided for @tdSkipRepeat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить повтор'**
+  String get tdSkipRepeat;
+
+  /// No description provided for @tdReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания'**
+  String get tdReminders;
+
+  /// No description provided for @tdRemoveReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить напоминание'**
+  String get tdRemoveReminder;
+
+  /// No description provided for @tdAddReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить напоминание'**
+  String get tdAddReminder;
+
+  /// No description provided for @tdSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get tdSave;
+
+  /// No description provided for @tdDuplicate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дублировать'**
+  String get tdDuplicate;
+
+  /// No description provided for @tdArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архив'**
+  String get tdArchive;
+
+  /// No description provided for @tdTaskNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название задачи'**
+  String get tdTaskNameHint;
+
+  /// No description provided for @tdTaskNameLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название задачи'**
+  String get tdTaskNameLabel;
+
+  /// No description provided for @tdType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип'**
+  String get tdType;
+
+  /// No description provided for @tdTaskStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get tdTaskStatus;
+
+  /// No description provided for @tdTaskPriority.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приоритет'**
+  String get tdTaskPriority;
+
+  /// No description provided for @tdTaskProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проект'**
+  String get tdTaskProject;
+
+  /// No description provided for @tdTaskAssignee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответственный'**
+  String get tdTaskAssignee;
+
+  /// No description provided for @tdUnassigned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не назначен'**
+  String get tdUnassigned;
+
+  /// No description provided for @tdParticipants.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участники'**
+  String get tdParticipants;
+
+  /// No description provided for @tdAllDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Весь день'**
+  String get tdAllDay;
+
+  /// No description provided for @tdRemoveDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать дедлайн'**
+  String get tdRemoveDeadline;
+
+  /// No description provided for @tdPinned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрепить'**
+  String get tdPinned;
+
+  /// No description provided for @tdSubtasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подзадачи'**
+  String get tdSubtasks;
+
+  /// No description provided for @tskProcesses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Процессы'**
+  String get tskProcesses;
+
+  /// No description provided for @tskList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get tskList;
+
+  /// No description provided for @tskCalendar.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь'**
+  String get tskCalendar;
+
+  /// No description provided for @tskSortManual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как есть'**
+  String get tskSortManual;
+
+  /// No description provided for @tskSortDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'По дедлайну'**
+  String get tskSortDeadline;
+
+  /// No description provided for @tskSortPriority.
+  ///
+  /// In ru, this message translates to:
+  /// **'По приоритету'**
+  String get tskSortPriority;
+
+  /// No description provided for @tskSortProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'По проекту'**
+  String get tskSortProject;
+
+  /// No description provided for @tskFilterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get tskFilterAll;
+
+  /// No description provided for @tskFilterToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get tskFilterToday;
+
+  /// No description provided for @tskFilterTomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра'**
+  String get tskFilterTomorrow;
+
+  /// No description provided for @tskFilterOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено'**
+  String get tskFilterOverdue;
+
+  /// No description provided for @tskFilterNoDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без даты'**
+  String get tskFilterNoDate;
+
+  /// No description provided for @tskAllStatuses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все статусы'**
+  String get tskAllStatuses;
+
+  /// No description provided for @tskAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get tskAll;
+
+  /// No description provided for @tskAdults.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взрослые'**
+  String get tskAdults;
+
+  /// No description provided for @tskChildren.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дети'**
+  String get tskChildren;
+
+  /// No description provided for @tskFiltersSort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры и сортировка'**
+  String get tskFiltersSort;
+
+  /// No description provided for @tskReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get tskReset;
+
+  /// No description provided for @tskFilterStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get tskFilterStatus;
+
+  /// No description provided for @tskFilterDue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок'**
+  String get tskFilterDue;
+
+  /// No description provided for @tskFilterAssignee.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ответственный'**
+  String get tskFilterAssignee;
+
+  /// No description provided for @tskFilterRole.
+  ///
+  /// In ru, this message translates to:
+  /// **'Роль'**
+  String get tskFilterRole;
+
+  /// No description provided for @tskSort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сортировка'**
+  String get tskSort;
+
+  /// No description provided for @tskPriority.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приоритет'**
+  String get tskPriority;
+
+  /// No description provided for @tskProjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проекты'**
+  String get tskProjects;
+
+  /// No description provided for @tskTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги'**
+  String get tskTags;
+
+  /// No description provided for @tskDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get tskDone;
+
+  /// No description provided for @tskView.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вид'**
+  String get tskView;
+
+  /// No description provided for @tskCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get tskCancel;
+
+  /// No description provided for @tskActionOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get tskActionOpen;
+
+  /// No description provided for @tskActionProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'Взять в работу'**
+  String get tskActionProgress;
+
+  /// No description provided for @tskActionDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get tskActionDone;
+
+  /// No description provided for @tskActionPin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрепить'**
+  String get tskActionPin;
+
+  /// No description provided for @tskActionUnpin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открепить'**
+  String get tskActionUnpin;
+
+  /// No description provided for @tskActionMove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить'**
+  String get tskActionMove;
+
+  /// No description provided for @tskActionDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get tskActionDelete;
+
+  /// No description provided for @tskMoveTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить задачу'**
+  String get tskMoveTask;
+
+  /// No description provided for @tskDeleteTaskQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить задачу?'**
+  String get tskDeleteTaskQ;
+
+  /// No description provided for @tskDeleteTaskDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'«{title}» попадёт в корзину.'**
+  String tskDeleteTaskDesc(Object title);
+
+  /// No description provided for @tskDeleteTasksQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить задачи?'**
+  String get tskDeleteTasksQ;
+
+  /// No description provided for @tskDeleteTasksDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбранные задачи попадут в корзину.'**
+  String get tskDeleteTasksDesc;
+
+  /// No description provided for @tskNewStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый статус'**
+  String get tskNewStatus;
+
+  /// No description provided for @tskProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проект'**
+  String get tskProject;
+
+  /// No description provided for @tskNoProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без проекта'**
+  String get tskNoProject;
+
+  /// No description provided for @tskMergeTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объединить задачи'**
+  String get tskMergeTasks;
+
+  /// No description provided for @tskNewTaskName.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название новой задачи'**
+  String get tskNewTaskName;
+
+  /// No description provided for @tskNewTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая задача'**
+  String get tskNewTask;
+
+  /// No description provided for @tskTaskHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно сделать?'**
+  String get tskTaskHint;
+
+  /// No description provided for @tskHints.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подсказки: «завтра», «в 18:00», «!!важно», «#дом», «на 30 мин», «каждый день».'**
+  String get tskHints;
+
+  /// No description provided for @tskCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get tskCreate;
+
+  /// No description provided for @tskTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи'**
+  String get tskTitle;
+
+  /// No description provided for @tskCloseSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть поиск'**
+  String get tskCloseSearch;
+
+  /// No description provided for @tskSearch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get tskSearch;
+
+  /// No description provided for @tskExitSelection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из выбора'**
+  String get tskExitSelection;
+
+  /// No description provided for @tskSelectMultiple.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать несколько'**
+  String get tskSelectMultiple;
+
+  /// No description provided for @tskNewTaskBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая задача'**
+  String get tskNewTaskBtn;
+
+  /// No description provided for @tskDeletedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалено: {count}'**
+  String tskDeletedCount(Object count);
+
+  /// No description provided for @tskCompletedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершено: {count}'**
+  String tskCompletedCount(Object count);
+
+  /// No description provided for @tskCancelAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get tskCancelAction;
+
+  /// No description provided for @tskSearchHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название, тег или проект'**
+  String get tskSearchHint;
+
+  /// No description provided for @tskFiltersLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры'**
+  String get tskFiltersLabel;
+
+  /// No description provided for @tskFiltersWithCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтры · {count}'**
+  String tskFiltersWithCount(Object count);
+
+  /// No description provided for @tskTaskCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} {word}'**
+  String tskTaskCount(Object count, Object word);
+
+  /// No description provided for @tskSelectedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрано: {count}'**
+  String tskSelectedCount(Object count);
+
+  /// No description provided for @tskClearSelection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снять выбор'**
+  String get tskClearSelection;
+
+  /// No description provided for @tskApply.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get tskApply;
+
+  /// No description provided for @tskBulkStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get tskBulkStatus;
+
+  /// No description provided for @tskBulkProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проект'**
+  String get tskBulkProject;
+
+  /// No description provided for @tskBulkTomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра'**
+  String get tskBulkTomorrow;
+
+  /// No description provided for @tskBulkMerge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объединить'**
+  String get tskBulkMerge;
+
+  /// No description provided for @tskBulkDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get tskBulkDelete;
+
+  /// No description provided for @tskNothingFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не найдено'**
+  String get tskNothingFound;
+
+  /// No description provided for @tskNoTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задач пока нет'**
+  String get tskNoTasks;
+
+  /// No description provided for @tskChangeFilters.
+  ///
+  /// In ru, this message translates to:
+  /// **'Измените фильтры или поисковый запрос.'**
+  String get tskChangeFilters;
+
+  /// No description provided for @tskAddTaskHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте задачу — можно одной фразой: «Позвонить маме завтра в 18:00».'**
+  String get tskAddTaskHint;
+
+  /// No description provided for @tskCreateTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать задачу'**
+  String get tskCreateTask;
+
+  /// No description provided for @tskDeleteConfirmQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить задачу?'**
+  String get tskDeleteConfirmQ;
+
+  /// No description provided for @tskDeleteConfirmDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подзадачи и связи тоже будут удалены.'**
+  String get tskDeleteConfirmDesc;
+
+  /// No description provided for @tskKanbanToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get tskKanbanToday;
+
+  /// No description provided for @tskKanbanTomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра'**
+  String get tskKanbanTomorrow;
+
+  /// No description provided for @tskKanbanLater.
+  ///
+  /// In ru, this message translates to:
+  /// **'Позже'**
+  String get tskKanbanLater;
+
+  /// No description provided for @tskEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пусто'**
+  String get tskEmpty;
+
+  /// No description provided for @tskWeekdayNames.
+  ///
+  /// In ru, this message translates to:
+  /// **'пн, вт, ср, чт, пт, сб, вс'**
+  String get tskWeekdayNames;
+
+  /// No description provided for @tskStatusNew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новые'**
+  String get tskStatusNew;
+
+  /// No description provided for @tskStatusProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'В работе'**
+  String get tskStatusProgress;
+
+  /// No description provided for @tskStatusReview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверка'**
+  String get tskStatusReview;
+
+  /// No description provided for @tskStatusDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрытые'**
+  String get tskStatusDone;
+
+  /// No description provided for @tskReturnToWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть в работу'**
+  String get tskReturnToWork;
+
+  /// No description provided for @tskCompleteTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить задачу'**
+  String get tskCompleteTask;
+
+  /// No description provided for @tskSubtasksProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total}'**
+  String tskSubtasksProgress(Object done, Object total);
+
+  /// No description provided for @tskPinned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закреплено'**
+  String get tskPinned;
+
+  /// No description provided for @tskOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено · {date}'**
+  String tskOverdue(Object date);
+
+  /// No description provided for @tskSubtasksLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подзадачи'**
+  String get tskSubtasksLabel;
+
+  /// No description provided for @mgWeekdays.
+  ///
+  /// In ru, this message translates to:
+  /// **'пн, вт, ср, чт, пт, сб, вс'**
+  String get mgWeekdays;
+
+  /// No description provided for @mgCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get mgCancel;
+
+  /// No description provided for @mgColor.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет'**
+  String get mgColor;
+
+  /// No description provided for @mgNewProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый проект'**
+  String get mgNewProject;
+
+  /// No description provided for @mgCreateProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get mgCreateProject;
+
+  /// No description provided for @mgProjectHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Работа'**
+  String get mgProjectHint;
+
+  /// No description provided for @mgEditProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проект'**
+  String get mgEditProject;
+
+  /// No description provided for @mgSaveProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get mgSaveProject;
+
+  /// No description provided for @mgProjectNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название проекта'**
+  String get mgProjectNameHint;
+
+  /// No description provided for @mgDeleteProjectQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить проект?'**
+  String get mgDeleteProjectQ;
+
+  /// No description provided for @mgDeleteProjectDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи из «{name}» останутся без проекта.'**
+  String mgDeleteProjectDesc(Object name);
+
+  /// No description provided for @mgDeleteProj.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get mgDeleteProj;
+
+  /// No description provided for @mgNoTargetProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет целевого проекта'**
+  String get mgNoTargetProject;
+
+  /// No description provided for @mgCreateOtherProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте другой проект, чтобы объединить с ним «{name}».'**
+  String mgCreateOtherProject(Object name);
+
+  /// No description provided for @mgMergeWith.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объединить «{name}» с'**
+  String mgMergeWith(Object name);
+
+  /// No description provided for @mgMergeProjectsQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объединить проекты?'**
+  String get mgMergeProjectsQ;
+
+  /// No description provided for @mgMergeProjectsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все задачи из «{source}» перейдут в «{target}», а «{source}» будет удалён.'**
+  String mgMergeProjectsDesc(Object source, Object target);
+
+  /// No description provided for @mgMerge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объединить'**
+  String get mgMerge;
+
+  /// No description provided for @mgActionEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get mgActionEdit;
+
+  /// No description provided for @mgActionMerge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Объединить с…'**
+  String get mgActionMerge;
+
+  /// No description provided for @mgActionUnarchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть из архива'**
+  String get mgActionUnarchive;
+
+  /// No description provided for @mgActionArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архив'**
+  String get mgActionArchive;
+
+  /// No description provided for @mgActionDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get mgActionDelete;
+
+  /// No description provided for @mgNewTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый тег'**
+  String get mgNewTag;
+
+  /// No description provided for @mgCreateTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get mgCreateTag;
+
+  /// No description provided for @mgTagHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Срочно'**
+  String get mgTagHint;
+
+  /// No description provided for @mgEditTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тег'**
+  String get mgEditTag;
+
+  /// No description provided for @mgSaveTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get mgSaveTag;
+
+  /// No description provided for @mgTagNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название тега'**
+  String get mgTagNameHint;
+
+  /// No description provided for @mgDeleteTagQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить тег?'**
+  String get mgDeleteTagQ;
+
+  /// No description provided for @mgDeleteTagDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тег исчезнет из всех задач.'**
+  String get mgDeleteTagDesc;
+
+  /// No description provided for @mgDeleteTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get mgDeleteTag;
+
+  /// No description provided for @mgTagActionEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get mgTagActionEdit;
+
+  /// No description provided for @mgTagActionDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get mgTagActionDelete;
+
+  /// No description provided for @mgDeleteHabitQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить привычку?'**
+  String get mgDeleteHabitQ;
+
+  /// No description provided for @mgDeleteHabitDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привычка и её отметки будут удалены.'**
+  String get mgDeleteHabitDesc;
+
+  /// No description provided for @mgDeleteHabit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get mgDeleteHabit;
+
+  /// No description provided for @mgHabitActionEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать'**
+  String get mgHabitActionEdit;
+
+  /// No description provided for @mgHabitActionUnarchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вернуть из архива'**
+  String get mgHabitActionUnarchive;
+
+  /// No description provided for @mgHabitActionArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архив'**
+  String get mgHabitActionArchive;
+
+  /// No description provided for @mgHabitActionDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get mgHabitActionDelete;
+
+  /// No description provided for @mgDeleteForeverQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить навсегда?'**
+  String get mgDeleteForeverQ;
+
+  /// No description provided for @mgDeleteForeverDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача будет удалена без возможности восстановления.'**
+  String get mgDeleteForeverDesc;
+
+  /// No description provided for @mgTabTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги'**
+  String get mgTabTags;
+
+  /// No description provided for @mgTabHabits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привычки'**
+  String get mgTabHabits;
+
+  /// No description provided for @mgTabTrash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корзина'**
+  String get mgTabTrash;
+
+  /// No description provided for @mgTabProjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проекты'**
+  String get mgTabProjects;
+
+  /// No description provided for @mgAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get mgAdd;
+
+  /// No description provided for @mgTasksCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} {word}'**
+  String mgTasksCount(Object count, Object word);
+
+  /// No description provided for @mgArchivedTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'В архиве · {tasks}'**
+  String mgArchivedTasks(Object tasks);
+
+  /// No description provided for @mgNoProjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет проектов'**
+  String get mgNoProjects;
+
+  /// No description provided for @mgProjectsGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проекты группируют задачи по направлениям.'**
+  String get mgProjectsGroup;
+
+  /// No description provided for @mgCreateFirstProject.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите «+», чтобы создать первый проект.'**
+  String get mgCreateFirstProject;
+
+  /// No description provided for @mgCreateProjectBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать проект'**
+  String get mgCreateProjectBtn;
+
+  /// No description provided for @mgProjectsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проекты'**
+  String get mgProjectsTitle;
+
+  /// No description provided for @mgProjectActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с проектом {name}'**
+  String mgProjectActions(Object name);
+
+  /// No description provided for @mgNewProjectBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый проект'**
+  String get mgNewProjectBtn;
+
+  /// No description provided for @mgNoTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет тегов'**
+  String get mgNoTags;
+
+  /// No description provided for @mgTagsHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги помогают быстро находить похожие задачи.'**
+  String get mgTagsHelp;
+
+  /// No description provided for @mgCreateFirstTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите «+», чтобы создать первый тег.'**
+  String get mgCreateFirstTag;
+
+  /// No description provided for @mgCreateTagBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать тег'**
+  String get mgCreateTagBtn;
+
+  /// No description provided for @mgTagsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги'**
+  String get mgTagsTitle;
+
+  /// No description provided for @mgTagNotUsed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока не используется'**
+  String get mgTagNotUsed;
+
+  /// No description provided for @mgTagUsed1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Используется в 1 задаче'**
+  String get mgTagUsed1;
+
+  /// No description provided for @mgTagUsedMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Используется в {count} задачах'**
+  String mgTagUsedMany(Object count);
+
+  /// No description provided for @mgTagActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с тегом {name}'**
+  String mgTagActions(Object name);
+
+  /// No description provided for @mgNewTagBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый тег'**
+  String get mgNewTagBtn;
+
+  /// No description provided for @mgArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив'**
+  String get mgArchive;
+
+  /// No description provided for @mgHabitActions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Действия с привычкой {name}'**
+  String mgHabitActions(Object name);
+
+  /// No description provided for @mgNoHabits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет привычек'**
+  String get mgNoHabits;
+
+  /// No description provided for @mgHabitsHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмечайте прогресс каждый день, чтобы не потерять ритм.'**
+  String get mgHabitsHelp;
+
+  /// No description provided for @mgCreateFirstHabit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите «+», чтобы завести первую привычку.'**
+  String get mgCreateFirstHabit;
+
+  /// No description provided for @mgCreateHabitBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать привычку'**
+  String get mgCreateHabitBtn;
+
+  /// No description provided for @mgHabitsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привычки'**
+  String get mgHabitsTitle;
+
+  /// No description provided for @mgHideArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыть архив'**
+  String get mgHideArchive;
+
+  /// No description provided for @mgShowArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать архив ({count})'**
+  String mgShowArchive(Object count);
+
+  /// No description provided for @mgNewHabitBtn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая привычка'**
+  String get mgNewHabitBtn;
+
+  /// No description provided for @mgTrashEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корзина пуста'**
+  String get mgTrashEmpty;
+
+  /// No description provided for @mgTrashHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалённые задачи будут храниться здесь 30 дней.'**
+  String get mgTrashHelp;
+
+  /// No description provided for @mgTrashTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалённые задачи'**
+  String get mgTrashTitle;
+
+  /// No description provided for @mgTrashFooter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи в корзине можно восстановить или удалить навсегда.'**
+  String get mgTrashFooter;
+
+  /// No description provided for @mgDeletedAt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалено {date}'**
+  String mgDeletedAt(Object date);
+
+  /// No description provided for @mgRestoreTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить задачу {title}'**
+  String mgRestoreTask(Object title);
+
+  /// No description provided for @mgDeleteForeverTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить задачу {title} навсегда'**
+  String mgDeleteForeverTask(Object title);
+
+  /// No description provided for @mgOrganizer.
+  ///
+  /// In ru, this message translates to:
+  /// **'Органайзер'**
+  String get mgOrganizer;
+
+  /// No description provided for @mgColorLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет {hex}'**
+  String mgColorLabel(Object hex);
+
+  /// No description provided for @mgHabitCaption.
+  ///
+  /// In ru, this message translates to:
+  /// **'{caption} {day}, {status}'**
+  String mgHabitCaption(Object caption, Object day, Object status);
+
+  /// No description provided for @mgDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'выполнено'**
+  String get mgDone;
+
+  /// No description provided for @mgNotMarked.
+  ///
+  /// In ru, this message translates to:
+  /// **'не отмечено'**
+  String get mgNotMarked;
+
+  /// No description provided for @fsInvalidValue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверное значение'**
+  String get fsInvalidValue;
+
+  /// No description provided for @fsPositiveNumbers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите числа больше 0.'**
+  String get fsPositiveNumbers;
+
+  /// No description provided for @fsSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено'**
+  String get fsSaved;
+
+  /// No description provided for @fsGoalsUpdated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели обновлены.'**
+  String get fsGoalsUpdated;
+
+  /// No description provided for @fsReminderTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время напоминания'**
+  String get fsReminderTime;
+
+  /// No description provided for @fsDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get fsDone;
+
+  /// No description provided for @fsBackupSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервная копия сохранена.'**
+  String get fsBackupSaved;
+
+  /// No description provided for @fsRestoreQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить данные?'**
+  String get fsRestoreQ;
+
+  /// No description provided for @fsRestoreDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущие сессии и цели будут заменены.'**
+  String get fsRestoreDesc;
+
+  /// No description provided for @fsRestore.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить'**
+  String get fsRestore;
+
+  /// No description provided for @fsEmergencyBackupFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать аварийную копию'**
+  String get fsEmergencyBackupFailed;
+
+  /// No description provided for @fsRestored.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановлено сессий: {count}.'**
+  String fsRestored(Object count);
+
+  /// No description provided for @fsRestoreError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка восстановления'**
+  String get fsRestoreError;
+
+  /// No description provided for @fsRestoreErrorDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные сохранены. Копия безопасности: {safety}. {error}'**
+  String fsRestoreErrorDesc(Object error, Object safety);
+
+  /// No description provided for @fsError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get fsError;
+
+  /// No description provided for @fsCsvSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'CSV сохранён'**
+  String get fsCsvSaved;
+
+  /// No description provided for @fsImportTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт задач'**
+  String get fsImportTasks;
+
+  /// No description provided for @fsImportCsv.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт CSV'**
+  String get fsImportCsv;
+
+  /// No description provided for @fsNothingToImport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нечего импортировать'**
+  String get fsNothingToImport;
+
+  /// No description provided for @fsImportedCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировано {count}'**
+  String fsImportedCount(Object count);
+
+  /// No description provided for @fsClearDataQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить данные?'**
+  String get fsClearDataQ;
+
+  /// No description provided for @fsClearDataDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все сессии будут удалены. Действие нельзя отменить.'**
+  String get fsClearDataDesc;
+
+  /// No description provided for @fsClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить'**
+  String get fsClear;
+
+  /// No description provided for @fsCleared.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные очищены.'**
+  String get fsCleared;
+
+  /// No description provided for @fsTabReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания'**
+  String get fsTabReminders;
+
+  /// No description provided for @fsTabGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели'**
+  String get fsTabGoals;
+
+  /// No description provided for @fsTabFocusMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус-режим'**
+  String get fsTabFocusMode;
+
+  /// No description provided for @fsTabBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автобэкап'**
+  String get fsTabBackup;
+
+  /// No description provided for @fsTabData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные'**
+  String get fsTabData;
+
+  /// No description provided for @fsSettingsGroup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Группа настроек'**
+  String get fsSettingsGroup;
+
+  /// No description provided for @fsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки фокуса'**
+  String get fsTitle;
+
+  /// No description provided for @fsSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел'**
+  String get fsSection;
+
+  /// No description provided for @fsRemindersTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания'**
+  String get fsRemindersTitle;
+
+  /// No description provided for @fsExactAlarmsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точные будильники нужны, чтобы напоминание приходило минута в минуту, а не с задержкой системы.'**
+  String get fsExactAlarmsDesc;
+
+  /// No description provided for @fsDailyReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневное напоминание'**
+  String get fsDailyReminder;
+
+  /// No description provided for @fsDailyReminderDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напомнить о цели на день'**
+  String get fsDailyReminderDesc;
+
+  /// No description provided for @fsTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get fsTime;
+
+  /// No description provided for @fsAllowExactAlarms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешить точные будильники'**
+  String get fsAllowExactAlarms;
+
+  /// No description provided for @fsAccessGranted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ есть'**
+  String get fsAccessGranted;
+
+  /// No description provided for @fsExactAlarmsAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точные будильники доступны.'**
+  String get fsExactAlarmsAvailable;
+
+  /// No description provided for @fsAccessStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'{status}'**
+  String fsAccessStatus(Object status);
+
+  /// No description provided for @fsExactAlarmsOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точные будильники доступны.'**
+  String get fsExactAlarmsOn;
+
+  /// No description provided for @fsExactAlarmsOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите доступ в системных настройках Android.'**
+  String get fsExactAlarmsOff;
+
+  /// No description provided for @fsGoalsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цели'**
+  String get fsGoalsTitle;
+
+  /// No description provided for @fsGoalsFooter.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель считается по времени в фокусе за день и за неделю.'**
+  String get fsGoalsFooter;
+
+  /// No description provided for @fsDayMins.
+  ///
+  /// In ru, this message translates to:
+  /// **'День, мин'**
+  String get fsDayMins;
+
+  /// No description provided for @fsWeekMins.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя, мин'**
+  String get fsWeekMins;
+
+  /// No description provided for @fsSaveGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить цели'**
+  String get fsSaveGoals;
+
+  /// No description provided for @fsFocusModeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус-режим'**
+  String get fsFocusModeTitle;
+
+  /// No description provided for @fsDNDDuringSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не беспокоить во время сессии'**
+  String get fsDNDDuringSession;
+
+  /// No description provided for @fsDNDDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Android: отключить уведомления'**
+  String get fsDNDDesc;
+
+  /// No description provided for @fsCheckAccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить доступ'**
+  String get fsCheckAccess;
+
+  /// No description provided for @fsDNDStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'{status}'**
+  String fsDNDStatus(Object status);
+
+  /// No description provided for @fsDNDOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не беспокоить включится автоматически.'**
+  String get fsDNDOn;
+
+  /// No description provided for @fsDNDOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите доступ в настройках Android.'**
+  String get fsDNDOff;
+
+  /// No description provided for @fsNoBackups.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервных копий нет'**
+  String get fsNoBackups;
+
+  /// No description provided for @fsLastBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Последняя: {date}'**
+  String fsLastBackup(Object date);
+
+  /// No description provided for @fsAutoBackupTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автобэкап'**
+  String get fsAutoBackupTitle;
+
+  /// No description provided for @fsAutoBackupDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия создаётся раз в сутки и хранится на устройстве.'**
+  String get fsAutoBackupDesc;
+
+  /// No description provided for @fsDailyBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневный бэкап'**
+  String get fsDailyBackup;
+
+  /// No description provided for @fsBackupsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервные копии'**
+  String get fsBackupsTitle;
+
+  /// No description provided for @fsBackupsFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено: {count}'**
+  String fsBackupsFound(Object count);
+
+  /// No description provided for @fsBackupNow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнить бэкап сейчас'**
+  String get fsBackupNow;
+
+  /// No description provided for @fsBackupResult.
+  ///
+  /// In ru, this message translates to:
+  /// **'{result}'**
+  String fsBackupResult(Object result);
+
+  /// No description provided for @fsBackupError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get fsBackupError;
+
+  /// No description provided for @fsBackupSuccess.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get fsBackupSuccess;
+
+  /// No description provided for @fsFocusData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные фокуса'**
+  String get fsFocusData;
+
+  /// No description provided for @fsChildProfileExport.
+  ///
+  /// In ru, this message translates to:
+  /// **'В детском профиле доступен только экспорт.'**
+  String get fsChildProfileExport;
+
+  /// No description provided for @fsFilesLocal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файлы сохраняются на устройство и никуда не отправляются.'**
+  String get fsFilesLocal;
+
+  /// No description provided for @fsExportJson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт JSON'**
+  String get fsExportJson;
+
+  /// No description provided for @fsRestoreJson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановить JSON'**
+  String get fsRestoreJson;
+
+  /// No description provided for @fsExportCsv.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт CSV'**
+  String get fsExportCsv;
+
+  /// No description provided for @fsImportCsvTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импорт CSV'**
+  String get fsImportCsvTitle;
+
+  /// No description provided for @fsClearDataTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить данные'**
+  String get fsClearDataTitle;
+
+  /// No description provided for @fsFocusSettingsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настройки фокуса'**
+  String get fsFocusSettingsTitle;
+
+  /// No description provided for @hfResult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Результат формы привычки.'**
+  String get hfResult;
+
+  /// No description provided for @hfFormDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Форма привычки: имя, цвет, квант («3 раза в неделю», «30 минут в день») и дни недели.'**
+  String get hfFormDesc;
+
+  /// No description provided for @hfEveryDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждый день'**
+  String get hfEveryDay;
+
+  /// No description provided for @hfPeriodWord.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раз в {period}'**
+  String hfPeriodWord(Object period);
+
+  /// No description provided for @hfTargetUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} {unit} в {period}'**
+  String hfTargetUnit(Object count, Object period, Object unit);
+
+  /// No description provided for @hfUnitMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минуты'**
+  String get hfUnitMinutes;
+
+  /// No description provided for @hfUnitTimes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раз'**
+  String get hfUnitTimes;
+
+  /// No description provided for @hfPeriodWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неделя'**
+  String get hfPeriodWeek;
+
+  /// No description provided for @hfPeriodMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get hfPeriodMonth;
+
+  /// No description provided for @hfPeriodDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'День'**
+  String get hfPeriodDay;
+
+  /// No description provided for @hfCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get hfCancel;
+
+  /// No description provided for @hfNewHabit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая привычка'**
+  String get hfNewHabit;
+
+  /// No description provided for @hfEditHabit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привычка'**
+  String get hfEditHabit;
+
+  /// No description provided for @hfAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get hfAdd;
+
+  /// No description provided for @hfSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get hfSave;
+
+  /// No description provided for @hfNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Зарядка'**
+  String get hfNameHint;
+
+  /// No description provided for @hfHowOften.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сколько и как часто'**
+  String get hfHowOften;
+
+  /// No description provided for @hfPeriod.
+  ///
+  /// In ru, this message translates to:
+  /// **'Период'**
+  String get hfPeriod;
+
+  /// No description provided for @hfUnit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Единица'**
+  String get hfUnit;
+
+  /// No description provided for @hfTarget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель'**
+  String get hfTarget;
+
+  /// No description provided for @hfWeekdays.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дни недели'**
+  String get hfWeekdays;
+
+  /// No description provided for @hfFlexibleSchedule.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без выбранных дней — гибкий график.'**
+  String get hfFlexibleSchedule;
+
+  /// No description provided for @hfMon.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пн'**
+  String get hfMon;
+
+  /// No description provided for @hfTue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вт'**
+  String get hfTue;
+
+  /// No description provided for @hfWed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср'**
+  String get hfWed;
+
+  /// No description provided for @hfThu.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чт'**
+  String get hfThu;
+
+  /// No description provided for @hfFri.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пт'**
+  String get hfFri;
+
+  /// No description provided for @hfSat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сб'**
+  String get hfSat;
+
+  /// No description provided for @hfSun.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вс'**
+  String get hfSun;
+
+  /// No description provided for @hfColorLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цвет {hex}'**
+  String hfColorLabel(Object hex);
+
+  /// No description provided for @rqQuickForm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрая форма «Мама, можно купить?» — создаёт SpendingRequest.'**
+  String get rqQuickForm;
+
+  /// No description provided for @rqNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не выбран'**
+  String get rqNoAccount;
+
+  /// No description provided for @rqNoCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не выбрана'**
+  String get rqNoCategory;
+
+  /// No description provided for @rqNewRequest.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый запрос'**
+  String get rqNewRequest;
+
+  /// No description provided for @rqSend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить'**
+  String get rqSend;
+
+  /// No description provided for @rqWhatToBuy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что купить?'**
+  String get rqWhatToBuy;
+
+  /// No description provided for @rqBuyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, шоколадка'**
+  String get rqBuyHint;
+
+  /// No description provided for @rqAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get rqAmount;
+
+  /// No description provided for @rqComment.
+  ///
+  /// In ru, this message translates to:
+  /// **'Комментарий'**
+  String get rqComment;
+
+  /// No description provided for @rqCommentHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зачем — необязательно'**
+  String get rqCommentHint;
+
+  /// No description provided for @rqAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get rqAccount;
+
+  /// No description provided for @rqCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get rqCategory;
+
+  /// No description provided for @rqDecisionAfterSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Решение появится после синхронизации с устройством взрослого.'**
+  String get rqDecisionAfterSync;
+
+  /// No description provided for @tdTaskHash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача #{hash}'**
+  String tdTaskHash(Object hash);
+
+  /// No description provided for @tdRepeatAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **' после выполнения'**
+  String get tdRepeatAfter;
+
+  /// No description provided for @mrSpaceInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код: {code} · участников: {members}'**
+  String mrSpaceInfo(Object code, Object members);
+
+  /// No description provided for @mrSpaceMembers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участников: {members}'**
+  String mrSpaceMembers(Object members);
+
+  /// No description provided for @tskPriorityLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Низкий'**
+  String get tskPriorityLow;
+
+  /// No description provided for @tskPriorityNormal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычный'**
+  String get tskPriorityNormal;
+
+  /// No description provided for @tskPriorityHigh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Высокий'**
+  String get tskPriorityHigh;
+
+  /// No description provided for @tskPriorityUrgent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срочный'**
+  String get tskPriorityUrgent;
+
+  /// No description provided for @tskDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get tskDelete;
+
+  /// No description provided for @taskKindTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача'**
+  String get taskKindTask;
+
+  /// No description provided for @taskKindEvent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Событие'**
+  String get taskKindEvent;
+
+  /// No description provided for @taskKindTaskHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дело, которое нужно сделать'**
+  String get taskKindTaskHint;
+
+  /// No description provided for @taskKindEventHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Встреча или дата в календаре'**
+  String get taskKindEventHint;
 }
 
 class _AppLocalizationsDelegate

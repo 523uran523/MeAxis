@@ -11,7 +11,7 @@ import '../loans/loan_form_screen.dart';
 import '../../state/finance_store.dart';
 
 class LoansScreen extends StatelessWidget {
-   LoansScreen({super.key});
+  const LoansScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

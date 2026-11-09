@@ -8,7 +8,7 @@ import '../../app/theme/app_theme.dart';
 import '../../state/settings_controller.dart';
 
 class LockScreen extends StatefulWidget {
-   LockScreen({super.key, required this.onUnlocked});
+  const LockScreen({super.key, required this.onUnlocked});
 
   final VoidCallback onUnlocked;
 

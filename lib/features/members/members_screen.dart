@@ -10,7 +10,7 @@ import '../members/member_detail_screen.dart';
 import '../members/member_form_screen.dart';
 
 class MembersScreen extends StatefulWidget {
-   MembersScreen({super.key});
+  const MembersScreen({super.key});
 
   @override
   State<MembersScreen> createState() => _MembersScreenState();

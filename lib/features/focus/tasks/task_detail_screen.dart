@@ -18,6 +18,7 @@ import '../../../data/repositories/financial_task_repository.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class TaskDetailScreen extends StatefulWidget {
   const TaskDetailScreen({super.key, required this.taskId});
@@ -93,7 +94,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   Future<void> _saveAndClose() async {
     FocusScope.of(context).unfocus();
     final title = _titleController.text.trim();
-    await _saveTitle(title.isEmpty ? 'Новая задача' : title);
+    await _saveTitle(title.isEmpty ? AppLocalizations.of(context)!.tdNewTask : title);
     await _saveDescription(_descriptionController.text);
     if (mounted) Navigator.of(context).pop();
   }
@@ -105,7 +106,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     String? hint,
     String? prefixText,
     TextInputType? keyboardType,
-    String confirmLabel = 'Готово',
+    String? confirmLabel,
   }) {
     return showAppTextInput(
       context,
@@ -114,7 +115,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       hint: hint,
       prefixText: prefixText,
       keyboardType: keyboardType,
-      confirmLabel: confirmLabel,
+      confirmLabel: confirmLabel ?? AppLocalizations.of(context)!.tdDone,
     );
   }
 
@@ -123,9 +124,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (task == null) return;
     final result = await showAppActionSheet<TaskPriority>(
       context,
-      title: 'Приоритет',
+      title: AppLocalizations.of(context)!.tdTaskPriority,
       options: TaskPriority.values,
-      labelOf: (value) => value.label,
+      labelOf: (value) => value.label(context),
       selected: task.priority,
     );
     if (result == null) return;
@@ -137,9 +138,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (task == null) return;
     final result = await showAppActionSheet<TaskStatus>(
       context,
-      title: 'Статус',
+      title: AppLocalizations.of(context)!.tdTaskStatus,
       options: TaskStatus.values,
-      labelOf: (value) => value.label,
+      labelOf: (value) => value.label(context),
       selected: task.status,
     );
     if (result == null || result == task.status) return;
@@ -155,11 +156,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final projects = store.projects;
     final selected = await showAppActionSheet<String>(
       context,
-      title: 'Проект',
+      title: AppLocalizations.of(context)!.tdTaskProject,
       options: ['none', ...projects.map((p) => p.id), 'new'],
       labelOf: (value) => switch (value) {
-        'none' => 'Без проекта',
-        'new' => 'Новый проект',
+        'none' => AppLocalizations.of(context)!.tdNoProject,
+        'new' => AppLocalizations.of(context)!.tdNewProject,
         _ => projects.firstWhere((p) => p.id == value).name,
       },
       selected: task.projectId,
@@ -172,9 +173,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (selected == 'new') {
       if (!mounted) return;
       final name = await _showTextSheet(
-        title: 'Новый проект',
-        hint: 'Название проекта',
-        confirmLabel: 'Создать',
+        title: AppLocalizations.of(context)!.tdNewProject,
+        hint: AppLocalizations.of(context)!.tdNewProjectHint,
+        confirmLabel: AppLocalizations.of(context)!.tdCreate,
       );
       if (name == null || name.isEmpty) return;
       if (!mounted) return;
@@ -197,10 +198,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (task == null) return;
     final selected = await showAppActionSheet<String>(
       context,
-      title: 'Ответственный',
+      title: AppLocalizations.of(context)!.tdTaskAssignee,
       options: ['none', ...members.map((m) => m.id)],
       labelOf: (value) => value == 'none'
-          ? 'Без ответственного'
+          ? AppLocalizations.of(context)!.tdNoAssignee
           : members.firstWhere((m) => m.id == value).name,
       selected: task.memberId,
     );
@@ -218,12 +219,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         .where((m) => m.deletedAt == null)
         .toList();
     final ids = context.read<FocusStore>().taskMemberIdsForTask(widget.taskId);
-    if (ids.isEmpty) return 'Только я';
+    if (ids.isEmpty) return AppLocalizations.of(context)!.tdParticipantsSummary;
     final names = <String>[
       for (final member in members)
         if (ids.contains(member.id)) member.name,
     ];
-    return names.isEmpty ? 'Только я' : names.join(', ');
+    return names.isEmpty ? AppLocalizations.of(context)!.tdParticipantsSummary : names.join(', ');
   }
 
   /// Выбор участников события: чек-лист с подтверждением.
@@ -236,8 +237,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (members.isEmpty) {
       await showAppAlert(
         context,
-        title: 'Нет участников',
-        message: 'Сначала добавьте людей в разделе «Семья».',
+        title: AppLocalizations.of(context)!.tdNoParticipants,
+        message: AppLocalizations.of(context)!.tdAddPeopleFirst,
       );
       return;
     }
@@ -264,14 +265,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final hasDeadline = task.deadlineAt != null;
     final choice = await showAppActionSheet<String>(
       context,
-      title: 'Дедлайн',
+      title: AppLocalizations.of(context)!.tdDeadlineTitle,
       options: ['today', 'tomorrow', 'week', 'custom', if (hasDeadline) 'clear'],
       labelOf: (value) => switch (value) {
-        'today' => 'Сегодня, 19:00',
-        'tomorrow' => 'Завтра, 19:00',
-        'week' => 'Через 7 дней',
-        'clear' => 'Убрать дедлайн',
-        _ => 'Выбрать дату и время',
+        'today' => AppLocalizations.of(context)!.tdToday,
+        'tomorrow' => AppLocalizations.of(context)!.tdTomorrow,
+        'week' => AppLocalizations.of(context)!.tdWeek,
+        'clear' => AppLocalizations.of(context)!.tdClearDeadline,
+        _ => AppLocalizations.of(context)!.tdPickDateTime,
       },
       selected: null,
     );
@@ -295,7 +296,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       if (!mounted) return;
       picked = await showAppDatePicker(
         context,
-        title: 'Дедлайн',
+        title: AppLocalizations.of(context)!.tdDeadlineTitle,
         initial: task.deadlineAt ?? now.add(const Duration(days: 1)),
         mode: CupertinoDatePickerMode.dateAndTime,
       );
@@ -308,9 +309,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final task = _task;
     if (task == null) return;
     final result = await _showTextSheet(
-      title: 'Длительность',
+      title: AppLocalizations.of(context)!.tdDuration,
       initial: task.durationMinutes?.toString() ?? '',
-      hint: 'Минуты',
+      hint: AppLocalizations.of(context)!.tdDurationHint,
       keyboardType: TextInputType.number,
     );
     if (result == null) return;
@@ -330,7 +331,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
     final preset = await showAppActionSheet<String>(
       context,
-      title: 'Повторение',
+      title: AppLocalizations.of(context)!.tdRepeatSection,
       options: const [
         'none',
         'daily',
@@ -341,13 +342,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         'custom',
       ],
       labelOf: (value) => switch (value) {
-        'none' => 'Не повторяется',
-        'daily' => 'Ежедневно',
-        'weekly' => 'Еженедельно',
-        'monthly' => 'Ежемесячно',
-        'yearly' => 'Ежегодно',
-        'weekdays' => 'По будням',
-        _ => 'Каждые N дней',
+        'none' => AppLocalizations.of(context)!.tdNone,
+        'daily' => AppLocalizations.of(context)!.tdDaily,
+        'weekly' => AppLocalizations.of(context)!.tdWeekly,
+        'monthly' => AppLocalizations.of(context)!.tdMonthly,
+        'yearly' => AppLocalizations.of(context)!.tdYearly,
+        'weekdays' => AppLocalizations.of(context)!.tdWeekdays,
+        _ => AppLocalizations.of(context)!.tdEveryNDays,
       },
       selected: task.repeat?.type.name,
     );
@@ -359,9 +360,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     } else if (preset == 'custom') {
       if (!mounted) return;
       final raw = await _showTextSheet(
-        title: 'Каждые N дней',
+        title: AppLocalizations.of(context)!.tdEveryNDays,
         initial: (task.repeat?.interval ?? 1).toString(),
-        hint: 'Количество дней',
+        hint: AppLocalizations.of(context)!.tdDaysHint,
         keyboardType: TextInputType.number,
       );
       if (raw == null) return;
@@ -382,11 +383,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       if (!mounted) return;
       final trigger = await showAppActionSheet<RepeatTrigger>(
         context,
-        title: 'Режим повторения',
+        title: AppLocalizations.of(context)!.tdRepeatMode,
         options: RepeatTrigger.values,
         labelOf: (value) => switch (value) {
-          RepeatTrigger.schedule => 'По расписанию',
-          RepeatTrigger.afterCompletion => 'Через N после выполнения',
+          RepeatTrigger.schedule => AppLocalizations.of(context)!.tdBySchedule,
+          RepeatTrigger.afterCompletion => AppLocalizations.of(context)!.tdAfterCompletion,
         },
         selected: rule.trigger,
       );
@@ -396,12 +397,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       if (!mounted) return;
       final ending = await showAppActionSheet<String>(
         context,
-        title: 'Окончание',
+        title: AppLocalizations.of(context)!.tdEnd,
         options: const ['never', 'date', 'count'],
         labelOf: (value) => switch (value) {
-          'date' => 'Дата',
-          'count' => 'Количество',
-          _ => 'Никогда',
+          'date' => AppLocalizations.of(context)!.tdEndDate,
+          'count' => AppLocalizations.of(context)!.tdEndCount,
+          _ => AppLocalizations.of(context)!.tdNever,
         },
         selected: 'never',
       );
@@ -413,7 +414,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             task.deadlineAt ?? DateTime.now().add(const Duration(days: 30));
         final date = await showAppDatePicker(
           context,
-          title: 'Повторять до',
+          title: AppLocalizations.of(context)!.tdRepeatUntil,
           initial: base,
         );
         if (date == null) return;
@@ -421,9 +422,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       } else if (ending == 'count') {
         if (!mounted) return;
         final raw = await _showTextSheet(
-          title: 'Сколько повторов',
+          title: AppLocalizations.of(context)!.tdRepeatCount,
           initial: (rule.endCount ?? 10).toString(),
-          hint: 'Число',
+          hint: AppLocalizations.of(context)!.tdCountHint,
           keyboardType: TextInputType.number,
         );
         if (raw == null) return;
@@ -455,16 +456,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     ];
     final preset = await showAppActionSheet<String>(
       context,
-      title: 'Напоминание',
+      title: AppLocalizations.of(context)!.tdReminder,
       options: presets,
       labelOf: (value) => switch (value) {
-        'at' => 'В момент срока',
-        '5' => 'За 5 минут',
-        '15' => 'За 15 минут',
-        '30' => 'За 30 минут',
-        '60' => 'За 1 час',
-        '1440' => 'За 1 день',
-        _ => 'Своя дата и время',
+        'at' => AppLocalizations.of(context)!.tdAtDue,
+        '5' => AppLocalizations.of(context)!.td5Min,
+        '15' => AppLocalizations.of(context)!.td15Min,
+        '30' => AppLocalizations.of(context)!.td30Min,
+        '60' => AppLocalizations.of(context)!.td1Hour,
+        '1440' => AppLocalizations.of(context)!.td1Day,
+        _ => AppLocalizations.of(context)!.tdCustomReminder,
       },
     );
     if (preset == null) return;
@@ -474,7 +475,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       if (!mounted) return;
       trigger = await showAppDatePicker(
         context,
-        title: 'Напомнить',
+        title: AppLocalizations.of(context)!.tdRemindAt,
         initial: deadline ?? DateTime.now().add(const Duration(hours: 1)),
         mode: CupertinoDatePickerMode.dateAndTime,
       );
@@ -500,13 +501,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final store = context.read<FocusStore>();
     final choice = await showAppActionSheet<String>(
       context,
-      title: 'Отложить на',
+      title: AppLocalizations.of(context)!.tdSnooze,
       options: const ['10', '60', 'evening', 'tomorrow'],
       labelOf: (value) => switch (value) {
-        '10' => '10 минут',
-        '60' => '1 час',
-        'evening' => 'Вечером',
-        _ => 'Завтра утром',
+        '10' => AppLocalizations.of(context)!.td10Min,
+        '60' => AppLocalizations.of(context)!.td1HourSnooze,
+        'evening' => AppLocalizations.of(context)!.tdEvening,
+        _ => AppLocalizations.of(context)!.tdTomorrowMorning,
       },
     );
     if (choice == null) return;
@@ -544,9 +545,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   Future<void> _renameSubtask(Subtask subtask) async {
     final result = await _showTextSheet(
-      title: 'Подзадача',
+      title: AppLocalizations.of(context)!.tdSubtask,
       initial: subtask.title,
-      hint: 'Название',
+      hint: AppLocalizations.of(context)!.tdSubtaskHint,
     );
     if (result == null || result.isEmpty || result == subtask.title) return;
     if (!mounted) return;
@@ -561,10 +562,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       title: subtask.title,
       options: const ['rename', 'up', 'down', 'delete'],
       labelOf: (value) => switch (value) {
-        'rename' => 'Переименовать',
-        'up' => 'Переместить вверх',
-        'down' => 'Переместить вниз',
-        _ => 'Удалить',
+        'rename' => AppLocalizations.of(context)!.tdRename,
+        'up' => AppLocalizations.of(context)!.tdMoveUp,
+        'down' => AppLocalizations.of(context)!.tdMoveDown,
+        _ => AppLocalizations.of(context)!.tdDeleteSubtask,
       },
     );
     if (action == null) return;
@@ -585,9 +586,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   Future<void> _createTag() async {
     final store = context.read<FocusStore>();
     final name = await _showTextSheet(
-      title: 'Новый тег',
-      hint: 'Название тега',
-      confirmLabel: 'Создать',
+      title: AppLocalizations.of(context)!.tdNewTag,
+      hint: AppLocalizations.of(context)!.tdNewTagHint,
+      confirmLabel: AppLocalizations.of(context)!.tdCreate,
     );
     if (name == null || name.isEmpty) return;
     final tag = await store.createTag(name);
@@ -626,10 +627,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить задачу?',
-      message: 'Подзадачи и связи будут удалены.',
+      title: AppLocalizations.of(context)!.tdDeleteTaskQ,
+      message: AppLocalizations.of(context)!.tdDeleteTaskDesc,
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.tdDelete,
     );
     if (!ok) return;
     await store.deleteTask(widget.taskId);
@@ -679,11 +680,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     _budgetRepo ??= FinancialTaskRepository(context.read<Database>());
     final existing = _budget;
     final result = await _showTextSheet(
-      title: existing == null ? 'Бюджет задачи' : 'Изменить бюджет',
+      title: existing == null ? AppLocalizations.of(context)!.tdTaskBudget : AppLocalizations.of(context)!.tdChangeBudget,
       initial: existing == null
           ? ''
           : (existing.amountMinor / 100.0).toStringAsFixed(2),
-      hint: 'Сумма',
+      hint: AppLocalizations.of(context)!.tdBudgetHint,
       prefixText: '₽',
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
     );
@@ -722,10 +723,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (budget == null) return;
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить бюджет задачи?',
-      message: 'Сумма перестанет учитываться в бюджете задач.',
+      title: AppLocalizations.of(context)!.tdDeleteBudgetQ,
+      message: AppLocalizations.of(context)!.tdDeleteBudgetDesc,
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.tdDelete,
     );
     if (!ok) return;
     final finance = context.read<FinanceStore>();
@@ -763,8 +764,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         if (!mounted) return;
         await showAppAlert(
           context,
-          title: 'Нет счёта',
-          message: 'Сначала создайте счёт в разделе «Финансы».',
+          title: AppLocalizations.of(context)!.tdNoAccount,
+          message: AppLocalizations.of(context)!.tdCreateAccountFirst,
         );
         return;
       }
@@ -775,7 +776,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               .firstOrNull
               ?.id;
       final store = context.read<FocusStore>();
-      final title = store.taskById(widget.taskId)?.title ?? 'Задача';
+      final title = store.taskById(widget.taskId)?.title ?? AppLocalizations.of(context)!.tdTaskLabel;
       final transactionId = newId();
       await finance.addTransaction(
         FinanceTransaction(
@@ -808,7 +809,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   String _formatDeadline(Task task) {
     final deadline = task.deadlineAt;
-    if (deadline == null) return 'Нет';
+    if (deadline == null) return AppLocalizations.of(context)!.tdNoDeadline;
     if (task.allDay) return formatFullDate(deadline);
     return DateFormat('d MMM, HH:mm', 'ru').format(deadline);
   }
@@ -827,7 +828,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     if (rule.endCount != null && rule.endCount! > 0) {
       return '${rule.occurrence.clamp(1, rule.endCount!)}/${rule.endCount} повторов';
     }
-    return 'бесконечно';
+    return AppLocalizations.of(context)!.tdRepeatInfinite;
   }
 
   @override
@@ -840,7 +841,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       return CupertinoPageScaffold(
         backgroundColor: colors.background,
         navigationBar: CupertinoNavigationBar(
-          middle: Text(task?.title ?? 'Задача', maxLines: 1),
+          middle: Text(task?.title ?? AppLocalizations.of(context)!.tdTaskLabel, maxLines: 1),
           backgroundColor: colors.bar,
           border: null,
         ),
@@ -864,20 +865,20 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
         middle: Text(
-          task.title.trim().isEmpty ? 'Задача' : task.title,
+          task.title.trim().isEmpty ? AppLocalizations.of(context)!.tdTaskLabel : task.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         backgroundColor: colors.bar,
         border: null,
         trailing: Semantics(
-          label: 'Готово',
+          label: AppLocalizations.of(context)!.tdDone,
           button: true,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: _saveAndClose,
             child: Text(
-              'Готово',
+              AppLocalizations.of(context)!.tdDone,
               style: TextStyle(
                 fontSize: AppText.headline,
                 fontWeight: FontWeight.w600,
@@ -897,11 +898,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               children: [
                 AppField(
                   controller: _titleController,
-                  hint: 'Название задачи',
+                  hint: AppLocalizations.of(context)!.tdTaskNameHint,
                   maxLines: 2,
                   autofocus: task.title.trim().isEmpty,
                   textInputAction: TextInputAction.done,
-                  semanticLabel: 'Название задачи',
+                  semanticLabel: AppLocalizations.of(context)!.tdTaskNameLabel,
                   onChanged: (value) {
                     _titleDebounce?.cancel();
                     _titleDebounce = Timer(
@@ -914,10 +915,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 const SizedBox(height: AppSpacing.lg),
 
                 AppSection(
-                  title: 'Задача',
+                  title: AppLocalizations.of(context)!.tdTaskLabel,
                   children: [
                     AppListTile(
-                      title: 'Тип',
+                      title: AppLocalizations.of(context)!.tdType,
                       icon: task.isEvent
                           ? CupertinoIcons.calendar
                           : CupertinoIcons.checkmark_square,
@@ -928,7 +929,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       trailing: AppSegmented<TaskKind>(
                         values: TaskKind.values,
                         selected: task.kind,
-                        labelOf: (kind) => kind.label,
+                        labelOf: (kind) => kind.label(context),
                         onChanged: (kind) => _update(
                           (task) => task.copyWith(kind: kind),
                         ),
@@ -936,11 +937,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       ),
                     ),
                     AppListTile(
-                      title: 'Статус',
+                      title: AppLocalizations.of(context)!.tdTaskStatus,
                       icon: CupertinoIcons.circle_grid_hex,
                       iconColor: colors.accent,
                       trailing: Text(
-                        task.status.label,
+                        task.status.label(context),
                         style: TextStyle(
                           fontSize: AppText.body,
                           color: colors.secondaryLabel,
@@ -949,11 +950,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       onTap: _showStatusPicker,
                     ),
                     AppListTile(
-                      title: 'Приоритет',
+                      title: AppLocalizations.of(context)!.tdTaskPriority,
                       icon: CupertinoIcons.flag,
                       iconColor: _priorityColor(task.priority, colors),
                       trailing: Text(
-                        task.priority.label,
+                        task.priority.label(context),
                         style: TextStyle(
                           fontSize: AppText.body,
                           color: colors.secondaryLabel,
@@ -962,13 +963,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       onTap: _showPriorityPicker,
                     ),
                     AppListTile(
-                      title: 'Проект',
+                      title: AppLocalizations.of(context)!.tdTaskProject,
                       icon: CupertinoIcons.folder,
                       iconColor: project == null
                           ? colors.secondaryLabel
                           : colorFromHex(project.colorHex),
                       trailing: Text(
-                        project?.name ?? 'Без проекта',
+                        project?.name ?? AppLocalizations.of(context)!.tdNoProject,
                         style: TextStyle(
                           fontSize: AppText.body,
                           color: colors.secondaryLabel,
@@ -977,13 +978,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       onTap: _pickProject,
                     ),
                     AppListTile(
-                      title: 'Ответственный',
+                      title: AppLocalizations.of(context)!.tdTaskAssignee,
                       icon: CupertinoIcons.person,
                       iconColor: member == null
                           ? colors.secondaryLabel
                           : Color(member.color),
                       trailing: Text(
-                        member?.name ?? 'Не назначен',
+                        member?.name ?? AppLocalizations.of(context)!.tdUnassigned,
                         style: TextStyle(
                           fontSize: AppText.body,
                           color: colors.secondaryLabel,
@@ -993,14 +994,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     ),
                     if (task.isEvent)
                       AppListTile(
-                        title: 'Участники',
+                        title: AppLocalizations.of(context)!.tdParticipants,
                         icon: CupertinoIcons.person_2,
                         iconColor: colors.purple,
                         info: _membersLabel(),
                         onTap: _pickMembers,
                       ),
                     AppListTile(
-                      title: 'Дедлайн',
+                      title: AppLocalizations.of(context)!.tdDeadlineTitle,
                       icon: CupertinoIcons.calendar,
                       iconColor: task.deadlineAt == null
                           ? colors.secondaryLabel
@@ -1018,7 +1019,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           ),
                           if (task.deadlineAt != null)
                             Semantics(
-                              label: 'Убрать дедлайн',
+                              label: AppLocalizations.of(context)!.tdRemoveDeadline,
                               button: true,
                               child: CupertinoButton(
                                 padding: EdgeInsets.zero,
@@ -1038,7 +1039,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       onTap: _pickDeadline,
                     ),
                     AppListTile(
-                      title: 'Весь день',
+                      title: AppLocalizations.of(context)!.tdAllDay,
                       icon: CupertinoIcons.clock,
                       showChevron: false,
                       onTap: () => _update(
@@ -1051,11 +1052,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       ),
                     ),
                     AppListTile(
-                      title: 'Длительность',
+                      title: AppLocalizations.of(context)!.tdDuration,
                       icon: CupertinoIcons.timer,
                       trailing: Text(
                         task.durationMinutes == null
-                            ? 'Не задана'
+                            ? AppLocalizations.of(context)!.tdNoBudget
                             : formatMinutes(task.durationMinutes!),
                         style: TextStyle(
                           fontSize: AppText.body,
@@ -1065,7 +1066,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       onTap: _editDuration,
                     ),
                     AppListTile(
-                      title: 'Закрепить',
+                      title: AppLocalizations.of(context)!.tdPinned,
                       icon: CupertinoIcons.pin,
                       showChevron: false,
                       onTap: () => _update(
@@ -1081,7 +1082,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
 
                 AppSection(
-                  title: 'Подзадачи',
+                  title: AppLocalizations.of(context)!.tdSubtasks,
                   trailing: subtasks.isEmpty
                       ? null
                       : Text(
@@ -1119,7 +1120,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                         showChevron: false,
                         onTap: () => _renameSubtask(subtask),
                         trailing: Semantics(
-                          label: 'Действия с подзадачей',
+                          label: AppLocalizations.of(context)!.tdSubtaskActions,
                           button: true,
                           child: CupertinoButton(
                             padding: EdgeInsets.zero,
@@ -1140,7 +1141,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       ),
                       child: AppField(
                         controller: _subtaskController,
-                        hint: 'Новая подзадача',
+                        hint: AppLocalizations.of(context)!.tdAddSubtask,
                         icon: CupertinoIcons.plus_circle,
                         textInputAction: TextInputAction.done,
                         onSubmitted: (_) => _addSubtask(),
@@ -1160,7 +1161,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
 
                 AppSection(
-                  title: 'Описание',
+                  title: AppLocalizations.of(context)!.tdDescription,
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -1169,9 +1170,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       ),
                       child: AppField(
                         controller: _descriptionController,
-                        hint: 'Добавьте детали, ссылки или шаги',
+                        hint: AppLocalizations.of(context)!.tdDescriptionHint,
                         maxLines: 5,
-                        semanticLabel: 'Описание задачи',
+                        semanticLabel: AppLocalizations.of(context)!.tdDescriptionLabel,
                         onChanged: (value) {
                           _descriptionDebounce?.cancel();
                           _descriptionDebounce = Timer(
@@ -1186,7 +1187,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
 
                 AppSection(
-                  title: 'Теги',
+                  title: AppLocalizations.of(context)!.tdTags,
                   compact: true,
                   children: [
                     Padding(
@@ -1201,7 +1202,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                         children: [
                           AppField(
                             controller: _tagInputController,
-                            hint: 'Найти или создать тег',
+                            hint: AppLocalizations.of(context)!.tdTagSearch,
                             icon: CupertinoIcons.tag,
                             textInputAction: TextInputAction.done,
                             onChanged: (_) => setState(() {}),
@@ -1252,7 +1253,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                   onTap: () => _toggleTag(tag.id),
                                 ),
                               AppChip(
-                                label: 'Новый тег',
+                                label: AppLocalizations.of(context)!.tdAddTag,
                                 icon: CupertinoIcons.add,
                                 onTap: _createTag,
                               ),
@@ -1265,17 +1266,17 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
 
                 AppSection(
-                  title: 'Бюджет',
+                  title: AppLocalizations.of(context)!.tdBudget,
                   children: [
                     AppListTile(
                       title: _budget == null
-                          ? 'Бюджет не задан'
+                          ? AppLocalizations.of(context)!.tdNoBudget
                           : formatMoney(_budget!.amountMinor),
                       subtitle: _budget == null
-                          ? 'Задача попадёт в бюджет задач'
+                          ? AppLocalizations.of(context)!.tdWillEnterBudget
                           : (_budget!.isPaid
-                                ? 'Оплачено — расход записан'
-                                : 'Не оплачено'),
+                                ? AppLocalizations.of(context)!.tdPaid
+                                : AppLocalizations.of(context)!.tdUnpaid),
                       icon: CupertinoIcons.money_rubl_circle,
                       iconColor: _budget == null
                           ? colors.secondaryLabel
@@ -1294,7 +1295,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                       : _toggleBudgetPaid,
                                 ),
                                 Semantics(
-                                  label: 'Удалить бюджет',
+                                  label: AppLocalizations.of(context)!.tdRemoveBudget,
                                   button: true,
                                   child: CupertinoButton(
                                     padding: EdgeInsets.zero,
@@ -1314,16 +1315,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
 
                 AppSection(
-                  title: 'Повторение',
+                  title: AppLocalizations.of(context)!.tdRepeatSection,
                   children: [
                     AppListTile(
-                      title: 'Повтор',
+                      title: AppLocalizations.of(context)!.tdRepeatLabel,
                       icon: CupertinoIcons.repeat,
                       iconColor: repeat == null
                           ? colors.secondaryLabel
                           : colors.accent,
                       subtitle: repeat == null
-                          ? 'Не повторяется'
+                          ? AppLocalizations.of(context)!.tdNone
                           : '${repeat.type.label}'
                                 '${repeat.trigger == RepeatTrigger.afterCompletion ? ' после выполнения' : ''}'
                                 ' · ${_repeatEndLabel(repeat)}',
@@ -1331,7 +1332,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     ),
                     if (repeat != null)
                       AppListTile(
-                        title: 'Следующий повтор',
+                        title: AppLocalizations.of(context)!.tdNextRepeat,
                         icon: CupertinoIcons.arrow_2_circlepath,
                         iconColor: colors.secondaryLabel,
                         showChevron: false,
@@ -1345,7 +1346,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       ),
                     if (repeat != null)
                       AppListTile(
-                        title: 'Пропустить повтор',
+                        title: AppLocalizations.of(context)!.tdSkipRepeat,
                         icon: CupertinoIcons.forward_end,
                         iconColor: colors.secondaryLabel,
                         showChevron: false,
@@ -1358,7 +1359,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
 
                 AppSection(
-                  title: 'Напоминания',
+                  title: AppLocalizations.of(context)!.tdReminders,
                   children: [
                     for (final reminder in reminders)
                       AppListTile(
@@ -1371,7 +1372,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                         showChevron: false,
                         onTap: () => _snoozeReminder(reminder.id),
                         trailing: Semantics(
-                          label: 'Удалить напоминание',
+                          label: AppLocalizations.of(context)!.tdRemoveReminder,
                           button: true,
                           child: CupertinoButton(
                             padding: EdgeInsets.zero,
@@ -1389,7 +1390,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                         ),
                       ),
                     AppListTile(
-                      title: 'Добавить напоминание',
+                      title: AppLocalizations.of(context)!.tdAddReminder,
                       icon: CupertinoIcons.bell,
                       dense: true,
                       showChevron: false,
@@ -1400,26 +1401,26 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
                 const SizedBox(height: AppSpacing.sm),
                 PrimaryButton(
-                  label: 'Сохранить',
+                  label: AppLocalizations.of(context)!.tdSave,
                   icon: CupertinoIcons.checkmark,
                   onPressed: _saveAndClose,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SecondaryButton(
-                  label: 'Дублировать',
+                  label: AppLocalizations.of(context)!.tdDuplicate,
                   icon: CupertinoIcons.doc_on_doc,
                   onPressed: () => _duplicate(task),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 SecondaryButton(
-                  label: 'В архив',
+                  label: AppLocalizations.of(context)!.tdArchive,
                   icon: CupertinoIcons.archivebox,
                   onPressed: _archiveTask,
                 ),
                 if (!childRestricted) ...[
                   const SizedBox(height: AppSpacing.sm),
                   SecondaryButton(
-                    label: 'Удалить',
+                    label: AppLocalizations.of(context)!.tdDelete,
                     icon: CupertinoIcons.trash,
                     destructive: true,
                     onPressed: _delete,
@@ -1497,7 +1498,7 @@ class _MembersPickerSheetState extends State<_MembersPickerSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Участники',
+                    AppLocalizations.of(context)!.tdParticipants,
                     style: TextStyle(
                       fontSize: AppText.headline,
                       fontWeight: FontWeight.w600,
@@ -1513,7 +1514,7 @@ class _MembersPickerSheetState extends State<_MembersPickerSheet> {
                   ),
                   onPressed: () => Navigator.of(context).pop(_selected),
                   child: Text(
-                    'Готово',
+                    AppLocalizations.of(context)!.tdDone,
                     style: TextStyle(
                       fontSize: AppText.headline,
                       fontWeight: FontWeight.w600,

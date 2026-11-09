@@ -46,7 +46,7 @@ extension on _TypeFilter {
 }
 
 class TransactionsScreen extends StatefulWidget {
-   TransactionsScreen({super.key, this.initialCategoryFilter});
+  const TransactionsScreen({super.key, this.initialCategoryFilter});
 
   final String? initialCategoryFilter;
 
@@ -55,7 +55,7 @@ class TransactionsScreen extends StatefulWidget {
 }
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
-  static  String _uncategorizedFilter = 'uncategorized';
+  static const String _uncategorizedFilter = 'uncategorized';
 
   final TextEditingController _searchController = TextEditingController();
   String? _accountFilter;
@@ -345,7 +345,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 }
 
 class _FilterPanel extends StatelessWidget {
-   _FilterPanel({
+  const _FilterPanel({
     required this.controller,
     required this.onSearchChanged,
     required this.type,
@@ -495,7 +495,7 @@ class _FilterPanel extends StatelessWidget {
 }
 
 class _TransactionsList extends StatelessWidget {
-   _TransactionsList({
+  const _TransactionsList({
     required this.transactions,
     required this.store,
     required this.selectedId,
@@ -561,7 +561,7 @@ class _TransactionsList extends StatelessWidget {
 }
 
 class _DayHeader extends StatelessWidget {
-   _DayHeader({required this.date, required this.transactions});
+  const _DayHeader({required this.date, required this.transactions});
 
   final DateTime date;
   final List<FinanceTransaction> transactions;
@@ -617,7 +617,7 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _TransactionRow extends StatelessWidget {
-   _TransactionRow({
+  const _TransactionRow({
     required this.transaction,
     required this.store,
     required this.selected,
@@ -800,7 +800,7 @@ class _TransactionRow extends StatelessWidget {
 }
 
 class _DetailsPane extends StatelessWidget {
-   _DetailsPane({
+  const _DetailsPane({
     required this.transaction,
     required this.store,
     required this.onEdit,
@@ -966,7 +966,7 @@ class _DetailsPane extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-   _DetailRow({required this.label, required this.value});
+  const _DetailRow({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -1000,7 +1000,7 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _ReceiptViewerScreen extends StatelessWidget {
-   _ReceiptViewerScreen({required this.path});
+  const _ReceiptViewerScreen({required this.path});
 
   final String path;
 

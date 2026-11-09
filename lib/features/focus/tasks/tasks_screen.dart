@@ -14,14 +14,15 @@ import '../../../state/finance_store.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
 import 'task_detail_screen.dart';
+import '../../../../l10n/app_localizations.dart';
 
 enum _TaskView { process, list, calendar }
 
 extension on _TaskView {
-  String get label => switch (this) {
-    _TaskView.process => 'Процессы',
-    _TaskView.list => 'Список',
-    _TaskView.calendar => 'Календарь',
+  String label(BuildContext context) => switch (this) {
+    _TaskView.process => AppLocalizations.of(context)!.tskProcesses,
+    _TaskView.list => AppLocalizations.of(context)!.tskList,
+    _TaskView.calendar => AppLocalizations.of(context)!.tskCalendar,
   };
 
   IconData get icon => switch (this) {
@@ -41,25 +42,29 @@ _TaskView _taskViewFromKey(String key) => switch (key) {
 enum _TaskSort { manual, deadline, priority, project }
 
 extension on _TaskSort {
-  String get label => switch (this) {
-    _TaskSort.manual => 'Как есть',
-    _TaskSort.deadline => 'По дедлайну',
-    _TaskSort.priority => 'По приоритету',
-    _TaskSort.project => 'По проекту',
+  String label(BuildContext context) => switch (this) {
+    _TaskSort.manual => AppLocalizations.of(context)!.tskSortManual,
+    _TaskSort.deadline => AppLocalizations.of(context)!.tskSortDeadline,
+    _TaskSort.priority => AppLocalizations.of(context)!.tskSortPriority,
+    _TaskSort.project => AppLocalizations.of(context)!.tskSortProject,
   };
 }
 
 enum _DueFilter { all, today, tomorrow, overdue, noDate }
 
 extension on _DueFilter {
-  String get label => switch (this) {
-    _DueFilter.all => 'Все',
-    _DueFilter.today => 'Сегодня',
-    _DueFilter.tomorrow => 'Завтра',
-    _DueFilter.overdue => 'Просрочено',
-    _DueFilter.noDate => 'Без даты',
+  String label(BuildContext context) => switch (this) {
+    _DueFilter.all => AppLocalizations.of(context)!.tskFilterAll,
+    _DueFilter.today => AppLocalizations.of(context)!.tskFilterToday,
+    _DueFilter.tomorrow => AppLocalizations.of(context)!.tskFilterTomorrow,
+    _DueFilter.overdue => AppLocalizations.of(context)!.tskFilterOverdue,
+    _DueFilter.noDate => AppLocalizations.of(context)!.tskFilterNoDate,
   };
 }
+
+
+
+
 
 /// Non-nullable wrapper so that [AppDropdown] can hold "all values" options.
 class _Pick<T> {
@@ -67,6 +72,8 @@ class _Pick<T> {
 
   final T value;
   final String label;
+
+  String labelOf(BuildContext context) => label;
 
   @override
   bool operator ==(Object other) => other is _Pick<T> && other.value == value;
@@ -184,24 +191,24 @@ class _TasksScreenState extends State<TasksScreen> {
     final finance = context.read<FinanceStore>();
 
     final statusOptions = <_Pick<TaskStatus?>>[
-      const _Pick(null, 'Все статусы'),
-      for (final status in TaskStatus.values) _Pick(status, status.label),
+       _Pick(null, AppLocalizations.of(context)!.tskAllStatuses),
+      for (final status in TaskStatus.values) _Pick(status, status.label(context)),
     ];
     final dueOptions = <_Pick<_DueFilter>>[
-      for (final value in _DueFilter.values) _Pick(value, value.label),
+      for (final value in _DueFilter.values) _Pick(value, value.label(context)),
     ];
     final sortOptions = <_Pick<_TaskSort>>[
-      for (final value in _TaskSort.values) _Pick(value, value.label),
+      for (final value in _TaskSort.values) _Pick(value, value.label(context)),
     ];
     final memberOptions = <_Pick<String?>>[
-      const _Pick(null, 'Все'),
+       _Pick(null, AppLocalizations.of(context)!.tskAll),
       for (final member in finance.activeMembers)
         _Pick(member.id, member.name),
     ];
     final roleOptions = <_Pick<String?>>[
-      const _Pick(null, 'Все'),
-      const _Pick('adult', 'Взрослые'),
-      const _Pick('child', 'Дети'),
+       _Pick(null, AppLocalizations.of(context)!.tskAll),
+       _Pick('adult', AppLocalizations.of(context)!.tskAdults),
+       _Pick('child', AppLocalizations.of(context)!.tskChildren),
     ];
     final colors = context.colors;
 
@@ -241,7 +248,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Фильтры и сортировка',
+                            AppLocalizations.of(context)!.tskFiltersSort,
                             style: TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w700,
@@ -255,7 +262,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             padding: EdgeInsets.zero,
                             onPressed: () => update(_resetFilters),
                             child: Text(
-                              'Сбросить',
+                              AppLocalizations.of(context)!.tskReset,
                               style: TextStyle(
                                 fontSize: AppText.body,
                                 color: colors.accent,
@@ -273,14 +280,14 @@ class _TasksScreenState extends State<TasksScreen> {
                             children: [
                               Expanded(
                                 child: AppDropdown<_Pick<TaskStatus?>>(
-                                  label: 'Статус',
+                                  label: AppLocalizations.of(context)!.tskBulkStatus,
                                   icon: CupertinoIcons.circle_grid_hex,
                                   options: statusOptions,
                                   selected: _pickOf(
                                     statusOptions,
                                     _statusFilter,
                                   ),
-                                  labelOf: (option) => option.label,
+                                  labelOf: (option) => option.labelOf(context),
                                   onChanged: (option) => update(
                                     () => _statusFilter = option.value,
                                   ),
@@ -289,11 +296,11 @@ class _TasksScreenState extends State<TasksScreen> {
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: AppDropdown<_Pick<_DueFilter>>(
-                                  label: 'Срок',
+                                  label: AppLocalizations.of(context)!.tskFilterDue,
                                   icon: CupertinoIcons.clock,
                                   options: dueOptions,
                                   selected: _pickOf(dueOptions, _dueFilter),
-                                  labelOf: (option) => option.label,
+                                  labelOf: (option) => option.labelOf(context),
                                   onChanged: (option) => update(
                                     () => _dueFilter = option.value,
                                   ),
@@ -306,14 +313,14 @@ class _TasksScreenState extends State<TasksScreen> {
                             children: [
                               Expanded(
                                 child: AppDropdown<_Pick<String?>>(
-                                  label: 'Ответственный',
+                                  label: AppLocalizations.of(context)!.tskFilterAssignee,
                                   icon: CupertinoIcons.person,
                                   options: memberOptions,
                                   selected: _pickOf(
                                     memberOptions,
                                     _assigneeFilterId,
                                   ),
-                                  labelOf: (option) => option.label,
+                                  labelOf: (option) => option.labelOf(context),
                                   onChanged: (option) => update(
                                     () => _assigneeFilterId = option.value,
                                   ),
@@ -322,14 +329,14 @@ class _TasksScreenState extends State<TasksScreen> {
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: AppDropdown<_Pick<String?>>(
-                                  label: 'Роль',
+                                  label: AppLocalizations.of(context)!.tskFilterRole,
                                   icon: CupertinoIcons.person_2,
                                   options: roleOptions,
                                   selected: _pickOf(
                                     roleOptions,
                                     _assigneeRoleFilter,
                                   ),
-                                  labelOf: (option) => option.label,
+                                  labelOf: (option) => option.labelOf(context),
                                   onChanged: (option) => update(
                                     () => _assigneeRoleFilter = option.value,
                                   ),
@@ -339,23 +346,23 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           AppDropdown<_Pick<_TaskSort>>(
-                            label: 'Сортировка',
+                            label: AppLocalizations.of(context)!.tskSort,
                             icon: CupertinoIcons.sort_down,
                             options: sortOptions,
                             selected: _pickOf(sortOptions, _sort),
-                            labelOf: (option) => option.label,
+                            labelOf: (option) => option.labelOf(context),
                             onChanged: (option) =>
                                 update(() => _sort = option.value),
                           ),
                           const SizedBox(height: AppSpacing.xl),
-                          const SectionLabel('Приоритет'),
+                           SectionLabel(AppLocalizations.of(context)!.tskPriority),
                           Wrap(
                             spacing: AppSpacing.sm,
                             runSpacing: AppSpacing.sm,
                             children: [
                               for (final priority in TaskPriority.values)
                                 AppChip(
-                                  label: priority.label,
+                                  label: priority.label(context),
                                   selected: _filterPriorities.contains(
                                     priority,
                                   ),
@@ -370,7 +377,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                           if (store.projects.isNotEmpty) ...[
                             const SizedBox(height: AppSpacing.xl),
-                            const SectionLabel('Проекты'),
+                             SectionLabel(AppLocalizations.of(context)!.tskProjects),
                             Wrap(
                               spacing: AppSpacing.sm,
                               runSpacing: AppSpacing.sm,
@@ -396,7 +403,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           ],
                           if (store.tags.isNotEmpty) ...[
                             const SizedBox(height: AppSpacing.xl),
-                            const SectionLabel('Теги'),
+                             SectionLabel(AppLocalizations.of(context)!.tskTags),
                             Wrap(
                               spacing: AppSpacing.sm,
                               runSpacing: AppSpacing.sm,
@@ -421,7 +428,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     PrimaryButton(
-                      label: 'Готово',
+                      label: AppLocalizations.of(context)!.tskApply,
                       onPressed: () => Navigator.of(sheetContext).pop(),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -440,7 +447,7 @@ class _TasksScreenState extends State<TasksScreen> {
     final picked = await showCupertinoModalPopup<_TaskView>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Вид'),
+        title: Text(AppLocalizations.of(context)!.tskView),
         actions: [
           for (final view in _TaskView.values)
             CupertinoActionSheetAction(
@@ -455,7 +462,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text(
-                    view.label,
+                    view.label(context),
                     style: TextStyle(
                       fontWeight: view == _view
                           ? FontWeight.w600
@@ -469,7 +476,7 @@ class _TasksScreenState extends State<TasksScreen> {
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.of(sheetContext).pop(),
-          child: const Text('Отмена'),
+          child: Text(AppLocalizations.of(context)!.tskCancel),
         ),
       ),
     );
@@ -656,12 +663,12 @@ class _TasksScreenState extends State<TasksScreen> {
         'delete',
       ],
       labelOf: (value) => switch (value) {
-        'open' => 'Открыть',
-        'progress' => 'Взять в работу',
-        'done' => 'Завершить',
-        'pin' => task.pinned ? 'Открепить' : 'Закрепить',
-        'move' => 'Переместить',
-        _ => 'Удалить',
+        'open' => AppLocalizations.of(context)!.tskActionOpen,
+        'progress' => AppLocalizations.of(context)!.tskActionProgress,
+        'done' => AppLocalizations.of(context)!.tskActionDone,
+        'pin' => task.pinned ? AppLocalizations.of(context)!.tskActionUnpin : AppLocalizations.of(context)!.tskActionPin,
+        'move' => AppLocalizations.of(context)!.tskActionMove,
+        _ => AppLocalizations.of(context)!.tskActionDelete,
       },
     );
     if (action == null || !mounted) return;
@@ -691,10 +698,10 @@ class _TasksScreenState extends State<TasksScreen> {
     final store = context.read<FocusStore>();
     final status = await showAppActionSheet<TaskStatus>(
       context,
-      title: 'Переместить задачу',
+      title: AppLocalizations.of(context)!.tskMoveTask,
       options: TaskStatus.values,
       selected: task.status,
-      labelOf: (value) => value.label,
+      labelOf: (value) => value.label(context),
     );
     if (status == null || !mounted) return;
     await store.moveTaskStatus(task.id, status);
@@ -704,10 +711,10 @@ class _TasksScreenState extends State<TasksScreen> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить задачу?',
+      title: AppLocalizations.of(context)!.tskDeleteTaskQ,
       message: '«${task.title}» попадёт в корзину.',
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.tskDelete,
     );
     if (!ok) return;
     await store.deleteTask(task.id);
@@ -793,10 +800,10 @@ class _TasksScreenState extends State<TasksScreen> {
       case 'delete':
         final ok = await showAppConfirm(
           context,
-          title: 'Удалить задачи?',
-          message: 'Выбранные задачи попадут в корзину.',
+          title: AppLocalizations.of(context)!.tskDeleteTasksQ,
+          message: AppLocalizations.of(context)!.tskDeleteTasksDesc,
           destructive: true,
-          confirmLabel: 'Удалить',
+          confirmLabel: AppLocalizations.of(context)!.tskDelete,
         );
         if (!ok) return;
         for (final id in selected) {
@@ -807,9 +814,9 @@ class _TasksScreenState extends State<TasksScreen> {
       case 'move':
         final status = await showAppActionSheet<TaskStatus>(
           context,
-          title: 'Новый статус',
+          title: AppLocalizations.of(context)!.tskNewStatus,
           options: TaskStatus.values,
-          labelOf: (value) => value.label,
+          labelOf: (value) => value.label(context),
         );
         if (status == null) return;
         for (final id in selected) {
@@ -820,12 +827,12 @@ class _TasksScreenState extends State<TasksScreen> {
         final projects = store.projects;
         final picked = await showAppActionSheet<_Pick<String?>>(
           context,
-          title: 'Проект',
+          title: AppLocalizations.of(context)!.tskProject,
           options: [
-            const _Pick(null, 'Без проекта'),
+             _Pick(null, AppLocalizations.of(context)!.tskNoProject),
             for (final project in projects) _Pick(project.id, project.name),
           ],
-          labelOf: (option) => option.label,
+          labelOf: (option) => option.labelOf(context),
         );
         if (picked == null) return;
         for (final id in selected) {
@@ -863,12 +870,12 @@ class _TasksScreenState extends State<TasksScreen> {
     final title = await showCupertinoDialog<String>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Объединить задачи'),
+        title: Text(AppLocalizations.of(context)!.tskMergeTasks),
         content: Padding(
           padding: const EdgeInsets.only(top: AppSpacing.md),
           child: CupertinoTextField(
             controller: controller,
-            placeholder: 'Название новой задачи',
+            placeholder: AppLocalizations.of(context)!.tskNewTaskName,
             autofocus: true,
             onSubmitted: (value) =>
                 Navigator.of(dialogContext).pop(value.trim()),
@@ -877,13 +884,13 @@ class _TasksScreenState extends State<TasksScreen> {
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Отмена'),
+            child: Text(AppLocalizations.of(context)!.tskCancel),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () =>
                 Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('Создать'),
+            child: Text(AppLocalizations.of(context)!.tskCreate),
           ),
         ],
       ),
@@ -910,7 +917,7 @@ class _TasksScreenState extends State<TasksScreen> {
     final raw = await showCupertinoDialog<String>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Новая задача'),
+        title: Text(AppLocalizations.of(context)!.tskNewTask),
         content: Padding(
           padding: const EdgeInsets.only(top: AppSpacing.md),
           child: Column(
@@ -920,7 +927,7 @@ class _TasksScreenState extends State<TasksScreen> {
               CupertinoTextField(
                 controller: controller,
                 autofocus: true,
-                placeholder: 'Что нужно сделать?',
+                placeholder: AppLocalizations.of(context)!.tskTaskHint,
                 textCapitalization: TextCapitalization.sentences,
                 onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
               ),
@@ -940,12 +947,12 @@ class _TasksScreenState extends State<TasksScreen> {
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Отмена'),
+            child: Text(AppLocalizations.of(context)!.tskCancel),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('Создать'),
+            child: Text(AppLocalizations.of(context)!.tskCreate),
           ),
         ],
       ),
@@ -983,7 +990,7 @@ class _TasksScreenState extends State<TasksScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Задачи'),
+        middle: Text(AppLocalizations.of(context)!.tskTitle),
         backgroundColor: colors.bar,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -992,12 +999,12 @@ class _TasksScreenState extends State<TasksScreen> {
               icon: _searchOpen
                   ? CupertinoIcons.xmark
                   : CupertinoIcons.search,
-              label: _searchOpen ? 'Закрыть поиск' : 'Поиск',
+              label: _searchOpen ? AppLocalizations.of(context)!.tskCloseSearch : AppLocalizations.of(context)!.tskSearch,
               onPressed: _toggleSearch,
             ),
             _NavIconButton(
               icon: CupertinoIcons.slider_horizontal_3,
-              label: 'Фильтры',
+              label: AppLocalizations.of(context)!.tskFiltersLabel,
               onPressed: _openFilters,
               showDot: _hasActiveFilters,
             ),
@@ -1005,7 +1012,7 @@ class _TasksScreenState extends State<TasksScreen> {
               icon: _selectionMode
                   ? CupertinoIcons.xmark
                   : CupertinoIcons.checkmark_square,
-              label: _selectionMode ? 'Выйти из выбора' : 'Выбрать несколько',
+              label: _selectionMode ? AppLocalizations.of(context)!.tskExitSelection : AppLocalizations.of(context)!.tskSelectMultiple,
               onPressed: () => setState(() {
                 _selectionMode = !_selectionMode;
                 if (!_selectionMode) _selectedTaskIds.clear();
@@ -1013,7 +1020,7 @@ class _TasksScreenState extends State<TasksScreen> {
             ),
             _NavIconButton(
               icon: CupertinoIcons.plus,
-              label: 'Новая задача',
+              label: AppLocalizations.of(context)!.tskNewTaskBtn,
               onPressed: _quickAdd,
             ),
           ],
@@ -1078,7 +1085,7 @@ class _TasksScreenState extends State<TasksScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               onPressed: _performUndo,
               child: Text(
-                'Отменить',
+                AppLocalizations.of(context)!.tskCancelAction,
                 style: TextStyle(
                   fontSize: AppText.subhead,
                   fontWeight: FontWeight.w600,
@@ -1106,7 +1113,7 @@ class _TasksScreenState extends State<TasksScreen> {
             child: CupertinoSearchTextField(
               controller: _searchController,
               focusNode: _searchFocus,
-              placeholder: 'Название, тег или проект',
+              placeholder: AppLocalizations.of(context)!.tskSearchHint,
               prefixIcon: const Icon(CupertinoIcons.search, size: 18),
               onChanged: (value) => setState(() => _searchQuery = value),
             ),
@@ -1115,7 +1122,7 @@ class _TasksScreenState extends State<TasksScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             onPressed: _toggleSearch,
             child: Text(
-              'Отмена',
+              AppLocalizations.of(context)!.tskCancelAction,
               style: TextStyle(fontSize: AppText.body, color: colors.accent),
             ),
           ),
@@ -1135,14 +1142,14 @@ class _TasksScreenState extends State<TasksScreen> {
       child: Row(
         children: [
           AppChip(
-            label: _view.label,
+            label: _view.label(context),
             icon: _view.icon,
             onTap: _showViewPicker,
           ),
           const SizedBox(width: AppSpacing.sm),
           AppChip(
             label: _activeFilterCount == 0
-                ? 'Фильтры'
+                ? AppLocalizations.of(context)!.tskFiltersLabel
                 : 'Фильтры · $_activeFilterCount',
             icon: CupertinoIcons.slider_horizontal_3,
             selected: _hasActiveFilters,
@@ -1182,7 +1189,7 @@ class _TasksScreenState extends State<TasksScreen> {
         children: [
           for (final filter in options)
             AppChip(
-              label: filter.label,
+              label: filter.label(context),
               selected: _dueFilter == filter,
               onTap: () => setState(() => _dueFilter = filter),
             ),
@@ -1223,7 +1230,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   padding: EdgeInsets.zero,
                   onPressed: () => setState(_selectedTaskIds.clear),
                   child: Text(
-                    'Снять выбор',
+                    AppLocalizations.of(context)!.tskClearSelection,
                     style: TextStyle(
                       fontSize: AppText.subhead,
                       color: colors.accent,
@@ -1238,39 +1245,39 @@ class _TasksScreenState extends State<TasksScreen> {
               child: Row(
                 children: [
                   _MassAction(
-                    label: 'Готово',
+                    label: AppLocalizations.of(context)!.tskApply,
                     icon: CupertinoIcons.checkmark_alt,
                     onTap: () => _runMassAction('done'),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   _MassAction(
-                    label: 'Статус',
+                    label: AppLocalizations.of(context)!.tskBulkStatus,
                     icon: CupertinoIcons.arrow_right_arrow_left,
                     onTap: () => _runMassAction('move'),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   _MassAction(
-                    label: 'Проект',
+                    label: AppLocalizations.of(context)!.tskBulkProject,
                     icon: CupertinoIcons.folder,
                     onTap: () => _runMassAction('project'),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   _MassAction(
-                    label: 'Завтра',
+                    label: AppLocalizations.of(context)!.tskBulkTomorrow,
                     icon: CupertinoIcons.calendar,
                     onTap: () => _runMassAction('tomorrow'),
                   ),
                   if (_selectedTaskIds.length >= 2) ...[
                     const SizedBox(width: AppSpacing.sm),
                     _MassAction(
-                      label: 'Объединить',
+                      label: AppLocalizations.of(context)!.tskBulkMerge,
                       icon: CupertinoIcons.link,
                       onTap: () => _runMassAction('merge'),
                     ),
                   ],
                   const SizedBox(width: AppSpacing.sm),
                   _MassAction(
-                    label: 'Удалить',
+                    label: AppLocalizations.of(context)!.tskBulkDelete,
                     icon: CupertinoIcons.trash,
                     destructive: true,
                     onTap: () => _runMassAction('delete'),
@@ -1293,10 +1300,10 @@ class _TasksScreenState extends State<TasksScreen> {
     if (tasks.isEmpty) {
       return EmptyState(
         title: _hasActiveFilters || _searchQuery.isNotEmpty
-            ? 'Ничего не найдено'
-            : 'Задач пока нет',
+            ? AppLocalizations.of(context)!.tskNothingFound
+            : AppLocalizations.of(context)!.tskNoTasks,
         message: _hasActiveFilters || _searchQuery.isNotEmpty
-            ? 'Измените фильтры или поисковый запрос.'
+            ? AppLocalizations.of(context)!.tskChangeFilters
             : 'Добавьте задачу — можно одной фразой: '
                   '«Позвонить маме завтра в 18:00».',
         art: Icon(
@@ -1306,7 +1313,7 @@ class _TasksScreenState extends State<TasksScreen> {
         ),
         actions: [
           PrimaryButton(
-            label: 'Создать задачу',
+            label: AppLocalizations.of(context)!.tskCreateTask,
             icon: CupertinoIcons.plus,
             onPressed: _quickAdd,
           ),
@@ -1356,10 +1363,10 @@ class _TasksScreenState extends State<TasksScreen> {
                 ),
                 confirmDismiss: (_) => showAppConfirm(
                   context,
-                  title: 'Удалить задачу?',
-                  message: 'Подзадачи и связи тоже будут удалены.',
+                  title: AppLocalizations.of(context)!.tskDeleteTaskQ,
+                  message: AppLocalizations.of(context)!.tskDeleteConfirmDesc,
                   destructive: true,
-                  confirmLabel: 'Удалить',
+                  confirmLabel: AppLocalizations.of(context)!.tskDelete,
                 ),
                 onDismissed: (_) async {
                   await store.deleteTask(task.id);
@@ -1415,11 +1422,11 @@ class _TasksScreenState extends State<TasksScreen> {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildKanbanColumn(store, null, todayTasks, colors, scrollable: true, title: 'Сегодня'),
+          _buildKanbanColumn(store, null, todayTasks, colors, scrollable: true, title: AppLocalizations.of(context)!.tskKanbanToday),
           const SizedBox(width: AppSpacing.sm),
-          _buildKanbanColumn(store, null, tomorrowTasks, colors, scrollable: true, title: 'Завтра'),
+          _buildKanbanColumn(store, null, tomorrowTasks, colors, scrollable: true, title: AppLocalizations.of(context)!.tskKanbanTomorrow),
           const SizedBox(width: AppSpacing.sm),
-          _buildKanbanColumn(store, null, laterTasks, colors, scrollable: true, title: 'Позже'),
+          _buildKanbanColumn(store, null, laterTasks, colors, scrollable: true, title: AppLocalizations.of(context)!.tskKanbanLater),
         ],
       );
     }
@@ -1458,7 +1465,7 @@ class _TasksScreenState extends State<TasksScreen> {
     tasks.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     final isDueView = status == null;
     final colColor = status == null ? colors.accent : _statusColor(colors, status);
-    final colTitle = title ?? (status != null ? _statusLabel(status) : '');
+    final colTitle = title ?? (status != null ? _statusLabel(context, status) : '');
 
     return DragTarget<Task>(
       onWillAcceptWithDetails: (details) => !isDueView && details.data.status != status,
@@ -1517,7 +1524,7 @@ class _TasksScreenState extends State<TasksScreen> {
             ? Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                 child: Text(
-                  'Пусто',
+                  AppLocalizations.of(context)!.tskEmpty,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: AppText.caption,
@@ -1645,7 +1652,7 @@ class _TasksScreenState extends State<TasksScreen> {
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
-            for (final name in const ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'])
+            for (final name in AppLocalizations.of(context)!.tskWeekdayNames.split(', '))
               Expanded(
                 child: Text(
                   name,
@@ -1766,7 +1773,7 @@ class _TasksScreenState extends State<TasksScreen> {
         ),
         if (withoutDate.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
-          const SectionLabel('Без даты'),
+           SectionLabel(AppLocalizations.of(context)!.tskFilterNoDate),
           SizedBox(
             height: 34,
             child: ListView(
@@ -1795,11 +1802,11 @@ class _TasksScreenState extends State<TasksScreen> {
 
 // --- shared helpers ---
 
-String _statusLabel(TaskStatus status) => switch (status) {
-  TaskStatus.queue => 'Новые',
-  TaskStatus.inProgress => 'В работе',
-  TaskStatus.review => 'Проверка',
-  TaskStatus.done => 'Закрытые',
+String _statusLabel(BuildContext context, TaskStatus status) => switch (status) {
+  TaskStatus.queue => AppLocalizations.of(context)!.tskStatusNew,
+  TaskStatus.inProgress => AppLocalizations.of(context)!.tskStatusProgress,
+  TaskStatus.review => AppLocalizations.of(context)!.tskStatusReview,
+  TaskStatus.done => AppLocalizations.of(context)!.tskStatusDone,
 };
 
 Color _statusColor(AppColors colors, TaskStatus status) => switch (status) {
@@ -1991,7 +1998,7 @@ class _TaskRow extends StatelessWidget {
           )
         : Semantics(
             button: true,
-            label: done ? 'Вернуть в работу' : 'Завершить задачу',
+            label: done ? AppLocalizations.of(context)!.tskReturnToWork : AppLocalizations.of(context)!.tskCompleteTask,
             child: CupertinoButton(
               padding: EdgeInsets.zero,
               minimumSize: const Size(28, 44),
@@ -2013,7 +2020,7 @@ class _TaskRow extends StatelessWidget {
     final subtitleParts = <String>[
       if (project != null) project.name,
       if (total > 0) '$doneSubtasks из $total',
-      if (task.pinned) 'Закреплено',
+      if (task.pinned) AppLocalizations.of(context)!.tskPinned,
     ];
 
     return AppCard(
@@ -2080,7 +2087,7 @@ class _TaskRow extends StatelessWidget {
                       if (task.priority == TaskPriority.high ||
                           task.priority == TaskPriority.urgent)
                         Pill(
-                          task.priority.label,
+                          task.priority.label(context),
                           color: _priorityColor(colors, task.priority),
                         ),
                       if (member != null)
@@ -2094,7 +2101,7 @@ class _TaskRow extends StatelessWidget {
                     value: doneSubtasks / total,
                     height: 4,
                     color: doneSubtasks == total ? colors.green : colors.accent,
-                    semanticLabel: 'Подзадачи',
+                    semanticLabel: AppLocalizations.of(context)!.tskSubtasksLabel,
                   ),
                 ],
               ],
@@ -2205,7 +2212,7 @@ class _TaskCard extends StatelessWidget {
                 if (task.priority == TaskPriority.high ||
                     task.priority == TaskPriority.urgent)
                   Pill(
-                    task.priority.label,
+                    task.priority.label(context),
                     color: _priorityColor(colors, task.priority),
                   ),
               ],

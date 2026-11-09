@@ -11,11 +11,13 @@ import '../../../data/models/tag.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
 import '../habits/habit_form_sheet.dart';
+import '../../../../l10n/app_localizations.dart';
 
 const _tabs = <String>['projects', 'tags', 'habits', 'trash'];
 
 /// Weekday captions for the seven-day habit strip, Monday first.
-const _weekdays = <String>['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+List<String> _weekdays(BuildContext context) =>
+    AppLocalizations.of(context)!.mgWeekdays.split(', ');
 
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({super.key, this.initialTab = 'projects'});
@@ -99,7 +101,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                             padding: EdgeInsets.zero,
                             onPressed: () => Navigator.of(sheetContext).pop(),
                             child: Text(
-                              'Отмена',
+                              AppLocalizations.of(context)!.mgCancel,
                               style: TextStyle(
                                 fontSize: AppText.body,
                                 color: colors.secondaryLabel,
@@ -162,8 +164,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xl),
-                            const SectionLabel(
-                              'Цвет',
+                             SectionLabel(
+                              AppLocalizations.of(context)!.mgColor,
                               padding: EdgeInsets.fromLTRB(
                                 AppSpacing.lg,
                                 0,
@@ -216,9 +218,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
     );
 
     final result = await _showNameColorSheet(
-      title: 'Новый проект',
-      confirmLabel: 'Создать',
-      hint: 'Например, Работа',
+      title: AppLocalizations.of(context)!.mgNewProject,
+      confirmLabel: AppLocalizations.of(context)!.mgCreateProject,
+      hint: AppLocalizations.of(context)!.mgProjectHint,
       initialColor: suggestion,
     );
     if (result == null) return;
@@ -230,9 +232,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
   Future<void> _editProject(Project project) async {
     final store = context.read<FocusStore>();
     final result = await _showNameColorSheet(
-      title: 'Проект',
-      confirmLabel: 'Сохранить',
-      hint: 'Название проекта',
+      title: AppLocalizations.of(context)!.mgEditProject,
+      confirmLabel: AppLocalizations.of(context)!.mgSaveProject,
+      hint: AppLocalizations.of(context)!.mgProjectNameHint,
       initialName: project.name,
       initialColor: project.colorHex,
     );
@@ -249,10 +251,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить проект?',
+      title: AppLocalizations.of(context)!.mgDeleteProjectQ,
       message: 'Задачи из «${project.name}» останутся без проекта.',
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.mgDeleteProj,
     );
     if (!ok) return;
     await store.deleteProject(project.id);
@@ -271,7 +273,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
     if (candidates.isEmpty) {
       await showAppAlert(
         context,
-        title: 'Нет целевого проекта',
+        title: AppLocalizations.of(context)!.mgNoTargetProject,
         message:
             'Создайте другой проект, чтобы объединить с ним «${source.name}».',
       );
@@ -289,11 +291,11 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
     final ok = await showAppConfirm(
       context,
-      title: 'Объединить проекты?',
+      title: AppLocalizations.of(context)!.mgMergeProjectsQ,
       message:
           'Все задачи из «${source.name}» перейдут в «${target.name}», '
           'а «${source.name}» будет удалён.',
-      confirmLabel: 'Объединить',
+      confirmLabel: AppLocalizations.of(context)!.mgMerge,
       destructive: true,
     );
     if (!ok) return;
@@ -302,13 +304,13 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Future<void> _showProjectActions(Project project) async {
     final actions = <String, Future<void> Function()>{
-      'Редактировать': () => _editProject(project),
-      'Объединить с…': () => _mergeProject(project),
+      AppLocalizations.of(context)!.mgActionEdit: () => _editProject(project),
+      AppLocalizations.of(context)!.mgActionMerge: () => _mergeProject(project),
       if (project.archived)
-        'Вернуть из архива': () => _archiveProject(project, false)
+        AppLocalizations.of(context)!.mgActionUnarchive: () => _archiveProject(project, false)
       else
-        'В архив': () => _archiveProject(project, true),
-      'Удалить': () => _deleteProject(project),
+        AppLocalizations.of(context)!.mgActionArchive: () => _archiveProject(project, true),
+      AppLocalizations.of(context)!.mgDeleteProj: () => _deleteProject(project),
     };
 
     final choice = await showAppActionSheet<String>(
@@ -326,9 +328,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
   Future<void> _addTag() async {
     final store = context.read<FocusStore>();
     final result = await _showNameColorSheet(
-      title: 'Новый тег',
-      confirmLabel: 'Создать',
-      hint: 'Например, Срочно',
+      title: AppLocalizations.of(context)!.mgNewTag,
+      confirmLabel: AppLocalizations.of(context)!.mgCreateProject,
+      hint: AppLocalizations.of(context)!.mgTagHint,
     );
     if (result == null) return;
     if (!mounted) return;
@@ -338,9 +340,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
   Future<void> _editTag(Tag tag) async {
     final store = context.read<FocusStore>();
     final result = await _showNameColorSheet(
-      title: 'Тег',
-      confirmLabel: 'Сохранить',
-      hint: 'Название тега',
+      title: AppLocalizations.of(context)!.mgEditTag,
+      confirmLabel: AppLocalizations.of(context)!.mgSaveProject,
+      hint: AppLocalizations.of(context)!.mgTagNameHint,
       initialName: tag.name,
       initialColor: tag.colorHex,
     );
@@ -353,10 +355,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить тег?',
-      message: 'Тег исчезнет из всех задач.',
+      title: AppLocalizations.of(context)!.mgDeleteTagQ,
+      message: AppLocalizations.of(context)!.mgDeleteTagDesc,
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.mgDeleteProj,
     );
     if (!ok) return;
     await store.deleteTag(tag.id);
@@ -364,8 +366,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Future<void> _showTagActions(Tag tag) async {
     final actions = <String, Future<void> Function()>{
-      'Редактировать': () => _editTag(tag),
-      'Удалить': () => _deleteTag(tag),
+      AppLocalizations.of(context)!.mgActionEdit: () => _editTag(tag),
+      AppLocalizations.of(context)!.mgDeleteProj: () => _deleteTag(tag),
     };
 
     final choice = await showAppActionSheet<String>(
@@ -424,10 +426,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить привычку?',
-      message: 'Привычка и её отметки будут удалены.',
+      title: AppLocalizations.of(context)!.mgDeleteHabitQ,
+      message: AppLocalizations.of(context)!.mgDeleteHabitDesc,
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.mgDeleteProj,
     );
     if (!ok) return;
     await store.deleteHabit(habit.id);
@@ -440,12 +442,12 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Future<void> _showHabitActions(Habit habit) async {
     final actions = <String, Future<void> Function()>{
-      'Редактировать': () => _editHabit(habit),
+      AppLocalizations.of(context)!.mgActionEdit: () => _editHabit(habit),
       if (habit.archived)
-        'Вернуть из архива': () => _archiveHabit(habit, false)
+        AppLocalizations.of(context)!.mgActionUnarchive: () => _archiveHabit(habit, false)
       else
-        'В архив': () => _archiveHabit(habit, true),
-      'Удалить': () => _deleteHabit(habit),
+        AppLocalizations.of(context)!.mgActionArchive: () => _archiveHabit(habit, true),
+      AppLocalizations.of(context)!.mgDeleteProj: () => _deleteHabit(habit),
     };
 
     final choice = await showAppActionSheet<String>(
@@ -469,10 +471,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final store = context.read<FocusStore>();
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить навсегда?',
-      message: 'Задача будет удалена без возможности восстановления.',
+      title: AppLocalizations.of(context)!.mgDeleteForeverQ,
+      message: AppLocalizations.of(context)!.mgDeleteForeverDesc,
       destructive: true,
-      confirmLabel: 'Удалить',
+      confirmLabel: AppLocalizations.of(context)!.mgDeleteProj,
     );
     if (!ok) return;
     await store.purgeTask(id);
@@ -481,10 +483,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
   // --- build ---
 
   String _tabLabel(String tab) => switch (tab) {
-    'tags' => 'Теги',
-    'habits' => 'Привычки',
-    'trash' => 'Корзина',
-    _ => 'Проекты',
+    'tags' => AppLocalizations.of(context)!.mgTabTags,
+    'habits' => AppLocalizations.of(context)!.mgTabHabits,
+    'trash' => AppLocalizations.of(context)!.mgTabTrash,
+    _ => AppLocalizations.of(context)!.mgTabProjects,
   };
 
   Future<void> _addCurrent() async {
@@ -497,7 +499,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
     if (_tab == 'trash') return null;
     return Semantics(
       button: true,
-      label: 'Добавить',
+      label: AppLocalizations.of(context)!.mgAdd,
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         onPressed: _addCurrent,
@@ -556,7 +558,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
   String _projectSubtitle(FocusStore store, Project project) {
     final count = store.tasks.where((t) => t.projectId == project.id).length;
     final tasks = count == 0
-        ? 'Нет задач'
+        ? AppLocalizations.of(context)!.mgNoProjects
         : '$count ${pluralRu(count, ['задача', 'задачи', 'задач'])}';
     return project.archived ? 'В архиве · $tasks' : tasks;
   }
@@ -575,10 +577,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final projects = store.projects;
     if (projects.isEmpty) {
       return _empty(
-        title: 'Нет проектов',
-        message: 'Проекты группируют задачи по направлениям.',
-        tip: 'Нажмите «+», чтобы создать первый проект.',
-        actionLabel: 'Создать проект',
+        title: AppLocalizations.of(context)!.mgNoProjects,
+        message: AppLocalizations.of(context)!.mgProjectsGroup,
+        tip: AppLocalizations.of(context)!.mgCreateFirstProject,
+        actionLabel: AppLocalizations.of(context)!.mgCreateProjectBtn,
         onAction: _addProject,
       );
     }
@@ -587,7 +589,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
       padding: AppSpacing.page,
       children: [
         AppSection(
-          title: 'Проекты',
+          title: AppLocalizations.of(context)!.mgProjectsTitle,
           margin: EdgeInsets.zero,
           children: [
             for (final project in projects)
@@ -612,7 +614,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         SecondaryButton(
-          label: 'Новый проект',
+          label: AppLocalizations.of(context)!.mgNewProjectBtn,
           icon: CupertinoIcons.plus,
           onPressed: _addProject,
         ),
@@ -624,10 +626,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final tags = store.tags;
     if (tags.isEmpty) {
       return _empty(
-        title: 'Нет тегов',
-        message: 'Теги помогают быстро находить похожие задачи.',
-        tip: 'Нажмите «+», чтобы создать первый тег.',
-        actionLabel: 'Создать тег',
+        title: AppLocalizations.of(context)!.mgNoTags,
+        message: AppLocalizations.of(context)!.mgTagsHelp,
+        tip: AppLocalizations.of(context)!.mgCreateFirstTag,
+        actionLabel: AppLocalizations.of(context)!.mgCreateTagBtn,
         onAction: _addTag,
       );
     }
@@ -637,15 +639,15 @@ class _ManagementScreenState extends State<ManagementScreen> {
       padding: AppSpacing.page,
       children: [
         AppSection(
-          title: 'Теги',
+          title: AppLocalizations.of(context)!.mgTagsTitle,
           margin: EdgeInsets.zero,
           children: [
             for (final tag in tags)
               AppListTile(
                 title: tag.name,
                 subtitle: switch (usage[tag.id] ?? 0) {
-                  0 => 'Пока не используется',
-                  1 => 'Используется в 1 задаче',
+                  0 => AppLocalizations.of(context)!.mgTagNotUsed,
+                  1 => AppLocalizations.of(context)!.mgTagUsed1,
                   final count => 'Используется в $count задачах',
                 },
                 leading: Padding(
@@ -666,7 +668,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         SecondaryButton(
-          label: 'Новый тег',
+          label: AppLocalizations.of(context)!.mgNewTagBtn,
           icon: CupertinoIcons.plus,
           onPressed: _addTag,
         ),
@@ -716,7 +718,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 ),
               ),
               if (habit.archived) ...[
-                Pill('Архив', color: colors.secondaryLabel),
+                Pill(AppLocalizations.of(context)!.mgArchive, color: colors.secondaryLabel),
                 const SizedBox(width: AppSpacing.xs),
               ],
               if (periodProgress != null)
@@ -808,10 +810,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
     if (store.allHabits.isEmpty) {
       return _empty(
-        title: 'Нет привычек',
-        message: 'Отмечайте прогресс каждый день, чтобы не потерять ритм.',
-        tip: 'Нажмите «+», чтобы завести первую привычку.',
-        actionLabel: 'Создать привычку',
+        title: AppLocalizations.of(context)!.mgNoHabits,
+        message: AppLocalizations.of(context)!.mgHabitsHelp,
+        tip: AppLocalizations.of(context)!.mgCreateFirstHabit,
+        actionLabel: AppLocalizations.of(context)!.mgCreateHabitBtn,
         onAction: _addHabit,
       );
     }
@@ -820,7 +822,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
       padding: AppSpacing.page,
       children: [
         AppSection(
-          title: 'Привычки',
+          title: AppLocalizations.of(context)!.mgHabitsTitle,
           margin: EdgeInsets.zero,
           children: [for (final habit in visible) _habitRow(store, habit)],
         ),
@@ -828,7 +830,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
         if (archived.isNotEmpty) ...[
           SecondaryButton(
             label: _showArchivedHabits
-                ? 'Скрыть архив'
+                ? AppLocalizations.of(context)!.mgHideArchive
                 : 'Показать архив (${archived.length})',
             icon: _showArchivedHabits
                 ? CupertinoIcons.chevron_up
@@ -839,7 +841,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
           const SizedBox(height: AppSpacing.sm),
         ],
         SecondaryButton(
-          label: 'Новая привычка',
+          label: AppLocalizations.of(context)!.mgNewHabitBtn,
           icon: CupertinoIcons.plus,
           onPressed: _addHabit,
         ),
@@ -851,8 +853,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
     final trashed = store.trashedTasks;
     if (trashed.isEmpty) {
       return _empty(
-        title: 'Корзина пуста',
-        message: 'Удалённые задачи будут храниться здесь 30 дней.',
+        title: AppLocalizations.of(context)!.mgTrashEmpty,
+        message: AppLocalizations.of(context)!.mgTrashHelp,
       );
     }
 
@@ -861,9 +863,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
       padding: AppSpacing.page,
       children: [
         AppSection(
-          title: 'Удалённые задачи',
+          title: AppLocalizations.of(context)!.mgTrashTitle,
           margin: EdgeInsets.zero,
-          footer: 'Задачи в корзине можно восстановить или удалить навсегда.',
+          footer: AppLocalizations.of(context)!.mgTrashFooter,
           children: [
             for (final task in trashed)
               AppListTile(
@@ -923,7 +925,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Органайзер'),
+        middle: Text(AppLocalizations.of(context)!.mgOrganizer),
         backgroundColor: colors.bar,
         border: null,
         trailing: _addButton(),
@@ -1035,14 +1037,14 @@ class _DayToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final caption = _weekdays[day.weekday - 1];
+    final caption = _weekdays(context)[day.weekday - 1];
     final progress = progressLabel;
 
     return Semantics(
       button: true,
       selected: checked,
       label:
-          '$caption ${formatDay(day)}, ${checked ? 'выполнено' : 'не отмечено'}'
+          '$caption ${formatDay(day)}, ${checked ? AppLocalizations.of(context)!.mgDone : AppLocalizations.of(context)!.mgNotMarked}'
           '${progress == null ? '' : ', $progress'}',
       child: CupertinoButton(
         padding: EdgeInsets.zero,

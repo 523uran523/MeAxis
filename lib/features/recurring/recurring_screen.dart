@@ -14,7 +14,7 @@ import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 
 class RecurringScreen extends StatefulWidget {
-   RecurringScreen({super.key});
+  const RecurringScreen({super.key});
 
   @override
   State<RecurringScreen> createState() => _RecurringScreenState();
@@ -221,7 +221,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
 }
 
 class _FrequencySection extends StatefulWidget {
-   _FrequencySection({
+  const _FrequencySection({
     super.key,
     required this.frequency,
     required this.payments,
@@ -289,7 +289,7 @@ class _FrequencySectionState extends State<_FrequencySection> {
 }
 
 class _RecurringTile extends StatefulWidget {
-   _RecurringTile({required this.payment, required this.store});
+  const _RecurringTile({required this.payment, required this.store});
 
   final RecurringPayment payment;
   final FinanceStore store;

@@ -10,7 +10,7 @@ import '../../state/finance_store.dart';
 import '../transactions/transaction_form_screen.dart';
 
 class TodayScreen extends StatelessWidget {
-   TodayScreen({super.key});
+  const TodayScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

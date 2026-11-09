@@ -11,7 +11,7 @@ import '../accounts/account_form_screen.dart';
 import '../accounts/reconcile_sheet.dart';
 
 class AccountsScreen extends StatefulWidget {
-   AccountsScreen({super.key});
+  const AccountsScreen({super.key});
 
   @override
   State<AccountsScreen> createState() => _AccountsScreenState();
@@ -249,7 +249,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
 }
 
 class _TotalBalanceCard extends StatelessWidget {
-   _TotalBalanceCard({required this.totalMinor, required this.accounts});
+  const _TotalBalanceCard({required this.totalMinor, required this.accounts});
 
   final int totalMinor;
   final int accounts;
@@ -301,7 +301,7 @@ class _TotalBalanceCard extends StatelessWidget {
 }
 
 class _AccountDetails extends StatelessWidget {
-   _AccountDetails({
+  const _AccountDetails({
     required this.account,
     required this.onEdit,
     required this.onReconcile,

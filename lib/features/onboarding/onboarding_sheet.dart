@@ -357,7 +357,7 @@ Widget _identityStep({
 /// Простое поле имени без контроллера снаружи: онбординг — одна модалка,
 /// и держать `TextEditingController` в `StatefulBuilder` неудобно.
 class _NameField extends StatefulWidget {
-   _NameField({required this.initial, required this.onChanged});
+  const _NameField({required this.initial, required this.onChanged});
 
   final String initial;
   final ValueChanged<String> onChanged;
@@ -389,7 +389,7 @@ class _NameFieldState extends State<_NameField> {
 }
 
 class _OnboardingPage extends StatelessWidget {
-   _OnboardingPage({
+  const _OnboardingPage({
     required this.title,
     required this.body,
     required this.icon,

@@ -354,7 +354,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                   ),
                 if (highPriorityTasks.isNotEmpty)
                   AppSection(
-                    title: AppLocalizations.of(context)!.mcUnclosedTasks,
+                    title: AppLocalizations.of(context)!.mcUnclosedTasks(highPriorityTasks.length),
                     children: [
                       for (final task in highPriorityTasks)
                         AppListTile(

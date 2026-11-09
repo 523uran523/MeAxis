@@ -9,6 +9,7 @@ import '../../data/models/category.dart';
 import '../../data/models/spending_request.dart';
 import '../../state/finance_store.dart';
 import '../../state/requests_store.dart';
+import '../../../l10n/app_localizations.dart';
 
 Account? _pickById(List<Account> items, String? id) {
   for (final item in items) {
@@ -83,11 +84,11 @@ class _RequestSheetState extends State<RequestSheet> {
     final finance = context.watch<FinanceStore>();
     final categories = finance.categoriesByType(CategoryType.expense);
     final accountName = _selectedAccountId == null
-        ? 'Не выбран'
-        : finance.accountById(_selectedAccountId!)?.name ?? 'Не выбран';
+        ? AppLocalizations.of(context)!.rqNoAccount
+        : finance.accountById(_selectedAccountId!)?.name ?? AppLocalizations.of(context)!.rqNoAccount;
     final categoryName = _selectedCategoryId == null
-        ? 'Не выбрана'
-        : finance.categoryById(_selectedCategoryId!)?.name ?? 'Не выбрана';
+        ? AppLocalizations.of(context)!.rqNoCategory
+        : finance.categoryById(_selectedCategoryId!)?.name ?? AppLocalizations.of(context)!.rqNoCategory;
 
     return Container(
       decoration: BoxDecoration(
@@ -115,7 +116,7 @@ class _RequestSheetState extends State<RequestSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Новый запрос',
+                    AppLocalizations.of(context)!.rqNewRequest,
                     style: TextStyle(
                       fontSize: AppText.headline,
                       fontWeight: FontWeight.w600,
@@ -131,7 +132,7 @@ class _RequestSheetState extends State<RequestSheet> {
                   ),
                   onPressed: _busy ? null : _submit,
                   child: Text(
-                    'Отправить',
+                    AppLocalizations.of(context)!.rqSend,
                     style: TextStyle(
                       fontSize: AppText.headline,
                       fontWeight: FontWeight.w600,
@@ -148,8 +149,8 @@ class _RequestSheetState extends State<RequestSheet> {
               children: [
                 AppField(
                   controller: _titleController,
-                  label: 'Что купить?',
-                  hint: 'Например, шоколадка',
+                  label: AppLocalizations.of(context)!.rqWhatToBuy,
+                  hint: AppLocalizations.of(context)!.rqBuyHint,
                   icon: CupertinoIcons.cart,
                   autofocus: true,
                   textInputAction: TextInputAction.next,
@@ -157,7 +158,7 @@ class _RequestSheetState extends State<RequestSheet> {
                 const SizedBox(height: AppSpacing.sm),
                 AppField(
                   controller: _amountController,
-                  label: 'Сумма',
+                  label: AppLocalizations.of(context)!.rqAmount,
                   hint: '0',
                   icon: CupertinoIcons.money_rubl_circle,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -169,21 +170,21 @@ class _RequestSheetState extends State<RequestSheet> {
                 const SizedBox(height: AppSpacing.sm),
                 AppField(
                   controller: _noteController,
-                  label: 'Комментарий',
-                  hint: 'Зачем — необязательно',
+                  label: AppLocalizations.of(context)!.rqComment,
+                  hint: AppLocalizations.of(context)!.rqCommentHint,
                   icon: CupertinoIcons.text_bubble,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppListTile(
                   icon: CupertinoIcons.creditcard,
-                  title: 'Счёт',
+                  title: AppLocalizations.of(context)!.rqAccount,
                   info: accountName,
                   onTap: _pickAccount,
                 ),
                 if (categories.isNotEmpty)
                   AppListTile(
                     icon: CupertinoIcons.tag,
-                    title: 'Категория',
+                    title: AppLocalizations.of(context)!.rqCategory,
                     info: categoryName,
                     onTap: () => _pickCategory(categories),
                   ),
@@ -209,7 +210,7 @@ class _RequestSheetState extends State<RequestSheet> {
     if (accounts.isEmpty) return;
     final chosen = await showAppActionSheet<Account>(
       context,
-      title: 'Счёт',
+      title: AppLocalizations.of(context)!.rqAccount,
       options: accounts,
       labelOf: (a) => a.name,
       selected: _pickById(accounts, _selectedAccountId),
@@ -222,7 +223,7 @@ class _RequestSheetState extends State<RequestSheet> {
   Future<void> _pickCategory(List<Category> categories) async {
     final chosen = await showAppActionSheet<Category>(
       context,
-      title: 'Категория',
+      title: AppLocalizations.of(context)!.rqCategory,
       options: categories,
       labelOf: (c) => c.name,
       selected: _pickCategoryById(categories, _selectedCategoryId),

@@ -3683,7 +3683,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ssSwitchSpaceDesc =>
-      'Sync cursor will reset: this space\'s data will be reloaded and merged with local.';
+      'Sync cursor will reset: this space data will be reloaded and merged with local.';
 
   @override
   String get ssSwitch => 'Switch';
@@ -4237,7 +4237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mcRolloverAdded(Object amount) {
-    return 'Added $amount to next month\'s limits.';
+    return 'Added $amount to next month limits.';
   }
 
   @override
@@ -4257,7 +4257,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mcUnclosedTasks => 'Unclosed tasks';
+  String mcUnclosedTasks(Object count) {
+    return '$count high-priority tasks unclosed. Focus on them until month end.';
+  }
 
   @override
   String get mcIncomeBelowExpenses =>
@@ -4391,8 +4393,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tdQuickAction => 'Quick task';
 
   @override
-  String tdOverdue(Object count) {
-    return 'Overdue ($count)';
+  String tdOverdue(Object date) {
+    return 'Overdue · $date';
   }
 
   @override
@@ -4409,9 +4411,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String tdTomorrow(Object count) {
-    return 'Tomorrow ($count)';
-  }
+  String get tdTomorrow => 'Tomorrow, 19:00';
 
   @override
   String get tdDailyGoal => 'Daily goal';
@@ -4507,9 +4507,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String tdDuration(Object minutes) {
-    return '$minutes min';
-  }
+  String get tdDuration => 'Duration';
 
   @override
   String tdMarkDone(Object title) {
@@ -4520,4 +4518,1392 @@ class AppLocalizationsEn extends AppLocalizations {
   String mcRolloverLimit(Object limit) {
     return 'Limit $limit';
   }
+
+  @override
+  String get tdNewTask => 'New task';
+
+  @override
+  String get tdDone => 'Done';
+
+  @override
+  String get tdPriority => 'Priority';
+
+  @override
+  String get tdStatus => 'Status';
+
+  @override
+  String get tdProject => 'Project';
+
+  @override
+  String get tdNoProject => 'No project';
+
+  @override
+  String get tdNewProject => 'New project';
+
+  @override
+  String get tdNewProjectHint => 'Project name';
+
+  @override
+  String get tdCreate => 'Create';
+
+  @override
+  String get tdAssignee => 'Assignee';
+
+  @override
+  String get tdNoAssignee => 'No assignee';
+
+  @override
+  String get tdParticipantsSummary => 'Just me';
+
+  @override
+  String get tdNoParticipants => 'No participants';
+
+  @override
+  String get tdAddPeopleFirst => 'First add people in the Family section.';
+
+  @override
+  String get tdDeadline => 'Deadline';
+
+  @override
+  String get tdToday => 'Today, 19:00';
+
+  @override
+  String get tdWeek => 'In 7 days';
+
+  @override
+  String get tdClearDeadline => 'Clear deadline';
+
+  @override
+  String get tdPickDateTime => 'Pick date and time';
+
+  @override
+  String get tdDeadlineTitle => 'Deadline';
+
+  @override
+  String get tdDurationHint => 'Minutes';
+
+  @override
+  String get tdRepeat => 'Repeat';
+
+  @override
+  String get tdNone => 'Does not repeat';
+
+  @override
+  String get tdDaily => 'Daily';
+
+  @override
+  String get tdWeekly => 'Weekly';
+
+  @override
+  String get tdMonthly => 'Monthly';
+
+  @override
+  String get tdYearly => 'Yearly';
+
+  @override
+  String get tdWeekdays => 'Weekdays';
+
+  @override
+  String get tdEveryNDays => 'Every N days';
+
+  @override
+  String get tdEveryNDaysTitle => 'Every N days';
+
+  @override
+  String get tdDaysHint => 'Number of days';
+
+  @override
+  String get tdRepeatMode => 'Repeat mode';
+
+  @override
+  String get tdBySchedule => 'By schedule';
+
+  @override
+  String get tdAfterCompletion => 'N after completion';
+
+  @override
+  String get tdEnd => 'End';
+
+  @override
+  String get tdEndDate => 'Date';
+
+  @override
+  String get tdEndCount => 'Count';
+
+  @override
+  String get tdNever => 'Never';
+
+  @override
+  String get tdRepeatUntil => 'Repeat until';
+
+  @override
+  String get tdRepeatCount => 'How many repeats';
+
+  @override
+  String get tdCountHint => 'Number';
+
+  @override
+  String get tdReminder => 'Reminder';
+
+  @override
+  String get tdAtDue => 'At due time';
+
+  @override
+  String get td5Min => '5 min before';
+
+  @override
+  String get td15Min => '15 min before';
+
+  @override
+  String get td30Min => '30 min before';
+
+  @override
+  String get td1Hour => '1 hour before';
+
+  @override
+  String get td1Day => '1 day before';
+
+  @override
+  String get tdCustomReminder => 'Custom date and time';
+
+  @override
+  String get tdRemindAt => 'Remind at';
+
+  @override
+  String get tdSnooze => 'Snooze for';
+
+  @override
+  String get td10Min => '10 minutes';
+
+  @override
+  String get td1HourSnooze => '1 hour';
+
+  @override
+  String get tdEvening => 'Evening';
+
+  @override
+  String get tdTomorrowMorning => 'Tomorrow morning';
+
+  @override
+  String get tdSubtask => 'Subtask';
+
+  @override
+  String get tdSubtaskHint => 'Name';
+
+  @override
+  String get tdRename => 'Rename';
+
+  @override
+  String get tdMoveUp => 'Move up';
+
+  @override
+  String get tdMoveDown => 'Move down';
+
+  @override
+  String get tdDeleteSubtask => 'Delete';
+
+  @override
+  String get tdNewTag => 'New tag';
+
+  @override
+  String get tdNewTagHint => 'Tag name';
+
+  @override
+  String get tdDeleteTaskQ => 'Delete task?';
+
+  @override
+  String get tdDeleteTaskDesc => 'Subtasks and links will be removed.';
+
+  @override
+  String get tdDelete => 'Delete';
+
+  @override
+  String tdCopyTitle(Object title) {
+    return '$title (copy)';
+  }
+
+  @override
+  String get tdTaskBudget => 'Task budget';
+
+  @override
+  String get tdChangeBudget => 'Change budget';
+
+  @override
+  String get tdBudgetHint => 'Amount';
+
+  @override
+  String get tdDeleteBudgetQ => 'Delete task budget?';
+
+  @override
+  String get tdDeleteBudgetDesc => 'Amount will stop counting in task budget.';
+
+  @override
+  String get tdNoAccount => 'No account';
+
+  @override
+  String get tdCreateAccountFirst => 'First create an account in Finance.';
+
+  @override
+  String get tdTaskTitle => 'Task';
+
+  @override
+  String tdBudgetNote(Object title) {
+    return 'Task budget: $title';
+  }
+
+  @override
+  String get tdNoDeadline => 'None';
+
+  @override
+  String tdUntilDate(Object day, Object month, Object year) {
+    return 'until $day.$month.$year';
+  }
+
+  @override
+  String tdRepeatProgress(Object done, Object total) {
+    return '$done/$total repeats';
+  }
+
+  @override
+  String get tdRepeatInfinite => 'infinite';
+
+  @override
+  String tdSubtaskProgress(Object done, Object total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get tdSubtaskActions => 'Subtask actions';
+
+  @override
+  String get tdAddSubtask => 'New subtask';
+
+  @override
+  String get tdDescription => 'Description';
+
+  @override
+  String get tdDescriptionHint => 'Add details, links or steps';
+
+  @override
+  String get tdDescriptionLabel => 'Task description';
+
+  @override
+  String get tdTags => 'Tags';
+
+  @override
+  String get tdTagSearch => 'Find or create tag';
+
+  @override
+  String get tdAddTag => 'New tag';
+
+  @override
+  String get tdBudget => 'Budget';
+
+  @override
+  String get tdNoBudget => 'No budget set';
+
+  @override
+  String get tdWillEnterBudget => 'Task will enter task budget';
+
+  @override
+  String get tdPaid => 'Paid — expense recorded';
+
+  @override
+  String get tdUnpaid => 'Not paid';
+
+  @override
+  String get tdRemoveBudget => 'Remove budget';
+
+  @override
+  String get tdRepeatSection => 'Repeat';
+
+  @override
+  String get tdRepeatLabel => 'Repeat';
+
+  @override
+  String get tdNextRepeat => 'Next repeat';
+
+  @override
+  String get tdSkipRepeat => 'Skip repeat';
+
+  @override
+  String get tdReminders => 'Reminders';
+
+  @override
+  String get tdRemoveReminder => 'Remove reminder';
+
+  @override
+  String get tdAddReminder => 'Add reminder';
+
+  @override
+  String get tdSave => 'Save';
+
+  @override
+  String get tdDuplicate => 'Duplicate';
+
+  @override
+  String get tdArchive => 'Archive';
+
+  @override
+  String get tdTaskNameHint => 'Task name';
+
+  @override
+  String get tdTaskNameLabel => 'Task name';
+
+  @override
+  String get tdType => 'Type';
+
+  @override
+  String get tdTaskStatus => 'Status';
+
+  @override
+  String get tdTaskPriority => 'Priority';
+
+  @override
+  String get tdTaskProject => 'Project';
+
+  @override
+  String get tdTaskAssignee => 'Assignee';
+
+  @override
+  String get tdUnassigned => 'Unassigned';
+
+  @override
+  String get tdParticipants => 'Participants';
+
+  @override
+  String get tdAllDay => 'All day';
+
+  @override
+  String get tdRemoveDeadline => 'Remove deadline';
+
+  @override
+  String get tdPinned => 'Pin';
+
+  @override
+  String get tdSubtasks => 'Subtasks';
+
+  @override
+  String get tskProcesses => 'Processes';
+
+  @override
+  String get tskList => 'List';
+
+  @override
+  String get tskCalendar => 'Calendar';
+
+  @override
+  String get tskSortManual => 'As is';
+
+  @override
+  String get tskSortDeadline => 'By deadline';
+
+  @override
+  String get tskSortPriority => 'By priority';
+
+  @override
+  String get tskSortProject => 'By project';
+
+  @override
+  String get tskFilterAll => 'All';
+
+  @override
+  String get tskFilterToday => 'Today';
+
+  @override
+  String get tskFilterTomorrow => 'Tomorrow';
+
+  @override
+  String get tskFilterOverdue => 'Overdue';
+
+  @override
+  String get tskFilterNoDate => 'No date';
+
+  @override
+  String get tskAllStatuses => 'All statuses';
+
+  @override
+  String get tskAll => 'All';
+
+  @override
+  String get tskAdults => 'Adults';
+
+  @override
+  String get tskChildren => 'Children';
+
+  @override
+  String get tskFiltersSort => 'Filters and sort';
+
+  @override
+  String get tskReset => 'Reset';
+
+  @override
+  String get tskFilterStatus => 'Status';
+
+  @override
+  String get tskFilterDue => 'Due';
+
+  @override
+  String get tskFilterAssignee => 'Assignee';
+
+  @override
+  String get tskFilterRole => 'Role';
+
+  @override
+  String get tskSort => 'Sort';
+
+  @override
+  String get tskPriority => 'Priority';
+
+  @override
+  String get tskProjects => 'Projects';
+
+  @override
+  String get tskTags => 'Tags';
+
+  @override
+  String get tskDone => 'Done';
+
+  @override
+  String get tskView => 'View';
+
+  @override
+  String get tskCancel => 'Cancel';
+
+  @override
+  String get tskActionOpen => 'Open';
+
+  @override
+  String get tskActionProgress => 'Start working';
+
+  @override
+  String get tskActionDone => 'Complete';
+
+  @override
+  String get tskActionPin => 'Pin';
+
+  @override
+  String get tskActionUnpin => 'Unpin';
+
+  @override
+  String get tskActionMove => 'Move';
+
+  @override
+  String get tskActionDelete => 'Delete';
+
+  @override
+  String get tskMoveTask => 'Move task';
+
+  @override
+  String get tskDeleteTaskQ => 'Delete task?';
+
+  @override
+  String tskDeleteTaskDesc(Object title) {
+    return '\"$title\" will go to trash.';
+  }
+
+  @override
+  String get tskDeleteTasksQ => 'Delete tasks?';
+
+  @override
+  String get tskDeleteTasksDesc => 'Selected tasks will go to trash.';
+
+  @override
+  String get tskNewStatus => 'New status';
+
+  @override
+  String get tskProject => 'Project';
+
+  @override
+  String get tskNoProject => 'No project';
+
+  @override
+  String get tskMergeTasks => 'Merge tasks';
+
+  @override
+  String get tskNewTaskName => 'New task name';
+
+  @override
+  String get tskNewTask => 'New task';
+
+  @override
+  String get tskTaskHint => 'What needs to be done?';
+
+  @override
+  String get tskHints =>
+      'Hints: \"tomorrow\", \"18:00\", \"!!important\", \"#home\", \"for 30 min\", \"every day\".';
+
+  @override
+  String get tskCreate => 'Create';
+
+  @override
+  String get tskTitle => 'Tasks';
+
+  @override
+  String get tskCloseSearch => 'Close search';
+
+  @override
+  String get tskSearch => 'Search';
+
+  @override
+  String get tskExitSelection => 'Exit selection';
+
+  @override
+  String get tskSelectMultiple => 'Select multiple';
+
+  @override
+  String get tskNewTaskBtn => 'New task';
+
+  @override
+  String tskDeletedCount(Object count) {
+    return 'Deleted: $count';
+  }
+
+  @override
+  String tskCompletedCount(Object count) {
+    return 'Completed: $count';
+  }
+
+  @override
+  String get tskCancelAction => 'Cancel';
+
+  @override
+  String get tskSearchHint => 'Name, tag or project';
+
+  @override
+  String get tskFiltersLabel => 'Filters';
+
+  @override
+  String tskFiltersWithCount(Object count) {
+    return 'Filters · $count';
+  }
+
+  @override
+  String tskTaskCount(Object count, Object word) {
+    return '$count $word';
+  }
+
+  @override
+  String tskSelectedCount(Object count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String get tskClearSelection => 'Clear selection';
+
+  @override
+  String get tskApply => 'Apply';
+
+  @override
+  String get tskBulkStatus => 'Status';
+
+  @override
+  String get tskBulkProject => 'Project';
+
+  @override
+  String get tskBulkTomorrow => 'Tomorrow';
+
+  @override
+  String get tskBulkMerge => 'Merge';
+
+  @override
+  String get tskBulkDelete => 'Delete';
+
+  @override
+  String get tskNothingFound => 'Nothing found';
+
+  @override
+  String get tskNoTasks => 'No tasks yet';
+
+  @override
+  String get tskChangeFilters => 'Change filters or search query.';
+
+  @override
+  String get tskAddTaskHint =>
+      'Add a task — can be one phrase: \"Call mom tomorrow at 18:00\".';
+
+  @override
+  String get tskCreateTask => 'Create task';
+
+  @override
+  String get tskDeleteConfirmQ => 'Delete task?';
+
+  @override
+  String get tskDeleteConfirmDesc => 'Subtasks and links will also be deleted.';
+
+  @override
+  String get tskKanbanToday => 'Today';
+
+  @override
+  String get tskKanbanTomorrow => 'Tomorrow';
+
+  @override
+  String get tskKanbanLater => 'Later';
+
+  @override
+  String get tskEmpty => 'Empty';
+
+  @override
+  String get tskWeekdayNames => 'Mon, Tue, Wed, Thu, Fri, Sat, Sun';
+
+  @override
+  String get tskStatusNew => 'New';
+
+  @override
+  String get tskStatusProgress => 'In progress';
+
+  @override
+  String get tskStatusReview => 'Review';
+
+  @override
+  String get tskStatusDone => 'Closed';
+
+  @override
+  String get tskReturnToWork => 'Return to work';
+
+  @override
+  String get tskCompleteTask => 'Complete task';
+
+  @override
+  String tskSubtasksProgress(Object done, Object total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get tskPinned => 'Pinned';
+
+  @override
+  String tskOverdue(Object date) {
+    return 'Overdue · $date';
+  }
+
+  @override
+  String get tskSubtasksLabel => 'Subtasks';
+
+  @override
+  String get mgWeekdays => 'Mon, Tue, Wed, Thu, Fri, Sat, Sun';
+
+  @override
+  String get mgCancel => 'Cancel';
+
+  @override
+  String get mgColor => 'Color';
+
+  @override
+  String get mgNewProject => 'New project';
+
+  @override
+  String get mgCreateProject => 'Create';
+
+  @override
+  String get mgProjectHint => 'e.g., Work';
+
+  @override
+  String get mgEditProject => 'Project';
+
+  @override
+  String get mgSaveProject => 'Save';
+
+  @override
+  String get mgProjectNameHint => 'Project name';
+
+  @override
+  String get mgDeleteProjectQ => 'Delete project?';
+
+  @override
+  String mgDeleteProjectDesc(Object name) {
+    return 'Tasks from \"$name\" will have no project.';
+  }
+
+  @override
+  String get mgDeleteProj => 'Delete';
+
+  @override
+  String get mgNoTargetProject => 'No target project';
+
+  @override
+  String mgCreateOtherProject(Object name) {
+    return 'Create another project to merge \"$name\" into.';
+  }
+
+  @override
+  String mgMergeWith(Object name) {
+    return 'Merge \"$name\" with';
+  }
+
+  @override
+  String get mgMergeProjectsQ => 'Merge projects?';
+
+  @override
+  String mgMergeProjectsDesc(Object source, Object target) {
+    return 'All tasks from \"$source\" will move to \"$target\", and \"$source\" will be deleted.';
+  }
+
+  @override
+  String get mgMerge => 'Merge';
+
+  @override
+  String get mgActionEdit => 'Edit';
+
+  @override
+  String get mgActionMerge => 'Merge with…';
+
+  @override
+  String get mgActionUnarchive => 'Unarchive';
+
+  @override
+  String get mgActionArchive => 'Archive';
+
+  @override
+  String get mgActionDelete => 'Delete';
+
+  @override
+  String get mgNewTag => 'New tag';
+
+  @override
+  String get mgCreateTag => 'Create';
+
+  @override
+  String get mgTagHint => 'e.g., Urgent';
+
+  @override
+  String get mgEditTag => 'Tag';
+
+  @override
+  String get mgSaveTag => 'Save';
+
+  @override
+  String get mgTagNameHint => 'Tag name';
+
+  @override
+  String get mgDeleteTagQ => 'Delete tag?';
+
+  @override
+  String get mgDeleteTagDesc => 'Tag will disappear from all tasks.';
+
+  @override
+  String get mgDeleteTag => 'Delete';
+
+  @override
+  String get mgTagActionEdit => 'Edit';
+
+  @override
+  String get mgTagActionDelete => 'Delete';
+
+  @override
+  String get mgDeleteHabitQ => 'Delete habit?';
+
+  @override
+  String get mgDeleteHabitDesc => 'Habit and its marks will be deleted.';
+
+  @override
+  String get mgDeleteHabit => 'Delete';
+
+  @override
+  String get mgHabitActionEdit => 'Edit';
+
+  @override
+  String get mgHabitActionUnarchive => 'Unarchive';
+
+  @override
+  String get mgHabitActionArchive => 'Archive';
+
+  @override
+  String get mgHabitActionDelete => 'Delete';
+
+  @override
+  String get mgDeleteForeverQ => 'Delete forever?';
+
+  @override
+  String get mgDeleteForeverDesc => 'Task will be deleted without recovery.';
+
+  @override
+  String get mgTabTags => 'Tags';
+
+  @override
+  String get mgTabHabits => 'Habits';
+
+  @override
+  String get mgTabTrash => 'Trash';
+
+  @override
+  String get mgTabProjects => 'Projects';
+
+  @override
+  String get mgAdd => 'Add';
+
+  @override
+  String mgTasksCount(Object count, Object word) {
+    return '$count $word';
+  }
+
+  @override
+  String mgArchivedTasks(Object tasks) {
+    return 'Archived · $tasks';
+  }
+
+  @override
+  String get mgNoProjects => 'No projects';
+
+  @override
+  String get mgProjectsGroup => 'Projects group tasks by areas.';
+
+  @override
+  String get mgCreateFirstProject => 'Tap \"+\" to create first project.';
+
+  @override
+  String get mgCreateProjectBtn => 'Create project';
+
+  @override
+  String get mgProjectsTitle => 'Projects';
+
+  @override
+  String mgProjectActions(Object name) {
+    return 'Actions for project $name';
+  }
+
+  @override
+  String get mgNewProjectBtn => 'New project';
+
+  @override
+  String get mgNoTags => 'No tags';
+
+  @override
+  String get mgTagsHelp => 'Tags help quickly find similar tasks.';
+
+  @override
+  String get mgCreateFirstTag => 'Tap \"+\" to create first tag.';
+
+  @override
+  String get mgCreateTagBtn => 'Create tag';
+
+  @override
+  String get mgTagsTitle => 'Tags';
+
+  @override
+  String get mgTagNotUsed => 'Not used yet';
+
+  @override
+  String get mgTagUsed1 => 'Used in 1 task';
+
+  @override
+  String mgTagUsedMany(Object count) {
+    return 'Used in $count tasks';
+  }
+
+  @override
+  String mgTagActions(Object name) {
+    return 'Actions for tag $name';
+  }
+
+  @override
+  String get mgNewTagBtn => 'New tag';
+
+  @override
+  String get mgArchive => 'Archive';
+
+  @override
+  String mgHabitActions(Object name) {
+    return 'Actions for habit $name';
+  }
+
+  @override
+  String get mgNoHabits => 'No habits';
+
+  @override
+  String get mgHabitsHelp => 'Mark progress daily to keep the rhythm.';
+
+  @override
+  String get mgCreateFirstHabit => 'Tap \"+\" to create first habit.';
+
+  @override
+  String get mgCreateHabitBtn => 'Create habit';
+
+  @override
+  String get mgHabitsTitle => 'Habits';
+
+  @override
+  String get mgHideArchive => 'Hide archive';
+
+  @override
+  String mgShowArchive(Object count) {
+    return 'Show archive ($count)';
+  }
+
+  @override
+  String get mgNewHabitBtn => 'New habit';
+
+  @override
+  String get mgTrashEmpty => 'Trash empty';
+
+  @override
+  String get mgTrashHelp => 'Deleted tasks will be stored here for 30 days.';
+
+  @override
+  String get mgTrashTitle => 'Deleted tasks';
+
+  @override
+  String get mgTrashFooter =>
+      'Tasks in trash can be restored or deleted forever.';
+
+  @override
+  String mgDeletedAt(Object date) {
+    return 'Deleted $date';
+  }
+
+  @override
+  String mgRestoreTask(Object title) {
+    return 'Restore task $title';
+  }
+
+  @override
+  String mgDeleteForeverTask(Object title) {
+    return 'Delete task $title forever';
+  }
+
+  @override
+  String get mgOrganizer => 'Organizer';
+
+  @override
+  String mgColorLabel(Object hex) {
+    return 'Color $hex';
+  }
+
+  @override
+  String mgHabitCaption(Object caption, Object day, Object status) {
+    return '$caption $day, $status';
+  }
+
+  @override
+  String get mgDone => 'done';
+
+  @override
+  String get mgNotMarked => 'not marked';
+
+  @override
+  String get fsInvalidValue => 'Invalid value';
+
+  @override
+  String get fsPositiveNumbers => 'Enter numbers greater than 0.';
+
+  @override
+  String get fsSaved => 'Saved';
+
+  @override
+  String get fsGoalsUpdated => 'Goals updated.';
+
+  @override
+  String get fsReminderTime => 'Reminder time';
+
+  @override
+  String get fsDone => 'Done';
+
+  @override
+  String get fsBackupSaved => 'Backup saved.';
+
+  @override
+  String get fsRestoreQ => 'Restore data?';
+
+  @override
+  String get fsRestoreDesc => 'Current sessions and goals will be replaced.';
+
+  @override
+  String get fsRestore => 'Restore';
+
+  @override
+  String get fsEmergencyBackupFailed => 'Failed to create emergency backup';
+
+  @override
+  String fsRestored(Object count) {
+    return 'Restored sessions: $count.';
+  }
+
+  @override
+  String get fsRestoreError => 'Restore error';
+
+  @override
+  String fsRestoreErrorDesc(Object error, Object safety) {
+    return 'Data saved. Safety copy: $safety. $error';
+  }
+
+  @override
+  String get fsError => 'Error';
+
+  @override
+  String get fsCsvSaved => 'CSV saved';
+
+  @override
+  String get fsImportTasks => 'Import tasks';
+
+  @override
+  String get fsImportCsv => 'Import CSV';
+
+  @override
+  String get fsNothingToImport => 'Nothing to import';
+
+  @override
+  String fsImportedCount(Object count) {
+    return 'Imported $count';
+  }
+
+  @override
+  String get fsClearDataQ => 'Clear data?';
+
+  @override
+  String get fsClearDataDesc =>
+      'All sessions will be deleted. Action cannot be undone.';
+
+  @override
+  String get fsClear => 'Clear';
+
+  @override
+  String get fsCleared => 'Data cleared.';
+
+  @override
+  String get fsTabReminders => 'Reminders';
+
+  @override
+  String get fsTabGoals => 'Goals';
+
+  @override
+  String get fsTabFocusMode => 'Focus mode';
+
+  @override
+  String get fsTabBackup => 'Auto backup';
+
+  @override
+  String get fsTabData => 'Data';
+
+  @override
+  String get fsSettingsGroup => 'Settings group';
+
+  @override
+  String get fsTitle => 'Focus settings';
+
+  @override
+  String get fsSection => 'Section';
+
+  @override
+  String get fsRemindersTitle => 'Reminders';
+
+  @override
+  String get fsExactAlarmsDesc =>
+      'Exact alarms needed so reminder arrives minute-by-minute, not with system delay.';
+
+  @override
+  String get fsDailyReminder => 'Daily reminder';
+
+  @override
+  String get fsDailyReminderDesc => 'Remind about daily goal';
+
+  @override
+  String get fsTime => 'Time';
+
+  @override
+  String get fsAllowExactAlarms => 'Allow exact alarms';
+
+  @override
+  String get fsAccessGranted => 'Access granted';
+
+  @override
+  String get fsExactAlarmsAvailable => 'Exact alarms available.';
+
+  @override
+  String fsAccessStatus(Object status) {
+    return '$status';
+  }
+
+  @override
+  String get fsExactAlarmsOn => 'Exact alarms available.';
+
+  @override
+  String get fsExactAlarmsOff => 'Allow access in Android system settings.';
+
+  @override
+  String get fsGoalsTitle => 'Goals';
+
+  @override
+  String get fsGoalsFooter =>
+      'Goal is measured by focus time per day and per week.';
+
+  @override
+  String get fsDayMins => 'Day, min';
+
+  @override
+  String get fsWeekMins => 'Week, min';
+
+  @override
+  String get fsSaveGoals => 'Save goals';
+
+  @override
+  String get fsFocusModeTitle => 'Focus mode';
+
+  @override
+  String get fsDNDDuringSession => 'Do not disturb during session';
+
+  @override
+  String get fsDNDDesc => 'Android: disable notifications';
+
+  @override
+  String get fsCheckAccess => 'Check access';
+
+  @override
+  String fsDNDStatus(Object status) {
+    return '$status';
+  }
+
+  @override
+  String get fsDNDOn => 'DND will enable automatically.';
+
+  @override
+  String get fsDNDOff => 'Allow access in Android settings.';
+
+  @override
+  String get fsNoBackups => 'No backups';
+
+  @override
+  String fsLastBackup(Object date) {
+    return 'Last: $date';
+  }
+
+  @override
+  String get fsAutoBackupTitle => 'Auto backup';
+
+  @override
+  String get fsAutoBackupDesc => 'Copy created daily and stored on device.';
+
+  @override
+  String get fsDailyBackup => 'Daily backup';
+
+  @override
+  String get fsBackupsTitle => 'Backups';
+
+  @override
+  String fsBackupsFound(Object count) {
+    return 'Found: $count';
+  }
+
+  @override
+  String get fsBackupNow => 'Run backup now';
+
+  @override
+  String fsBackupResult(Object result) {
+    return '$result';
+  }
+
+  @override
+  String get fsBackupError => 'Error';
+
+  @override
+  String get fsBackupSuccess => 'Done';
+
+  @override
+  String get fsFocusData => 'Focus data';
+
+  @override
+  String get fsChildProfileExport => 'Child profile allows only export.';
+
+  @override
+  String get fsFilesLocal => 'Files saved to device and not sent anywhere.';
+
+  @override
+  String get fsExportJson => 'Export JSON';
+
+  @override
+  String get fsRestoreJson => 'Restore JSON';
+
+  @override
+  String get fsExportCsv => 'Export CSV';
+
+  @override
+  String get fsImportCsvTitle => 'Import CSV';
+
+  @override
+  String get fsClearDataTitle => 'Clear data';
+
+  @override
+  String get fsFocusSettingsTitle => 'Focus settings';
+
+  @override
+  String get hfResult => 'Habit form result.';
+
+  @override
+  String get hfFormDesc =>
+      'Habit form: name, color, quantum (\"3 times a week\", \"30 minutes a day\") and weekdays.';
+
+  @override
+  String get hfEveryDay => 'Every day';
+
+  @override
+  String hfPeriodWord(Object period) {
+    return 'Once per $period';
+  }
+
+  @override
+  String hfTargetUnit(Object count, Object period, Object unit) {
+    return '$count $unit per $period';
+  }
+
+  @override
+  String get hfUnitMinutes => 'Minutes';
+
+  @override
+  String get hfUnitTimes => 'Times';
+
+  @override
+  String get hfPeriodWeek => 'Week';
+
+  @override
+  String get hfPeriodMonth => 'Month';
+
+  @override
+  String get hfPeriodDay => 'Day';
+
+  @override
+  String get hfCancel => 'Cancel';
+
+  @override
+  String get hfNewHabit => 'New habit';
+
+  @override
+  String get hfEditHabit => 'Habit';
+
+  @override
+  String get hfAdd => 'Add';
+
+  @override
+  String get hfSave => 'Save';
+
+  @override
+  String get hfNameHint => 'e.g., Exercise';
+
+  @override
+  String get hfHowOften => 'How much and how often';
+
+  @override
+  String get hfPeriod => 'Period';
+
+  @override
+  String get hfUnit => 'Unit';
+
+  @override
+  String get hfTarget => 'Target';
+
+  @override
+  String get hfWeekdays => 'Weekdays';
+
+  @override
+  String get hfFlexibleSchedule => 'No days selected — flexible schedule.';
+
+  @override
+  String get hfMon => 'Mon';
+
+  @override
+  String get hfTue => 'Tue';
+
+  @override
+  String get hfWed => 'Wed';
+
+  @override
+  String get hfThu => 'Thu';
+
+  @override
+  String get hfFri => 'Fri';
+
+  @override
+  String get hfSat => 'Sat';
+
+  @override
+  String get hfSun => 'Sun';
+
+  @override
+  String hfColorLabel(Object hex) {
+    return 'Color $hex';
+  }
+
+  @override
+  String get rqQuickForm =>
+      'Quick form \"Mom, can I buy?\" — creates SpendingRequest.';
+
+  @override
+  String get rqNoAccount => 'Not selected';
+
+  @override
+  String get rqNoCategory => 'Not selected';
+
+  @override
+  String get rqNewRequest => 'New request';
+
+  @override
+  String get rqSend => 'Send';
+
+  @override
+  String get rqWhatToBuy => 'What to buy?';
+
+  @override
+  String get rqBuyHint => 'e.g., chocolate';
+
+  @override
+  String get rqAmount => 'Amount';
+
+  @override
+  String get rqComment => 'Comment';
+
+  @override
+  String get rqCommentHint => 'Why — optional';
+
+  @override
+  String get rqAccount => 'Account';
+
+  @override
+  String get rqCategory => 'Category';
+
+  @override
+  String get rqDecisionAfterSync =>
+      'Decision will appear after sync with adult device.';
+
+  @override
+  String tdTaskHash(Object hash) {
+    return 'Task #$hash';
+  }
+
+  @override
+  String get tdRepeatAfter => ' after completion';
+
+  @override
+  String mrSpaceInfo(Object code, Object members) {
+    return 'Code: $code · members: $members';
+  }
+
+  @override
+  String mrSpaceMembers(Object members) {
+    return 'Members: $members';
+  }
+
+  @override
+  String get tskPriorityLow => 'Low';
+
+  @override
+  String get tskPriorityNormal => 'Normal';
+
+  @override
+  String get tskPriorityHigh => 'High';
+
+  @override
+  String get tskPriorityUrgent => 'Urgent';
+
+  @override
+  String get tskDelete => 'Delete';
+
+  @override
+  String get taskKindTask => 'Task';
+
+  @override
+  String get taskKindEvent => 'Event';
+
+  @override
+  String get taskKindTaskHint => 'Task';
+
+  @override
+  String get taskKindEventHint => 'Event or calendar date';
 }

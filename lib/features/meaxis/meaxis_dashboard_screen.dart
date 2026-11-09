@@ -34,7 +34,7 @@ import 'financial_tasks_screen.dart';
 import 'unified_goals_screen.dart';
 
 class MeAxisDashboardScreen extends StatefulWidget {
-   MeAxisDashboardScreen({super.key});
+  const MeAxisDashboardScreen({super.key});
 
   @override
   State<MeAxisDashboardScreen> createState() => _MeAxisDashboardScreenState();
@@ -521,7 +521,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
 }
 
 class _Header extends StatelessWidget {
-   _Header({required this.onAddTask, required this.onQuickEntry});
+  const _Header({required this.onAddTask, required this.onQuickEntry});
 
   final VoidCallback onAddTask;
   final VoidCallback onQuickEntry;
@@ -578,7 +578,7 @@ class _Header extends StatelessWidget {
 }
 
 class _HeaderAction extends StatelessWidget {
-   _HeaderAction({
+  const _HeaderAction({
     required this.icon,
     required this.tint,
     required this.onPressed,
@@ -654,7 +654,7 @@ class _SimpleModeNotice extends StatelessWidget {
 }
 
 class _UrgentActionsHub extends StatelessWidget {
-   _UrgentActionsHub({
+  const _UrgentActionsHub({
     required this.missedReminders,
     required this.overduePayments,
     required this.overdueTasks,
@@ -755,7 +755,7 @@ class _UrgentActionsHub extends StatelessWidget {
 
 /// Survival mode banner — shown when free balance < mandatory expenses until month end.
 class _SurvivalModeBanner extends StatelessWidget {
-   _SurvivalModeBanner({
+  const _SurvivalModeBanner({
     required this.freeBalanceMinor,
     required this.mandatoryExpensesMinor,
   });
@@ -840,7 +840,7 @@ class _SurvivalModeBanner extends StatelessWidget {
 }
 
 class _FreeBalanceCard extends StatelessWidget {
-   _FreeBalanceCard({
+  const _FreeBalanceCard({
     required this.snapshot,
     required this.reserveDays,
     required this.reserveBalanceMinor,
@@ -999,7 +999,7 @@ class _FreeBalanceCard extends StatelessWidget {
 
 /// «Котёл / Личное»: общие и личные деньги отдельно, без смены сумм выше.
 class _PotPersonalCard extends StatelessWidget {
-   _PotPersonalCard();
+  const _PotPersonalCard();
 
   @override
   Widget build(BuildContext context) {
@@ -1071,7 +1071,7 @@ class _PotPersonalCard extends StatelessWidget {
 
 /// Расход каждого участника за текущий месяц — «кто сколько потратил».
 class _MembersSpendCard extends StatelessWidget {
-   _MembersSpendCard();
+  const _MembersSpendCard();
 
   @override
   Widget build(BuildContext context) {
@@ -1142,7 +1142,7 @@ class _MembersSpendCard extends StatelessWidget {
 }
 
 class _HeroStat extends StatelessWidget {
-   _HeroStat({required this.label, required this.value, this.tint});
+  const _HeroStat({required this.label, required this.value, this.tint});
 
   final String label;
   final String value;
@@ -1179,7 +1179,7 @@ class _HeroStat extends StatelessWidget {
 }
 
 class _RemindersBlock extends StatelessWidget {
-   _RemindersBlock({required this.reminders, required this.onPaymentTap});
+  const _RemindersBlock({required this.reminders, required this.onPaymentTap});
 
   final List<SmartReminder> reminders;
   final void Function(String paymentId) onPaymentTap;
@@ -1269,7 +1269,7 @@ class _RemindersBlock extends StatelessWidget {
 }
 
 class _TodayTasksCard extends StatelessWidget {
-   _TodayTasksCard({
+  const _TodayTasksCard({
     required this.items,
     required this.overdueCount,
     required this.onTap,
@@ -1341,7 +1341,7 @@ class _TodayTasksCard extends StatelessWidget {
 }
 
 class _TaskRow extends StatelessWidget {
-   _TaskRow({
+  const _TaskRow({
     required this.item,
     required this.onTap,
     required this.onComplete,
@@ -1455,7 +1455,7 @@ class _TaskRow extends StatelessWidget {
 }
 
 class _FocusCard extends StatelessWidget {
-   _FocusCard({
+  const _FocusCard({
     required this.minutes,
     required this.goalMinutes,
     required this.sessions,
@@ -1545,7 +1545,7 @@ class _FocusCard extends StatelessWidget {
 }
 
 class _BudgetCard extends StatelessWidget {
-   _BudgetCard({
+  const _BudgetCard({
     required this.unpaidCount,
     required this.unpaidMinor,
     required this.onTap,
@@ -1639,7 +1639,7 @@ Color _paymentStatusColor(DashboardPaymentItem payment, AppColors colors) {
 }
 
 class _PaymentsCard extends StatelessWidget {
-   _PaymentsCard({required this.payments, required this.onPay});
+  const _PaymentsCard({required this.payments, required this.onPay});
 
   final List<DashboardPaymentItem> payments;
   final void Function(DashboardPaymentItem) onPay;
@@ -1731,7 +1731,7 @@ class _PaymentsCard extends StatelessWidget {
 }
 
 class _GoalsCard extends StatelessWidget {
-   _GoalsCard({
+  const _GoalsCard({
     required this.goals,
     this.onTap,
     this.onTogglePause,
@@ -1883,7 +1883,7 @@ class _GoalsCard extends StatelessWidget {
 
 /// Compact footer with sync/backup state: one row instead of two tall cards.
 class _ServiceStrip extends StatelessWidget {
-   _ServiceStrip({
+  const _ServiceStrip({
     required this.syncLabel,
     required this.lastSyncedAt,
     required this.backupCount,
@@ -1938,7 +1938,7 @@ class _ServiceStrip extends StatelessWidget {
 }
 
 class _ServiceChip extends StatelessWidget {
-   _ServiceChip({
+  const _ServiceChip({
     required this.icon,
     required this.tint,
     required this.label,
