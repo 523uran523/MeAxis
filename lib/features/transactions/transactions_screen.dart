@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
@@ -14,7 +15,7 @@ import 'transaction_form_screen.dart';
 /// Non-nullable wrapper around an optional identifier so that [AppDropdown]
 /// can keep the "all values" entry as its first option.
 class _IdOption {
-  const _IdOption(this.id, this.label);
+   _IdOption(this.id, this.label);
 
   final String? id;
   final String label;
@@ -29,11 +30,11 @@ class _IdOption {
 enum _TypeFilter { all, income, expense, transfer }
 
 extension on _TypeFilter {
-  String get label => switch (this) {
-    _TypeFilter.all => 'Всё',
-    _TypeFilter.income => 'Доход',
-    _TypeFilter.expense => 'Расход',
-    _TypeFilter.transfer => 'Перевод',
+  String label(BuildContext context) => switch (this) {
+    _TypeFilter.all => AppLocalizations.of(context)!.commonEverything,
+    _TypeFilter.income => AppLocalizations.of(context)!.financeIncome,
+    _TypeFilter.expense => AppLocalizations.of(context)!.dashboardExpenseLabel,
+    _TypeFilter.transfer => AppLocalizations.of(context)!.financeTransfer,
   };
 
   TransactionType? get type => switch (this) {
@@ -45,7 +46,7 @@ extension on _TypeFilter {
 }
 
 class TransactionsScreen extends StatefulWidget {
-  const TransactionsScreen({super.key, this.initialCategoryFilter});
+   TransactionsScreen({super.key, this.initialCategoryFilter});
 
   final String? initialCategoryFilter;
 
@@ -54,7 +55,7 @@ class TransactionsScreen extends StatefulWidget {
 }
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
-  static const String _uncategorizedFilter = 'uncategorized';
+  static  String _uncategorizedFilter = 'uncategorized';
 
   final TextEditingController _searchController = TextEditingController();
   String? _accountFilter;
@@ -112,8 +113,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   ) async {
     final ok = await showAppConfirm(
       context,
-      title: 'Удалить операцию?',
-      message: 'Действие нельзя отменить.',
+      title: AppLocalizations.of(context)!.transactionsDeleteOp,
+      message: AppLocalizations.of(context)!.historyActionCannotUndo,
       destructive: true,
     );
     if (!ok) return;
@@ -128,8 +129,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     if (!File(path).existsSync()) {
       showAppAlert(
         context,
-        title: 'Чек недоступен',
-        message: 'Файл удалён или перемещён.',
+        title: AppLocalizations.of(context)!.receiptUnavailable,
+        message: AppLocalizations.of(context)!.receiptFileMoved,
       );
       return;
     }
@@ -213,15 +214,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Операции'),
+        middle:  Text(AppLocalizations.of(context)!.fhOperations),
         backgroundColor: colors.bar,
         trailing: Semantics(
           button: true,
-          label: 'Добавить операцию',
+          label: AppLocalizations.of(context)!.addTransactionButton,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _openForm(null),
-            child: const Icon(CupertinoIcons.add),
+            child:  Icon(CupertinoIcons.add),
           ),
         ),
       ),
@@ -234,7 +235,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               type: _typeFilter,
               onTypeChanged: (value) => setState(() => _typeFilter = value),
               accountOptions: [
-                const _IdOption(null, 'Все счета'),
+                 _IdOption(null, AppLocalizations.of(context)!.allAccountsTx),
                 for (final account in store.activeAccounts)
                   _IdOption(account.id, account.name),
               ],
@@ -242,8 +243,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               onAccountChanged: (option) =>
                   setState(() => _accountFilter = option.id),
               categoryOptions: [
-                const _IdOption(null, 'Все категории'),
-                const _IdOption(_uncategorizedFilter, 'Без категории'),
+                 _IdOption(null, AppLocalizations.of(context)!.allCategoriesTx),
+                 _IdOption(_uncategorizedFilter, AppLocalizations.of(context)!.withoutCategory),
                 for (final category in store.categories.where(
                   (c) => !c.isArchived,
                 ))
@@ -254,7 +255,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   setState(() => _categoryFilter = option.id),
               monthOptions: _monthOptions(store),
               monthSelected: _monthFilter == null
-                  ? const _IdOption(null, 'Все месяцы')
+                  ?  _IdOption(null, AppLocalizations.of(context)!.commonAllMonths)
                   : _IdOption(_monthKey(_monthFilter!), ''),
               onMonthChanged: (option) => setState(() {
                 _monthFilter = option.id == null
@@ -265,7 +266,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               tagSelected: _IdOption(_tagFilter, ''),
               onTagChanged: (option) => setState(() => _tagFilter = option.id),
               memberOptions: [
-                const _IdOption(null, 'Все участники'),
+                 _IdOption(null, AppLocalizations.of(context)!.allMembersTx),
                 for (final member in store.activeMembers)
                   _IdOption(member.id, member.name),
               ],
@@ -309,7 +310,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
     final sorted = months.toList()..sort((a, b) => b.compareTo(a));
     return [
-      const _IdOption(null, 'Все месяцы'),
+       _IdOption(null, AppLocalizations.of(context)!.commonAllMonths),
       for (final key in sorted) _IdOption(key, _monthLabel(key)),
     ];
   }
@@ -323,7 +324,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             .toList()
           ..sort();
     return [
-      const _IdOption(null, 'Все теги'),
+       _IdOption(null, AppLocalizations.of(context)!.allTagsTx),
       for (final tag in tags) _IdOption(tag, tag),
     ];
   }
@@ -344,7 +345,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 }
 
 class _FilterPanel extends StatelessWidget {
-  const _FilterPanel({
+   _FilterPanel({
     required this.controller,
     required this.onSearchChanged,
     required this.type,
@@ -395,7 +396,7 @@ class _FilterPanel extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding:  EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.sm,
             AppSpacing.lg,
@@ -404,52 +405,52 @@ class _FilterPanel extends StatelessWidget {
           child: CupertinoSearchTextField(
             controller: controller,
             onChanged: onSearchChanged,
-            placeholder: 'Заметка или категория',
+            placeholder: AppLocalizations.of(context)!.transactionsFilterDesc,
           ),
         ),
         AppSegmented<_TypeFilter>(
           values: _TypeFilter.values,
           selected: type,
-          labelOf: (value) => value.label,
+          labelOf: (value) => value.label(context),
           onChanged: onTypeChanged,
         ),
-        const SizedBox(height: AppSpacing.sm),
+         SizedBox(height: AppSpacing.sm),
         SizedBox(
           height: 40,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            padding:  EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             children: [
               _dropdown(
-                label: 'Счёт',
+                label: AppLocalizations.of(context)!.labelAccount,
                 icon: CupertinoIcons.creditcard,
                 options: accountOptions,
                 selected: accountSelected,
                 onChanged: onAccountChanged,
               ),
               _dropdown(
-                label: 'Категория',
+                label: AppLocalizations.of(context)!.labelCategory,
                 icon: CupertinoIcons.tag,
                 options: categoryOptions,
                 selected: categorySelected,
                 onChanged: onCategoryChanged,
               ),
               _dropdown(
-                label: 'Месяц',
+                label: AppLocalizations.of(context)!.labelMonth,
                 icon: CupertinoIcons.calendar,
                 options: monthOptions,
                 selected: monthSelected,
                 onChanged: onMonthChanged,
               ),
               _dropdown(
-                label: 'Тег',
+                label: AppLocalizations.of(context)!.commonTag,
                 icon: CupertinoIcons.number,
                 options: tagOptions,
                 selected: tagSelected,
                 onChanged: onTagChanged,
               ),
               _dropdown(
-                label: 'Участник',
+                label: AppLocalizations.of(context)!.navMembers,
                 icon: CupertinoIcons.person,
                 options: memberOptions,
                 selected: memberSelected,
@@ -457,7 +458,7 @@ class _FilterPanel extends StatelessWidget {
               ),
               if (hasFilters)
                 AppChip(
-                  label: 'Сбросить',
+                  label: AppLocalizations.of(context)!.commonReset,
                   icon: CupertinoIcons.xmark,
                   color: context.colors.red,
                   onTap: onReset,
@@ -465,7 +466,7 @@ class _FilterPanel extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+         SizedBox(height: AppSpacing.sm),
       ],
     );
   }
@@ -478,7 +479,7 @@ class _FilterPanel extends StatelessWidget {
     required ValueChanged<_IdOption> onChanged,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding:  EdgeInsets.only(right: AppSpacing.sm),
       child: AppDropdown<_IdOption>(
         label: label,
         icon: icon,
@@ -494,7 +495,7 @@ class _FilterPanel extends StatelessWidget {
 }
 
 class _TransactionsList extends StatelessWidget {
-  const _TransactionsList({
+   _TransactionsList({
     required this.transactions,
     required this.store,
     required this.selectedId,
@@ -517,10 +518,10 @@ class _TransactionsList extends StatelessWidget {
     if (transactions.isEmpty) {
       return Center(
         child: EmptyState(
-          title: 'Нет операций',
-          message: 'Добавьте первую операцию или измените фильтры.',
-          tip: 'Запись операции занимает пару секунд.',
-          actions: [PrimaryButton(label: 'Добавить операцию', onPressed: onAdd)],
+          title: AppLocalizations.of(context)!.transactionsEmpty,
+          message: AppLocalizations.of(context)!.transactionsEmptyDesc,
+          tip: AppLocalizations.of(context)!.transactionsRecordingFast,
+          actions: [PrimaryButton(label: AppLocalizations.of(context)!.addTransactionButton, onPressed: onAdd)],
         ),
       );
     }
@@ -548,7 +549,7 @@ class _TransactionsList extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
+      padding:  EdgeInsets.fromLTRB(
         AppSpacing.lg,
         0,
         AppSpacing.lg,
@@ -560,7 +561,7 @@ class _TransactionsList extends StatelessWidget {
 }
 
 class _DayHeader extends StatelessWidget {
-  const _DayHeader({required this.date, required this.transactions});
+   _DayHeader({required this.date, required this.transactions});
 
   final DateTime date;
   final List<FinanceTransaction> transactions;
@@ -579,7 +580,7 @@ class _DayHeader extends StatelessWidget {
         });
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding:  EdgeInsets.fromLTRB(
         AppSpacing.xs,
         AppSpacing.md,
         AppSpacing.xs,
@@ -606,7 +607,7 @@ class _DayHeader extends StatelessWidget {
               color: total > 0
                   ? context.colors.green
                   : (total < 0 ? context.colors.red : context.colors.tertiaryLabel),
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures:  [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -616,7 +617,7 @@ class _DayHeader extends StatelessWidget {
 }
 
 class _TransactionRow extends StatelessWidget {
-  const _TransactionRow({
+   _TransactionRow({
     required this.transaction,
     required this.store,
     required this.selected,
@@ -663,23 +664,23 @@ class _TransactionRow extends StatelessWidget {
     final amountText = isTransfer ? amount : '${isIncome ? '+' : '-'}$amount';
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding:  EdgeInsets.only(bottom: AppSpacing.sm),
       child: Dismissible(
         key: Key(transaction.id),
         direction: DismissDirection.endToStart,
         background: Container(
           alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: AppSpacing.xl),
+          padding:  EdgeInsets.only(right: AppSpacing.xl),
           decoration: BoxDecoration(
             color: colors.red,
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: const Icon(CupertinoIcons.delete, color: Color(0xFFFFFFFF)),
+          child:  Icon(CupertinoIcons.delete, color: Color(0xFFFFFFFF)),
         ),
         confirmDismiss: (_) => showAppConfirm(
           context,
-          title: 'Удалить операцию?',
-          message: 'Действие нельзя отменить.',
+          title: AppLocalizations.of(context)!.transactionsDeleteOp,
+          message: AppLocalizations.of(context)!.historyActionCannotUndo,
           destructive: true,
         ),
         onDismissed: (_) => onDelete(),
@@ -690,7 +691,7 @@ class _TransactionRow extends StatelessWidget {
               ? Border.all(color: colors.accent.withValues(alpha: 0.5))
               : null,
           child: Container(
-            padding: const EdgeInsets.symmetric(
+            padding:  EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm + 2,
             ),
@@ -711,7 +712,7 @@ class _TransactionRow extends StatelessWidget {
                   ),
                   child: Icon(icon, size: 16, color: tint),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                 SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -732,13 +733,13 @@ class _TransactionRow extends StatelessWidget {
                             ),
                           ),
                           if (transaction.receiptPath != null) ...[
-                            const SizedBox(width: AppSpacing.xs),
+                             SizedBox(width: AppSpacing.xs),
                             Semantics(
                               button: true,
                               label: 'Открыть чек',
                               child: CupertinoButton(
                                 padding: EdgeInsets.zero,
-                                minimumSize: const Size(24, 24),
+                                minimumSize:  Size(24, 24),
                                 onPressed: () =>
                                     onOpenReceipt(transaction.receiptPath!),
                                 child: Icon(
@@ -752,7 +753,7 @@ class _TransactionRow extends StatelessWidget {
                         ],
                       ),
                       if (subtitleParts.isNotEmpty) ...[
-                        const SizedBox(height: 1),
+                         SizedBox(height: 1),
                         Text(
                           subtitleParts.join(' · '),
                           maxLines: 1,
@@ -764,7 +765,7 @@ class _TransactionRow extends StatelessWidget {
                         ),
                       ],
                       if (transaction.note?.trim().isNotEmpty == true) ...[
-                        const SizedBox(height: 1),
+                         SizedBox(height: 1),
                         Text(
                           transaction.note!,
                           maxLines: 1,
@@ -778,7 +779,7 @@ class _TransactionRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
+                 SizedBox(width: AppSpacing.sm),
                 Text(
                   amountText,
                   style: TextStyle(
@@ -786,7 +787,7 @@ class _TransactionRow extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     color: tint,
                     letterSpacing: -0.2,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontFeatures:  [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -799,7 +800,7 @@ class _TransactionRow extends StatelessWidget {
 }
 
 class _DetailsPane extends StatelessWidget {
-  const _DetailsPane({
+   _DetailsPane({
     required this.transaction,
     required this.store,
     required this.onEdit,
@@ -820,9 +821,9 @@ class _DetailsPane extends StatelessWidget {
     if (current == null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
+          padding:  EdgeInsets.all(AppSpacing.xxl),
           child: Text(
-            'Выберите операцию',
+            AppLocalizations.of(context)!.transactionsSelectOne,
             style: TextStyle(color: colors.secondaryLabel),
           ),
         ),
@@ -844,7 +845,7 @@ class _DetailsPane extends StatelessWidget {
         : (isIncome ? colors.green : colors.red);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
+      padding:  EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.lg,
         AppSpacing.xl,
@@ -862,7 +863,7 @@ class _DetailsPane extends StatelessWidget {
               color: colors.label,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+           SizedBox(height: AppSpacing.xs),
           Text(
             '${isIncome ? '+' : (isTransfer ? '' : '-')}${formatMoney(current.amountMinor)}',
             style: TextStyle(
@@ -870,62 +871,62 @@ class _DetailsPane extends StatelessWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: -0.8,
               color: tint,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures:  [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+           SizedBox(height: AppSpacing.xl),
           AppCard(
-            padding: const EdgeInsets.symmetric(
+            padding:  EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
               vertical: AppSpacing.md,
             ),
             child: Column(
               children: [
                 _DetailRow(
-                  label: 'Дата',
+                  label: AppLocalizations.of(context)!.labelDate,
                   value: formatFullDate(current.date),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                _DetailRow(label: 'Тип', value: current.type.label),
-                const SizedBox(height: AppSpacing.sm),
+                 SizedBox(height: AppSpacing.sm),
+                _DetailRow(label: AppLocalizations.of(context)!.commonType, value: current.type.label),
+                 SizedBox(height: AppSpacing.sm),
                 _DetailRow(
-                  label: isTransfer ? 'Со счёта' : 'Счёт',
+                  label: isTransfer ? AppLocalizations.of(context)!.commonFromAccount : AppLocalizations.of(context)!.labelAccount,
                   value: account?.name ?? '—',
                 ),
                 if (target != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  _DetailRow(label: 'На счёт', value: target.name),
+                   SizedBox(height: AppSpacing.sm),
+                  _DetailRow(label: AppLocalizations.of(context)!.commonToAccount, value: target.name),
                 ],
                 if (member != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  _DetailRow(label: 'Участник', value: member.name),
+                   SizedBox(height: AppSpacing.sm),
+                  _DetailRow(label: AppLocalizations.of(context)!.navMembers, value: member.name),
                 ],
                 if (current.tags.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                   SizedBox(height: AppSpacing.sm),
                   _DetailRow(
-                    label: 'Теги',
+                    label: AppLocalizations.of(context)!.commonTags,
                     value: current.tags.map((t) => '#$t').join(', '),
                   ),
                 ],
                 if (current.note?.trim().isNotEmpty == true) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  _DetailRow(label: 'Заметка', value: current.note!),
+                   SizedBox(height: AppSpacing.sm),
+                  _DetailRow(label: AppLocalizations.of(context)!.commonNote, value: current.note!),
                 ],
               ],
             ),
           ),
           if (current.receiptPath != null) ...[
-            const SizedBox(height: AppSpacing.md),
+             SizedBox(height: AppSpacing.md),
             AppCard(
               onTap: () => onOpenReceipt(current.receiptPath!),
-              padding: const EdgeInsets.symmetric(
+              padding:  EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.md,
               ),
               child: Row(
                 children: [
                   Icon(CupertinoIcons.paperclip, size: 16, color: colors.accent),
-                  const SizedBox(width: AppSpacing.sm),
+                   SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       'Открыть чек',
@@ -945,15 +946,15 @@ class _DetailsPane extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.xl),
+           SizedBox(height: AppSpacing.xl),
           PrimaryButton(
-            label: 'Редактировать',
+            label: AppLocalizations.of(context)!.commonEdit,
             icon: CupertinoIcons.pencil,
             onPressed: () => onEdit(current),
           ),
-          const SizedBox(height: AppSpacing.sm),
+           SizedBox(height: AppSpacing.sm),
           SecondaryButton(
-            label: 'Удалить',
+            label: AppLocalizations.of(context)!.commonDeleteCap,
             icon: CupertinoIcons.delete,
             destructive: true,
             onPressed: () => onDelete(current),
@@ -965,7 +966,7 @@ class _DetailsPane extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+   _DetailRow({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -999,7 +1000,7 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _ReceiptViewerScreen extends StatelessWidget {
-  const _ReceiptViewerScreen({required this.path});
+   _ReceiptViewerScreen({required this.path});
 
   final String path;
 
@@ -1008,11 +1009,11 @@ class _ReceiptViewerScreen extends StatelessWidget {
     final colors = context.colors;
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Чек'),
+        middle:  Text(AppLocalizations.of(context)!.commonReceipt),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Icon(CupertinoIcons.xmark),
+          child:  Icon(CupertinoIcons.xmark),
         ),
       ),
       child: ColoredBox(
@@ -1028,9 +1029,9 @@ class _ReceiptViewerScreen extends StatelessWidget {
                   CupertinoIcons.exclamationmark_triangle,
                   color: colors.secondaryLabel,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                 SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Не удалось открыть чек',
+                  AppLocalizations.of(context)!.receiptOpenFailed,
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
               ],

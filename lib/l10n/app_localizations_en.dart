@@ -1263,4 +1263,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reconcileBalance => 'Reconcile balance';
+
+  @override
+  String get transactionsDeleteOp => 'Delete transaction?';
+
+  @override
+  String get commonAllMonths => 'All months';
+
+  @override
+  String get commonEverything => 'All';
+
+  @override
+  String get allAccountsTx => 'All accounts';
+
+  @override
+  String get allCategoriesTx => 'All categories';
+
+  @override
+  String get allMembersTx => 'All members';
+
+  @override
+  String get allTagsTx => 'All tags';
+
+  @override
+  String get transactionsFilterDesc => 'Note or category';
+
+  @override
+  String get commonMonth => 'Month';
+
+  @override
+  String get commonTag => 'Tag';
+
+  @override
+  String get commonReset => 'Reset';
+
+  @override
+  String get transactionsEmptyDesc => 'Add a transaction or change filters.';
+
+  @override
+  String get transactionsRecordingFast =>
+      'Recording takes a couple of seconds.';
+
+  @override
+  String get transactionsSelectOne => 'Select a transaction';
+
+  @override
+  String get commonFromAccount => 'From account';
+
+  @override
+  String get commonToAccount => 'To account';
+
+  @override
+  String get commonTags => 'Tags';
+
+  @override
+  String get commonNote => 'Note';
+
+  @override
+  String get commonReceipt => 'Receipt';
+
+  @override
+  String get receiptUnavailable => 'Receipt unavailable';
+
+  @override
+  String get receiptFileMoved => 'File moved or deleted.';
+
+  @override
+  String get receiptOpenFailed => 'Failed to open receipt';
+
+  @override
+  String get commonType => 'Type';
 }

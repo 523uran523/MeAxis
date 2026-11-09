@@ -2465,6 +2465,144 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Сверка баланса'**
   String get reconcileBalance;
+
+  /// No description provided for @transactionsDeleteOp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить операцию?'**
+  String get transactionsDeleteOp;
+
+  /// No description provided for @commonAllMonths.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все месяцы'**
+  String get commonAllMonths;
+
+  /// No description provided for @commonEverything.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё'**
+  String get commonEverything;
+
+  /// No description provided for @allAccountsTx.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все счета'**
+  String get allAccountsTx;
+
+  /// No description provided for @allCategoriesTx.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все категории'**
+  String get allCategoriesTx;
+
+  /// No description provided for @allMembersTx.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все участники'**
+  String get allMembersTx;
+
+  /// No description provided for @allTagsTx.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все теги'**
+  String get allTagsTx;
+
+  /// No description provided for @transactionsFilterDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка или категория'**
+  String get transactionsFilterDesc;
+
+  /// No description provided for @commonMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get commonMonth;
+
+  /// No description provided for @commonTag.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тег'**
+  String get commonTag;
+
+  /// No description provided for @commonReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить'**
+  String get commonReset;
+
+  /// No description provided for @transactionsEmptyDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте первую операцию или измените фильтры.'**
+  String get transactionsEmptyDesc;
+
+  /// No description provided for @transactionsRecordingFast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись операции занимает пару секунд.'**
+  String get transactionsRecordingFast;
+
+  /// No description provided for @transactionsSelectOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите операцию'**
+  String get transactionsSelectOne;
+
+  /// No description provided for @commonFromAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Со счёта'**
+  String get commonFromAccount;
+
+  /// No description provided for @commonToAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'На счёт'**
+  String get commonToAccount;
+
+  /// No description provided for @commonTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Теги'**
+  String get commonTags;
+
+  /// No description provided for @commonNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get commonNote;
+
+  /// No description provided for @commonReceipt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек'**
+  String get commonReceipt;
+
+  /// No description provided for @receiptUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек недоступен'**
+  String get receiptUnavailable;
+
+  /// No description provided for @receiptFileMoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл удалён или перемещён.'**
+  String get receiptFileMoved;
+
+  /// No description provided for @receiptOpenFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть чек'**
+  String get receiptOpenFailed;
+
+  /// No description provided for @commonType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип'**
+  String get commonType;
 }
 
 class _AppLocalizationsDelegate

@@ -1270,4 +1270,75 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reconcileBalance => 'Сверка баланса';
+
+  @override
+  String get transactionsDeleteOp => 'Удалить операцию?';
+
+  @override
+  String get commonAllMonths => 'Все месяцы';
+
+  @override
+  String get commonEverything => 'Всё';
+
+  @override
+  String get allAccountsTx => 'Все счета';
+
+  @override
+  String get allCategoriesTx => 'Все категории';
+
+  @override
+  String get allMembersTx => 'Все участники';
+
+  @override
+  String get allTagsTx => 'Все теги';
+
+  @override
+  String get transactionsFilterDesc => 'Заметка или категория';
+
+  @override
+  String get commonMonth => 'Месяц';
+
+  @override
+  String get commonTag => 'Тег';
+
+  @override
+  String get commonReset => 'Сбросить';
+
+  @override
+  String get transactionsEmptyDesc =>
+      'Добавьте первую операцию или измените фильтры.';
+
+  @override
+  String get transactionsRecordingFast =>
+      'Запись операции занимает пару секунд.';
+
+  @override
+  String get transactionsSelectOne => 'Выберите операцию';
+
+  @override
+  String get commonFromAccount => 'Со счёта';
+
+  @override
+  String get commonToAccount => 'На счёт';
+
+  @override
+  String get commonTags => 'Теги';
+
+  @override
+  String get commonNote => 'Заметка';
+
+  @override
+  String get commonReceipt => 'Чек';
+
+  @override
+  String get receiptUnavailable => 'Чек недоступен';
+
+  @override
+  String get receiptFileMoved => 'Файл удалён или перемещён.';
+
+  @override
+  String get receiptOpenFailed => 'Не удалось открыть чек';
+
+  @override
+  String get commonType => 'Тип';
 }
