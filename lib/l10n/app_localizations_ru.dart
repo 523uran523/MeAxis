@@ -3643,4 +3643,899 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get rvNothingPlanned => 'Ничего не запланировано.';
+
+  @override
+  String get ssServerSaved => 'Сервер сохранён';
+
+  @override
+  String get ssBackendNoSupport =>
+      'Текущий backend не поддерживает проверку сервера';
+
+  @override
+  String get ssServerResponds => 'Сервер отвечает';
+
+  @override
+  String ssNoResponse(Object error) {
+    return 'Нет ответа: $error';
+  }
+
+  @override
+  String get ssEnterEmailPass => 'Введите e-mail и пароль';
+
+  @override
+  String get ssPassTooShort => 'Пароль должен быть не короче 6 символов';
+
+  @override
+  String get ssSignOutQ => 'Выйти из аккаунта?';
+
+  @override
+  String get ssSignOutDesc =>
+      'Данные останутся на устройстве. Синхронизация остановится до следующего входа.';
+
+  @override
+  String get ssSignOut => 'Выйти';
+
+  @override
+  String get ssNewSpace => 'Новое пространство';
+
+  @override
+  String get ssSpaceHint => 'Например, Семья';
+
+  @override
+  String get ssCreate => 'Создать';
+
+  @override
+  String get ssEnterInviteCode => 'Введите код приглашения';
+
+  @override
+  String get ssDone => 'Готово';
+
+  @override
+  String get ssJoinedSpace => 'Вы присоединились к пространству';
+
+  @override
+  String ssSwitchSpaceQ(Object name) {
+    return 'Переключиться на «$name»?';
+  }
+
+  @override
+  String get ssSwitchSpaceDesc =>
+      'Курсор синхронизации сбросится: данные этого пространства загрузятся заново и объединятся с локальными.';
+
+  @override
+  String get ssSwitch => 'Переключить';
+
+  @override
+  String ssLeaveSpaceQ(Object name) {
+    return 'Покинуть «$name»?';
+  }
+
+  @override
+  String get ssLeaveSpaceDesc =>
+      'Локальные данные останутся, но изменения перестанут синхронизироваться с этим пространством.';
+
+  @override
+  String get ssLeave => 'Покинуть';
+
+  @override
+  String get ssSyncCompleted => 'Синхронизация завершена';
+
+  @override
+  String get ssSyncFailed => 'Не удалось';
+
+  @override
+  String ssSyncStats(Object pulled, Object pushed) {
+    return 'Отправлено строк: $pushed\nПолучено строк: $pulled';
+  }
+
+  @override
+  String get ssUnknownError => 'Неизвестная ошибка';
+
+  @override
+  String get ssCodeCopied => 'Код скопирован';
+
+  @override
+  String ssShareCode(Object code) {
+    return 'Отправьте его тому, кто должен присоединиться: $code';
+  }
+
+  @override
+  String get ssTitle => 'Синхронизация';
+
+  @override
+  String get ssExperimental =>
+      'Синхронизация — экспериментальная функция. Целостность данных не гарантирована, делайте регулярные бэкапы.';
+
+  @override
+  String get ssServerTitle => 'Сервер';
+
+  @override
+  String get ssServerDesc =>
+      'Сервер синхронизации работает в вашей сети. Без него приложение остаётся полностью локальным.';
+
+  @override
+  String get ssCheck => 'Проверить';
+
+  @override
+  String get ssSave => 'Сохранить';
+
+  @override
+  String get ssAccountTitle => 'Аккаунт';
+
+  @override
+  String get ssAccountDesc =>
+      'Аккаунт нужен только для синхронизации между устройствами. Пароль хранится на вашем сервере в виде PBKDF2-хэша.';
+
+  @override
+  String get ssPasswordHint => 'Пароль';
+
+  @override
+  String get ssSignIn => 'Войти';
+
+  @override
+  String get ssCreateAccount => 'Создать аккаунт';
+
+  @override
+  String get ssAccountConnected => 'Аккаунт подключён';
+
+  @override
+  String get ssSyncEnabled => 'Синхронизация включена';
+
+  @override
+  String get ssSync => 'Синхронизировать';
+
+  @override
+  String get ssSpacesTitle => 'Пространства';
+
+  @override
+  String get ssNoSpaces => 'Пока нет пространств';
+
+  @override
+  String get ssNoSpacesDesc => 'Создайте своё или присоединитесь по коду';
+
+  @override
+  String ssSpaceInfo(Object code, Object members) {
+    return 'Код: $code · участников: $members';
+  }
+
+  @override
+  String ssSpaceMembers(Object members) {
+    return 'Участников: $members';
+  }
+
+  @override
+  String get ssCreateSpaceTitle => 'Создать пространство';
+
+  @override
+  String get ssCreateSpaceSub => 'Например, для семьи';
+
+  @override
+  String get ssInviteCode => 'Код приглашения';
+
+  @override
+  String get ssInviteCodeHint => 'Например, RMJANAAC';
+
+  @override
+  String get ssJoin => 'Присоединиться';
+
+  @override
+  String get ssServerData => 'Данные на сервере';
+
+  @override
+  String get ssRecords => 'Записей';
+
+  @override
+  String get ssDeleted => 'Удалённых';
+
+  @override
+  String get ssVersion => 'Версия';
+
+  @override
+  String get ssOtherServices => 'Другие сервисы';
+
+  @override
+  String get ssYandexDisk => 'Яндекс Диск';
+
+  @override
+  String get ssYandexDiskDesc => 'В разработке';
+
+  @override
+  String get ssAccountConnected2 => 'Аккаунт подключён';
+
+  @override
+  String get ssSyncOff => 'Синхронизация выключена';
+
+  @override
+  String get ssOn => 'Вкл';
+
+  @override
+  String get ssOff => 'Выкл';
+
+  @override
+  String get ssNoSpaceSelected => 'Пространство не выбрано';
+
+  @override
+  String ssSpaceSelected(Object name) {
+    return 'Пространство: $name';
+  }
+
+  @override
+  String get ssLocalOnly =>
+      'Данные хранятся только на устройстве. Подключите сервер, чтобы видеть их на других устройствах.';
+
+  @override
+  String get rpSaved => 'Сохранено';
+
+  @override
+  String get rpCsvCreated => 'CSV файл создан';
+
+  @override
+  String get rpError => 'Ошибка';
+
+  @override
+  String get rpCategory => 'Категория';
+
+  @override
+  String get rpNoCategory => 'Без категории';
+
+  @override
+  String get rpTask => 'Задача';
+
+  @override
+  String get rpTitle => 'Отчёты';
+
+  @override
+  String get rpIncome => 'Доходы';
+
+  @override
+  String get rpExpenses => 'Расходы';
+
+  @override
+  String get rpBalance => 'Баланс';
+
+  @override
+  String get rpBudgetRisks => 'Риски бюджета';
+
+  @override
+  String rpForecast30(Object amount) {
+    return 'Прогноз на 30 дней: $amount';
+  }
+
+  @override
+  String rpBudgetOverspend(Object amount) {
+    return 'Превышение бюджета: $amount';
+  }
+
+  @override
+  String get rpIndicators => 'Показатели';
+
+  @override
+  String get rpSafeReserve => 'Безопасный запас на 7 дней';
+
+  @override
+  String get rpSafeReserveDesc => 'Свободные деньги при текущем прогнозе';
+
+  @override
+  String get rpIncomeVsLast => 'Доходы к прошлому месяцу';
+
+  @override
+  String get rpExpensesVsLast => 'Расходы к прошлому месяцу';
+
+  @override
+  String get rpExpenseGrowth => 'Рост расходов';
+
+  @override
+  String get rpIncomeExpByMonth => 'Доходы и расходы по месяцам';
+
+  @override
+  String get rpPlanVsActual => 'План и факт';
+
+  @override
+  String get rpPlanStatus => 'в плане';
+
+  @override
+  String get rpOverspend => 'перерасход';
+
+  @override
+  String get rpPlannedIncome => 'Плановый доход';
+
+  @override
+  String get rpPlannedExpenses => 'Плановые расходы';
+
+  @override
+  String get rpActualExpenses => 'Факт расходов';
+
+  @override
+  String get rpFreeToSpend => 'Свободно к тратам';
+
+  @override
+  String get rpOverspendTitle => 'Перерасход';
+
+  @override
+  String get rpExpensesByCat => 'Расходы по категориям';
+
+  @override
+  String get rpBudgets => 'Бюджеты';
+
+  @override
+  String get rpTotalBudget => 'Общий бюджет';
+
+  @override
+  String get rpCommitmentsCal => 'Календарь обязательств';
+
+  @override
+  String get rpExpectedPayments => 'Ожидаемые платежи';
+
+  @override
+  String get rpExpectedPaymentsDesc =>
+      'Регулярные платежи со сроком в этом месяце.';
+
+  @override
+  String get rpExpectedExpenses => 'Ожидаемые расходы';
+
+  @override
+  String get rpExpectedIncome => 'Ожидаемые доходы';
+
+  @override
+  String get rpNext30Days => 'Ближайшие 30 дней';
+
+  @override
+  String get rpNext30DaysDesc => 'Прогноз по активным регулярным платежам.';
+
+  @override
+  String get rpExpectedIncome2 => 'Ожидаемые доходы';
+
+  @override
+  String get rpExpectedExpenses2 => 'Ожидаемые расходы';
+
+  @override
+  String get rpTotal => 'Итог';
+
+  @override
+  String get rpPlanRemainder => 'Остаток по плану';
+
+  @override
+  String get rpByMembers => 'По участникам';
+
+  @override
+  String get rpMonthAndWeek => 'За месяц и за последние 7 дней.';
+
+  @override
+  String get rpAnomalies => 'Аномалии';
+
+  @override
+  String get rpAnomaliesDesc =>
+      'Категории, где траты больше среднего за 3 месяца более чем в 1,4 раза.';
+
+  @override
+  String rpAvgMonthly(Object amount) {
+    return 'Обычно $amount в месяц';
+  }
+
+  @override
+  String get rpFocus => 'Фокус';
+
+  @override
+  String get rpToday => 'Сегодня';
+
+  @override
+  String get rpThisWeek => 'За неделю';
+
+  @override
+  String get rpStreak => 'Серия';
+
+  @override
+  String get rpSessionsToday => 'Сессий сегодня';
+
+  @override
+  String get rpMonthlySummary => 'Итоги месяца';
+
+  @override
+  String get rpMonthClosing => 'Закрытие месяца';
+
+  @override
+  String get rpMonthClosingDesc => 'Неоплаченные платежи, перерасходы и задачи';
+
+  @override
+  String get rpYearlyOverview => 'Годовой обзор';
+
+  @override
+  String rpYearlyOverviewDesc(Object year) {
+    return 'Месяцы и категории за $year год';
+  }
+
+  @override
+  String get rpExportCsv => 'Экспорт CSV';
+
+  @override
+  String rpExportCsvDesc(Object month) {
+    return 'Операции за $month';
+  }
+
+  @override
+  String rpWeekSpent(Object month, Object week) {
+    return '−$week за неделю · −$month за месяц';
+  }
+
+  @override
+  String rpOverspendAmount(Object amount) {
+    return 'Превышение: $amount';
+  }
+
+  @override
+  String get mpFreeToSpend => 'Свободно к трате';
+
+  @override
+  String get mpExpectedIncome => 'Ожидаемые доходы';
+
+  @override
+  String get mpMandatory => 'Обязательные';
+
+  @override
+  String get mpCategoryLimits => 'Лимиты категорий';
+
+  @override
+  String get mpSavings => 'Накопления';
+
+  @override
+  String get mpReserves => 'Резервы';
+
+  @override
+  String get mpRemainingToSpend => 'Осталось потратить';
+
+  @override
+  String get mpCanPerDay => 'Можно в день';
+
+  @override
+  String mpOverspend(Object amount) {
+    return 'Перерасход: $amount';
+  }
+
+  @override
+  String get mpAddAvgLimits => 'Добавить лимиты по средним за 6 месяцев';
+
+  @override
+  String get mpSaveAsTemplate => 'Сохранить как шаблон на каждый месяц';
+
+  @override
+  String get mpApplyTemplate => 'Применить шаблон к этому месяцу';
+
+  @override
+  String get mpCloseMonth => 'Закрыть месяц / перенести остаток';
+
+  @override
+  String get mpAddReserve => 'Добавить резерв (годовая сумма / 12)';
+
+  @override
+  String get mpBalanceAccounts => 'Баланс, счета и последние операции';
+
+  @override
+  String get mpExpectedIncomeSec => 'Ожидаемые доходы';
+
+  @override
+  String get mpMandatoryPayments => 'Обязательные платежи';
+
+  @override
+  String get mpCategoryLimitsSec => 'Лимиты по категориям';
+
+  @override
+  String get mpSavingsSec => 'Накопления';
+
+  @override
+  String get mpReservesSec => 'Резервы';
+
+  @override
+  String get mpReconciliation => 'Сверка плана и факта';
+
+  @override
+  String get mpIncome => 'Доходы';
+
+  @override
+  String get mpCategories => 'Категории';
+
+  @override
+  String get mpSavings2 => 'Накопления';
+
+  @override
+  String mpPlanTitle(Object month) {
+    return 'План $month';
+  }
+
+  @override
+  String get mpNoLines => 'Нет строк';
+
+  @override
+  String get mpAdd => 'Добавить';
+
+  @override
+  String mpLineSummary(Object actual, Object planned) {
+    return 'План: $planned · Факт: $actual';
+  }
+
+  @override
+  String get mpDeleteLineQ => 'Удалить строку плана?';
+
+  @override
+  String get mpDeleteLineDesc => 'Строка плана будет удалена.';
+
+  @override
+  String get mpCopyLastMonth => 'Копировать прошлый месяц';
+
+  @override
+  String get mpRollover => 'Перенести остаток';
+
+  @override
+  String get mpRolloverDone => 'Остаток перенесён в следующий месяц';
+
+  @override
+  String get mpNoTemplate => 'Шаблон не создан';
+
+  @override
+  String get mpNoTemplateDesc => 'Сначала добавьте строки плана на этот месяц.';
+
+  @override
+  String get mpSaveTemplateQ => 'Сохранить как шаблон?';
+
+  @override
+  String get mpSaveTemplateDesc =>
+      'Строки этого месяца будут автоматически применяться к каждому новому месяцу.';
+
+  @override
+  String get mpTemplateSaved =>
+      'Бюджет сохранён как шаблон и будет применяться к каждому новому месяцу.';
+
+  @override
+  String get mpApplyTemplateDone => 'Готово';
+
+  @override
+  String get mpApplyTemplateResult =>
+      'Шаблон пуст или все строки уже есть в этом месяце.';
+
+  @override
+  String mpApplyTemplateAdded(Object added) {
+    return 'Добавлено строк из шаблона: $added';
+  }
+
+  @override
+  String get mpAvgLimitsDone => 'Готово';
+
+  @override
+  String get mpAvgLimitsNone =>
+      'Новых лимитов не добавлено (уже есть или нет данных)';
+
+  @override
+  String mpAvgLimitsAdded(Object added) {
+    return 'Добавлено лимитов: $added';
+  }
+
+  @override
+  String get mpCloseMonthQ => 'Закрыть месяц?';
+
+  @override
+  String mpCloseMonthDesc(Object free, Object remaining) {
+    return 'Свободно: $free, остаток: $remaining. Остаток будет перенесён в следующий месяц.';
+  }
+
+  @override
+  String get mpMonthClosed => 'Месяц закрыт';
+
+  @override
+  String get mpMonthClosedDesc => 'План следующего месяца подготовлен';
+
+  @override
+  String get mpReserveAnnualTitle => 'Годовая сумма резерва';
+
+  @override
+  String get mpReserveHint => 'Например, 120000';
+
+  @override
+  String get mpCancel => 'Отмена';
+
+  @override
+  String get mpCreate => 'Создать';
+
+  @override
+  String mpReserveCreated(Object monthly) {
+    return 'Резерв $monthly будет добавляться автоматически в каждый месяц';
+  }
+
+  @override
+  String get mcRolloverQ => 'Перенести остатки?';
+
+  @override
+  String mcRolloverDesc(Object budgetWord, Object count) {
+    return 'В следующий месяц уйдёт $count $budgetWord с увеличенным лимитом.';
+  }
+
+  @override
+  String get mcRollover => 'Перенести';
+
+  @override
+  String get mcRolloverDone => 'Перенос выполнен';
+
+  @override
+  String mcRolloverAdded(Object amount) {
+    return 'Добавлено $amount к лимитам следующего месяца.';
+  }
+
+  @override
+  String get mcRolloverNone => 'Все лимиты уже перенесены.';
+
+  @override
+  String mcUnpaidRecurring(Object amount, Object count) {
+    return 'Осталось неоплаченных регулярных платежей: $count на $amount.';
+  }
+
+  @override
+  String get mcTotalBudget => 'общий бюджет';
+
+  @override
+  String mcBudgetOverspent(Object names) {
+    return 'Превышен бюджет в категориях: $names. Сократите траты до конца месяца.';
+  }
+
+  @override
+  String get mcUnclosedTasks => 'Незакрытые задачи';
+
+  @override
+  String get mcIncomeBelowExpenses =>
+      'Расходы превысили доходы за месяц. Проверьте крупные траты.';
+
+  @override
+  String mcExpensesGrew(Object percent) {
+    return 'Расходы выросли относительно прошлого месяца на $percent%.';
+  }
+
+  @override
+  String get mcMonthClosedOk =>
+      'Месяц закрыт без критических отклонений. Можно переносить план на следующий месяц.';
+
+  @override
+  String get mcTitle => 'Итоги месяца';
+
+  @override
+  String get mcClosingSummary => 'Сводка закрытия';
+
+  @override
+  String get mcClosingDesc =>
+      'Неоплаченные платежи, перерасходы, задачи и бюджет vs факт.';
+
+  @override
+  String get mcMoney => 'Деньги';
+
+  @override
+  String get mcIncome => 'Доходы';
+
+  @override
+  String get mcExpenses => 'Расходы';
+
+  @override
+  String get mcBalance => 'Баланс';
+
+  @override
+  String get mcIncomeVsLast => 'Доходы к прошлому месяцу';
+
+  @override
+  String get mcExpensesVsLast => 'Расходы к прошлому месяцу';
+
+  @override
+  String get mcBudgetVsActual => 'Бюджет и факт';
+
+  @override
+  String get mcPlanIncome => 'План доходов';
+
+  @override
+  String get mcPlanExpenses => 'План расходов';
+
+  @override
+  String get mcActualExpenses => 'Факт расходов';
+
+  @override
+  String get mcFreeToSpend => 'Свободно к тратам';
+
+  @override
+  String get mcOverspend => 'Перерасход';
+
+  @override
+  String get mcUnpaidPayments => 'Неоплаченные платежи';
+
+  @override
+  String get mcBudgetOverspend => 'Перерасход бюджета';
+
+  @override
+  String get mcTotalBudget2 => 'Общий бюджет';
+
+  @override
+  String get mcUrgent => 'Срочная';
+
+  @override
+  String get mcHighPriority => 'Высокий приоритет';
+
+  @override
+  String get mcRecommendations => 'Рекомендации';
+
+  @override
+  String get mcRolloverTitle => 'Перенос остатков';
+
+  @override
+  String get mcRolloverDesc2 =>
+      'Бюджеты с включённым переносом получают новый лимит в следующем месяце: обычный плюс неиспользованный остаток. Повторный перенос за тот же месяц ничего не задублирует.';
+
+  @override
+  String get mcNothingToRollover => 'Нечего переносить';
+
+  @override
+  String get mcNothingToRolloverDesc =>
+      'Включите «Переносить остаток» в бюджете';
+
+  @override
+  String mcRolloverLine(Object limit, Object name, Object type) {
+    return '$type: $name\nЛимит $limit';
+  }
+
+  @override
+  String mcRolloverAction(Object amount) {
+    return 'Перенести $amount';
+  }
+
+  @override
+  String get tdQuickTask => 'Быстрое дело';
+
+  @override
+  String get tdQuickTaskHint => 'Что нужно сделать?';
+
+  @override
+  String get tdAdd => 'Добавить';
+
+  @override
+  String get tdCancelSessionQ => 'Отменить сессию?';
+
+  @override
+  String get tdCancelSessionDesc => 'Прогресс не будет сохранён.';
+
+  @override
+  String get tdCancel => 'Отменить';
+
+  @override
+  String get tdSessionTask => 'Задача для сессии';
+
+  @override
+  String get tdNoTask => 'Без задачи';
+
+  @override
+  String get tdTitle => 'Сегодня';
+
+  @override
+  String get tdQuickAction => 'Быстрое дело';
+
+  @override
+  String tdOverdue(Object count) {
+    return 'Просрочено ($count)';
+  }
+
+  @override
+  String get tdMove => 'Перенести';
+
+  @override
+  String tdDueToday(Object count) {
+    return 'Сегодня ($count)';
+  }
+
+  @override
+  String tdNoDate(Object count) {
+    return 'Без даты ($count)';
+  }
+
+  @override
+  String tdTomorrow(Object count) {
+    return 'Завтра ($count)';
+  }
+
+  @override
+  String get tdDailyGoal => 'Дневная цель';
+
+  @override
+  String tdOfGoal(Object goal) {
+    return 'из $goal';
+  }
+
+  @override
+  String get tdProgressBarLabel => 'Дневная цель';
+
+  @override
+  String tdLoadToday(Object hours) {
+    return 'Нагрузка на сегодня: $hours ч';
+  }
+
+  @override
+  String get tdReminder1 => 'напоминание';
+
+  @override
+  String get tdReminder2 => 'напоминания';
+
+  @override
+  String get tdReminderMany => 'напоминаний';
+
+  @override
+  String tdMissedReminders(Object count, Object word) {
+    return 'Пропущено $count $word';
+  }
+
+  @override
+  String get tdCheckForgotten => 'Проверьте, что не забыли';
+
+  @override
+  String get tdFocusSession => 'Сессия фокуса';
+
+  @override
+  String get tdParams => 'Параметры';
+
+  @override
+  String get tdTaskLabel => 'Задача';
+
+  @override
+  String get tdSessionThemeHint => 'Тема сессии';
+
+  @override
+  String get tdSessionTagHint => 'Тег (например, работа)';
+
+  @override
+  String get tdSessionNoteHint => 'Заметка (необязательно)';
+
+  @override
+  String get tdFreeMode => 'Свободный';
+
+  @override
+  String get tdTimerMode => 'Таймер';
+
+  @override
+  String tdMinutes(Object minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String get tdStartSession => 'Начать сессию';
+
+  @override
+  String get tdFreeModeLabel => 'Свободный режим';
+
+  @override
+  String tdTimerLabel(Object minutes, Object task) {
+    return '$minutes мин · $task';
+  }
+
+  @override
+  String get tdProgressSemantic => 'Прогресс сессии';
+
+  @override
+  String get tdPause => 'Пауза';
+
+  @override
+  String get tdStop => 'Стоп';
+
+  @override
+  String get tdResume => 'Продолжить';
+
+  @override
+  String get tdAbort => 'Отмена';
+
+  @override
+  String tdMoreInTasks(Object hidden) {
+    return 'Ещё $hidden — в разделе «Задачи».';
+  }
+
+  @override
+  String tdDuration(Object minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String tdMarkDone(Object title) {
+    return 'Отметить выполненной: $title';
+  }
+
+  @override
+  String mcRolloverLimit(Object limit) {
+    return 'Лимит $limit';
+  }
 }

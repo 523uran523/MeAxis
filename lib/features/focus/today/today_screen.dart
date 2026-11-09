@@ -17,6 +17,7 @@ import '../../licensing/limit_checks.dart';
 import '../tasks/task_detail_screen.dart';
 import 'missed_reminders_screen.dart';
 import 'today_timeline.dart';
+import '../../../l10n/app_localizations.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
@@ -81,10 +82,10 @@ class _TodayScreenState extends State<TodayScreen> {
     final settings = context.read<SettingsController>();
     final title = await showAppTextInput(
       context,
-      title: 'Быстрое дело',
+      title: AppLocalizations.of(context)!.tdQuickTask,
       initial: settings.pendingQuickAddText ?? '',
-      hint: 'Что нужно сделать?',
-      confirmLabel: 'Добавить',
+      hint: AppLocalizations.of(context)!.tdQuickTaskHint,
+      confirmLabel: AppLocalizations.of(context)!.tdAdd,
     );
     if (title == null || title.isEmpty) return;
     if (!await Limits.task(context)) return;
@@ -216,10 +217,10 @@ class _TodayScreenState extends State<TodayScreen> {
     final settings = context.read<SettingsController>();
     final ok = await showAppConfirm(
       context,
-      title: 'Отменить сессию?',
-      message: 'Прогресс не будет сохранён.',
+      title: AppLocalizations.of(context)!.tdCancelSessionQ,
+      message: AppLocalizations.of(context)!.tdCancelSessionDesc,
       destructive: true,
-      confirmLabel: 'Отменить',
+      confirmLabel: AppLocalizations.of(context)!.tdCancel,
     );
     if (!ok) return;
     try {
@@ -245,11 +246,11 @@ class _TodayScreenState extends State<TodayScreen> {
     final ids = <String>[noTask, ...tasks.map((t) => t.id)];
     final selected = await showAppActionSheet<String>(
       context,
-      title: 'Задача для сессии',
+      title: AppLocalizations.of(context)!.tdSessionTask,
       options: ids,
       selected: _selectedTaskId ?? noTask,
       labelOf: (id) =>
-          id.isEmpty ? 'Без задачи' : (store.taskById(id)?.title ?? 'Задача'),
+          id.isEmpty ? AppLocalizations.of(context)!.tdNoTask : (store.taskById(id)?.title ?? AppLocalizations.of(context)!.tdNoTask),
     );
     if (selected == null) return;
     setState(() => _selectedTaskId = selected.isEmpty ? null : selected);
@@ -330,12 +331,12 @@ class _TodayScreenState extends State<TodayScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Сегодня'),
+        middle:  Text(AppLocalizations.of(context)!.tdTitle),
         backgroundColor: colors.bar,
         border: null,
         trailing: Semantics(
           button: true,
-          label: 'Быстрое дело',
+          label: AppLocalizations.of(context)!.tdQuickTask,
           child: CupertinoButton(
             padding: EdgeInsets.zero,
             minimumSize: const Size(32, 32),
@@ -373,7 +374,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 _taskSection(
                   colors: colors,
                   store: store,
-                  title: 'Просрочено (${overdue.length})',
+                  title: AppLocalizations.of(context)!.tdOverdue(overdue.length),
                   tasks: overdue,
                   trailing: CupertinoButton(
                     padding: EdgeInsets.zero,
@@ -382,7 +383,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         ? null
                         : () => _moveOverdueToTomorrow(overdue),
                     child: Text(
-                      'Перенести',
+                      AppLocalizations.of(context)!.tdMove,
                       style: TextStyle(
                         fontSize: AppText.footnote,
                         fontWeight: FontWeight.w500,
@@ -394,7 +395,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 _taskSection(
                   colors: colors,
                   store: store,
-                  title: 'Сегодня (${dueToday.length})',
+                  title: AppLocalizations.of(context)!.tdDueToday(dueToday.length),
                   tasks: [
                     ...inProgress.where((t) => !dueToday.contains(t)),
                     ...dueToday,
@@ -403,13 +404,13 @@ class _TodayScreenState extends State<TodayScreen> {
                 _taskSection(
                   colors: colors,
                   store: store,
-                  title: 'Без даты (${withoutDate.length})',
+                  title: AppLocalizations.of(context)!.tdNoDate(withoutDate.length),
                   tasks: withoutDate,
                 ),
                 _taskSection(
                   colors: colors,
                   store: store,
-                  title: 'Завтра (${tomorrow.length})',
+                  title: AppLocalizations.of(context)!.tdTomorrow(tomorrow.length),
                   tasks: tomorrow,
                 ),
               ],
@@ -440,7 +441,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Дневная цель',
+                      AppLocalizations.of(context)!.tdDailyGoal,
                       style: TextStyle(
                         fontSize: AppText.footnote,
                         color: colors.secondaryLabel,
@@ -462,7 +463,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 ),
               ),
               Text(
-                'из ${formatMinutes(goal)}',
+                AppLocalizations.of(context)!.tdOfGoal(formatMinutes(goal)),
                 style: TextStyle(
                   fontSize: AppText.footnote,
                   color: colors.tertiaryLabel,
@@ -471,7 +472,7 @@ class _TodayScreenState extends State<TodayScreen> {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          ProgressBar(value: progress, semanticLabel: 'Дневная цель'),
+          ProgressBar(value: progress, semanticLabel: AppLocalizations.of(context)!.tdDailyGoal),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
@@ -483,7 +484,7 @@ class _TodayScreenState extends State<TodayScreen> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  'Нагрузка на сегодня: ${loadHours.toStringAsFixed(1)} ч',
+                  AppLocalizations.of(context)!.tdLoadToday(loadHours.toStringAsFixed(1)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -509,9 +510,9 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Widget _missedCard(AppColors colors) {
     final word = pluralRu(_missedReminders, [
-      'напоминание',
-      'напоминания',
-      'напоминаний',
+      AppLocalizations.of(context)!.tdReminder1,
+      AppLocalizations.of(context)!.tdReminder2,
+      AppLocalizations.of(context)!.tdReminderMany,
     ]);
     return AppCard(
       margin: const EdgeInsets.only(top: AppSpacing.md),
@@ -528,7 +529,7 @@ class _TodayScreenState extends State<TodayScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Пропущено $_missedReminders $word',
+                  AppLocalizations.of(context)!.tdMissedReminders(_missedReminders, word),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -539,7 +540,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  'Проверьте, что не забыли',
+                  AppLocalizations.of(context)!.tdCheckForgotten,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -565,32 +566,32 @@ class _TodayScreenState extends State<TodayScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Сессия фокуса'),
+         SectionLabel(AppLocalizations.of(context)!.tdFocusSession),
         AppSection(
-          title: 'Параметры',
+          title: AppLocalizations.of(context)!.tdParams,
           margin: const EdgeInsets.only(bottom: AppSpacing.sm),
           compact: true,
           children: [
             AppListTile(
-              title: 'Задача',
+              title: AppLocalizations.of(context)!.tdTaskLabel,
               icon: CupertinoIcons.checkmark_square,
               iconColor: colors.accent,
-              info: selectedTask?.title ?? 'Без задачи',
+              info: selectedTask?.title ?? AppLocalizations.of(context)!.tdNoTask,
               onTap: _pickTask,
             ),
           ],
         ),
         AppField(
           controller: _titleController,
-          hint: 'Тема сессии',
+          hint: AppLocalizations.of(context)!.tdSessionThemeHint,
           icon: CupertinoIcons.text_alignleft,
           textInputAction: TextInputAction.next,
-          semanticLabel: 'Тема сессии',
+          semanticLabel: AppLocalizations.of(context)!.tdSessionThemeHint,
         ),
         const SizedBox(height: AppSpacing.sm),
         AppField(
           controller: _tagController,
-          hint: 'Тег (например, работа)',
+          hint: AppLocalizations.of(context)!.tdSessionTagHint,
           icon: CupertinoIcons.tag,
           textInputAction: TextInputAction.next,
           semanticLabel: 'Тег сессии',
@@ -598,7 +599,7 @@ class _TodayScreenState extends State<TodayScreen> {
         const SizedBox(height: AppSpacing.sm),
         AppField(
           controller: _noteController,
-          hint: 'Заметка (необязательно)',
+          hint: AppLocalizations.of(context)!.tdSessionNoteHint,
           icon: CupertinoIcons.text_bubble,
           maxLines: 3,
           semanticLabel: 'Заметка сессии',
@@ -610,7 +611,7 @@ class _TodayScreenState extends State<TodayScreen> {
           AppSegmented<bool>(
             values: const [false, true],
             selected: _isFreeMode,
-            labelOf: (value) => value ? 'Свободный' : 'Таймер',
+            labelOf: (value) => value ? AppLocalizations.of(context)!.tdFreeMode : AppLocalizations.of(context)!.tdTimerMode,
             onChanged: (value) => setState(() => _isFreeMode = value),
             padding: EdgeInsets.zero,
           ),
@@ -619,7 +620,7 @@ class _TodayScreenState extends State<TodayScreen> {
             AppChipBar<int>(
               values: const [15, 25, 45],
               selected: _selectedMinutes,
-              labelOf: (minutes) => '$minutes мин',
+              labelOf: (minutes) => AppLocalizations.of(context)!.tdMinutes(minutes),
               onSelected: (minutes) =>
                   setState(() => _selectedMinutes = minutes),
               padding: EdgeInsets.zero,
@@ -627,7 +628,7 @@ class _TodayScreenState extends State<TodayScreen> {
           ],
           const SizedBox(height: AppSpacing.lg),
           PrimaryButton(
-            label: 'Начать сессию',
+            label: AppLocalizations.of(context)!.tdStartSession,
             icon: CupertinoIcons.play_fill,
             onPressed: _start,
           ),
@@ -638,8 +639,8 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Widget _timerCard(AppColors colors, Task? selectedTask) {
     final subtitle = _isFreeMode
-        ? 'Свободный режим'
-        : '$_selectedMinutes мин · ${selectedTask?.title ?? 'Без задачи'}';
+        ? AppLocalizations.of(context)!.tdFreeModeLabel
+        : '$_selectedMinutes мин · ${selectedTask?.title ?? AppLocalizations.of(context)!.tdNoTask}';
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
@@ -669,7 +670,7 @@ class _TodayScreenState extends State<TodayScreen> {
             ProgressBar(
               value: _progress(),
               height: 6,
-              semanticLabel: 'Прогресс сессии',
+              semanticLabel: AppLocalizations.of(context)!.tdProgressSemantic,
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
@@ -678,7 +679,7 @@ class _TodayScreenState extends State<TodayScreen> {
               children: [
                 Expanded(
                   child: SecondaryButton(
-                    label: 'Пауза',
+                    label: AppLocalizations.of(context)!.tdPause,
                     icon: CupertinoIcons.pause_fill,
                     onPressed: _pauseResume,
                   ),
@@ -686,7 +687,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: PrimaryButton(
-                    label: 'Стоп',
+                    label: AppLocalizations.of(context)!.tdStop,
                     icon: CupertinoIcons.stop_fill,
                     onPressed: () => _finish(completed: true),
                   ),
@@ -698,7 +699,7 @@ class _TodayScreenState extends State<TodayScreen> {
               children: [
                 Expanded(
                   child: PrimaryButton(
-                    label: 'Продолжить',
+                    label: AppLocalizations.of(context)!.tdResume,
                     icon: CupertinoIcons.play_fill,
                     onPressed: _pauseResume,
                   ),
@@ -706,7 +707,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: SecondaryButton(
-                    label: 'Отмена',
+                    label: AppLocalizations.of(context)!.tdAbort,
                     icon: CupertinoIcons.xmark,
                     onPressed: _cancelSession,
                   ),
@@ -731,7 +732,7 @@ class _TodayScreenState extends State<TodayScreen> {
     return AppSection(
       title: title,
       trailing: trailing,
-      footer: hidden > 0 ? 'Ещё $hidden — в разделе «Задачи».' : null,
+      footer: hidden > 0 ? AppLocalizations.of(context)!.tdMoreInTasks(hidden) : null,
       children: [for (final task in visible) _taskTile(colors, store, task)],
     );
   }
@@ -749,7 +750,7 @@ class _TodayScreenState extends State<TodayScreen> {
       subtitle: details.isEmpty ? null : details.join(' · '),
       leading: Semantics(
         button: true,
-        label: 'Отметить выполненной: ${task.title}',
+        label: AppLocalizations.of(context)!.tdMarkDone(task.title),
         child: CupertinoButton(
           padding: EdgeInsets.zero,
           minimumSize: const Size(28, 44),

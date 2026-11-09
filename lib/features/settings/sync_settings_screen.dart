@@ -7,6 +7,7 @@ import '../../app/ui.dart';
 import '../../core/sync_service.dart';
 import '../../core/sync_transport.dart';
 import '../../state/settings_controller.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Account, server and space management for the self-hosted sync backend.
 ///
@@ -82,7 +83,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     setState(() => _serverStatus = null);
     await showAppAlert(
       context,
-      title: 'Сервер сохранён',
+      title: AppLocalizations.of(context)!.ssServerSaved,
       message: settings.syncServerUrl,
     );
   }
@@ -90,7 +91,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
   Future<void> _checkServer() async {
     final probe = _service.probe;
     if (probe == null) {
-      await _showError('Текущий backend не поддерживает проверку сервера');
+      await _showError(AppLocalizations.of(context)!.ssBackendNoSupport);
       return;
     }
     _setBusy(true);
@@ -98,10 +99,10 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     try {
       await probe.ping();
       if (!mounted) return;
-      setState(() => _serverStatus = 'Сервер отвечает');
+      setState(() => _serverStatus = AppLocalizations.of(context)!.ssServerResponds);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _serverStatus = 'Нет ответа: $error');
+      setState(() => _serverStatus = AppLocalizations.of(context)!.ssNoResponse(error));
     } finally {
       _setBusy(false);
     }
@@ -111,11 +112,11 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
-      await _showError('Введите e-mail и пароль');
+      await _showError(AppLocalizations.of(context)!.ssEnterEmailPass);
       return;
     }
     if (createAccount && password.length < 6) {
-      await _showError('Пароль должен быть не короче 6 символов');
+      await _showError(AppLocalizations.of(context)!.ssPassTooShort);
       return;
     }
     _setBusy(true);
@@ -141,11 +142,11 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
   Future<void> _signOut() async {
     final ok = await showAppConfirm(
       context,
-      title: 'Выйти из аккаунта?',
+      title: AppLocalizations.of(context)!.ssSignOutQ,
       message:
           'Данные останутся на устройстве. Синхронизация остановится до '
           'следующего входа.',
-      confirmLabel: 'Выйти',
+      confirmLabel: AppLocalizations.of(context)!.ssSignOut,
       destructive: true,
     );
     if (!ok) return;
@@ -202,9 +203,9 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     if (api == null) return;
     final name = await showAppTextInput(
       context,
-      title: 'Новое пространство',
-      hint: 'Например, Семья',
-      confirmLabel: 'Создать',
+      title: AppLocalizations.of(context)!.ssNewSpace,
+      hint: AppLocalizations.of(context)!.ssSpaceHint,
+      confirmLabel: AppLocalizations.of(context)!.ssCreate,
     );
     if (name == null || name.trim().isEmpty) return;
     _setBusy(true);
@@ -224,7 +225,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     if (api == null) return;
     final code = _inviteController.text.trim();
     if (code.isEmpty) {
-      await _showError('Введите код приглашения');
+      await _showError(AppLocalizations.of(context)!.ssEnterInviteCode);
       return;
     }
     _setBusy(true);
@@ -236,8 +237,8 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
       if (!mounted) return;
       await showAppAlert(
         context,
-        title: 'Готово',
-        message: 'Вы присоединились к пространству',
+        title: AppLocalizations.of(context)!.ssDone,
+        message: AppLocalizations.of(context)!.ssJoinedSpace,
       );
     } catch (error) {
       await _showError(error.toString());
@@ -253,11 +254,11 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     if (settings.syncSpaceId == space.id) return;
     final ok = await showAppConfirm(
       context,
-      title: 'Переключиться на «${space.name}»?',
+      title: AppLocalizations.of(context)!.ssSwitchSpaceQ(space.name),
       message:
           'Курсор синхронизации сбросится: данные этого пространства '
           'загрузятся заново и объединятся с локальными.',
-      confirmLabel: 'Переключить',
+      confirmLabel: AppLocalizations.of(context)!.ssSwitch,
     );
     if (!ok) return;
     _setBusy(true);
@@ -277,11 +278,11 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     if (api == null) return;
     final ok = await showAppConfirm(
       context,
-      title: 'Покинуть «${space.name}»?',
+      title: AppLocalizations.of(context)!.ssLeaveSpaceQ(space.name),
       message:
           'Локальные данные останутся, но изменения перестанут '
           'синхронизироваться с этим пространством.',
-      confirmLabel: 'Покинуть',
+      confirmLabel: AppLocalizations.of(context)!.ssLeave,
       destructive: true,
     );
     if (!ok) return;
@@ -305,11 +306,11 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
       if (!silent) {
         await showAppAlert(
           context,
-          title: result.success ? 'Синхронизация завершена' : 'Не удалось',
+          title: result.success ? AppLocalizations.of(context)!.ssSyncCompleted : AppLocalizations.of(context)!.ssSyncFailed,
           message: result.success
               ? 'Отправлено строк: ${result.pushed}\n'
                     'Получено строк: ${result.pulled}'
-              : (result.error ?? 'Неизвестная ошибка'),
+              : (result.error ?? AppLocalizations.of(context)!.ssUnknownError),
         );
       }
       if (result.success) await _refreshSpaces();
@@ -323,9 +324,9 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     if (!mounted) return;
     await showAppAlert(
       context,
-      title: 'Код скопирован',
+      title: AppLocalizations.of(context)!.ssCodeCopied,
       message:
-          'Отправьте его тому, кто должен присоединиться: ${space.inviteCode}',
+          AppLocalizations.of(context)!.ssShareCode(space.inviteCode),
     );
   }
 
@@ -338,7 +339,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Синхронизация'),
+        middle:  Text(AppLocalizations.of(context)!.ssTitle),
         backgroundColor: colors.bar,
         border: null,
         trailing: _busy
@@ -392,7 +393,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 AppSection(
-                  title: 'Сервер',
+                  title: AppLocalizations.of(context)!.ssServerTitle,
                   footer:
                       'Сервер синхронизации работает в вашей сети. Без него '
                       'приложение остаётся полностью локальным.',
@@ -420,7 +421,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                         children: [
                           Expanded(
                             child: SecondaryButton(
-                              label: 'Проверить',
+                              label: AppLocalizations.of(context)!.ssCheck,
                               icon: CupertinoIcons.wifi,
                               onPressed: _busy ? null : _checkServer,
                             ),
@@ -428,7 +429,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                           const SizedBox(width: AppSpacing.sm + 2),
                           Expanded(
                             child: SecondaryButton(
-                              label: 'Сохранить',
+                              label: AppLocalizations.of(context)!.ssSave,
                               icon: CupertinoIcons.checkmark,
                               onPressed: _busy ? null : _saveServer,
                             ),
@@ -448,10 +449,10 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                           alignment: Alignment.centerLeft,
                           child: Pill(
                             _serverStatus!,
-                            icon: _serverStatus == 'Сервер отвечает'
+                            icon: _serverStatus == AppLocalizations.of(context)!.ssServerResponds
                                 ? CupertinoIcons.checkmark_alt
                                 : CupertinoIcons.exclamationmark_triangle,
-                            color: _serverStatus == 'Сервер отвечает'
+                            color: _serverStatus == AppLocalizations.of(context)!.ssServerResponds
                                 ? colors.green
                                 : colors.orange,
                           ),
@@ -461,7 +462,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                 ),
                 if (!_signedIn)
                   AppSection(
-                    title: 'Аккаунт',
+                    title: AppLocalizations.of(context)!.ssAccountTitle,
                     footer:
                         'Аккаунт нужен только для синхронизации между '
                         'устройствами. Пароль хранится на вашем сервере в виде '
@@ -486,7 +487,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                         ),
                         child: AppField(
                           controller: _passwordController,
-                          hint: 'Пароль',
+                          hint: AppLocalizations.of(context)!.ssPasswordHint,
                           icon: CupertinoIcons.lock,
                           obscureText: _obscurePassword,
                           suffix: CupertinoButton(
@@ -514,14 +515,14 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                         child: Column(
                           children: [
                             PrimaryButton(
-                              label: 'Войти',
+                              label: AppLocalizations.of(context)!.ssSignIn,
                               icon: CupertinoIcons.arrow_right_to_line,
                               enabled: !_busy,
                               onPressed: () => _signIn(createAccount: false),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             SecondaryButton(
-                              label: 'Создать аккаунт',
+                              label: AppLocalizations.of(context)!.ssCreateAccount,
                               icon: CupertinoIcons.person_add,
                               onPressed: _busy
                                   ? null
@@ -534,12 +535,12 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                   )
                 else ...[
                   AppSection(
-                    title: 'Аккаунт',
+                    title: AppLocalizations.of(context)!.ssAccountTitle,
                     children: [
                       AppListTile(
-                        title: settings.syncEmail ?? 'Аккаунт подключён',
+                        title: settings.syncEmail ?? AppLocalizations.of(context)!.ssAccountConnected,
                         subtitle: (settings.syncName ?? '').isEmpty
-                            ? 'Синхронизация включена'
+                            ? AppLocalizations.of(context)!.ssSyncEnabled
                             : settings.syncName,
                         icon: CupertinoIcons.person_crop_circle_fill,
                         iconColor: colors.green,
@@ -556,7 +557,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                           children: [
                             Expanded(
                               child: SecondaryButton(
-                                label: 'Синхронизировать',
+                                label: AppLocalizations.of(context)!.ssSync,
                                 icon: CupertinoIcons.arrow_2_circlepath,
                                 onPressed: _busy ? null : () => _syncNow(),
                               ),
@@ -564,7 +565,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                             const SizedBox(width: AppSpacing.sm + 2),
                             Expanded(
                               child: SecondaryButton(
-                                label: 'Выйти',
+                                label: AppLocalizations.of(context)!.ssSignOut,
                                 icon: CupertinoIcons.square_arrow_right,
                                 onPressed: _busy ? null : _signOut,
                               ),
@@ -575,7 +576,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                     ],
                   ),
                   AppSection(
-                    title: 'Пространства',
+                    title: AppLocalizations.of(context)!.ssSpacesTitle,
                     children: [
                       if (_spacesLoading)
                         const Padding(
@@ -585,9 +586,9 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                           child: CupertinoActivityIndicator(),
                         )
                       else if (_spaces.isEmpty)
-                        const AppListTile(
-                          title: 'Пока нет пространств',
-                          subtitle: 'Создайте своё или присоединитесь по коду',
+                         AppListTile(
+                          title: AppLocalizations.of(context)!.ssNoSpaces,
+                          subtitle: AppLocalizations.of(context)!.ssNoSpacesDesc,
                           showChevron: false,
                         )
                       else
@@ -597,7 +598,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                             subtitle: space.hasInvite
                                 ? 'Код: ${space.inviteCode} · '
                                       'участников: ${space.members}'
-                                : 'Участников: ${space.members}',
+                                : AppLocalizations.of(context)!.ssSpaceMembers(space.members),
                             leading: Icon(
                               space.id == activeSpaceId
                                   ? CupertinoIcons.checkmark_circle_fill
@@ -645,15 +646,15 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                             ),
                           ),
                       AppListTile(
-                        title: 'Создать пространство',
-                        subtitle: 'Например, для семьи',
+                        title: AppLocalizations.of(context)!.ssCreateSpaceTitle,
+                        subtitle: AppLocalizations.of(context)!.ssCreateSpaceSub,
                         icon: CupertinoIcons.add_circled,
                         onTap: _busy ? null : _createSpace,
                       ),
                     ],
                   ),
                   AppSection(
-                    title: 'Код приглашения',
+                    title: AppLocalizations.of(context)!.ssInviteCode,
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -662,7 +663,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                         ),
                         child: AppField(
                           controller: _inviteController,
-                          hint: 'Например, RMJANAAC',
+                          hint: AppLocalizations.of(context)!.ssInviteCodeHint,
                           icon: CupertinoIcons.ticket,
                         ),
                       ),
@@ -674,7 +675,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                           AppSpacing.sm,
                         ),
                         child: SecondaryButton(
-                          label: 'Присоединиться',
+                          label: AppLocalizations.of(context)!.ssJoin,
                           icon: CupertinoIcons.person_2,
                           onPressed: _busy ? null : _joinSpace,
                         ),
@@ -683,7 +684,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                   ),
                   if (_stats != null)
                     AppSection(
-                      title: 'Данные на сервере',
+                      title: AppLocalizations.of(context)!.ssServerData,
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -693,15 +694,15 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                           child: AppStatRow(
                             items: [
                               AppStat(
-                                label: 'Записей',
+                                label: AppLocalizations.of(context)!.ssRecords,
                                 value: '${_stats!['records'] ?? 0}',
                               ),
                               AppStat(
-                                label: 'Удалённых',
+                                label: AppLocalizations.of(context)!.ssDeleted,
                                 value: '${_stats!['tombstones'] ?? 0}',
                               ),
                               AppStat(
-                                label: 'Версия',
+                                label: AppLocalizations.of(context)!.ssVersion,
                                 value: '${_stats!['seq'] ?? 0}',
                               ),
                             ],
@@ -711,12 +712,12 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                     ),
                 ],
                 AppSection(
-                  title: 'Другие сервисы',
+                  title: AppLocalizations.of(context)!.ssOtherServices,
                   margin: EdgeInsets.zero,
-                  children: const [
+                  children:  [
                     AppListTile(
-                      title: 'Яндекс Диск',
-                      subtitle: 'В разработке',
+                      title: AppLocalizations.of(context)!.ssYandexDisk,
+                      subtitle: AppLocalizations.of(context)!.ssYandexDiskDesc,
                       icon: CupertinoIcons.cloud,
                       showChevron: false,
                     ),
@@ -756,7 +757,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  signedIn ? 'Аккаунт подключён' : 'Синхронизация выключена',
+                  signedIn ? AppLocalizations.of(context)!.ssAccountConnected2 : AppLocalizations.of(context)!.ssSyncOff,
                   style: TextStyle(
                     fontSize: AppText.headline,
                     fontWeight: FontWeight.w600,
@@ -766,7 +767,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                 ),
               ),
               Pill(
-                signedIn ? 'Вкл' : 'Выкл',
+                signedIn ? AppLocalizations.of(context)!.ssOn : AppLocalizations.of(context)!.ssOff,
                 color: signedIn ? colors.green : colors.secondaryLabel,
               ),
             ],
@@ -775,10 +776,9 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
           Text(
             signedIn
                 ? (activeSpace == null
-                      ? 'Пространство не выбрано'
-                      : 'Пространство: $activeSpace')
-                : 'Данные хранятся только на устройстве. Подключите сервер, '
-                      'чтобы видеть их на других устройствах.',
+                      ? AppLocalizations.of(context)!.ssNoSpaceSelected
+                      : AppLocalizations.of(context)!.ssSpaceSelected(activeSpace))
+                : AppLocalizations.of(context)!.ssLocalOnly,
             style: TextStyle(
               fontSize: AppText.footnote,
               height: 1.35,

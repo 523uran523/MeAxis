@@ -9,6 +9,7 @@ import '../../data/models/task.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class MonthClosingScreen extends StatefulWidget {
   const MonthClosingScreen({super.key});
@@ -30,12 +31,12 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
   Future<void> _rollover(FinanceStore store, int count) async {
     final ok = await showAppConfirm(
       context,
-      title: 'Перенести остатки?',
+      title: AppLocalizations.of(context)!.mcRolloverQ,
       message:
           'В следующий месяц уйдёт $count '
           '${pluralRu(count, ['бюджет', 'бюджета', 'бюджетов'])} '
           'с увеличенным лимитом.',
-      confirmLabel: 'Перенести',
+      confirmLabel: AppLocalizations.of(context)!.mcRollover,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -45,10 +46,10 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
     setState(() => _busy = false);
     await showAppAlert(
       context,
-      title: 'Перенос выполнен',
+      title: AppLocalizations.of(context)!.mcRolloverDone,
       message: moved > 0
-          ? 'Добавлено ${formatMoney(moved)} к лимитам следующего месяца.'
-          : 'Все лимиты уже перенесены.',
+          ? AppLocalizations.of(context)!.mcRolloverAdded(formatMoney(moved))
+          : AppLocalizations.of(context)!.mcRolloverNone,
     );
   }
 
@@ -139,7 +140,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
     if (budgetOverages.isNotEmpty) {
       final names = budgetOverages
           .map((b) {
-            if (b.categoryId == null) return 'общий бюджет';
+            if (b.categoryId == null) return AppLocalizations.of(context)!.mcTotalBudget;
             return store.categoryById(b.categoryId!)?.name ?? b.categoryId!;
           })
           .join(', ');
@@ -156,7 +157,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
     }
     if (income - expense < 0) {
       recommendations.add(
-        'Расходы превысили доходы за месяц. Проверьте крупные траты.',
+        AppLocalizations.of(context)!.mcIncomeBelowExpenses,
       );
     }
     if (expenseDelta > 0 && prevExpense > 0) {
@@ -175,7 +176,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Итоги месяца'),
+        middle:  Text(AppLocalizations.of(context)!.mcTitle),
         backgroundColor: colors.bar,
         border: null,
       ),
@@ -197,7 +198,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Сводка закрытия',
+                        AppLocalizations.of(context)!.mcClosingSummary,
                         style: TextStyle(
                           fontSize: AppText.headline,
                           fontWeight: FontWeight.w600,
@@ -219,24 +220,24 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                   ),
                 ),
                 AppSection(
-                  title: 'Деньги',
+                  title: AppLocalizations.of(context)!.mcMoney,
                   children: [
                     AppListTile(
-                      title: 'Доходы',
+                      title: AppLocalizations.of(context)!.mcIncome,
                       icon: CupertinoIcons.plus_circle,
                       iconColor: colors.green,
                       info: formatMoney(income),
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Расходы',
+                      title: AppLocalizations.of(context)!.mcExpenses,
                       icon: CupertinoIcons.minus_circle,
                       iconColor: colors.red,
                       info: formatMoney(expense),
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Баланс',
+                      title: AppLocalizations.of(context)!.mcBalance,
                       icon: CupertinoIcons.chart_pie,
                       iconColor: income - expense >= 0
                           ? colors.accent
@@ -246,7 +247,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                     ),
                     if (incomeDelta != 0 || prevIncome > 0)
                       AppListTile(
-                        title: 'Доходы к прошлому месяцу',
+                        title: AppLocalizations.of(context)!.mcIncomeVsLast,
                         icon: incomeDelta >= 0
                             ? CupertinoIcons.arrow_up_right
                             : CupertinoIcons.arrow_down_right,
@@ -258,7 +259,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                       ),
                     if (expenseDelta != 0 || prevExpense > 0)
                       AppListTile(
-                        title: 'Расходы к прошлому месяцу',
+                        title: AppLocalizations.of(context)!.mcExpensesVsLast,
                         icon: expenseDelta >= 0
                             ? CupertinoIcons.arrow_up_right
                             : CupertinoIcons.arrow_down_right,
@@ -274,31 +275,31 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                 ),
                 if (hasPlan)
                   AppSection(
-                    title: 'Бюджет и факт',
+                    title: AppLocalizations.of(context)!.mcBudgetVsActual,
                     children: [
                       AppListTile(
-                        title: 'План доходов',
+                        title: AppLocalizations.of(context)!.mcPlanIncome,
                         icon: CupertinoIcons.plus_circle,
                         iconColor: colors.green,
                         info: formatMoney(plan.plannedIncome),
                         showChevron: false,
                       ),
                       AppListTile(
-                        title: 'План расходов',
+                        title: AppLocalizations.of(context)!.mcPlanExpenses,
                         icon: CupertinoIcons.minus_circle,
                         iconColor: colors.red,
                         info: formatMoney(plan.plannedOutflow),
                         showChevron: false,
                       ),
                       AppListTile(
-                        title: 'Факт расходов',
+                        title: AppLocalizations.of(context)!.mcActualExpenses,
                         icon: CupertinoIcons.arrow_down_circle,
                         iconColor: colors.secondaryLabel,
                         info: formatMoney(plan.factOutflow),
                         showChevron: false,
                       ),
                       AppListTile(
-                        title: 'Свободно к тратам',
+                        title: AppLocalizations.of(context)!.mcFreeToSpend,
                         icon: CupertinoIcons.checkmark_seal,
                         iconColor: plan.freeToSpend >= 0
                             ? colors.accent
@@ -308,7 +309,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                       ),
                       if (plan.overspent > 0)
                         AppListTile(
-                          title: 'Перерасход',
+                          title: AppLocalizations.of(context)!.mcOverspend,
                           icon: CupertinoIcons.exclamationmark_triangle,
                           iconColor: colors.red,
                           info: formatMoney(plan.overspent),
@@ -318,7 +319,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                   ),
                 if (unpaidRecurring.isNotEmpty)
                   AppSection(
-                    title: 'Неоплаченные платежи',
+                    title: AppLocalizations.of(context)!.mcUnpaidPayments,
                     children: [
                       for (final payment in unpaidRecurring)
                         AppListTile(
@@ -338,12 +339,12 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                   ),
                 if (budgetOverages.isNotEmpty)
                   AppSection(
-                    title: 'Перерасход бюджета',
+                    title: AppLocalizations.of(context)!.mcBudgetOverspend,
                     children: [
                       for (final budget in budgetOverages)
                         _OverageRow(
                           name: budget.categoryId == null
-                              ? 'Общий бюджет'
+                              ? AppLocalizations.of(context)!.mcTotalBudget2
                               : (store.categoryById(budget.categoryId!)?.name ??
                                     budget.categoryId!),
                           spent: spentFor(budget.categoryId),
@@ -353,14 +354,14 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                   ),
                 if (highPriorityTasks.isNotEmpty)
                   AppSection(
-                    title: 'Незакрытые задачи',
+                    title: AppLocalizations.of(context)!.mcUnclosedTasks,
                     children: [
                       for (final task in highPriorityTasks)
                         AppListTile(
                           title: task.title,
                           subtitle: task.priority == TaskPriority.urgent
-                              ? 'Срочная'
-                              : 'Высокий приоритет',
+                              ? AppLocalizations.of(context)!.mcUrgent
+                              : AppLocalizations.of(context)!.mcHighPriority,
                           icon: CupertinoIcons.checkmark_square,
                           iconColor: colors.orange,
                           info: DateFormat(
@@ -372,7 +373,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                     ],
                   ),
                 AppSection(
-                  title: 'Рекомендации',
+                  title: AppLocalizations.of(context)!.mcRecommendations,
                   children: [
                     for (final recommendation in recommendations)
                       Padding(
@@ -405,16 +406,16 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Перенос остатков',
+                  title: AppLocalizations.of(context)!.mcRolloverTitle,
                   footer:
                       'Бюджеты с включённым переносом получают новый лимит в '
                       'следующем месяце: обычный плюс неиспользованный остаток. '
                       'Повторный перенос за тот же месяц ничего не задублирует.',
                   children: [
                     if (rolloverCandidates.isEmpty)
-                      const AppListTile(
-                        title: 'Нечего переносить',
-                        subtitle: 'Включите «Переносить остаток» в бюджете',
+                       AppListTile(
+                        title: AppLocalizations.of(context)!.mcNothingToRollover,
+                        subtitle: AppLocalizations.of(context)!.mcNothingToRolloverDesc,
                         icon: CupertinoIcons.arrow_right_arrow_left,
                         iconColor: CupertinoColors.systemGrey,
                         showChevron: false,
@@ -423,13 +424,15 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                       for (final entry in rolloverCandidates)
                         AppListTile(
                           title: entry.budget.categoryId == null
-                              ? 'Общий бюджет'
+                              ? AppLocalizations.of(context)!.mcTotalBudget2
                               : (store.categoryById(
                                         entry.budget.categoryId!,
                                       )?.name ??
                                       'Категория'),
                           subtitle:
-                              'Лимит ${formatMoney(entry.budget.limitAmountMinor)}',
+                              AppLocalizations.of(context)!.mcRolloverLimit(
+                                formatMoney(entry.budget.limitAmountMinor),
+                              ),
                           icon: CupertinoIcons.arrow_right_arrow_left,
                           iconColor: colors.green,
                           info: '+${formatMoney(entry.remainingMinor)}',
@@ -444,7 +447,9 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                           AppSpacing.md,
                         ),
                         child: PrimaryButton(
-                          label: 'Перенести ${formatMoney(rolloverTotal)}',
+                          label: AppLocalizations.of(context)!.mcRolloverAction(
+                          formatMoney(rolloverTotal),
+                        ),
                           icon: CupertinoIcons.arrow_right_arrow_left,
                           onPressed: _busy
                               ? null

@@ -6935,6 +6935,1590 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Ничего не запланировано.'**
   String get rvNothingPlanned;
+
+  /// No description provided for @ssServerSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер сохранён'**
+  String get ssServerSaved;
+
+  /// No description provided for @ssBackendNoSupport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущий backend не поддерживает проверку сервера'**
+  String get ssBackendNoSupport;
+
+  /// No description provided for @ssServerResponds.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер отвечает'**
+  String get ssServerResponds;
+
+  /// No description provided for @ssNoResponse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет ответа: {error}'**
+  String ssNoResponse(Object error);
+
+  /// No description provided for @ssEnterEmailPass.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите e-mail и пароль'**
+  String get ssEnterEmailPass;
+
+  /// No description provided for @ssPassTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль должен быть не короче 6 символов'**
+  String get ssPassTooShort;
+
+  /// No description provided for @ssSignOutQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта?'**
+  String get ssSignOutQ;
+
+  /// No description provided for @ssSignOutDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные останутся на устройстве. Синхронизация остановится до следующего входа.'**
+  String get ssSignOutDesc;
+
+  /// No description provided for @ssSignOut.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти'**
+  String get ssSignOut;
+
+  /// No description provided for @ssNewSpace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новое пространство'**
+  String get ssNewSpace;
+
+  /// No description provided for @ssSpaceHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Семья'**
+  String get ssSpaceHint;
+
+  /// No description provided for @ssCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get ssCreate;
+
+  /// No description provided for @ssEnterInviteCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите код приглашения'**
+  String get ssEnterInviteCode;
+
+  /// No description provided for @ssDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get ssDone;
+
+  /// No description provided for @ssJoinedSpace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вы присоединились к пространству'**
+  String get ssJoinedSpace;
+
+  /// No description provided for @ssSwitchSpaceQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переключиться на «{name}»?'**
+  String ssSwitchSpaceQ(Object name);
+
+  /// No description provided for @ssSwitchSpaceDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Курсор синхронизации сбросится: данные этого пространства загрузятся заново и объединятся с локальными.'**
+  String get ssSwitchSpaceDesc;
+
+  /// No description provided for @ssSwitch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переключить'**
+  String get ssSwitch;
+
+  /// No description provided for @ssLeaveSpaceQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покинуть «{name}»?'**
+  String ssLeaveSpaceQ(Object name);
+
+  /// No description provided for @ssLeaveSpaceDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Локальные данные останутся, но изменения перестанут синхронизироваться с этим пространством.'**
+  String get ssLeaveSpaceDesc;
+
+  /// No description provided for @ssLeave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Покинуть'**
+  String get ssLeave;
+
+  /// No description provided for @ssSyncCompleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация завершена'**
+  String get ssSyncCompleted;
+
+  /// No description provided for @ssSyncFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось'**
+  String get ssSyncFailed;
+
+  /// No description provided for @ssSyncStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправлено строк: {pushed}\nПолучено строк: {pulled}'**
+  String ssSyncStats(Object pulled, Object pushed);
+
+  /// No description provided for @ssUnknownError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неизвестная ошибка'**
+  String get ssUnknownError;
+
+  /// No description provided for @ssCodeCopied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код скопирован'**
+  String get ssCodeCopied;
+
+  /// No description provided for @ssShareCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправьте его тому, кто должен присоединиться: {code}'**
+  String ssShareCode(Object code);
+
+  /// No description provided for @ssTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация'**
+  String get ssTitle;
+
+  /// No description provided for @ssExperimental.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация — экспериментальная функция. Целостность данных не гарантирована, делайте регулярные бэкапы.'**
+  String get ssExperimental;
+
+  /// No description provided for @ssServerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер'**
+  String get ssServerTitle;
+
+  /// No description provided for @ssServerDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер синхронизации работает в вашей сети. Без него приложение остаётся полностью локальным.'**
+  String get ssServerDesc;
+
+  /// No description provided for @ssCheck.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить'**
+  String get ssCheck;
+
+  /// No description provided for @ssSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get ssSave;
+
+  /// No description provided for @ssAccountTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт'**
+  String get ssAccountTitle;
+
+  /// No description provided for @ssAccountDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт нужен только для синхронизации между устройствами. Пароль хранится на вашем сервере в виде PBKDF2-хэша.'**
+  String get ssAccountDesc;
+
+  /// No description provided for @ssPasswordHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get ssPasswordHint;
+
+  /// No description provided for @ssSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войти'**
+  String get ssSignIn;
+
+  /// No description provided for @ssCreateAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать аккаунт'**
+  String get ssCreateAccount;
+
+  /// No description provided for @ssAccountConnected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт подключён'**
+  String get ssAccountConnected;
+
+  /// No description provided for @ssSyncEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация включена'**
+  String get ssSyncEnabled;
+
+  /// No description provided for @ssSync.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизировать'**
+  String get ssSync;
+
+  /// No description provided for @ssSpacesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пространства'**
+  String get ssSpacesTitle;
+
+  /// No description provided for @ssNoSpaces.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет пространств'**
+  String get ssNoSpaces;
+
+  /// No description provided for @ssNoSpacesDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте своё или присоединитесь по коду'**
+  String get ssNoSpacesDesc;
+
+  /// No description provided for @ssSpaceInfo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код: {code} · участников: {members}'**
+  String ssSpaceInfo(Object code, Object members);
+
+  /// No description provided for @ssSpaceMembers.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участников: {members}'**
+  String ssSpaceMembers(Object members);
+
+  /// No description provided for @ssCreateSpaceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать пространство'**
+  String get ssCreateSpaceTitle;
+
+  /// No description provided for @ssCreateSpaceSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, для семьи'**
+  String get ssCreateSpaceSub;
+
+  /// No description provided for @ssInviteCode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Код приглашения'**
+  String get ssInviteCode;
+
+  /// No description provided for @ssInviteCodeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, RMJANAAC'**
+  String get ssInviteCodeHint;
+
+  /// No description provided for @ssJoin.
+  ///
+  /// In ru, this message translates to:
+  /// **'Присоединиться'**
+  String get ssJoin;
+
+  /// No description provided for @ssServerData.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные на сервере'**
+  String get ssServerData;
+
+  /// No description provided for @ssRecords.
+  ///
+  /// In ru, this message translates to:
+  /// **'Записей'**
+  String get ssRecords;
+
+  /// No description provided for @ssDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалённых'**
+  String get ssDeleted;
+
+  /// No description provided for @ssVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Версия'**
+  String get ssVersion;
+
+  /// No description provided for @ssOtherServices.
+  ///
+  /// In ru, this message translates to:
+  /// **'Другие сервисы'**
+  String get ssOtherServices;
+
+  /// No description provided for @ssYandexDisk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Яндекс Диск'**
+  String get ssYandexDisk;
+
+  /// No description provided for @ssYandexDiskDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'В разработке'**
+  String get ssYandexDiskDesc;
+
+  /// No description provided for @ssAccountConnected2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт подключён'**
+  String get ssAccountConnected2;
+
+  /// No description provided for @ssSyncOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация выключена'**
+  String get ssSyncOff;
+
+  /// No description provided for @ssOn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вкл'**
+  String get ssOn;
+
+  /// No description provided for @ssOff.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выкл'**
+  String get ssOff;
+
+  /// No description provided for @ssNoSpaceSelected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пространство не выбрано'**
+  String get ssNoSpaceSelected;
+
+  /// No description provided for @ssSpaceSelected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пространство: {name}'**
+  String ssSpaceSelected(Object name);
+
+  /// No description provided for @ssLocalOnly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные хранятся только на устройстве. Подключите сервер, чтобы видеть их на других устройствах.'**
+  String get ssLocalOnly;
+
+  /// No description provided for @rpSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранено'**
+  String get rpSaved;
+
+  /// No description provided for @rpCsvCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'CSV файл создан'**
+  String get rpCsvCreated;
+
+  /// No description provided for @rpError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ошибка'**
+  String get rpError;
+
+  /// No description provided for @rpCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get rpCategory;
+
+  /// No description provided for @rpNoCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без категории'**
+  String get rpNoCategory;
+
+  /// No description provided for @rpTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача'**
+  String get rpTask;
+
+  /// No description provided for @rpTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отчёты'**
+  String get rpTitle;
+
+  /// No description provided for @rpIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы'**
+  String get rpIncome;
+
+  /// No description provided for @rpExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get rpExpenses;
+
+  /// No description provided for @rpBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс'**
+  String get rpBalance;
+
+  /// No description provided for @rpBudgetRisks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Риски бюджета'**
+  String get rpBudgetRisks;
+
+  /// No description provided for @rpForecast30.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогноз на 30 дней: {amount}'**
+  String rpForecast30(Object amount);
+
+  /// No description provided for @rpBudgetOverspend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Превышение бюджета: {amount}'**
+  String rpBudgetOverspend(Object amount);
+
+  /// No description provided for @rpIndicators.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показатели'**
+  String get rpIndicators;
+
+  /// No description provided for @rpSafeReserve.
+  ///
+  /// In ru, this message translates to:
+  /// **'Безопасный запас на 7 дней'**
+  String get rpSafeReserve;
+
+  /// No description provided for @rpSafeReserveDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободные деньги при текущем прогнозе'**
+  String get rpSafeReserveDesc;
+
+  /// No description provided for @rpIncomeVsLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы к прошлому месяцу'**
+  String get rpIncomeVsLast;
+
+  /// No description provided for @rpExpensesVsLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы к прошлому месяцу'**
+  String get rpExpensesVsLast;
+
+  /// No description provided for @rpExpenseGrowth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рост расходов'**
+  String get rpExpenseGrowth;
+
+  /// No description provided for @rpIncomeExpByMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы и расходы по месяцам'**
+  String get rpIncomeExpByMonth;
+
+  /// No description provided for @rpPlanVsActual.
+  ///
+  /// In ru, this message translates to:
+  /// **'План и факт'**
+  String get rpPlanVsActual;
+
+  /// No description provided for @rpPlanStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'в плане'**
+  String get rpPlanStatus;
+
+  /// No description provided for @rpOverspend.
+  ///
+  /// In ru, this message translates to:
+  /// **'перерасход'**
+  String get rpOverspend;
+
+  /// No description provided for @rpPlannedIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плановый доход'**
+  String get rpPlannedIncome;
+
+  /// No description provided for @rpPlannedExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Плановые расходы'**
+  String get rpPlannedExpenses;
+
+  /// No description provided for @rpActualExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Факт расходов'**
+  String get rpActualExpenses;
+
+  /// No description provided for @rpFreeToSpend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно к тратам'**
+  String get rpFreeToSpend;
+
+  /// No description provided for @rpOverspendTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перерасход'**
+  String get rpOverspendTitle;
+
+  /// No description provided for @rpExpensesByCat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы по категориям'**
+  String get rpExpensesByCat;
+
+  /// No description provided for @rpBudgets.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджеты'**
+  String get rpBudgets;
+
+  /// No description provided for @rpTotalBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий бюджет'**
+  String get rpTotalBudget;
+
+  /// No description provided for @rpCommitmentsCal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Календарь обязательств'**
+  String get rpCommitmentsCal;
+
+  /// No description provided for @rpExpectedPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемые платежи'**
+  String get rpExpectedPayments;
+
+  /// No description provided for @rpExpectedPaymentsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регулярные платежи со сроком в этом месяце.'**
+  String get rpExpectedPaymentsDesc;
+
+  /// No description provided for @rpExpectedExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемые расходы'**
+  String get rpExpectedExpenses;
+
+  /// No description provided for @rpExpectedIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемые доходы'**
+  String get rpExpectedIncome;
+
+  /// No description provided for @rpNext30Days.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ближайшие 30 дней'**
+  String get rpNext30Days;
+
+  /// No description provided for @rpNext30DaysDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогноз по активным регулярным платежам.'**
+  String get rpNext30DaysDesc;
+
+  /// No description provided for @rpExpectedIncome2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемые доходы'**
+  String get rpExpectedIncome2;
+
+  /// No description provided for @rpExpectedExpenses2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемые расходы'**
+  String get rpExpectedExpenses2;
+
+  /// No description provided for @rpTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог'**
+  String get rpTotal;
+
+  /// No description provided for @rpPlanRemainder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток по плану'**
+  String get rpPlanRemainder;
+
+  /// No description provided for @rpByMembers.
+  ///
+  /// In ru, this message translates to:
+  /// **'По участникам'**
+  String get rpByMembers;
+
+  /// No description provided for @rpMonthAndWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'За месяц и за последние 7 дней.'**
+  String get rpMonthAndWeek;
+
+  /// No description provided for @rpAnomalies.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аномалии'**
+  String get rpAnomalies;
+
+  /// No description provided for @rpAnomaliesDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории, где траты больше среднего за 3 месяца более чем в 1,4 раза.'**
+  String get rpAnomaliesDesc;
+
+  /// No description provided for @rpAvgMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычно {amount} в месяц'**
+  String rpAvgMonthly(Object amount);
+
+  /// No description provided for @rpFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус'**
+  String get rpFocus;
+
+  /// No description provided for @rpToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get rpToday;
+
+  /// No description provided for @rpThisWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'За неделю'**
+  String get rpThisWeek;
+
+  /// No description provided for @rpStreak.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серия'**
+  String get rpStreak;
+
+  /// No description provided for @rpSessionsToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессий сегодня'**
+  String get rpSessionsToday;
+
+  /// No description provided for @rpMonthlySummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги месяца'**
+  String get rpMonthlySummary;
+
+  /// No description provided for @rpMonthClosing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрытие месяца'**
+  String get rpMonthClosing;
+
+  /// No description provided for @rpMonthClosingDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неоплаченные платежи, перерасходы и задачи'**
+  String get rpMonthClosingDesc;
+
+  /// No description provided for @rpYearlyOverview.
+  ///
+  /// In ru, this message translates to:
+  /// **'Годовой обзор'**
+  String get rpYearlyOverview;
+
+  /// No description provided for @rpYearlyOverviewDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяцы и категории за {year} год'**
+  String rpYearlyOverviewDesc(Object year);
+
+  /// No description provided for @rpExportCsv.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт CSV'**
+  String get rpExportCsv;
+
+  /// No description provided for @rpExportCsvDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Операции за {month}'**
+  String rpExportCsvDesc(Object month);
+
+  /// No description provided for @rpWeekSpent.
+  ///
+  /// In ru, this message translates to:
+  /// **'−{week} за неделю · −{month} за месяц'**
+  String rpWeekSpent(Object month, Object week);
+
+  /// No description provided for @rpOverspendAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Превышение: {amount}'**
+  String rpOverspendAmount(Object amount);
+
+  /// No description provided for @mpFreeToSpend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно к трате'**
+  String get mpFreeToSpend;
+
+  /// No description provided for @mpExpectedIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемые доходы'**
+  String get mpExpectedIncome;
+
+  /// No description provided for @mpMandatory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательные'**
+  String get mpMandatory;
+
+  /// No description provided for @mpCategoryLimits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимиты категорий'**
+  String get mpCategoryLimits;
+
+  /// No description provided for @mpSavings.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накопления'**
+  String get mpSavings;
+
+  /// No description provided for @mpReserves.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервы'**
+  String get mpReserves;
+
+  /// No description provided for @mpRemainingToSpend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось потратить'**
+  String get mpRemainingToSpend;
+
+  /// No description provided for @mpCanPerDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно в день'**
+  String get mpCanPerDay;
+
+  /// No description provided for @mpOverspend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перерасход: {amount}'**
+  String mpOverspend(Object amount);
+
+  /// No description provided for @mpAddAvgLimits.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить лимиты по средним за 6 месяцев'**
+  String get mpAddAvgLimits;
+
+  /// No description provided for @mpSaveAsTemplate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить как шаблон на каждый месяц'**
+  String get mpSaveAsTemplate;
+
+  /// No description provided for @mpApplyTemplate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Применить шаблон к этому месяцу'**
+  String get mpApplyTemplate;
+
+  /// No description provided for @mpCloseMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть месяц / перенести остаток'**
+  String get mpCloseMonth;
+
+  /// No description provided for @mpAddReserve.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить резерв (годовая сумма / 12)'**
+  String get mpAddReserve;
+
+  /// No description provided for @mpBalanceAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс, счета и последние операции'**
+  String get mpBalanceAccounts;
+
+  /// No description provided for @mpExpectedIncomeSec.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ожидаемые доходы'**
+  String get mpExpectedIncomeSec;
+
+  /// No description provided for @mpMandatoryPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательные платежи'**
+  String get mpMandatoryPayments;
+
+  /// No description provided for @mpCategoryLimitsSec.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимиты по категориям'**
+  String get mpCategoryLimitsSec;
+
+  /// No description provided for @mpSavingsSec.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накопления'**
+  String get mpSavingsSec;
+
+  /// No description provided for @mpReservesSec.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резервы'**
+  String get mpReservesSec;
+
+  /// No description provided for @mpReconciliation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сверка плана и факта'**
+  String get mpReconciliation;
+
+  /// No description provided for @mpIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы'**
+  String get mpIncome;
+
+  /// No description provided for @mpCategories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категории'**
+  String get mpCategories;
+
+  /// No description provided for @mpSavings2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Накопления'**
+  String get mpSavings2;
+
+  /// No description provided for @mpPlanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'План {month}'**
+  String mpPlanTitle(Object month);
+
+  /// No description provided for @mpNoLines.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет строк'**
+  String get mpNoLines;
+
+  /// No description provided for @mpAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get mpAdd;
+
+  /// No description provided for @mpLineSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'План: {planned} · Факт: {actual}'**
+  String mpLineSummary(Object actual, Object planned);
+
+  /// No description provided for @mpDeleteLineQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить строку плана?'**
+  String get mpDeleteLineQ;
+
+  /// No description provided for @mpDeleteLineDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строка плана будет удалена.'**
+  String get mpDeleteLineDesc;
+
+  /// No description provided for @mpCopyLastMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копировать прошлый месяц'**
+  String get mpCopyLastMonth;
+
+  /// No description provided for @mpRollover.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести остаток'**
+  String get mpRollover;
+
+  /// No description provided for @mpRolloverDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Остаток перенесён в следующий месяц'**
+  String get mpRolloverDone;
+
+  /// No description provided for @mpNoTemplate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон не создан'**
+  String get mpNoTemplate;
+
+  /// No description provided for @mpNoTemplateDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала добавьте строки плана на этот месяц.'**
+  String get mpNoTemplateDesc;
+
+  /// No description provided for @mpSaveTemplateQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить как шаблон?'**
+  String get mpSaveTemplateQ;
+
+  /// No description provided for @mpSaveTemplateDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Строки этого месяца будут автоматически применяться к каждому новому месяцу.'**
+  String get mpSaveTemplateDesc;
+
+  /// No description provided for @mpTemplateSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет сохранён как шаблон и будет применяться к каждому новому месяцу.'**
+  String get mpTemplateSaved;
+
+  /// No description provided for @mpApplyTemplateDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get mpApplyTemplateDone;
+
+  /// No description provided for @mpApplyTemplateResult.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шаблон пуст или все строки уже есть в этом месяце.'**
+  String get mpApplyTemplateResult;
+
+  /// No description provided for @mpApplyTemplateAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено строк из шаблона: {added}'**
+  String mpApplyTemplateAdded(Object added);
+
+  /// No description provided for @mpAvgLimitsDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get mpAvgLimitsDone;
+
+  /// No description provided for @mpAvgLimitsNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новых лимитов не добавлено (уже есть или нет данных)'**
+  String get mpAvgLimitsNone;
+
+  /// No description provided for @mpAvgLimitsAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено лимитов: {added}'**
+  String mpAvgLimitsAdded(Object added);
+
+  /// No description provided for @mpCloseMonthQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть месяц?'**
+  String get mpCloseMonthQ;
+
+  /// No description provided for @mpCloseMonthDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно: {free}, остаток: {remaining}. Остаток будет перенесён в следующий месяц.'**
+  String mpCloseMonthDesc(Object free, Object remaining);
+
+  /// No description provided for @mpMonthClosed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц закрыт'**
+  String get mpMonthClosed;
+
+  /// No description provided for @mpMonthClosedDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'План следующего месяца подготовлен'**
+  String get mpMonthClosedDesc;
+
+  /// No description provided for @mpReserveAnnualTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Годовая сумма резерва'**
+  String get mpReserveAnnualTitle;
+
+  /// No description provided for @mpReserveHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, 120000'**
+  String get mpReserveHint;
+
+  /// No description provided for @mpCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get mpCancel;
+
+  /// No description provided for @mpCreate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать'**
+  String get mpCreate;
+
+  /// No description provided for @mpReserveCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резерв {monthly} будет добавляться автоматически в каждый месяц'**
+  String mpReserveCreated(Object monthly);
+
+  /// No description provided for @mcRolloverQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести остатки?'**
+  String get mcRolloverQ;
+
+  /// No description provided for @mcRolloverDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'В следующий месяц уйдёт {count} {budgetWord} с увеличенным лимитом.'**
+  String mcRolloverDesc(Object budgetWord, Object count);
+
+  /// No description provided for @mcRollover.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести'**
+  String get mcRollover;
+
+  /// No description provided for @mcRolloverDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенос выполнен'**
+  String get mcRolloverDone;
+
+  /// No description provided for @mcRolloverAdded.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавлено {amount} к лимитам следующего месяца.'**
+  String mcRolloverAdded(Object amount);
+
+  /// No description provided for @mcRolloverNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все лимиты уже перенесены.'**
+  String get mcRolloverNone;
+
+  /// No description provided for @mcUnpaidRecurring.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось неоплаченных регулярных платежей: {count} на {amount}.'**
+  String mcUnpaidRecurring(Object amount, Object count);
+
+  /// No description provided for @mcTotalBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'общий бюджет'**
+  String get mcTotalBudget;
+
+  /// No description provided for @mcBudgetOverspent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Превышен бюджет в категориях: {names}. Сократите траты до конца месяца.'**
+  String mcBudgetOverspent(Object names);
+
+  /// No description provided for @mcUnclosedTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Незакрытые задачи'**
+  String get mcUnclosedTasks;
+
+  /// No description provided for @mcIncomeBelowExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы превысили доходы за месяц. Проверьте крупные траты.'**
+  String get mcIncomeBelowExpenses;
+
+  /// No description provided for @mcExpensesGrew.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы выросли относительно прошлого месяца на {percent}%.'**
+  String mcExpensesGrew(Object percent);
+
+  /// No description provided for @mcMonthClosedOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц закрыт без критических отклонений. Можно переносить план на следующий месяц.'**
+  String get mcMonthClosedOk;
+
+  /// No description provided for @mcTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итоги месяца'**
+  String get mcTitle;
+
+  /// No description provided for @mcClosingSummary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сводка закрытия'**
+  String get mcClosingSummary;
+
+  /// No description provided for @mcClosingDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неоплаченные платежи, перерасходы, задачи и бюджет vs факт.'**
+  String get mcClosingDesc;
+
+  /// No description provided for @mcMoney.
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги'**
+  String get mcMoney;
+
+  /// No description provided for @mcIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы'**
+  String get mcIncome;
+
+  /// No description provided for @mcExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get mcExpenses;
+
+  /// No description provided for @mcBalance.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс'**
+  String get mcBalance;
+
+  /// No description provided for @mcIncomeVsLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы к прошлому месяцу'**
+  String get mcIncomeVsLast;
+
+  /// No description provided for @mcExpensesVsLast.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы к прошлому месяцу'**
+  String get mcExpensesVsLast;
+
+  /// No description provided for @mcBudgetVsActual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет и факт'**
+  String get mcBudgetVsActual;
+
+  /// No description provided for @mcPlanIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'План доходов'**
+  String get mcPlanIncome;
+
+  /// No description provided for @mcPlanExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'План расходов'**
+  String get mcPlanExpenses;
+
+  /// No description provided for @mcActualExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Факт расходов'**
+  String get mcActualExpenses;
+
+  /// No description provided for @mcFreeToSpend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободно к тратам'**
+  String get mcFreeToSpend;
+
+  /// No description provided for @mcOverspend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перерасход'**
+  String get mcOverspend;
+
+  /// No description provided for @mcUnpaidPayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неоплаченные платежи'**
+  String get mcUnpaidPayments;
+
+  /// No description provided for @mcBudgetOverspend.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перерасход бюджета'**
+  String get mcBudgetOverspend;
+
+  /// No description provided for @mcTotalBudget2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий бюджет'**
+  String get mcTotalBudget2;
+
+  /// No description provided for @mcUrgent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срочная'**
+  String get mcUrgent;
+
+  /// No description provided for @mcHighPriority.
+  ///
+  /// In ru, this message translates to:
+  /// **'Высокий приоритет'**
+  String get mcHighPriority;
+
+  /// No description provided for @mcRecommendations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекомендации'**
+  String get mcRecommendations;
+
+  /// No description provided for @mcRolloverTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенос остатков'**
+  String get mcRolloverTitle;
+
+  /// No description provided for @mcRolloverDesc2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджеты с включённым переносом получают новый лимит в следующем месяце: обычный плюс неиспользованный остаток. Повторный перенос за тот же месяц ничего не задублирует.'**
+  String get mcRolloverDesc2;
+
+  /// No description provided for @mcNothingToRollover.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нечего переносить'**
+  String get mcNothingToRollover;
+
+  /// No description provided for @mcNothingToRolloverDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Включите «Переносить остаток» в бюджете'**
+  String get mcNothingToRolloverDesc;
+
+  /// No description provided for @mcRolloverLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'{type}: {name}\nЛимит {limit}'**
+  String mcRolloverLine(Object limit, Object name, Object type);
+
+  /// No description provided for @mcRolloverAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести {amount}'**
+  String mcRolloverAction(Object amount);
+
+  /// No description provided for @tdQuickTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрое дело'**
+  String get tdQuickTask;
+
+  /// No description provided for @tdQuickTaskHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Что нужно сделать?'**
+  String get tdQuickTaskHint;
+
+  /// No description provided for @tdAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить'**
+  String get tdAdd;
+
+  /// No description provided for @tdCancelSessionQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить сессию?'**
+  String get tdCancelSessionQ;
+
+  /// No description provided for @tdCancelSessionDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс не будет сохранён.'**
+  String get tdCancelSessionDesc;
+
+  /// No description provided for @tdCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить'**
+  String get tdCancel;
+
+  /// No description provided for @tdSessionTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача для сессии'**
+  String get tdSessionTask;
+
+  /// No description provided for @tdNoTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без задачи'**
+  String get tdNoTask;
+
+  /// No description provided for @tdTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get tdTitle;
+
+  /// No description provided for @tdQuickAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрое дело'**
+  String get tdQuickAction;
+
+  /// No description provided for @tdOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено ({count})'**
+  String tdOverdue(Object count);
+
+  /// No description provided for @tdMove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести'**
+  String get tdMove;
+
+  /// No description provided for @tdDueToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня ({count})'**
+  String tdDueToday(Object count);
+
+  /// No description provided for @tdNoDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без даты ({count})'**
+  String tdNoDate(Object count);
+
+  /// No description provided for @tdTomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра ({count})'**
+  String tdTomorrow(Object count);
+
+  /// No description provided for @tdDailyGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дневная цель'**
+  String get tdDailyGoal;
+
+  /// No description provided for @tdOfGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'из {goal}'**
+  String tdOfGoal(Object goal);
+
+  /// No description provided for @tdProgressBarLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дневная цель'**
+  String get tdProgressBarLabel;
+
+  /// No description provided for @tdLoadToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нагрузка на сегодня: {hours} ч'**
+  String tdLoadToday(Object hours);
+
+  /// No description provided for @tdReminder1.
+  ///
+  /// In ru, this message translates to:
+  /// **'напоминание'**
+  String get tdReminder1;
+
+  /// No description provided for @tdReminder2.
+  ///
+  /// In ru, this message translates to:
+  /// **'напоминания'**
+  String get tdReminder2;
+
+  /// No description provided for @tdReminderMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'напоминаний'**
+  String get tdReminderMany;
+
+  /// No description provided for @tdMissedReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущено {count} {word}'**
+  String tdMissedReminders(Object count, Object word);
+
+  /// No description provided for @tdCheckForgotten.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте, что не забыли'**
+  String get tdCheckForgotten;
+
+  /// No description provided for @tdFocusSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессия фокуса'**
+  String get tdFocusSession;
+
+  /// No description provided for @tdParams.
+  ///
+  /// In ru, this message translates to:
+  /// **'Параметры'**
+  String get tdParams;
+
+  /// No description provided for @tdTaskLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача'**
+  String get tdTaskLabel;
+
+  /// No description provided for @tdSessionThemeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема сессии'**
+  String get tdSessionThemeHint;
+
+  /// No description provided for @tdSessionTagHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тег (например, работа)'**
+  String get tdSessionTagHint;
+
+  /// No description provided for @tdSessionNoteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка (необязательно)'**
+  String get tdSessionNoteHint;
+
+  /// No description provided for @tdFreeMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободный'**
+  String get tdFreeMode;
+
+  /// No description provided for @tdTimerMode.
+  ///
+  /// In ru, this message translates to:
+  /// **'Таймер'**
+  String get tdTimerMode;
+
+  /// No description provided for @tdMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин'**
+  String tdMinutes(Object minutes);
+
+  /// No description provided for @tdStartSession.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать сессию'**
+  String get tdStartSession;
+
+  /// No description provided for @tdFreeModeLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободный режим'**
+  String get tdFreeModeLabel;
+
+  /// No description provided for @tdTimerLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин · {task}'**
+  String tdTimerLabel(Object minutes, Object task);
+
+  /// No description provided for @tdProgressSemantic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс сессии'**
+  String get tdProgressSemantic;
+
+  /// No description provided for @tdPause.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пауза'**
+  String get tdPause;
+
+  /// No description provided for @tdStop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стоп'**
+  String get tdStop;
+
+  /// No description provided for @tdResume.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить'**
+  String get tdResume;
+
+  /// No description provided for @tdAbort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get tdAbort;
+
+  /// No description provided for @tdMoreInTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ещё {hidden} — в разделе «Задачи».'**
+  String tdMoreInTasks(Object hidden);
+
+  /// No description provided for @tdDuration.
+  ///
+  /// In ru, this message translates to:
+  /// **'{minutes} мин'**
+  String tdDuration(Object minutes);
+
+  /// No description provided for @tdMarkDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить выполненной: {title}'**
+  String tdMarkDone(Object title);
+
+  /// No description provided for @mcRolloverLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Лимит {limit}'**
+  String mcRolloverLimit(Object limit);
 }
 
 class _AppLocalizationsDelegate

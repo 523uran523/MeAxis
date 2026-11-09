@@ -14,6 +14,7 @@ import '../../state/focus_store.dart';
 import '../transactions/transactions_screen.dart';
 import 'month_closing_screen.dart';
 import 'yearly_overview_screen.dart';
+import '../../l10n/app_localizations.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -46,13 +47,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
       if (ok && mounted) {
         await showAppAlert(
           context,
-          title: 'Сохранено',
-          message: 'CSV файл создан',
+          title: AppLocalizations.of(context)!.rpSaved,
+          message: AppLocalizations.of(context)!.rpCsvCreated,
         );
       }
     } catch (error) {
       if (mounted) {
-        await showAppAlert(context, title: 'Ошибка', message: error.toString());
+        await showAppAlert(context, title: AppLocalizations.of(context)!.rpError, message: error.toString());
       }
     }
   }
@@ -81,14 +82,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
       final delta = entry.value - (previousCats[entry.key] ?? 0);
       if (delta > topGrowth) {
         topGrowth = delta;
-        growingCategory = store.categoryById(entry.key)?.name ?? 'Категория';
+        growingCategory = store.categoryById(entry.key)?.name ?? AppLocalizations.of(context)!.rpCategory;
       }
     }
 
     final anomalies = AnomalyCalculator.detectForMonth(
       transactions: store.transactions,
       month: now,
-      categoryName: (id) => store.categoryById(id)?.name ?? 'Без категории',
+      categoryName: (id) => store.categoryById(id)?.name ?? AppLocalizations.of(context)!.rpNoCategory,
     );
 
     final plan = store.planSummary(_periodKey);
@@ -182,7 +183,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ))
         AppListTile(
           title: task.title,
-          subtitle: 'Задача',
+          subtitle: AppLocalizations.of(context)!.rpTask,
           icon: CupertinoIcons.checkmark_square,
           iconColor: colors.secondaryLabel,
           info: DateFormat('d MMM', 'ru').format(task.deadlineAt!),
@@ -199,7 +200,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Отчёты'),
+        middle:  Text(AppLocalizations.of(context)!.rpTitle),
         backgroundColor: colors.bar,
         border: null,
         trailing: CupertinoButton(
@@ -225,17 +226,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   child: AppStatRow(
                     items: [
                       AppStat(
-                        label: 'Доходы',
+                        label: AppLocalizations.of(context)!.rpIncome,
                         value: formatMoney(income),
                         color: colors.green,
                       ),
                       AppStat(
-                        label: 'Расходы',
+                        label: AppLocalizations.of(context)!.rpExpenses,
                         value: formatMoney(expense),
                         color: colors.red,
                       ),
                       AppStat(
-                        label: 'Баланс',
+                        label: AppLocalizations.of(context)!.rpBalance,
                         value: formatMoney(income - expense),
                         color: income - expense >= 0
                             ? colors.label
@@ -261,7 +262,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Риски бюджета',
+                                AppLocalizations.of(context)!.rpBudgetRisks,
                                 style: TextStyle(
                                   fontSize: AppText.subhead,
                                   fontWeight: FontWeight.w600,
@@ -271,10 +272,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                               const SizedBox(height: 1),
                               Text(
                                 hasNegativeNet30
-                                    ? 'Прогноз на 30 дней: '
-                                          '${formatMoney(net30)}'
-                                    : 'Превышение бюджета: '
-                                          '${formatMoney(totalOverage)}',
+                                    ? AppLocalizations.of(context)!.rpForecast30(formatMoney(net30))
+                                    : AppLocalizations.of(context)!.rpBudgetOverspend(formatMoney(totalOverage)),
                                 style: TextStyle(
                                   fontSize: AppText.caption,
                                   color: colors.secondaryLabel,
@@ -288,11 +287,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 ],
                 AppSection(
-                  title: 'Показатели',
+                  title: AppLocalizations.of(context)!.rpIndicators,
                   children: [
                     AppListTile(
-                      title: 'Безопасный запас на 7 дней',
-                      subtitle: 'Свободные деньги при текущем прогнозе',
+                      title: AppLocalizations.of(context)!.rpSafeReserve,
+                      subtitle: AppLocalizations.of(context)!.rpSafeReserveDesc,
                       icon: CupertinoIcons.shield_fill,
                       iconColor: safeReserve7 > 0
                           ? colors.green
@@ -301,7 +300,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Доходы к прошлому месяцу',
+                      title: AppLocalizations.of(context)!.rpIncomeVsLast,
                       icon: incomeDelta >= 0
                           ? CupertinoIcons.arrow_up_right
                           : CupertinoIcons.arrow_down_right,
@@ -312,7 +311,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Расходы к прошлому месяцу',
+                      title: AppLocalizations.of(context)!.rpExpensesVsLast,
                       icon: expenseDelta >= 0
                           ? CupertinoIcons.arrow_up_right
                           : CupertinoIcons.arrow_down_right,
@@ -324,7 +323,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                     if (growingCategory != null)
                       AppListTile(
-                        title: 'Рост расходов',
+                        title: AppLocalizations.of(context)!.rpExpenseGrowth,
                         subtitle: growingCategory,
                         icon: CupertinoIcons.graph_square,
                         iconColor: colors.red,
@@ -334,7 +333,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Доходы и расходы по месяцам',
+                  title: AppLocalizations.of(context)!.rpIncomeExpByMonth,
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
@@ -364,21 +363,21 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
                 if (hasPlan)
                   AppSection(
-                    title: 'План и факт',
+                    title: AppLocalizations.of(context)!.rpPlanVsActual,
                     trailing: Pill(
-                      plan.freeToSpend >= 0 ? 'в плане' : 'перерасход',
+                      plan.freeToSpend >= 0 ? AppLocalizations.of(context)!.rpPlanStatus : AppLocalizations.of(context)!.rpOverspend,
                       color: plan.freeToSpend >= 0 ? colors.green : colors.red,
                     ),
                     children: [
                       AppListTile(
-                        title: 'Плановый доход',
+                        title: AppLocalizations.of(context)!.rpPlannedIncome,
                         icon: CupertinoIcons.plus_circle,
                         iconColor: colors.green,
                         info: formatMoney(plan.plannedIncome),
                         showChevron: false,
                       ),
                       AppListTile(
-                        title: 'Плановые расходы',
+                        title: AppLocalizations.of(context)!.rpPlannedExpenses,
                         icon: CupertinoIcons.minus_circle,
                         iconColor: colors.red,
                         info: formatMoney(
@@ -390,14 +389,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         showChevron: false,
                       ),
                       AppListTile(
-                        title: 'Факт расходов',
+                        title: AppLocalizations.of(context)!.rpActualExpenses,
                         icon: CupertinoIcons.arrow_down_circle,
                         iconColor: colors.secondaryLabel,
                         info: formatMoney(plan.factOutflow),
                         showChevron: false,
                       ),
                       AppListTile(
-                        title: 'Свободно к тратам',
+                        title: AppLocalizations.of(context)!.rpFreeToSpend,
                         icon: CupertinoIcons.checkmark_seal,
                         iconColor: plan.freeToSpend >= 0
                             ? colors.accent
@@ -407,7 +406,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                       if (plan.overspent > 0)
                         AppListTile(
-                          title: 'Перерасход',
+                          title: AppLocalizations.of(context)!.rpOverspendTitle,
                           icon: CupertinoIcons.exclamationmark_triangle,
                           iconColor: colors.red,
                           info: formatMoney(plan.overspent),
@@ -417,7 +416,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 if (totalExpense > 0)
                   AppSection(
-                    title: 'Расходы по категориям',
+                    title: AppLocalizations.of(context)!.rpExpensesByCat,
                     trailing: Pill(
                       formatMoney(totalExpense),
                       color: colors.red,
@@ -453,7 +452,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         _CategoryRow(
                           name:
                               store.categoryById(entry.key)?.name ??
-                              'Без категории',
+                              AppLocalizations.of(context)!.rpNoCategory,
                           color: Color(
                             store.categoryById(entry.key)?.color ?? 0xFF8E8E93,
                           ),
@@ -473,12 +472,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 if (monthlyBudgets.isNotEmpty)
                   AppSection(
-                    title: 'Бюджеты',
+                    title: AppLocalizations.of(context)!.rpBudgets,
                     children: [
                       for (final budget in monthlyBudgets)
                         _BudgetRow(
                           name: budget.categoryId == null
-                              ? 'Общий бюджет'
+                              ? AppLocalizations.of(context)!.rpTotalBudget
                               : (store.categoryById(budget.categoryId!)?.name ??
                                     budget.categoryId!),
                           spent: spentFor(budget.categoryId),
@@ -488,23 +487,23 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 if (obligations.isNotEmpty)
                   AppSection(
-                    title: 'Календарь обязательств',
+                    title: AppLocalizations.of(context)!.rpCommitmentsCal,
                     children: obligations,
                   ),
                 if (plannedPayments.isNotEmpty)
                   AppSection(
-                    title: 'Ожидаемые платежи',
-                    footer: 'Регулярные платежи со сроком в этом месяце.',
+                    title: AppLocalizations.of(context)!.rpExpectedPayments,
+                    footer: AppLocalizations.of(context)!.rpExpectedPaymentsDesc,
                     children: [
                       AppListTile(
-                        title: 'Ожидаемые расходы',
+                        title: AppLocalizations.of(context)!.rpExpectedExpenses,
                         icon: CupertinoIcons.minus_circle,
                         iconColor: colors.red,
                         info: formatMoney(plannedExpense),
                         showChevron: false,
                       ),
                       AppListTile(
-                        title: 'Ожидаемые доходы',
+                        title: AppLocalizations.of(context)!.rpExpectedIncome,
                         icon: CupertinoIcons.plus_circle,
                         iconColor: colors.green,
                         info: formatMoney(plannedIncome),
@@ -513,25 +512,25 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ],
                   ),
                 AppSection(
-                  title: 'Ближайшие 30 дней',
-                  footer: 'Прогноз по активным регулярным платежам.',
+                  title: AppLocalizations.of(context)!.rpNext30Days,
+                  footer: AppLocalizations.of(context)!.rpNext30DaysDesc,
                   children: [
                     AppListTile(
-                      title: 'Ожидаемые доходы',
+                      title: AppLocalizations.of(context)!.rpExpectedIncome,
                       icon: CupertinoIcons.plus_circle,
                       iconColor: colors.green,
                       info: formatMoney(expectedIncome30),
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Ожидаемые расходы',
+                      title: AppLocalizations.of(context)!.rpExpectedExpenses,
                       icon: CupertinoIcons.minus_circle,
                       iconColor: colors.red,
                       info: formatMoney(expectedExpense30),
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Итог',
+                      title: AppLocalizations.of(context)!.rpTotal,
                       icon: CupertinoIcons.chart_bar_alt_fill,
                       iconColor: net30 >= 0 ? colors.green : colors.red,
                       info: formatMoney(net30),
@@ -539,7 +538,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                     if (showRemaining30)
                       AppListTile(
-                        title: 'Остаток по плану',
+                        title: AppLocalizations.of(context)!.rpPlanRemainder,
                         icon: CupertinoIcons.scope,
                         iconColor: colors.accent,
                         info: formatMoney(planSummary30.remainingToSpend),
@@ -549,9 +548,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
                 if (store.members.isNotEmpty)
                   AppSection(
-                    title: 'По участникам',
+                    title: AppLocalizations.of(context)!.rpByMembers,
                     footer: store.isFamilyMode
-                        ? 'За месяц и за последние 7 дней.'
+                        ? AppLocalizations.of(context)!.rpMonthAndWeek
                         : null,
                     children: [
                       for (final member in store.members)
@@ -564,7 +563,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 if (anomalies.isNotEmpty)
                   AppSection(
-                    title: 'Аномалии',
+                    title: AppLocalizations.of(context)!.rpAnomalies,
                     footer:
                         'Категории, где траты больше среднего за 3 месяца '
                         'более чем в 1,4 раза.',
@@ -585,29 +584,29 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ],
                   ),
                 AppSection(
-                  title: 'Фокус',
+                  title: AppLocalizations.of(context)!.rpFocus,
                   children: [
                     AppListTile(
-                      title: 'Сегодня',
+                      title: AppLocalizations.of(context)!.rpToday,
                       icon: CupertinoIcons.timer,
                       info: '${focusStore.minutesForDay(DateTime.now())} мин',
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'За неделю',
+                      title: AppLocalizations.of(context)!.rpThisWeek,
                       icon: CupertinoIcons.calendar,
                       info: '$weekMinutes мин',
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Серия',
+                      title: AppLocalizations.of(context)!.rpStreak,
                       icon: CupertinoIcons.flame,
                       iconColor: colors.orange,
                       info: '${focusStore.streakDays()} дн.',
                       showChevron: false,
                     ),
                     AppListTile(
-                      title: 'Сессий сегодня',
+                      title: AppLocalizations.of(context)!.rpSessionsToday,
                       icon: CupertinoIcons.play_circle,
                       iconColor: colors.green,
                       info: '${focusStore.sessionsForDay(DateTime.now())}',
@@ -616,11 +615,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ],
                 ),
                 AppSection(
-                  title: 'Итоги месяца',
+                  title: AppLocalizations.of(context)!.rpMonthlySummary,
                   children: [
                     AppListTile(
-                      title: 'Закрытие месяца',
-                      subtitle: 'Неоплаченные платежи, перерасходы и задачи',
+                      title: AppLocalizations.of(context)!.rpMonthClosing,
+                      subtitle: AppLocalizations.of(context)!.rpMonthClosingDesc,
                       icon: CupertinoIcons.calendar_badge_minus,
                       onTap: () => Navigator.of(context).push(
                         CupertinoPageRoute<void>(
@@ -629,8 +628,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                     ),
                     AppListTile(
-                      title: 'Годовой обзор',
-                      subtitle: 'Месяцы и категории за ${now.year} год',
+                      title: AppLocalizations.of(context)!.rpYearlyOverview,
+                      subtitle: AppLocalizations.of(context)!.rpYearlyOverviewDesc(now.year),
                       icon: CupertinoIcons.calendar,
                       onTap: () => Navigator.of(context).push(
                         CupertinoPageRoute<void>(
@@ -639,8 +638,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                     ),
                     AppListTile(
-                      title: 'Экспорт CSV',
-                      subtitle: 'Операции за ${formatMonthShort(now.month)}',
+                      title: AppLocalizations.of(context)!.rpExportCsv,
+                      subtitle: AppLocalizations.of(context)!.rpExportCsvDesc(formatMonthShort(now.month)),
                       icon: CupertinoIcons.square_arrow_up,
                       onTap: () => _exportCsv(store),
                     ),
@@ -703,7 +702,7 @@ class _MemberReportTile extends StatelessWidget {
         ),
       ),
       subtitle: store.isFamilyMode
-          ? '−${formatMoney(weekSpent)} за неделю · −${formatMoney(spent)} за месяц'
+          ? AppLocalizations.of(context)!.rpWeekSpent(formatMoney(weekSpent), formatMoney(spent))
           : '−${formatMoney(spent)} · +${formatMoney(earned)}',
       showChevron: false,
     );
@@ -961,7 +960,7 @@ class _BudgetRow extends StatelessWidget {
           if (over) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Превышение: ${formatMoney(spent - limit)}',
+              AppLocalizations.of(context)!.rpOverspendAmount(formatMoney(spent - limit)),
               style: TextStyle(fontSize: AppText.caption, color: colors.red),
             ),
           ],

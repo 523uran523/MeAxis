@@ -10,6 +10,7 @@ import '../today/today_screen.dart';
 import '../../data/models/plan_item.dart';
 import '../../state/finance_store.dart';
 import '../../state/settings_controller.dart';
+import '../../l10n/app_localizations.dart';
 
 class MonthlyPlanScreen extends StatefulWidget {
   const MonthlyPlanScreen({super.key});
@@ -70,7 +71,7 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Свободно к трате',
+              AppLocalizations.of(context)!.mpFreeToSpend,
               style: TextStyle(
                 color: colors.label,
                 fontWeight: FontWeight.w600,
@@ -87,28 +88,28 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
             ),
             const SizedBox(height: 8),
             _summaryRow(
-              'Ожидаемые доходы',
+              AppLocalizations.of(context)!.mpExpectedIncome,
               summary.plannedIncome,
               colors.green,
             ),
-            _summaryRow('Обязательные', summary.mandatoryPlanned, colors.red),
+            _summaryRow(AppLocalizations.of(context)!.mpMandatory, summary.mandatoryPlanned, colors.red),
             _summaryRow(
-              'Лимиты категорий',
+              AppLocalizations.of(context)!.mpCategoryLimits,
               summary.categoryPlanned,
               colors.orange,
             ),
-            _summaryRow('Накопления', summary.savingsPlanned, colors.accent),
-            _summaryRow('Резервы', summary.reservePlanned, colors.purple),
+            _summaryRow(AppLocalizations.of(context)!.mpSavings, summary.savingsPlanned, colors.accent),
+            _summaryRow(AppLocalizations.of(context)!.mpReserves, summary.reservePlanned, colors.purple),
             const SizedBox(height: 8),
             _summaryRow(
-              'Осталось потратить',
+              AppLocalizations.of(context)!.mpRemainingToSpend,
               summary.remainingToSpend,
               colors.label,
             ),
-            _summaryRow('Можно в день', canPerDay, colors.accent),
+            _summaryRow(AppLocalizations.of(context)!.mpCanPerDay, canPerDay, colors.accent),
             if (summary.overspent > 0)
               Text(
-                'Перерасход: ${formatMoney(summary.overspent)}',
+                AppLocalizations.of(context)!.mpOverspend(formatMoney(summary.overspent)),
                 style: TextStyle(color: colors.red, fontSize: 13),
               ),
           ],
@@ -118,34 +119,34 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
       _actionButtons(context, store),
       const SizedBox(height: 12),
       SecondaryButton(
-        label: 'Добавить лимиты по средним за 6 месяцев',
+        label: AppLocalizations.of(context)!.mpAddAvgLimits,
         onPressed: () => _fillAverageLimits(context, store),
       ),
       const SizedBox(height: 12),
       SecondaryButton(
-        label: 'Сохранить как шаблон на каждый месяц',
+        label: AppLocalizations.of(context)!.mpSaveAsTemplate,
         icon: CupertinoIcons.square_stack_3d_up,
         onPressed: () => _savePlanTemplate(context, store),
       ),
       const SizedBox(height: 12),
       SecondaryButton(
-        label: 'Применить шаблон к этому месяцу',
+        label: AppLocalizations.of(context)!.mpApplyTemplate,
         icon: CupertinoIcons.arrow_down_doc,
         onPressed: () => _applyPlanTemplate(context, store),
       ),
       const SizedBox(height: 12),
       SecondaryButton(
-        label: 'Закрыть месяц / перенести остаток',
+        label: AppLocalizations.of(context)!.mpCloseMonth,
         onPressed: () => _closeMonth(context, store),
       ),
       const SizedBox(height: 12),
       SecondaryButton(
-        label: 'Добавить резерв (годовая сумма / 12)',
+        label: AppLocalizations.of(context)!.mpAddReserve,
         onPressed: () => _addReserve(context, store),
       ),
       const SizedBox(height: 12),
       SecondaryButton(
-        label: 'Баланс, счета и последние операции',
+        label: AppLocalizations.of(context)!.mpBalanceAccounts,
         onPressed: () => Navigator.of(context).push(
           CupertinoPageRoute(
             builder: (_) => TodayScreen(),
@@ -157,50 +158,50 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
 
     final right = <Widget>[
       _section(
-        'Ожидаемые доходы',
+        AppLocalizations.of(context)!.mpExpectedIncome,
         itemsByKind['income'] ?? const [],
         store,
         colors,
       ),
       _section(
-        'Обязательные платежи',
+        AppLocalizations.of(context)!.mpMandatoryPayments,
         itemsByKind['mandatory'] ?? const [],
         store,
         colors,
       ),
       _section(
-        'Лимиты по категориям',
+        AppLocalizations.of(context)!.mpCategoryLimitsSec,
         itemsByKind['categoryLimit'] ?? const [],
         store,
         colors,
       ),
-      _section('Накопления', itemsByKind['saving'] ?? const [], store, colors),
-      _section('Резервы', itemsByKind['reserve'] ?? const [], store, colors),
+      _section(AppLocalizations.of(context)!.mpSavings, itemsByKind['saving'] ?? const [], store, colors),
+      _section(AppLocalizations.of(context)!.mpReserves, itemsByKind['reserve'] ?? const [], store, colors),
       const SizedBox(height: 12),
-      SectionLabel('Сверка плана и факта'),
+      SectionLabel(AppLocalizations.of(context)!.mpReconciliation),
       AppCard(
         child: Column(
           children: [
             _rowFact(
-              'Доходы',
+              AppLocalizations.of(context)!.mpIncome,
               summary.plannedIncome,
               summary.factIncome,
               colors,
             ),
             _rowFact(
-              'Обязательные',
+              AppLocalizations.of(context)!.mpMandatory,
               summary.mandatoryPlanned,
               summary.mandatoryFact,
               colors,
             ),
             _rowFact(
-              'Категории',
+              AppLocalizations.of(context)!.mpCategories,
               summary.categoryPlanned,
               summary.categoryFact,
               colors,
             ),
             _rowFact(
-              'Накопления',
+              AppLocalizations.of(context)!.mpSavings,
               summary.savingsPlanned,
               summary.savingsFact,
               colors,
@@ -294,10 +295,10 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         if (items.isEmpty)
           EmptyState(
             title: title,
-            message: 'Нет строк',
+            message: AppLocalizations.of(context)!.mpNoLines,
             actions: [
               PrimaryButton(
-                label: 'Добавить',
+                label: AppLocalizations.of(context)!.mpAdd,
                 onPressed: () => Navigator.of(context).push(
                   CupertinoPageRoute(
                     builder: (_) =>
@@ -341,7 +342,7 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
                             ),
                           ),
                           Text(
-                            'План: ${formatMoney(i.plannedMinor)} · Факт: ${formatMoney(i.actualMinor ?? 0)}',
+                            AppLocalizations.of(context)!.mpLineSummary(formatMoney(i.plannedMinor), formatMoney(i.actualMinor ?? 0)),
                             style: TextStyle(
                               color: colors.secondaryLabel,
                               fontSize: 12,
@@ -369,8 +370,8 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
                         onPressed: () async {
                           final ok = await showAppConfirm(
                             context,
-                            title: 'Удалить строку плана?',
-                            message: 'Строка плана будет удалена.',
+                            title: AppLocalizations.of(context)!.mpDeleteLineQ,
+                            message: AppLocalizations.of(context)!.mpDeleteLineDesc,
                             destructive: true,
                             confirmLabel: 'Удалить',
                           );
@@ -435,7 +436,7 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
       children: [
         Expanded(
           child: SecondaryButton(
-            label: 'Копировать прошлый месяц',
+            label: AppLocalizations.of(context)!.mpCopyLastMonth,
             onPressed: () async {
               await store.copyPlanFromPrevious();
             },
@@ -444,14 +445,14 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: SecondaryButton(
-            label: 'Перенести остаток',
+            label: AppLocalizations.of(context)!.mpRollover,
             onPressed: () async {
               await store.rolloverRemaining();
               if (context.mounted) {
                 await showAppAlert(
                   context,
-                  title: 'Готово',
-                  message: 'Остаток перенесён в следующий месяц',
+                  title: AppLocalizations.of(context)!.mpApplyTemplateDone,
+                  message: AppLocalizations.of(context)!.mpRolloverDone,
                 );
               }
             },
@@ -468,14 +469,14 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     if (store.planItems.isEmpty) {
       await showAppAlert(
         context,
-        title: 'Шаблон не создан',
-        message: 'Сначала добавьте строки плана на этот месяц.',
+        title: AppLocalizations.of(context)!.mpNoTemplate,
+        message: AppLocalizations.of(context)!.mpNoTemplateDesc,
       );
       return;
     }
     final ok = await showAppConfirm(
       context,
-      title: 'Сохранить как шаблон?',
+      title: AppLocalizations.of(context)!.mpSaveTemplateQ,
       message:
           'Строки этого месяца будут автоматически применяться к каждому '
           'новому месяцу.',
@@ -485,7 +486,7 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     if (context.mounted) {
       await showAppAlert(
         context,
-        title: 'Готово',
+        title: AppLocalizations.of(context)!.mpApplyTemplateDone,
         message: 'Бюджет сохранён как шаблон и будет применяться к каждому '
             'новому месяцу.',
       );
@@ -500,10 +501,10 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     if (context.mounted) {
       await showAppAlert(
         context,
-        title: 'Готово',
+        title: AppLocalizations.of(context)!.mpApplyTemplateDone,
         message: added == 0
-            ? 'Шаблон пуст или все строки уже есть в этом месяце.'
-            : 'Добавлено строк из шаблона: $added',
+            ? AppLocalizations.of(context)!.mpApplyTemplateResult
+            : AppLocalizations.of(context)!.mpApplyTemplateAdded(added),
       );
     }
   }
@@ -543,10 +544,10 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     if (context.mounted) {
       await showAppAlert(
         context,
-        title: 'Готово',
+        title: AppLocalizations.of(context)!.mpApplyTemplateDone,
         message: added == 0
-            ? 'Новых лимитов не добавлено (уже есть или нет данных)'
-            : 'Добавлено лимитов: $added',
+            ? AppLocalizations.of(context)!.mpAvgLimitsNone
+            : AppLocalizations.of(context)!.mpAvgLimitsAdded(added),
       );
     }
   }
@@ -555,7 +556,7 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     final summary = store.planSummary(store.selectedMonthKey);
     final ok = await showAppConfirm(
       context,
-      title: 'Закрыть месяц?',
+      title: AppLocalizations.of(context)!.mpCloseMonthQ,
       message:
           'Свободно: ${formatMoney(summary.freeToSpend)}, '
           'остаток: ${formatMoney(summary.remainingToSpend)}. '
@@ -566,8 +567,8 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     if (context.mounted) {
       await showAppAlert(
         context,
-        title: 'Месяц закрыт',
-        message: 'План следующего месяца подготовлен',
+        title: AppLocalizations.of(context)!.mpMonthClosed,
+        message: AppLocalizations.of(context)!.mpMonthClosedDesc,
       );
     }
   }
@@ -577,20 +578,20 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     final annualText = await showCupertinoDialog<String>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Годовая сумма резерва'),
+        title:  Text(AppLocalizations.of(context)!.mpReserveAnnualTitle),
         content: CupertinoTextField(
           controller: controller,
-          placeholder: 'Например, 120000',
+          placeholder: AppLocalizations.of(context)!.mpReserveHint,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Отмена'),
+            child:  Text(AppLocalizations.of(context)!.mpCancel),
             onPressed: () => Navigator.of(dialogContext).pop(),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Создать'),
+            child:  Text(AppLocalizations.of(context)!.mpCreate),
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
           ),
         ],
@@ -609,9 +610,9 @@ class _MonthlyPlanScreenState extends State<MonthlyPlanScreen> {
     if (context.mounted) {
       await showAppAlert(
         context,
-        title: 'Готово',
+        title: AppLocalizations.of(context)!.mpApplyTemplateDone,
         message:
-            'Резерв ${formatMoney((annual / 12).round())} будет добавляться автоматически в каждый месяц',
+            AppLocalizations.of(context)!.mpReserveCreated(formatMoney((annual / 12).round())),
       );
     }
   }

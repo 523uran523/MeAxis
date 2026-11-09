@@ -3626,4 +3626,898 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rvNothingPlanned => 'Nothing planned.';
+
+  @override
+  String get ssServerSaved => 'Server saved';
+
+  @override
+  String get ssBackendNoSupport =>
+      'Current backend does not support server check';
+
+  @override
+  String get ssServerResponds => 'Server responds';
+
+  @override
+  String ssNoResponse(Object error) {
+    return 'No response: $error';
+  }
+
+  @override
+  String get ssEnterEmailPass => 'Enter email and password';
+
+  @override
+  String get ssPassTooShort => 'Password must be at least 6 characters';
+
+  @override
+  String get ssSignOutQ => 'Sign out?';
+
+  @override
+  String get ssSignOutDesc =>
+      'Data stays on device. Sync stops until next sign-in.';
+
+  @override
+  String get ssSignOut => 'Sign out';
+
+  @override
+  String get ssNewSpace => 'New space';
+
+  @override
+  String get ssSpaceHint => 'e.g., Family';
+
+  @override
+  String get ssCreate => 'Create';
+
+  @override
+  String get ssEnterInviteCode => 'Enter invite code';
+
+  @override
+  String get ssDone => 'Done';
+
+  @override
+  String get ssJoinedSpace => 'You joined the space';
+
+  @override
+  String ssSwitchSpaceQ(Object name) {
+    return 'Switch to \"$name\"?';
+  }
+
+  @override
+  String get ssSwitchSpaceDesc =>
+      'Sync cursor will reset: this space\'s data will be reloaded and merged with local.';
+
+  @override
+  String get ssSwitch => 'Switch';
+
+  @override
+  String ssLeaveSpaceQ(Object name) {
+    return 'Leave \"$name\"?';
+  }
+
+  @override
+  String get ssLeaveSpaceDesc =>
+      'Local data stays, but changes will stop syncing with this space.';
+
+  @override
+  String get ssLeave => 'Leave';
+
+  @override
+  String get ssSyncCompleted => 'Sync completed';
+
+  @override
+  String get ssSyncFailed => 'Failed';
+
+  @override
+  String ssSyncStats(Object pulled, Object pushed) {
+    return 'Pushed: $pushed\nPulled: $pulled';
+  }
+
+  @override
+  String get ssUnknownError => 'Unknown error';
+
+  @override
+  String get ssCodeCopied => 'Code copied';
+
+  @override
+  String ssShareCode(Object code) {
+    return 'Send it to whoever should join: $code';
+  }
+
+  @override
+  String get ssTitle => 'Sync';
+
+  @override
+  String get ssExperimental =>
+      'Sync is experimental. Data integrity not guaranteed, make regular backups.';
+
+  @override
+  String get ssServerTitle => 'Server';
+
+  @override
+  String get ssServerDesc =>
+      'Sync server runs on your network. Without it, the app remains fully local.';
+
+  @override
+  String get ssCheck => 'Check';
+
+  @override
+  String get ssSave => 'Save';
+
+  @override
+  String get ssAccountTitle => 'Account';
+
+  @override
+  String get ssAccountDesc =>
+      'Account is only needed for sync between devices. Password is stored on your server as PBKDF2 hash.';
+
+  @override
+  String get ssPasswordHint => 'Password';
+
+  @override
+  String get ssSignIn => 'Sign in';
+
+  @override
+  String get ssCreateAccount => 'Create account';
+
+  @override
+  String get ssAccountConnected => 'Account connected';
+
+  @override
+  String get ssSyncEnabled => 'Sync enabled';
+
+  @override
+  String get ssSync => 'Sync';
+
+  @override
+  String get ssSpacesTitle => 'Spaces';
+
+  @override
+  String get ssNoSpaces => 'No spaces yet';
+
+  @override
+  String get ssNoSpacesDesc => 'Create one or join by code';
+
+  @override
+  String ssSpaceInfo(Object code, Object members) {
+    return 'Code: $code · members: $members';
+  }
+
+  @override
+  String ssSpaceMembers(Object members) {
+    return 'Members: $members';
+  }
+
+  @override
+  String get ssCreateSpaceTitle => 'Create space';
+
+  @override
+  String get ssCreateSpaceSub => 'e.g., for family';
+
+  @override
+  String get ssInviteCode => 'Invite code';
+
+  @override
+  String get ssInviteCodeHint => 'e.g., RMJANAAC';
+
+  @override
+  String get ssJoin => 'Join';
+
+  @override
+  String get ssServerData => 'Server data';
+
+  @override
+  String get ssRecords => 'Records';
+
+  @override
+  String get ssDeleted => 'Deleted';
+
+  @override
+  String get ssVersion => 'Version';
+
+  @override
+  String get ssOtherServices => 'Other services';
+
+  @override
+  String get ssYandexDisk => 'Yandex Disk';
+
+  @override
+  String get ssYandexDiskDesc => 'In development';
+
+  @override
+  String get ssAccountConnected2 => 'Account connected';
+
+  @override
+  String get ssSyncOff => 'Sync off';
+
+  @override
+  String get ssOn => 'On';
+
+  @override
+  String get ssOff => 'Off';
+
+  @override
+  String get ssNoSpaceSelected => 'No space selected';
+
+  @override
+  String ssSpaceSelected(Object name) {
+    return 'Space: $name';
+  }
+
+  @override
+  String get ssLocalOnly =>
+      'Data is stored only on device. Connect a server to see it on other devices.';
+
+  @override
+  String get rpSaved => 'Saved';
+
+  @override
+  String get rpCsvCreated => 'CSV file created';
+
+  @override
+  String get rpError => 'Error';
+
+  @override
+  String get rpCategory => 'Category';
+
+  @override
+  String get rpNoCategory => 'No category';
+
+  @override
+  String get rpTask => 'Task';
+
+  @override
+  String get rpTitle => 'Reports';
+
+  @override
+  String get rpIncome => 'Income';
+
+  @override
+  String get rpExpenses => 'Expenses';
+
+  @override
+  String get rpBalance => 'Balance';
+
+  @override
+  String get rpBudgetRisks => 'Budget risks';
+
+  @override
+  String rpForecast30(Object amount) {
+    return '30-day forecast: $amount';
+  }
+
+  @override
+  String rpBudgetOverspend(Object amount) {
+    return 'Budget overspend: $amount';
+  }
+
+  @override
+  String get rpIndicators => 'Indicators';
+
+  @override
+  String get rpSafeReserve => '7-day safe reserve';
+
+  @override
+  String get rpSafeReserveDesc => 'Free money at current forecast';
+
+  @override
+  String get rpIncomeVsLast => 'Income vs last month';
+
+  @override
+  String get rpExpensesVsLast => 'Expenses vs last month';
+
+  @override
+  String get rpExpenseGrowth => 'Expense growth';
+
+  @override
+  String get rpIncomeExpByMonth => 'Income and expenses by month';
+
+  @override
+  String get rpPlanVsActual => 'Plan vs actual';
+
+  @override
+  String get rpPlanStatus => 'on track';
+
+  @override
+  String get rpOverspend => 'overspend';
+
+  @override
+  String get rpPlannedIncome => 'Planned income';
+
+  @override
+  String get rpPlannedExpenses => 'Planned expenses';
+
+  @override
+  String get rpActualExpenses => 'Actual expenses';
+
+  @override
+  String get rpFreeToSpend => 'Free to spend';
+
+  @override
+  String get rpOverspendTitle => 'Overspend';
+
+  @override
+  String get rpExpensesByCat => 'Expenses by category';
+
+  @override
+  String get rpBudgets => 'Budgets';
+
+  @override
+  String get rpTotalBudget => 'Total budget';
+
+  @override
+  String get rpCommitmentsCal => 'Commitments calendar';
+
+  @override
+  String get rpExpectedPayments => 'Expected payments';
+
+  @override
+  String get rpExpectedPaymentsDesc => 'Recurring payments due this month.';
+
+  @override
+  String get rpExpectedExpenses => 'Expected expenses';
+
+  @override
+  String get rpExpectedIncome => 'Expected income';
+
+  @override
+  String get rpNext30Days => 'Next 30 days';
+
+  @override
+  String get rpNext30DaysDesc => 'Forecast from active recurring payments.';
+
+  @override
+  String get rpExpectedIncome2 => 'Expected income';
+
+  @override
+  String get rpExpectedExpenses2 => 'Expected expenses';
+
+  @override
+  String get rpTotal => 'Total';
+
+  @override
+  String get rpPlanRemainder => 'Plan remainder';
+
+  @override
+  String get rpByMembers => 'By members';
+
+  @override
+  String get rpMonthAndWeek => 'For month and last 7 days.';
+
+  @override
+  String get rpAnomalies => 'Anomalies';
+
+  @override
+  String get rpAnomaliesDesc =>
+      'Categories where spending exceeds 3-month average by more than 1.4x.';
+
+  @override
+  String rpAvgMonthly(Object amount) {
+    return 'Usually $amount per month';
+  }
+
+  @override
+  String get rpFocus => 'Focus';
+
+  @override
+  String get rpToday => 'Today';
+
+  @override
+  String get rpThisWeek => 'This week';
+
+  @override
+  String get rpStreak => 'Streak';
+
+  @override
+  String get rpSessionsToday => 'Sessions today';
+
+  @override
+  String get rpMonthlySummary => 'Monthly summary';
+
+  @override
+  String get rpMonthClosing => 'Month closing';
+
+  @override
+  String get rpMonthClosingDesc => 'Unpaid payments, overspends and tasks';
+
+  @override
+  String get rpYearlyOverview => 'Yearly overview';
+
+  @override
+  String rpYearlyOverviewDesc(Object year) {
+    return 'Months and categories for $year';
+  }
+
+  @override
+  String get rpExportCsv => 'Export CSV';
+
+  @override
+  String rpExportCsvDesc(Object month) {
+    return 'Transactions for $month';
+  }
+
+  @override
+  String rpWeekSpent(Object month, Object week) {
+    return '−$week this week · −$month this month';
+  }
+
+  @override
+  String rpOverspendAmount(Object amount) {
+    return 'Overspend: $amount';
+  }
+
+  @override
+  String get mpFreeToSpend => 'Free to spend';
+
+  @override
+  String get mpExpectedIncome => 'Expected income';
+
+  @override
+  String get mpMandatory => 'Mandatory';
+
+  @override
+  String get mpCategoryLimits => 'Category limits';
+
+  @override
+  String get mpSavings => 'Savings';
+
+  @override
+  String get mpReserves => 'Reserves';
+
+  @override
+  String get mpRemainingToSpend => 'Remaining to spend';
+
+  @override
+  String get mpCanPerDay => 'Can spend per day';
+
+  @override
+  String mpOverspend(Object amount) {
+    return 'Overspend: $amount';
+  }
+
+  @override
+  String get mpAddAvgLimits => 'Add limits from 6-month averages';
+
+  @override
+  String get mpSaveAsTemplate => 'Save as template for every month';
+
+  @override
+  String get mpApplyTemplate => 'Apply template to this month';
+
+  @override
+  String get mpCloseMonth => 'Close month / roll over remainder';
+
+  @override
+  String get mpAddReserve => 'Add reserve (annual amount / 12)';
+
+  @override
+  String get mpBalanceAccounts => 'Balance, accounts and recent transactions';
+
+  @override
+  String get mpExpectedIncomeSec => 'Expected income';
+
+  @override
+  String get mpMandatoryPayments => 'Mandatory payments';
+
+  @override
+  String get mpCategoryLimitsSec => 'Category limits';
+
+  @override
+  String get mpSavingsSec => 'Savings';
+
+  @override
+  String get mpReservesSec => 'Reserves';
+
+  @override
+  String get mpReconciliation => 'Plan vs actual reconciliation';
+
+  @override
+  String get mpIncome => 'Income';
+
+  @override
+  String get mpCategories => 'Categories';
+
+  @override
+  String get mpSavings2 => 'Savings';
+
+  @override
+  String mpPlanTitle(Object month) {
+    return 'Plan $month';
+  }
+
+  @override
+  String get mpNoLines => 'No lines';
+
+  @override
+  String get mpAdd => 'Add';
+
+  @override
+  String mpLineSummary(Object actual, Object planned) {
+    return 'Plan: $planned · Actual: $actual';
+  }
+
+  @override
+  String get mpDeleteLineQ => 'Delete plan line?';
+
+  @override
+  String get mpDeleteLineDesc => 'Plan line will be deleted.';
+
+  @override
+  String get mpCopyLastMonth => 'Copy last month';
+
+  @override
+  String get mpRollover => 'Rollover remainder';
+
+  @override
+  String get mpRolloverDone => 'Remainder rolled over to next month';
+
+  @override
+  String get mpNoTemplate => 'No template created';
+
+  @override
+  String get mpNoTemplateDesc => 'First add plan lines for this month.';
+
+  @override
+  String get mpSaveTemplateQ => 'Save as template?';
+
+  @override
+  String get mpSaveTemplateDesc =>
+      'This month\'s lines will be auto-applied to every new month.';
+
+  @override
+  String get mpTemplateSaved =>
+      'Budget saved as template and will apply to every new month.';
+
+  @override
+  String get mpApplyTemplateDone => 'Done';
+
+  @override
+  String get mpApplyTemplateResult =>
+      'Template empty or all lines already in this month.';
+
+  @override
+  String mpApplyTemplateAdded(Object added) {
+    return 'Added $added lines from template';
+  }
+
+  @override
+  String get mpAvgLimitsDone => 'Done';
+
+  @override
+  String get mpAvgLimitsNone =>
+      'No new limits added (already exist or no data)';
+
+  @override
+  String mpAvgLimitsAdded(Object added) {
+    return 'Added $added limits';
+  }
+
+  @override
+  String get mpCloseMonthQ => 'Close month?';
+
+  @override
+  String mpCloseMonthDesc(Object free, Object remaining) {
+    return 'Free: $free, remainder: $remaining. Remainder will roll over to next month.';
+  }
+
+  @override
+  String get mpMonthClosed => 'Month closed';
+
+  @override
+  String get mpMonthClosedDesc => 'Next month\'s plan prepared';
+
+  @override
+  String get mpReserveAnnualTitle => 'Annual reserve amount';
+
+  @override
+  String get mpReserveHint => 'e.g., 120000';
+
+  @override
+  String get mpCancel => 'Cancel';
+
+  @override
+  String get mpCreate => 'Create';
+
+  @override
+  String mpReserveCreated(Object monthly) {
+    return 'Reserve $monthly will be added automatically each month';
+  }
+
+  @override
+  String get mcRolloverQ => 'Roll over remainders?';
+
+  @override
+  String mcRolloverDesc(Object budgetWord, Object count) {
+    return 'Next month will receive $count $budgetWord with increased limits.';
+  }
+
+  @override
+  String get mcRollover => 'Roll over';
+
+  @override
+  String get mcRolloverDone => 'Rollover done';
+
+  @override
+  String mcRolloverAdded(Object amount) {
+    return 'Added $amount to next month\'s limits.';
+  }
+
+  @override
+  String get mcRolloverNone => 'All limits already rolled over.';
+
+  @override
+  String mcUnpaidRecurring(Object amount, Object count) {
+    return '$count unpaid recurring payments for $amount.';
+  }
+
+  @override
+  String get mcTotalBudget => 'total budget';
+
+  @override
+  String mcBudgetOverspent(Object names) {
+    return 'Budget exceeded in categories: $names. Reduce spending until month end.';
+  }
+
+  @override
+  String get mcUnclosedTasks => 'Unclosed tasks';
+
+  @override
+  String get mcIncomeBelowExpenses =>
+      'Expenses exceeded income for the month. Check large expenses.';
+
+  @override
+  String mcExpensesGrew(Object percent) {
+    return 'Expenses grew $percent% vs last month.';
+  }
+
+  @override
+  String get mcMonthClosedOk =>
+      'Month closed without critical deviations. Plan can roll over to next month.';
+
+  @override
+  String get mcTitle => 'Month summary';
+
+  @override
+  String get mcClosingSummary => 'Closing summary';
+
+  @override
+  String get mcClosingDesc =>
+      'Unpaid payments, overspends, tasks and budget vs actual.';
+
+  @override
+  String get mcMoney => 'Money';
+
+  @override
+  String get mcIncome => 'Income';
+
+  @override
+  String get mcExpenses => 'Expenses';
+
+  @override
+  String get mcBalance => 'Balance';
+
+  @override
+  String get mcIncomeVsLast => 'Income vs last month';
+
+  @override
+  String get mcExpensesVsLast => 'Expenses vs last month';
+
+  @override
+  String get mcBudgetVsActual => 'Budget vs actual';
+
+  @override
+  String get mcPlanIncome => 'Planned income';
+
+  @override
+  String get mcPlanExpenses => 'Planned expenses';
+
+  @override
+  String get mcActualExpenses => 'Actual expenses';
+
+  @override
+  String get mcFreeToSpend => 'Free to spend';
+
+  @override
+  String get mcOverspend => 'Overspend';
+
+  @override
+  String get mcUnpaidPayments => 'Unpaid payments';
+
+  @override
+  String get mcBudgetOverspend => 'Budget overspend';
+
+  @override
+  String get mcTotalBudget2 => 'Total budget';
+
+  @override
+  String get mcUrgent => 'Urgent';
+
+  @override
+  String get mcHighPriority => 'High priority';
+
+  @override
+  String get mcRecommendations => 'Recommendations';
+
+  @override
+  String get mcRolloverTitle => 'Rollover remainders';
+
+  @override
+  String get mcRolloverDesc2 =>
+      'Budgets with rollover enabled get new limit next month: regular plus unused remainder. Repeat rollover for same month does not duplicate.';
+
+  @override
+  String get mcNothingToRollover => 'Nothing to roll over';
+
+  @override
+  String get mcNothingToRolloverDesc =>
+      'Enable \"Rollover remainder\" in budget';
+
+  @override
+  String mcRolloverLine(Object limit, Object name, Object type) {
+    return '$type: $name\nLimit $limit';
+  }
+
+  @override
+  String mcRolloverAction(Object amount) {
+    return 'Roll over $amount';
+  }
+
+  @override
+  String get tdQuickTask => 'Quick task';
+
+  @override
+  String get tdQuickTaskHint => 'What needs to be done?';
+
+  @override
+  String get tdAdd => 'Add';
+
+  @override
+  String get tdCancelSessionQ => 'Cancel session?';
+
+  @override
+  String get tdCancelSessionDesc => 'Progress will not be saved.';
+
+  @override
+  String get tdCancel => 'Cancel';
+
+  @override
+  String get tdSessionTask => 'Task for session';
+
+  @override
+  String get tdNoTask => 'No task';
+
+  @override
+  String get tdTitle => 'Today';
+
+  @override
+  String get tdQuickAction => 'Quick task';
+
+  @override
+  String tdOverdue(Object count) {
+    return 'Overdue ($count)';
+  }
+
+  @override
+  String get tdMove => 'Move';
+
+  @override
+  String tdDueToday(Object count) {
+    return 'Today ($count)';
+  }
+
+  @override
+  String tdNoDate(Object count) {
+    return 'No date ($count)';
+  }
+
+  @override
+  String tdTomorrow(Object count) {
+    return 'Tomorrow ($count)';
+  }
+
+  @override
+  String get tdDailyGoal => 'Daily goal';
+
+  @override
+  String tdOfGoal(Object goal) {
+    return 'of $goal';
+  }
+
+  @override
+  String get tdProgressBarLabel => 'Daily goal';
+
+  @override
+  String tdLoadToday(Object hours) {
+    return 'Today\'s load: $hours h';
+  }
+
+  @override
+  String get tdReminder1 => 'reminder';
+
+  @override
+  String get tdReminder2 => 'reminders';
+
+  @override
+  String get tdReminderMany => 'reminders';
+
+  @override
+  String tdMissedReminders(Object count, Object word) {
+    return '$count $word missed';
+  }
+
+  @override
+  String get tdCheckForgotten => 'Check what you didn\'t forget';
+
+  @override
+  String get tdFocusSession => 'Focus session';
+
+  @override
+  String get tdParams => 'Parameters';
+
+  @override
+  String get tdTaskLabel => 'Task';
+
+  @override
+  String get tdSessionThemeHint => 'Session theme';
+
+  @override
+  String get tdSessionTagHint => 'Tag (e.g., work)';
+
+  @override
+  String get tdSessionNoteHint => 'Note (optional)';
+
+  @override
+  String get tdFreeMode => 'Free';
+
+  @override
+  String get tdTimerMode => 'Timer';
+
+  @override
+  String tdMinutes(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get tdStartSession => 'Start session';
+
+  @override
+  String get tdFreeModeLabel => 'Free mode';
+
+  @override
+  String tdTimerLabel(Object minutes, Object task) {
+    return '$minutes min · $task';
+  }
+
+  @override
+  String get tdProgressSemantic => 'Session progress';
+
+  @override
+  String get tdPause => 'Pause';
+
+  @override
+  String get tdStop => 'Stop';
+
+  @override
+  String get tdResume => 'Resume';
+
+  @override
+  String get tdAbort => 'Abort';
+
+  @override
+  String tdMoreInTasks(Object hidden) {
+    return '$hidden more — in Tasks section.';
+  }
+
+  @override
+  String tdDuration(Object minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String tdMarkDone(Object title) {
+    return 'Mark done: $title';
+  }
+
+  @override
+  String mcRolloverLimit(Object limit) {
+    return 'Limit $limit';
+  }
 }
