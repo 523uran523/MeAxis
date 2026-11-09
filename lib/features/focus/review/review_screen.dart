@@ -7,6 +7,7 @@ import '../../../app/ui.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../data/models/task.dart';
 import '../../../state/focus_store.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class ReviewScreen extends StatelessWidget {
   const ReviewScreen({super.key});
@@ -72,23 +73,23 @@ class ReviewScreen extends StatelessWidget {
     final recommendations = <String>[];
     if (overdue.isNotEmpty)
       recommendations.add(
-        'Перенесите ${overdue.length} просроченных дел или разбейте их на маленькие шаги.',
+        AppLocalizations.of(context)!.rvTipOverdue(overdue.length),
       );
     if (inbox.isNotEmpty)
       recommendations.add(
-        'В inbox ${inbox.length} неразобранных дел — разберите хотя бы 3.',
+        AppLocalizations.of(context)!.rvTipInbox(inbox.length),
       );
     if (focusMinutes < 25)
       recommendations.add(
-        'Запустите фокус-сессию на 25 минут — даже одна поможет сохранить ритм.',
+        AppLocalizations.of(context)!.rvTipFocus,
       );
     if (doneToday > 0)
       recommendations.add(
-        'Сегодня уже сделано $doneToday. Зафиксируйте это как шаг к цели.',
+        AppLocalizations.of(context)!.rvTipDone(doneToday),
       );
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('Обзор')),
+      navigationBar:  CupertinoNavigationBar(middle: Text(AppLocalizations.of(context)!.rvTitle)),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
@@ -97,7 +98,7 @@ class ReviewScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Сегодня',
+                  AppLocalizations.of(context)!.rvToday,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -105,19 +106,19 @@ class ReviewScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Выполнено задач: $doneToday',
+                  AppLocalizations.of(context)!.rvDoneTasks(doneToday),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
                 Text(
-                  'Просрочено: ${overdue.length}',
+                  AppLocalizations.of(context)!.rvOverdue(overdue.length),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
                 Text(
-                  'В inbox: ${inbox.length}',
+                  AppLocalizations.of(context)!.rvInbox(inbox.length),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
                 Text(
-                  'Фокус: ${formatMinutes(focusMinutes)}',
+                  AppLocalizations.of(context)!.rvFocus(formatMinutes(focusMinutes)),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
               ],
@@ -126,7 +127,7 @@ class ReviewScreen extends StatelessWidget {
           if (overdue.isNotEmpty) ...[
             const SizedBox(height: 12),
             SecondaryButton(
-              label: 'Перенести просроченное на завтра',
+              label: AppLocalizations.of(context)!.rvMoveOverdue,
               icon: CupertinoIcons.forward,
               onPressed: () async {
                 for (final t in overdue) {
@@ -145,8 +146,8 @@ class ReviewScreen extends StatelessWidget {
                 if (context.mounted) {
                   await showAppAlert(
                     context,
-                    title: 'Готово',
-                    message: 'Просроченное перенесено.',
+                    title: AppLocalizations.of(context)!.rvDone,
+                    message: AppLocalizations.of(context)!.rvMovedDesc,
                   );
                 }
               },
@@ -157,23 +158,23 @@ class ReviewScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'За неделю',
+                 Text(
+                  AppLocalizations.of(context)!.rvWeek,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Фокус: ${formatMinutes(focusWeek)}',
+                  AppLocalizations.of(context)!.rvWeekFocus(formatMinutes(focusWeek)),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
                 Text(
-                  'Завершено задач: $doneWeek',
+                  AppLocalizations.of(context)!.rvWeekDone(doneWeek),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
                 if (recommendations.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    'Рекомендации',
+                   Text(
+                    AppLocalizations.of(context)!.rvRecommendations,
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 4),
@@ -194,15 +195,15 @@ class ReviewScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('Сегодня'),
+          SectionLabel(AppLocalizations.of(context)!.rvToday),
           ...dueToday.map((t) => _ReviewTask(task: t)),
           if (dueToday.isEmpty)
             Text(
-              'Нет задач с дедлайном на сегодня.',
+              AppLocalizations.of(context)!.rvNoTasksToday,
               style: TextStyle(color: colors.secondaryLabel),
             ),
           const SizedBox(height: 12),
-          SectionLabel('Вечерний ритуал'),
+          SectionLabel(AppLocalizations.of(context)!.rvEveningRitual),
           ...dueToday
               .take(5)
               .map(
@@ -233,14 +234,14 @@ class ReviewScreen extends StatelessWidget {
                               ),
                             );
                           },
-                          child: const Text('Завтра'),
+                          child:  Text(AppLocalizations.of(context)!.rvTomorrow),
                         ),
                         CupertinoButton(
                           padding: EdgeInsets.zero,
                           onPressed: () async {
                             await store.deleteTask(t.id);
                           },
-                          child: const Text('Выбросить'),
+                          child:  Text(AppLocalizations.of(context)!.rvDiscard),
                         ),
                       ],
                     ),
@@ -249,15 +250,15 @@ class ReviewScreen extends StatelessWidget {
               ),
           if (dueToday.isEmpty)
             Text(
-              'Нечего разбирать.',
+              AppLocalizations.of(context)!.rvNothingToSort,
               style: TextStyle(color: colors.secondaryLabel),
             ),
           const SizedBox(height: 12),
-          SectionLabel('Завтра'),
+          SectionLabel(AppLocalizations.of(context)!.rvTomorrow),
           ...dueTomorrow.map((t) => _ReviewTask(task: t)),
           if (dueTomorrow.isEmpty)
             Text(
-              'Ничего не запланировано.',
+              AppLocalizations.of(context)!.rvNothingPlanned,
               style: TextStyle(color: colors.secondaryLabel),
             ),
         ],

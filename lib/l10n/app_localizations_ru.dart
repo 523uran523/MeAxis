@@ -3228,4 +3228,419 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pwLicenseActiveShort => 'Лицензия активна.';
+
+  @override
+  String get ftNoAccount => 'Нет счёта';
+
+  @override
+  String get ftCreateAccountFirst =>
+      'Сначала создайте хотя бы один счёт в финансах.';
+
+  @override
+  String get ftGotIt => 'Понятно';
+
+  @override
+  String ftTaskBudgetNote(Object title) {
+    return 'Бюджет задачи: $title';
+  }
+
+  @override
+  String get ftCannotEditPaid => 'Нельзя редактировать оплаченную';
+
+  @override
+  String get ftDeleteBudgetQ => 'Удалить бюджет?';
+
+  @override
+  String ftDeleteBudgetDesc(Object title) {
+    return 'Связь с задачей «$title» будет удалена.';
+  }
+
+  @override
+  String get ftCancel => 'Отмена';
+
+  @override
+  String get ftDelete => 'Удалить';
+
+  @override
+  String get ftNoLinkedTask => 'Без связанной задачи';
+
+  @override
+  String ftTaskHash(Object hash) {
+    return 'Задача #$hash';
+  }
+
+  @override
+  String get ftAccountNotSelected => 'Счёт не выбран';
+
+  @override
+  String get ftNoCategory => 'Без категории';
+
+  @override
+  String get ftTitle => 'Бюджет задач';
+
+  @override
+  String get ftEmptyTitle => 'Нет задач с бюджетом';
+
+  @override
+  String get ftEmptyDesc =>
+      'Добавьте сумму к задаче — и она появится здесь и на главной.';
+
+  @override
+  String get ftAddBudget => 'Добавить бюджет';
+
+  @override
+  String get ftCompleted => 'Выполнена';
+
+  @override
+  String get ftPaid => 'Оплачено — расход записан';
+
+  @override
+  String get ftUnpaid => 'Не оплачено';
+
+  @override
+  String get ftAmountMissing => 'Сумма не указана';
+
+  @override
+  String get ftAmountMissingDesc => 'Введите сумму больше нуля.';
+
+  @override
+  String get ftOk => 'Ок';
+
+  @override
+  String get ftNewTitle => 'Бюджетная задача';
+
+  @override
+  String get ftEditTitle => 'Редактировать бюджет';
+
+  @override
+  String get ftSave => 'Сохранить';
+
+  @override
+  String get ftAmountHeader => 'СУММА';
+
+  @override
+  String get ftAmountHint => 'Сумма, ₽';
+
+  @override
+  String get ftTaskHeader => 'ЗАДАЧА';
+
+  @override
+  String get ftLinkTask => 'Связать с задачей';
+
+  @override
+  String get ftCreateTask => 'Создать новую задачу';
+
+  @override
+  String get ftTaskNameHint => 'Название задачи';
+
+  @override
+  String get ftNoTasks => 'Задач пока нет — создайте новую.';
+
+  @override
+  String get ftAccountCategoryHeader => 'СЧЁТ И КАТЕГОРИЯ';
+
+  @override
+  String get ftNoActiveAccounts => 'Нет активных счетов';
+
+  @override
+  String get yoTitle => 'Годовой обзор';
+
+  @override
+  String get yoIncome => 'Доходы';
+
+  @override
+  String get yoExpenses => 'Расходы';
+
+  @override
+  String get yoTotal => 'Итог';
+
+  @override
+  String yoNoData(Object year) {
+    return 'За $year год данных нет';
+  }
+
+  @override
+  String get yoNoDataDesc =>
+      'Выберите другой год или добавьте операции — здесь появятся месячные суммы и разбивка по категориям.';
+
+  @override
+  String get yoMonths => 'Месяцы';
+
+  @override
+  String yoMonthLine(Object expense, Object income) {
+    return 'доход $income · расход $expense';
+  }
+
+  @override
+  String get yoMonthCategory => 'Месяц и категория';
+
+  @override
+  String get yoMonthCategoryDesc =>
+      'Шесть крупнейших категорий года. Прокрутите таблицу по горизонтали.';
+
+  @override
+  String get yoNoCategory => 'Без категории';
+
+  @override
+  String get yoAvgByCategory => 'Средние расходы по категориям';
+
+  @override
+  String get yoPerMonth => 'в месяц';
+
+  @override
+  String get yoMonth => 'Месяц';
+
+  @override
+  String get yoAll => 'Всего';
+
+  @override
+  String get yoTotalRow => 'Итого';
+
+  @override
+  String get yoAvgPerMonth => 'Ср./мес';
+
+  @override
+  String get rdTitle => 'Проверить напоминания';
+
+  @override
+  String get rdStatus => 'Статус';
+
+  @override
+  String get rdNotificationsAllowed => 'Уведомления разрешены';
+
+  @override
+  String get rdExactAlarms => 'Точные будильники';
+
+  @override
+  String get rdPossiblyMissed => 'Возможно пропущено';
+
+  @override
+  String get rdEnableNotificationsDesc =>
+      'Разрешите уведомления в системных настройках, иначе напоминания не будут показаны.';
+
+  @override
+  String get rdAllowExactAlarms => 'Разрешить точные будильники';
+
+  @override
+  String get rdTestReminder => 'Тест: напоминание через 1 минуту';
+
+  @override
+  String get rdDone => 'Готово';
+
+  @override
+  String get rdDoneDesc => 'Проверьте уведомление через 1 минуту.';
+
+  @override
+  String get rdRefresh => 'Обновить статус';
+
+  @override
+  String rdMissedFound(Object count) {
+    return 'Найдено $count просроченных или неподтверждённых напоминаний. Проверьте карточки задач и при необходимости перенесите их.';
+  }
+
+  @override
+  String get mrTitle => 'Пропущенные напоминания';
+
+  @override
+  String get mrEmpty => 'Пропущенных напоминаний нет.';
+
+  @override
+  String mrFound(Object count) {
+    return 'Найдено $count: эти напоминания уже прошли. Их можно отложить, перенести или удалить.';
+  }
+
+  @override
+  String get mrSnoozeAll => 'Отложить все на 10 мин';
+
+  @override
+  String get mrDeleteAll => 'Удалить все';
+
+  @override
+  String get mrDeleteQ => 'Удалить напоминания?';
+
+  @override
+  String get mrDeleteDesc => 'Все пропущенные напоминания будут удалены.';
+
+  @override
+  String get mrDelete => 'Удалить';
+
+  @override
+  String get mrList => 'Список';
+
+  @override
+  String get mrTaskDeleted => 'Задача удалена';
+
+  @override
+  String mrWas(Object when) {
+    return 'Было: $when';
+  }
+
+  @override
+  String get mrOpen => 'Открыть';
+
+  @override
+  String get mrSnooze10 => 'Отложить 10 мин';
+
+  @override
+  String get mrSnooze30 => 'Отложить 30 мин';
+
+  @override
+  String get mrDiagnostics => 'Диагностика напоминаний';
+
+  @override
+  String get stTitle => 'Статистика';
+
+  @override
+  String get stToday => 'Сегодня';
+
+  @override
+  String get stWeek => 'За неделю';
+
+  @override
+  String get stStreak => 'Серия';
+
+  @override
+  String get stSessions => 'Сессий';
+
+  @override
+  String stCompleted(Object count) {
+    return 'завершено $count';
+  }
+
+  @override
+  String get stWeekGoal => 'Недельная цель';
+
+  @override
+  String get stWeekGoalDesc => 'Цель можно задать в настройках фокуса.';
+
+  @override
+  String get stWorked => 'Отработано';
+
+  @override
+  String get stProgressSemantic => 'Прогресс к недельной цели';
+
+  @override
+  String get stGoalNotSet => 'Цель не задана';
+
+  @override
+  String stPercentOfGoal(Object percent) {
+    return '$percent% от цели';
+  }
+
+  @override
+  String stSessionCount(Object count) {
+    return '$count сессий';
+  }
+
+  @override
+  String get stTopTags => 'Топ тегов';
+
+  @override
+  String get stSessionHistory => 'История сессий';
+
+  @override
+  String get stNoSessions => 'Пока нет сессий';
+
+  @override
+  String get stNoSessionsDesc =>
+      'Запустите таймер на экране «Сегодня» — сессии появятся здесь.';
+
+  @override
+  String get stFocus => 'Фокус';
+
+  @override
+  String stHiddenSessions(Object count, Object unit) {
+    return 'Скрыто $count $unit';
+  }
+
+  @override
+  String get stPremiumHistory => 'Premium открывает всю историю';
+
+  @override
+  String rvTipOverdue(Object count) {
+    return 'Перенесите $count просроченных дел или разбейте их на маленькие шаги.';
+  }
+
+  @override
+  String rvTipInbox(Object count) {
+    return 'В inbox $count неразобранных дел — разберите хотя бы 3.';
+  }
+
+  @override
+  String get rvTipFocus =>
+      'Запустите фокус-сессию на 25 минут — даже одна поможет сохранить ритм.';
+
+  @override
+  String rvTipDone(Object count) {
+    return 'Сегодня уже сделано $count. Зафиксируйте это как шаг к цели.';
+  }
+
+  @override
+  String get rvTitle => 'Обзор';
+
+  @override
+  String get rvToday => 'Сегодня';
+
+  @override
+  String rvDoneTasks(Object count) {
+    return 'Выполнено задач: $count';
+  }
+
+  @override
+  String rvOverdue(Object count) {
+    return 'Просрочено: $count';
+  }
+
+  @override
+  String rvInbox(Object count) {
+    return 'В inbox: $count';
+  }
+
+  @override
+  String rvFocus(Object time) {
+    return 'Фокус: $time';
+  }
+
+  @override
+  String get rvMoveOverdue => 'Перенести просроченное на завтра';
+
+  @override
+  String get rvDone => 'Готово';
+
+  @override
+  String get rvMovedDesc => 'Просроченное перенесено.';
+
+  @override
+  String get rvWeek => 'За неделю';
+
+  @override
+  String rvWeekFocus(Object time) {
+    return 'Фокус: $time';
+  }
+
+  @override
+  String rvWeekDone(Object count) {
+    return 'Завершено задач: $count';
+  }
+
+  @override
+  String get rvRecommendations => 'Рекомендации';
+
+  @override
+  String get rvNoTasksToday => 'Нет задач с дедлайном на сегодня.';
+
+  @override
+  String get rvEveningRitual => 'Вечерний ритуал';
+
+  @override
+  String get rvTomorrow => 'Завтра';
+
+  @override
+  String get rvDiscard => 'Выбросить';
+
+  @override
+  String get rvNothingToSort => 'Нечего разбирать.';
+
+  @override
+  String get rvNothingPlanned => 'Ничего не запланировано.';
 }

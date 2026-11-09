@@ -10,6 +10,7 @@ import '../../../data/models/task_reminder.dart';
 import '../../../state/focus_store.dart';
 import '../settings/reminder_diagnostics_screen.dart';
 import '../tasks/task_detail_screen.dart';
+import '../../../l10n/app_localizations.dart';
 
 class MissedRemindersScreen extends StatelessWidget {
   const MissedRemindersScreen({super.key});
@@ -20,8 +21,8 @@ class MissedRemindersScreen extends StatelessWidget {
     final colors = context.colors;
     final missed = _missedReminders(store);
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Пропущенные напоминания'),
+      navigationBar:  CupertinoNavigationBar(
+        middle: Text(AppLocalizations.of(context)!.mrTitle),
       ),
       child: SafeArea(
         bottom: false,
@@ -31,7 +32,7 @@ class MissedRemindersScreen extends StatelessWidget {
             AppCard(
               child: Text(
                 missed.isEmpty
-                    ? 'Пропущенных напоминаний нет.'
+                    ? AppLocalizations.of(context)!.mrEmpty
                     : 'Найдено ${missed.length}: эти напоминания уже прошли. '
                           'Их можно отложить, перенести или удалить.',
                 style: TextStyle(color: colors.secondaryLabel),
@@ -43,7 +44,7 @@ class MissedRemindersScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SecondaryButton(
-                      label: 'Отложить все на 10 мин',
+                      label: AppLocalizations.of(context)!.mrSnoozeAll,
                       icon: CupertinoIcons.bell,
                       onPressed: () async {
                         for (final item in missed) {
@@ -59,14 +60,14 @@ class MissedRemindersScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: SecondaryButton(
-                      label: 'Удалить все',
+                      label: AppLocalizations.of(context)!.mrDeleteAll,
                       icon: CupertinoIcons.delete,
                       onPressed: () async {
                         final confirmed = await showAppConfirm(
                           context,
-                          title: 'Удалить напоминания?',
-                          message: 'Все пропущенные напоминания будут удалены.',
-                          confirmLabel: 'Удалить',
+                          title: AppLocalizations.of(context)!.mrDeleteQ,
+                          message: AppLocalizations.of(context)!.mrDeleteDesc,
+                          confirmLabel: AppLocalizations.of(context)!.mrDelete,
                           destructive: true,
                         );
                         if (!confirmed) return;
@@ -79,7 +80,7 @@ class MissedRemindersScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const SectionLabel('Список'),
+               SectionLabel(AppLocalizations.of(context)!.mrList),
               ...missed.map(
                 (item) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -88,7 +89,7 @@ class MissedRemindersScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          item.task.title ?? 'Задача удалена',
+                          item.task.title ?? AppLocalizations.of(context)!.mrTaskDeleted,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: colors.label,
@@ -96,7 +97,7 @@ class MissedRemindersScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Было: ${DateFormat('d MMM, HH:mm', 'ru').format(item.when)}',
+                          AppLocalizations.of(context)!.mrWas(DateFormat('d MMM, HH:mm', 'ru').format(item.when)),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: colors.secondaryLabel,
@@ -108,7 +109,7 @@ class MissedRemindersScreen extends StatelessWidget {
                           runSpacing: 8,
                           children: [
                             _SmallAction(
-                              label: 'Открыть',
+                              label: AppLocalizations.of(context)!.mrOpen,
                               icon: CupertinoIcons.arrow_right,
                               onPressed: () =>
                                   Navigator.of(
@@ -123,7 +124,7 @@ class MissedRemindersScreen extends StatelessWidget {
                                   ),
                             ),
                             _SmallAction(
-                              label: 'Отложить 10 мин',
+                              label: AppLocalizations.of(context)!.mrSnooze10,
                               icon: CupertinoIcons.time,
                               onPressed: () async {
                                 await store.snoozeReminder(
@@ -134,7 +135,7 @@ class MissedRemindersScreen extends StatelessWidget {
                               },
                             ),
                             _SmallAction(
-                              label: 'Отложить 30 мин',
+                              label: AppLocalizations.of(context)!.mrSnooze30,
                               icon: CupertinoIcons.time,
                               onPressed: () async {
                                 await store.snoozeReminder(
@@ -145,7 +146,7 @@ class MissedRemindersScreen extends StatelessWidget {
                               },
                             ),
                             _SmallAction(
-                              label: 'Удалить',
+                              label: AppLocalizations.of(context)!.mrDelete,
                               icon: CupertinoIcons.delete,
                               onPressed: () =>
                                   store.deleteTaskReminder(item.reminder.id),
@@ -161,7 +162,7 @@ class MissedRemindersScreen extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             SecondaryButton(
-              label: 'Диагностика напоминаний',
+              label: AppLocalizations.of(context)!.mrDiagnostics,
               icon: CupertinoIcons.wrench,
               onPressed: () => Navigator.of(context, rootNavigator: true).push(
                 CupertinoPageRoute(

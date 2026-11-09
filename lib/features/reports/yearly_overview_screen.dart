@@ -6,6 +6,7 @@ import '../../app/ui.dart';
 import '../../core/utils/app_utils.dart';
 import '../../data/models/transaction.dart';
 import '../../state/finance_store.dart';
+import '../../l10n/app_localizations.dart';
 
 class YearlyOverviewScreen extends StatefulWidget {
   const YearlyOverviewScreen({super.key});
@@ -57,7 +58,7 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Годовой обзор'),
+        middle:  Text(AppLocalizations.of(context)!.yoTitle),
         backgroundColor: colors.bar,
         border: null,
       ),
@@ -78,17 +79,17 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                   child: AppStatRow(
                     items: [
                       AppStat(
-                        label: 'Доходы',
+                        label: AppLocalizations.of(context)!.yoIncome,
                         value: formatMoney(totalIncome),
                         color: colors.green,
                       ),
                       AppStat(
-                        label: 'Расходы',
+                        label: AppLocalizations.of(context)!.yoExpenses,
                         value: formatMoney(grandTotal),
                         color: colors.red,
                       ),
                       AppStat(
-                        label: 'Итог',
+                        label: AppLocalizations.of(context)!.yoTotal,
                         value: formatMoney(totalIncome - grandTotal),
                         color: totalIncome - grandTotal >= 0
                             ? colors.label
@@ -99,22 +100,22 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                 ),
                 if (!hasData)
                   EmptyState(
-                    title: 'За $_year год данных нет',
+                    title: AppLocalizations.of(context)!.yoNoData(_year),
                     message:
-                        'Выберите другой год или добавьте операции — '
-                        'здесь появятся месячные суммы и разбивка '
-                        'по категориям.',
+                        AppLocalizations.of(context)!.yoNoDataDesc,
                   )
                 else ...[
                   AppSection(
-                    title: 'Месяцы',
+                    title: AppLocalizations.of(context)!.yoMonths,
                     children: [
                       for (var m = 1; m <= 12; m++)
                         AppListTile(
                           title: formatMonthShort(m),
                           subtitle:
-                              'доход ${formatMoney(income[m] ?? 0)} · '
-                              'расход ${formatMoney(expense[m] ?? 0)}',
+                              AppLocalizations.of(context)!.yoMonthLine(
+                                formatMoney(expense[m] ?? 0),
+                                formatMoney(income[m] ?? 0),
+                              ),
                           info: formatMoney(
                             (income[m] ?? 0) - (expense[m] ?? 0),
                           ),
@@ -124,10 +125,9 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                   ),
                   if (matrixCats.isNotEmpty)
                     AppSection(
-                      title: 'Месяц и категория',
+                      title: AppLocalizations.of(context)!.yoMonthCategory,
                       footer:
-                          'Шесть крупнейших категорий года. '
-                          'Прокрутите таблицу по горизонтали.',
+                          AppLocalizations.of(context)!.yoMonthCategoryDesc,
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -143,7 +143,7 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                               grandTotal: grandTotal,
                               nameOf: (key) =>
                                   store.categoryById(key)?.name ??
-                                  'Без категории',
+                                  AppLocalizations.of(context)!.yoNoCategory,
                             ),
                           ),
                         ),
@@ -151,16 +151,16 @@ class _YearlyOverviewScreenState extends State<YearlyOverviewScreen> {
                     ),
                   if (topCats.isNotEmpty)
                     AppSection(
-                      title: 'Средние расходы по категориям',
+                      title: AppLocalizations.of(context)!.yoAvgByCategory,
                       children: [
                         for (final entry in topCats.take(12))
                           AppListTile(
                             title:
                                 store.categoryById(entry.key)?.name ??
-                                'Без категории',
+                                AppLocalizations.of(context)!.yoNoCategory,
                             subtitle:
                                 '${formatMoney((entry.value / 12).round())} '
-                                'в месяц',
+                                '${AppLocalizations.of(context)!.yoPerMonth}',
                             icon: CupertinoIcons.tag,
                             iconColor: Color(
                               store.categoryById(entry.key)?.color ??
@@ -309,7 +309,7 @@ class _CategoryMatrix extends StatelessWidget {
             SizedBox(
               width: _labelWidth,
               child: Text(
-                'Месяц',
+                AppLocalizations.of(context)!.yoMonth,
                 style: TextStyle(
                   fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
@@ -318,7 +318,7 @@ class _CategoryMatrix extends StatelessWidget {
               ),
             ),
             for (final key in categories) headerCell(nameOf(key)),
-            headerCell('Всего'),
+            headerCell(AppLocalizations.of(context)!.yoAll),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -354,7 +354,7 @@ class _CategoryMatrix extends StatelessWidget {
             SizedBox(
               width: _labelWidth,
               child: Text(
-                'Итого',
+                AppLocalizations.of(context)!.yoTotalRow,
                 style: TextStyle(
                   fontSize: AppText.caption,
                   fontWeight: FontWeight.w700,
@@ -373,7 +373,7 @@ class _CategoryMatrix extends StatelessWidget {
             SizedBox(
               width: _labelWidth,
               child: Text(
-                'Ср./мес',
+                AppLocalizations.of(context)!.yoAvgPerMonth,
                 style: TextStyle(
                   fontSize: AppText.caption,
                   color: colors.secondaryLabel,

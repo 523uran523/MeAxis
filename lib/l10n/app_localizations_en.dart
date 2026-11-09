@@ -3211,4 +3211,419 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pwLicenseActiveShort => 'License is active.';
+
+  @override
+  String get ftNoAccount => 'No account';
+
+  @override
+  String get ftCreateAccountFirst =>
+      'First create at least one account in finance.';
+
+  @override
+  String get ftGotIt => 'Got it';
+
+  @override
+  String ftTaskBudgetNote(Object title) {
+    return 'Task budget: $title';
+  }
+
+  @override
+  String get ftCannotEditPaid => 'Cannot edit a paid budget';
+
+  @override
+  String get ftDeleteBudgetQ => 'Delete budget?';
+
+  @override
+  String ftDeleteBudgetDesc(Object title) {
+    return 'The link to task \"$title\" will be removed.';
+  }
+
+  @override
+  String get ftCancel => 'Cancel';
+
+  @override
+  String get ftDelete => 'Delete';
+
+  @override
+  String get ftNoLinkedTask => 'No linked task';
+
+  @override
+  String ftTaskHash(Object hash) {
+    return 'Task #$hash';
+  }
+
+  @override
+  String get ftAccountNotSelected => 'No account selected';
+
+  @override
+  String get ftNoCategory => 'No category';
+
+  @override
+  String get ftTitle => 'Task budgets';
+
+  @override
+  String get ftEmptyTitle => 'No tasks with a budget';
+
+  @override
+  String get ftEmptyDesc =>
+      'Add an amount to a task and it will appear here and on the home screen.';
+
+  @override
+  String get ftAddBudget => 'Add budget';
+
+  @override
+  String get ftCompleted => 'Completed';
+
+  @override
+  String get ftPaid => 'Paid — expense recorded';
+
+  @override
+  String get ftUnpaid => 'Not paid';
+
+  @override
+  String get ftAmountMissing => 'Amount not specified';
+
+  @override
+  String get ftAmountMissingDesc => 'Enter an amount greater than zero.';
+
+  @override
+  String get ftOk => 'OK';
+
+  @override
+  String get ftNewTitle => 'Budget task';
+
+  @override
+  String get ftEditTitle => 'Edit budget';
+
+  @override
+  String get ftSave => 'Save';
+
+  @override
+  String get ftAmountHeader => 'AMOUNT';
+
+  @override
+  String get ftAmountHint => 'Amount, ₽';
+
+  @override
+  String get ftTaskHeader => 'TASK';
+
+  @override
+  String get ftLinkTask => 'Link to task';
+
+  @override
+  String get ftCreateTask => 'Create a new task';
+
+  @override
+  String get ftTaskNameHint => 'Task name';
+
+  @override
+  String get ftNoTasks => 'No tasks yet — create a new one.';
+
+  @override
+  String get ftAccountCategoryHeader => 'ACCOUNT AND CATEGORY';
+
+  @override
+  String get ftNoActiveAccounts => 'No active accounts';
+
+  @override
+  String get yoTitle => 'Yearly overview';
+
+  @override
+  String get yoIncome => 'Income';
+
+  @override
+  String get yoExpenses => 'Expenses';
+
+  @override
+  String get yoTotal => 'Total';
+
+  @override
+  String yoNoData(Object year) {
+    return 'No data for $year';
+  }
+
+  @override
+  String get yoNoDataDesc =>
+      'Pick another year or add transactions — monthly totals and category breakdown will appear here.';
+
+  @override
+  String get yoMonths => 'Months';
+
+  @override
+  String yoMonthLine(Object expense, Object income) {
+    return 'income $income · expense $expense';
+  }
+
+  @override
+  String get yoMonthCategory => 'Month and category';
+
+  @override
+  String get yoMonthCategoryDesc =>
+      'Six largest categories of the year. Scroll the table horizontally.';
+
+  @override
+  String get yoNoCategory => 'No category';
+
+  @override
+  String get yoAvgByCategory => 'Average expenses by category';
+
+  @override
+  String get yoPerMonth => 'per month';
+
+  @override
+  String get yoMonth => 'Month';
+
+  @override
+  String get yoAll => 'Total';
+
+  @override
+  String get yoTotalRow => 'Total';
+
+  @override
+  String get yoAvgPerMonth => 'Avg/month';
+
+  @override
+  String get rdTitle => 'Check reminders';
+
+  @override
+  String get rdStatus => 'Status';
+
+  @override
+  String get rdNotificationsAllowed => 'Notifications allowed';
+
+  @override
+  String get rdExactAlarms => 'Exact alarms';
+
+  @override
+  String get rdPossiblyMissed => 'Possibly missed';
+
+  @override
+  String get rdEnableNotificationsDesc =>
+      'Allow notifications in system settings, otherwise reminders will not be shown.';
+
+  @override
+  String get rdAllowExactAlarms => 'Allow exact alarms';
+
+  @override
+  String get rdTestReminder => 'Test: reminder in 1 minute';
+
+  @override
+  String get rdDone => 'Done';
+
+  @override
+  String get rdDoneDesc => 'Check the notification in 1 minute.';
+
+  @override
+  String get rdRefresh => 'Refresh status';
+
+  @override
+  String rdMissedFound(Object count) {
+    return '$count overdue or unconfirmed reminders found. Check the task cards and move them if needed.';
+  }
+
+  @override
+  String get mrTitle => 'Missed reminders';
+
+  @override
+  String get mrEmpty => 'No missed reminders.';
+
+  @override
+  String mrFound(Object count) {
+    return '$count found: these reminders are already past. You can snooze, move or delete them.';
+  }
+
+  @override
+  String get mrSnoozeAll => 'Snooze all for 10 min';
+
+  @override
+  String get mrDeleteAll => 'Delete all';
+
+  @override
+  String get mrDeleteQ => 'Delete reminders?';
+
+  @override
+  String get mrDeleteDesc => 'All missed reminders will be deleted.';
+
+  @override
+  String get mrDelete => 'Delete';
+
+  @override
+  String get mrList => 'List';
+
+  @override
+  String get mrTaskDeleted => 'Task deleted';
+
+  @override
+  String mrWas(Object when) {
+    return 'Was: $when';
+  }
+
+  @override
+  String get mrOpen => 'Open';
+
+  @override
+  String get mrSnooze10 => 'Snooze 10 min';
+
+  @override
+  String get mrSnooze30 => 'Snooze 30 min';
+
+  @override
+  String get mrDiagnostics => 'Reminder diagnostics';
+
+  @override
+  String get stTitle => 'Statistics';
+
+  @override
+  String get stToday => 'Today';
+
+  @override
+  String get stWeek => 'This week';
+
+  @override
+  String get stStreak => 'Streak';
+
+  @override
+  String get stSessions => 'Sessions';
+
+  @override
+  String stCompleted(Object count) {
+    return 'completed $count';
+  }
+
+  @override
+  String get stWeekGoal => 'Weekly goal';
+
+  @override
+  String get stWeekGoalDesc => 'The goal can be set in focus settings.';
+
+  @override
+  String get stWorked => 'Worked';
+
+  @override
+  String get stProgressSemantic => 'Progress toward weekly goal';
+
+  @override
+  String get stGoalNotSet => 'Goal not set';
+
+  @override
+  String stPercentOfGoal(Object percent) {
+    return '$percent% of goal';
+  }
+
+  @override
+  String stSessionCount(Object count) {
+    return '$count sessions';
+  }
+
+  @override
+  String get stTopTags => 'Top tags';
+
+  @override
+  String get stSessionHistory => 'Session history';
+
+  @override
+  String get stNoSessions => 'No sessions yet';
+
+  @override
+  String get stNoSessionsDesc =>
+      'Start the timer on the Today screen — sessions will appear here.';
+
+  @override
+  String get stFocus => 'Focus';
+
+  @override
+  String stHiddenSessions(Object count, Object unit) {
+    return '$count $unit hidden';
+  }
+
+  @override
+  String get stPremiumHistory => 'Premium unlocks full history';
+
+  @override
+  String rvTipOverdue(Object count) {
+    return 'Move $count overdue tasks or break them into small steps.';
+  }
+
+  @override
+  String rvTipInbox(Object count) {
+    return 'Inbox has $count unsorted items — sort at least 3.';
+  }
+
+  @override
+  String get rvTipFocus =>
+      'Start a 25-minute focus session — even one helps keep the rhythm.';
+
+  @override
+  String rvTipDone(Object count) {
+    return '$count done today. Lock it in as a step toward your goal.';
+  }
+
+  @override
+  String get rvTitle => 'Review';
+
+  @override
+  String get rvToday => 'Today';
+
+  @override
+  String rvDoneTasks(Object count) {
+    return 'Tasks completed: $count';
+  }
+
+  @override
+  String rvOverdue(Object count) {
+    return 'Overdue: $count';
+  }
+
+  @override
+  String rvInbox(Object count) {
+    return 'In inbox: $count';
+  }
+
+  @override
+  String rvFocus(Object time) {
+    return 'Focus: $time';
+  }
+
+  @override
+  String get rvMoveOverdue => 'Move overdue to tomorrow';
+
+  @override
+  String get rvDone => 'Done';
+
+  @override
+  String get rvMovedDesc => 'Overdue items moved.';
+
+  @override
+  String get rvWeek => 'This week';
+
+  @override
+  String rvWeekFocus(Object time) {
+    return 'Focus: $time';
+  }
+
+  @override
+  String rvWeekDone(Object count) {
+    return 'Tasks completed: $count';
+  }
+
+  @override
+  String get rvRecommendations => 'Recommendations';
+
+  @override
+  String get rvNoTasksToday => 'No tasks due today.';
+
+  @override
+  String get rvEveningRitual => 'Evening ritual';
+
+  @override
+  String get rvTomorrow => 'Tomorrow';
+
+  @override
+  String get rvDiscard => 'Discard';
+
+  @override
+  String get rvNothingToSort => 'Nothing to sort.';
+
+  @override
+  String get rvNothingPlanned => 'Nothing planned.';
 }

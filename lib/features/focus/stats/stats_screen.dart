@@ -11,6 +11,7 @@ import '../../../data/models/focus_session.dart';
 import '../../../state/focus_store.dart';
 import '../../licensing/limit_checks.dart';
 import '../../licensing/premium_gate.dart';
+import '../../../l10n/app_localizations.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
@@ -43,7 +44,7 @@ class _StatsScreenState extends State<StatsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Статистика'),
+        middle:  Text(AppLocalizations.of(context)!.stTitle),
         backgroundColor: colors.bar,
         border: null,
       ),
@@ -60,7 +61,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   children: [
                     Expanded(
                       child: StatTile(
-                        label: 'Сегодня',
+                        label: AppLocalizations.of(context)!.stToday,
                         value: formatMinutes(today),
                         icon: CupertinoIcons.timer,
                         tint: colors.accent,
@@ -69,7 +70,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: StatTile(
-                        label: 'За неделю',
+                        label: AppLocalizations.of(context)!.stWeek,
                         value: formatMinutes(weekMinutes),
                         icon: CupertinoIcons.calendar,
                         tint: colors.green,
@@ -83,7 +84,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   children: [
                     Expanded(
                       child: StatTile(
-                        label: 'Серия',
+                        label: AppLocalizations.of(context)!.stStreak,
                         value: '$streak',
                         unit: daysWord(streak),
                         icon: CupertinoIcons.flame_fill,
@@ -93,9 +94,9 @@ class _StatsScreenState extends State<StatsScreen> {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: StatTile(
-                        label: 'Сессий',
+                        label: AppLocalizations.of(context)!.stSessions,
                         value: '${store.sessions.length}',
-                        unit: 'завершено $completed',
+                        unit: AppLocalizations.of(context)!.stCompleted(completed),
                         icon: CupertinoIcons.checkmark_circle,
                         tint: colors.purple,
                       ),
@@ -104,13 +105,13 @@ class _StatsScreenState extends State<StatsScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 AppSection(
-                  title: 'Недельная цель',
+                  title: AppLocalizations.of(context)!.stWeekGoal,
                   footer: weekGoal == 0
-                      ? 'Цель можно задать в настройках фокуса.'
+                      ? AppLocalizations.of(context)!.stWeekGoalDesc
                       : null,
                   children: [
                     AppListTile(
-                      title: 'Отработано',
+                      title: AppLocalizations.of(context)!.stWorked,
                       icon: CupertinoIcons.hourglass,
                       iconColor: colors.accent,
                       info:
@@ -134,7 +135,7 @@ class _StatsScreenState extends State<StatsScreen> {
                             color: weekProgress >= 1
                                 ? colors.green
                                 : colors.accent,
-                            semanticLabel: 'Прогресс к недельной цели',
+                            semanticLabel: AppLocalizations.of(context)!.stProgressSemantic,
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Row(
@@ -142,8 +143,8 @@ class _StatsScreenState extends State<StatsScreen> {
                               Expanded(
                                 child: Text(
                                   weekGoal == 0
-                                      ? 'Цель не задана'
-                                      : '${(weekProgress * 100).round()}% от цели',
+                                      ? AppLocalizations.of(context)!.stGoalNotSet
+                                      : AppLocalizations.of(context)!.stPercentOfGoal((weekProgress * 100).round()),
                                   style: TextStyle(
                                     fontSize: AppText.caption,
                                     color: colors.secondaryLabel,
@@ -151,7 +152,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                 ),
                               ),
                               Text(
-                                '${store.sessions.length} сессий',
+                                AppLocalizations.of(context)!.stSessionCount(store.sessions.length),
                                 style: TextStyle(
                                   fontSize: AppText.caption,
                                   color: colors.tertiaryLabel,
@@ -165,7 +166,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   ],
                 ),
                 if (tags.isNotEmpty) ...[
-                  const SectionLabel('Топ тегов'),
+                   SectionLabel(AppLocalizations.of(context)!.stTopTags),
                   AppCard(
                     margin: const EdgeInsets.only(bottom: AppSpacing.xl),
                     child: Column(
@@ -182,7 +183,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     ),
                   ),
                 ],
-                const SectionLabel('История сессий'),
+                 SectionLabel(AppLocalizations.of(context)!.stSessionHistory),
                 _History(store: store),
               ],
             ),
@@ -262,9 +263,9 @@ class _History extends StatelessWidget {
 
     if (sessions.isEmpty) {
       return EmptyState(
-        title: 'Пока нет сессий',
+        title: AppLocalizations.of(context)!.stNoSessions,
         message:
-            'Запустите таймер на экране «Сегодня» — сессии появятся здесь.',
+            AppLocalizations.of(context)!.stNoSessionsDesc,
         art: Icon(CupertinoIcons.timer, size: 44, color: colors.tertiaryLabel),
       );
     }
@@ -346,7 +347,7 @@ class _SessionTile extends StatelessWidget {
       child: AppListTile(
         title: session.title?.trim().isNotEmpty == true
             ? session.title!.trim()
-            : 'Фокус',
+            : AppLocalizations.of(context)!.stFocus,
         subtitle: details.join(' · '),
         icon: CupertinoIcons.timer,
         iconColor: session.completed ? colors.accent : colors.orange,
@@ -380,7 +381,7 @@ class _HistoryLimitBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Скрыто $hidden ${pluralRu(hidden, ['сессия', 'сессии', 'сессий'])}',
+                  AppLocalizations.of(context)!.stHiddenSessions(hidden, pluralRu(hidden, ['сессия', 'сессии', 'сессий'])),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -391,7 +392,7 @@ class _HistoryLimitBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  'Premium открывает всю историю',
+                  AppLocalizations.of(context)!.stPremiumHistory,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

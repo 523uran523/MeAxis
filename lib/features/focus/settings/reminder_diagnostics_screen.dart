@@ -6,6 +6,7 @@ import '../../../app/ui.dart';
 import '../../../core/exact_alarm_service.dart';
 import '../../../core/task_reminder_service.dart';
 import '../../../state/focus_store.dart';
+import '../../../l10n/app_localizations.dart';
 
 class ReminderDiagnosticsScreen extends StatefulWidget {
   const ReminderDiagnosticsScreen({super.key});
@@ -43,8 +44,8 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Проверить напоминания'),
+      navigationBar:  CupertinoNavigationBar(
+        middle: Text(AppLocalizations.of(context)!.rdTitle),
       ),
       child: SafeArea(
         child: ListView(
@@ -55,14 +56,14 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Статус',
+                    AppLocalizations.of(context)!.rdStatus,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
-                  _statusRow('Уведомления разрешены', _notificationsEnabled),
-                  _statusRow('Точные будильники', _exactAlarms),
+                  _statusRow(AppLocalizations.of(context)!.rdNotificationsAllowed, _notificationsEnabled),
+                  _statusRow(AppLocalizations.of(context)!.rdExactAlarms, _exactAlarms),
                   _statusRow(
-                    'Возможно пропущено',
+                    AppLocalizations.of(context)!.rdPossiblyMissed,
                     _missed == 0,
                     info: '$_missed',
                   ),
@@ -73,14 +74,14 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
             if (!_notificationsEnabled)
               AppCard(
                 child: Text(
-                  'Разрешите уведомления в системных настройках, иначе напоминания не будут показаны.',
+                  AppLocalizations.of(context)!.rdEnableNotificationsDesc,
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
               ),
             if (!_exactAlarms) ...[
               const SizedBox(height: 12),
               SecondaryButton(
-                label: 'Разрешить точные будильники',
+                label: AppLocalizations.of(context)!.rdAllowExactAlarms,
                 icon: CupertinoIcons.alarm,
                 onPressed: () async {
                   await ExactAlarmService.requestExactAlarmPermission();
@@ -90,22 +91,22 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
             ],
             const SizedBox(height: 12),
             PrimaryButton(
-              label: 'Тест: напоминание через 1 минуту',
+              label: AppLocalizations.of(context)!.rdTestReminder,
               icon: CupertinoIcons.bell,
               onPressed: () async {
                 await TaskReminderService.scheduleTestReminder();
                 if (context.mounted) {
                   await showAppAlert(
                     context,
-                    title: 'Готово',
-                    message: 'Проверьте уведомление через 1 минуту.',
+                    title: AppLocalizations.of(context)!.rdDone,
+                    message: AppLocalizations.of(context)!.rdDoneDesc,
                   );
                 }
               },
             ),
             const SizedBox(height: 12),
             SecondaryButton(
-              label: 'Обновить статус',
+              label: AppLocalizations.of(context)!.rdRefresh,
               icon: CupertinoIcons.refresh,
               onPressed: _refresh,
             ),
@@ -113,7 +114,7 @@ class _ReminderDiagnosticsScreenState extends State<ReminderDiagnosticsScreen> {
               const SizedBox(height: 12),
               AppCard(
                 child: Text(
-                  'Найдено $_missed просроченных или неподтверждённых напоминаний. Проверьте карточки задач и при необходимости перенесите их.',
+                  AppLocalizations.of(context)!.rdMissedFound(_missed),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
               ),

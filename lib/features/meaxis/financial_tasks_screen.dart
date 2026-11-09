@@ -14,6 +14,7 @@ import '../../data/repositories/financial_task_repository.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../licensing/limit_checks.dart';
+import '../../l10n/app_localizations.dart';
 
 class FinancialTasksScreen extends StatefulWidget {
   const FinancialTasksScreen({super.key});
@@ -114,13 +115,13 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       await showCupertinoDialog<void>(
         context: context,
         builder: (context) => CupertinoAlertDialog(
-          title: const Text('Нет счёта'),
-          content: const Text('Сначала создайте хотя бы один счёт в финансах.'),
+          title:  Text(AppLocalizations.of(context)!.ftNoAccount),
+          content:  Text(AppLocalizations.of(context)!.ftCreateAccountFirst),
           actions: [
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Понятно'),
+              child:  Text(AppLocalizations.of(context)!.ftGotIt),
             ),
           ],
         ),
@@ -169,12 +170,12 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       await showCupertinoDialog<void>(
         context: context,
         builder: (context) => CupertinoAlertDialog(
-          title: const Text('Нельзя редактировать оплаченную'),
+          title:  Text(AppLocalizations.of(context)!.ftCannotEditPaid),
           actions: [
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Понятно'),
+              child:  Text(AppLocalizations.of(context)!.ftGotIt),
             ),
           ],
         ),
@@ -203,17 +204,17 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       builder: (context) => CupertinoAlertDialog(
-        title: const Text('Удалить бюджет?'),
-        content: Text('Связь с задачей «${_taskTitle(task)}» будет удалена.'),
+        title:  Text(AppLocalizations.of(context)!.ftDeleteBudgetQ),
+        content: Text(AppLocalizations.of(context)!.ftDeleteBudgetDesc(_taskTitle(task))),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Отмена'),
+            child:  Text(AppLocalizations.of(context)!.ftCancel),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Удалить'),
+            child:  Text(AppLocalizations.of(context)!.ftDelete),
           ),
         ],
       ),
@@ -235,24 +236,24 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
   }
 
   String _taskTitle(FinancialTask task) {
-    if (task.taskId == null) return 'Без связанной задачи';
+    if (task.taskId == null) return AppLocalizations.of(context)!.ftNoLinkedTask;
     final focus = context.read<FocusStore>();
     final taskModel = focus.taskById(task.taskId);
-    return taskModel?.title ?? 'Задача #${task.taskId!.substring(0, 6)}';
+    return taskModel?.title ?? AppLocalizations.of(context)!.ftTaskHash(task.taskId!.substring(0, 6));
   }
 
   String _accountName(FinancialTask task) {
     for (final account in _accounts) {
       if (account.id == task.accountId) return account.name;
     }
-    return 'Счёт не выбран';
+    return AppLocalizations.of(context)!.ftAccountNotSelected;
   }
 
   String _categoryName(FinancialTask task) {
     for (final category in _categories) {
       if (category.id == task.categoryId) return category.name;
     }
-    return 'Без категории';
+    return AppLocalizations.of(context)!.ftNoCategory;
   }
 
   @override
@@ -266,7 +267,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Бюджет задач'),
+        middle:  Text(AppLocalizations.of(context)!.ftTitle),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _addTask,
@@ -288,7 +289,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Нет задач с бюджетом',
+                        AppLocalizations.of(context)!.ftEmptyTitle,
                         style: TextStyle(
                           fontSize: 17,
                           color: colors.secondaryLabel,
@@ -296,7 +297,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Добавьте сумму к задаче — и она появится здесь и на главной.',
+                        AppLocalizations.of(context)!.ftEmptyDesc,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
@@ -305,7 +306,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                       ),
                       const SizedBox(height: 16),
                       PrimaryButton(
-                        label: 'Добавить бюджет',
+                        label: AppLocalizations.of(context)!.ftAddBudget,
                         icon: CupertinoIcons.add,
                         onPressed: _addTask,
                       ),
@@ -353,7 +354,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                                     borderRadius: BorderRadius.circular(7),
                                   ),
                                   child: Text(
-                                    'Выполнена',
+                                    AppLocalizations.of(context)!.ftCompleted,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -391,8 +392,8 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                               Expanded(
                                 child: Text(
                                   task.isPaid
-                                      ? 'Оплачено — расход записан'
-                                      : 'Не оплачено',
+                                      ? AppLocalizations.of(context)!.ftPaid
+                                      : AppLocalizations.of(context)!.ftUnpaid,
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     color: colors.secondaryLabel,
@@ -504,13 +505,13 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
       showCupertinoDialog<void>(
         context: context,
         builder: (context) => CupertinoAlertDialog(
-          title: const Text('Сумма не указана'),
-          content: const Text('Введите сумму больше нуля.'),
+          title:  Text(AppLocalizations.of(context)!.ftAmountMissing),
+          content:  Text(AppLocalizations.of(context)!.ftAmountMissingDesc),
           actions: [
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Ок'),
+              child:  Text(AppLocalizations.of(context)!.ftOk),
             ),
           ],
         ),
@@ -547,12 +548,12 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: Text(
-          widget.initial == null ? 'Бюджетная задача' : 'Редактировать бюджет',
+          widget.initial == null ? AppLocalizations.of(context)!.ftNewTitle : AppLocalizations.of(context)!.ftEditTitle,
         ),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _save,
-          child: const Text('Сохранить'),
+          child:  Text(AppLocalizations.of(context)!.ftSave),
         ),
       ),
       child: SafeArea(
@@ -560,11 +561,11 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             CupertinoFormSection.insetGrouped(
-              header: const Text('СУММА'),
+              header:  Text(AppLocalizations.of(context)!.ftAmountHeader),
               children: [
                 CupertinoTextField(
                   controller: _amountController,
-                  placeholder: 'Сумма, ₽',
+                  placeholder: AppLocalizations.of(context)!.ftAmountHint,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
@@ -573,23 +574,23 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
               ],
             ),
             CupertinoFormSection.insetGrouped(
-              header: const Text('ЗАДАЧА'),
+              header:  Text(AppLocalizations.of(context)!.ftTaskHeader),
               children: [
                 _SwitchRow(
-                  label: 'Связать с задачей',
+                  label: AppLocalizations.of(context)!.ftLinkTask,
                   value: _linkTask,
                   onChanged: (v) => setState(() => _linkTask = v),
                 ),
                 if (_linkTask)
                   _SwitchRow(
-                    label: 'Создать новую задачу',
+                    label: AppLocalizations.of(context)!.ftCreateTask,
                     value: _createNewTask,
                     onChanged: (v) => setState(() => _createNewTask = v),
                   ),
                 if (_linkTask && _createNewTask)
                   CupertinoTextField(
                     controller: _newTaskController,
-                    placeholder: 'Название задачи',
+                    placeholder: AppLocalizations.of(context)!.ftTaskNameHint,
                     padding: const EdgeInsets.all(12),
                   ),
                 if (_linkTask && !_createNewTask && tasks.isNotEmpty)
@@ -619,14 +620,14 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: Text(
-                      'Задач пока нет — создайте новую.',
+                      AppLocalizations.of(context)!.ftNoTasks,
                       style: TextStyle(color: colors.secondaryLabel),
                     ),
                   ),
               ],
             ),
             CupertinoFormSection.insetGrouped(
-              header: const Text('СЧЁТ И КАТЕГОРИЯ'),
+              header:  Text(AppLocalizations.of(context)!.ftAccountCategoryHeader),
               children: [
                 if (accounts.isNotEmpty)
                   SizedBox(
@@ -647,9 +648,9 @@ class _AddFinancialTaskPageState extends State<_AddFinancialTaskPage> {
                     ),
                   )
                 else
-                  const Padding(
+                   Padding(
                     padding: EdgeInsets.all(12),
-                    child: Text('Нет активных счетов'),
+                    child: Text(AppLocalizations.of(context)!.ftNoActiveAccounts),
                   ),
                 if (categories.isNotEmpty)
                   SizedBox(

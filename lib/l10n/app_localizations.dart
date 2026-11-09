@@ -6203,6 +6203,738 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Лицензия активна.'**
   String get pwLicenseActiveShort;
+
+  /// No description provided for @ftNoAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет счёта'**
+  String get ftNoAccount;
+
+  /// No description provided for @ftCreateAccountFirst.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сначала создайте хотя бы один счёт в финансах.'**
+  String get ftCreateAccountFirst;
+
+  /// No description provided for @ftGotIt.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понятно'**
+  String get ftGotIt;
+
+  /// No description provided for @ftTaskBudgetNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет задачи: {title}'**
+  String ftTaskBudgetNote(Object title);
+
+  /// No description provided for @ftCannotEditPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нельзя редактировать оплаченную'**
+  String get ftCannotEditPaid;
+
+  /// No description provided for @ftDeleteBudgetQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить бюджет?'**
+  String get ftDeleteBudgetQ;
+
+  /// No description provided for @ftDeleteBudgetDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь с задачей «{title}» будет удалена.'**
+  String ftDeleteBudgetDesc(Object title);
+
+  /// No description provided for @ftCancel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отмена'**
+  String get ftCancel;
+
+  /// No description provided for @ftDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get ftDelete;
+
+  /// No description provided for @ftNoLinkedTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без связанной задачи'**
+  String get ftNoLinkedTask;
+
+  /// No description provided for @ftTaskHash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача #{hash}'**
+  String ftTaskHash(Object hash);
+
+  /// No description provided for @ftAccountNotSelected.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт не выбран'**
+  String get ftAccountNotSelected;
+
+  /// No description provided for @ftNoCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без категории'**
+  String get ftNoCategory;
+
+  /// No description provided for @ftTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджет задач'**
+  String get ftTitle;
+
+  /// No description provided for @ftEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет задач с бюджетом'**
+  String get ftEmptyTitle;
+
+  /// No description provided for @ftEmptyDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавьте сумму к задаче — и она появится здесь и на главной.'**
+  String get ftEmptyDesc;
+
+  /// No description provided for @ftAddBudget.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить бюджет'**
+  String get ftAddBudget;
+
+  /// No description provided for @ftCompleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнена'**
+  String get ftCompleted;
+
+  /// No description provided for @ftPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплачено — расход записан'**
+  String get ftPaid;
+
+  /// No description provided for @ftUnpaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не оплачено'**
+  String get ftUnpaid;
+
+  /// No description provided for @ftAmountMissing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма не указана'**
+  String get ftAmountMissing;
+
+  /// No description provided for @ftAmountMissingDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите сумму больше нуля.'**
+  String get ftAmountMissingDesc;
+
+  /// No description provided for @ftOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ок'**
+  String get ftOk;
+
+  /// No description provided for @ftNewTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Бюджетная задача'**
+  String get ftNewTitle;
+
+  /// No description provided for @ftEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать бюджет'**
+  String get ftEditTitle;
+
+  /// No description provided for @ftSave.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить'**
+  String get ftSave;
+
+  /// No description provided for @ftAmountHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'СУММА'**
+  String get ftAmountHeader;
+
+  /// No description provided for @ftAmountHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, ₽'**
+  String get ftAmountHint;
+
+  /// No description provided for @ftTaskHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'ЗАДАЧА'**
+  String get ftTaskHeader;
+
+  /// No description provided for @ftLinkTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связать с задачей'**
+  String get ftLinkTask;
+
+  /// No description provided for @ftCreateTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создать новую задачу'**
+  String get ftCreateTask;
+
+  /// No description provided for @ftTaskNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название задачи'**
+  String get ftTaskNameHint;
+
+  /// No description provided for @ftNoTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задач пока нет — создайте новую.'**
+  String get ftNoTasks;
+
+  /// No description provided for @ftAccountCategoryHeader.
+  ///
+  /// In ru, this message translates to:
+  /// **'СЧЁТ И КАТЕГОРИЯ'**
+  String get ftAccountCategoryHeader;
+
+  /// No description provided for @ftNoActiveAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет активных счетов'**
+  String get ftNoActiveAccounts;
+
+  /// No description provided for @yoTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Годовой обзор'**
+  String get yoTitle;
+
+  /// No description provided for @yoIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы'**
+  String get yoIncome;
+
+  /// No description provided for @yoExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы'**
+  String get yoExpenses;
+
+  /// No description provided for @yoTotal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итог'**
+  String get yoTotal;
+
+  /// No description provided for @yoNoData.
+  ///
+  /// In ru, this message translates to:
+  /// **'За {year} год данных нет'**
+  String yoNoData(Object year);
+
+  /// No description provided for @yoNoDataDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите другой год или добавьте операции — здесь появятся месячные суммы и разбивка по категориям.'**
+  String get yoNoDataDesc;
+
+  /// No description provided for @yoMonths.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяцы'**
+  String get yoMonths;
+
+  /// No description provided for @yoMonthLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'доход {income} · расход {expense}'**
+  String yoMonthLine(Object expense, Object income);
+
+  /// No description provided for @yoMonthCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц и категория'**
+  String get yoMonthCategory;
+
+  /// No description provided for @yoMonthCategoryDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Шесть крупнейших категорий года. Прокрутите таблицу по горизонтали.'**
+  String get yoMonthCategoryDesc;
+
+  /// No description provided for @yoNoCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без категории'**
+  String get yoNoCategory;
+
+  /// No description provided for @yoAvgByCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средние расходы по категориям'**
+  String get yoAvgByCategory;
+
+  /// No description provided for @yoPerMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'в месяц'**
+  String get yoPerMonth;
+
+  /// No description provided for @yoMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Месяц'**
+  String get yoMonth;
+
+  /// No description provided for @yoAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего'**
+  String get yoAll;
+
+  /// No description provided for @yoTotalRow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Итого'**
+  String get yoTotalRow;
+
+  /// No description provided for @yoAvgPerMonth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ср./мес'**
+  String get yoAvgPerMonth;
+
+  /// No description provided for @rdTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверить напоминания'**
+  String get rdTitle;
+
+  /// No description provided for @rdStatus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статус'**
+  String get rdStatus;
+
+  /// No description provided for @rdNotificationsAllowed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления разрешены'**
+  String get rdNotificationsAllowed;
+
+  /// No description provided for @rdExactAlarms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Точные будильники'**
+  String get rdExactAlarms;
+
+  /// No description provided for @rdPossiblyMissed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Возможно пропущено'**
+  String get rdPossiblyMissed;
+
+  /// No description provided for @rdEnableNotificationsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешите уведомления в системных настройках, иначе напоминания не будут показаны.'**
+  String get rdEnableNotificationsDesc;
+
+  /// No description provided for @rdAllowExactAlarms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разрешить точные будильники'**
+  String get rdAllowExactAlarms;
+
+  /// No description provided for @rdTestReminder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тест: напоминание через 1 минуту'**
+  String get rdTestReminder;
+
+  /// No description provided for @rdDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get rdDone;
+
+  /// No description provided for @rdDoneDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте уведомление через 1 минуту.'**
+  String get rdDoneDesc;
+
+  /// No description provided for @rdRefresh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обновить статус'**
+  String get rdRefresh;
+
+  /// No description provided for @rdMissedFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено {count} просроченных или неподтверждённых напоминаний. Проверьте карточки задач и при необходимости перенесите их.'**
+  String rdMissedFound(Object count);
+
+  /// No description provided for @mrTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущенные напоминания'**
+  String get mrTitle;
+
+  /// No description provided for @mrEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропущенных напоминаний нет.'**
+  String get mrEmpty;
+
+  /// No description provided for @mrFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдено {count}: эти напоминания уже прошли. Их можно отложить, перенести или удалить.'**
+  String mrFound(Object count);
+
+  /// No description provided for @mrSnoozeAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить все на 10 мин'**
+  String get mrSnoozeAll;
+
+  /// No description provided for @mrDeleteAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить все'**
+  String get mrDeleteAll;
+
+  /// No description provided for @mrDeleteQ.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить напоминания?'**
+  String get mrDeleteQ;
+
+  /// No description provided for @mrDeleteDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все пропущенные напоминания будут удалены.'**
+  String get mrDeleteDesc;
+
+  /// No description provided for @mrDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить'**
+  String get mrDelete;
+
+  /// No description provided for @mrList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список'**
+  String get mrList;
+
+  /// No description provided for @mrTaskDeleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача удалена'**
+  String get mrTaskDeleted;
+
+  /// No description provided for @mrWas.
+  ///
+  /// In ru, this message translates to:
+  /// **'Было: {when}'**
+  String mrWas(Object when);
+
+  /// No description provided for @mrOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыть'**
+  String get mrOpen;
+
+  /// No description provided for @mrSnooze10.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить 10 мин'**
+  String get mrSnooze10;
+
+  /// No description provided for @mrSnooze30.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложить 30 мин'**
+  String get mrSnooze30;
+
+  /// No description provided for @mrDiagnostics.
+  ///
+  /// In ru, this message translates to:
+  /// **'Диагностика напоминаний'**
+  String get mrDiagnostics;
+
+  /// No description provided for @stTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Статистика'**
+  String get stTitle;
+
+  /// No description provided for @stToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get stToday;
+
+  /// No description provided for @stWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'За неделю'**
+  String get stWeek;
+
+  /// No description provided for @stStreak.
+  ///
+  /// In ru, this message translates to:
+  /// **'Серия'**
+  String get stStreak;
+
+  /// No description provided for @stSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сессий'**
+  String get stSessions;
+
+  /// No description provided for @stCompleted.
+  ///
+  /// In ru, this message translates to:
+  /// **'завершено {count}'**
+  String stCompleted(Object count);
+
+  /// No description provided for @stWeekGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недельная цель'**
+  String get stWeekGoal;
+
+  /// No description provided for @stWeekGoalDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель можно задать в настройках фокуса.'**
+  String get stWeekGoalDesc;
+
+  /// No description provided for @stWorked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отработано'**
+  String get stWorked;
+
+  /// No description provided for @stProgressSemantic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прогресс к недельной цели'**
+  String get stProgressSemantic;
+
+  /// No description provided for @stGoalNotSet.
+  ///
+  /// In ru, this message translates to:
+  /// **'Цель не задана'**
+  String get stGoalNotSet;
+
+  /// No description provided for @stPercentOfGoal.
+  ///
+  /// In ru, this message translates to:
+  /// **'{percent}% от цели'**
+  String stPercentOfGoal(Object percent);
+
+  /// No description provided for @stSessionCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} сессий'**
+  String stSessionCount(Object count);
+
+  /// No description provided for @stTopTags.
+  ///
+  /// In ru, this message translates to:
+  /// **'Топ тегов'**
+  String get stTopTags;
+
+  /// No description provided for @stSessionHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История сессий'**
+  String get stSessionHistory;
+
+  /// No description provided for @stNoSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пока нет сессий'**
+  String get stNoSessions;
+
+  /// No description provided for @stNoSessionsDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запустите таймер на экране «Сегодня» — сессии появятся здесь.'**
+  String get stNoSessionsDesc;
+
+  /// No description provided for @stFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус'**
+  String get stFocus;
+
+  /// No description provided for @stHiddenSessions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скрыто {count} {unit}'**
+  String stHiddenSessions(Object count, Object unit);
+
+  /// No description provided for @stPremiumHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Premium открывает всю историю'**
+  String get stPremiumHistory;
+
+  /// No description provided for @rvTipOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенесите {count} просроченных дел или разбейте их на маленькие шаги.'**
+  String rvTipOverdue(Object count);
+
+  /// No description provided for @rvTipInbox.
+  ///
+  /// In ru, this message translates to:
+  /// **'В inbox {count} неразобранных дел — разберите хотя бы 3.'**
+  String rvTipInbox(Object count);
+
+  /// No description provided for @rvTipFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запустите фокус-сессию на 25 минут — даже одна поможет сохранить ритм.'**
+  String get rvTipFocus;
+
+  /// No description provided for @rvTipDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня уже сделано {count}. Зафиксируйте это как шаг к цели.'**
+  String rvTipDone(Object count);
+
+  /// No description provided for @rvTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обзор'**
+  String get rvTitle;
+
+  /// No description provided for @rvToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get rvToday;
+
+  /// No description provided for @rvDoneTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнено задач: {count}'**
+  String rvDoneTasks(Object count);
+
+  /// No description provided for @rvOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просрочено: {count}'**
+  String rvOverdue(Object count);
+
+  /// No description provided for @rvInbox.
+  ///
+  /// In ru, this message translates to:
+  /// **'В inbox: {count}'**
+  String rvInbox(Object count);
+
+  /// No description provided for @rvFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус: {time}'**
+  String rvFocus(Object time);
+
+  /// No description provided for @rvMoveOverdue.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенести просроченное на завтра'**
+  String get rvMoveOverdue;
+
+  /// No description provided for @rvDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get rvDone;
+
+  /// No description provided for @rvMovedDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Просроченное перенесено.'**
+  String get rvMovedDesc;
+
+  /// No description provided for @rvWeek.
+  ///
+  /// In ru, this message translates to:
+  /// **'За неделю'**
+  String get rvWeek;
+
+  /// No description provided for @rvWeekFocus.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фокус: {time}'**
+  String rvWeekFocus(Object time);
+
+  /// No description provided for @rvWeekDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершено задач: {count}'**
+  String rvWeekDone(Object count);
+
+  /// No description provided for @rvRecommendations.
+  ///
+  /// In ru, this message translates to:
+  /// **'Рекомендации'**
+  String get rvRecommendations;
+
+  /// No description provided for @rvNoTasksToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет задач с дедлайном на сегодня.'**
+  String get rvNoTasksToday;
+
+  /// No description provided for @rvEveningRitual.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вечерний ритуал'**
+  String get rvEveningRitual;
+
+  /// No description provided for @rvTomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завтра'**
+  String get rvTomorrow;
+
+  /// No description provided for @rvDiscard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбросить'**
+  String get rvDiscard;
+
+  /// No description provided for @rvNothingToSort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нечего разбирать.'**
+  String get rvNothingToSort;
+
+  /// No description provided for @rvNothingPlanned.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ничего не запланировано.'**
+  String get rvNothingPlanned;
 }
 
 class _AppLocalizationsDelegate
