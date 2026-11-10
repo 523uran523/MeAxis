@@ -5974,6 +5974,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskKindEventHint => 'Event or calendar date';
 
   @override
+  String get remReadingTitle => 'Time to read';
+
+  @override
+  String get remReadingBody => 'A few pages — and the day will be better.';
+
+  @override
+  String get remRemindersChannel => 'Reminders';
+
+  @override
+  String get remRemindersChannelDesc => 'Daily reading reminder';
+
+  @override
+  String get remPaymentsChannel => 'Payments';
+
+  @override
+  String get remPaymentsChannelDesc => 'Reminders for recurring payments';
+
+  @override
+  String remPaymentTitle(Object title) {
+    return 'Payment: $title';
+  }
+
+  @override
+  String remPaymentOverdueBody(Object amount) {
+    return 'Amount $amount. Check payment.';
+  }
+
+  @override
+  String remPaymentTodayBody(Object amount) {
+    return 'Today\'s payment: $amount';
+  }
+
+  @override
+  String get remDebtsChannel => 'Debts';
+
+  @override
+  String get remDebtsChannelDesc => 'Reminders for debts';
+
+  @override
+  String remDebtTitle(Object title) {
+    return 'Debt: $title';
+  }
+
+  @override
+  String remDebtBody(Object amount, Object date) {
+    return 'Due $date. Remaining: $amount';
+  }
+
+  @override
   String get budgetFormOverall => 'Overall';
 
   @override

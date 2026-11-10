@@ -6002,6 +6002,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskKindEventHint => 'Встреча или дата в календаре';
 
   @override
+  String get remReadingTitle => 'Время читать';
+
+  @override
+  String get remReadingBody => 'Пару страниц — и день станет лучше.';
+
+  @override
+  String get remRemindersChannel => 'Напоминания';
+
+  @override
+  String get remRemindersChannelDesc => 'Ежедневное напоминание о чтении';
+
+  @override
+  String get remPaymentsChannel => 'Платежи';
+
+  @override
+  String get remPaymentsChannelDesc => 'Напоминания о регулярных платежах';
+
+  @override
+  String remPaymentTitle(Object title) {
+    return 'Платёж: $title';
+  }
+
+  @override
+  String remPaymentOverdueBody(Object amount) {
+    return 'Сумма $amount. Проверьте оплату.';
+  }
+
+  @override
+  String remPaymentTodayBody(Object amount) {
+    return 'Сегодня платёж $amount';
+  }
+
+  @override
+  String get remDebtsChannel => 'Долги';
+
+  @override
+  String get remDebtsChannelDesc => 'Напоминания о долгах';
+
+  @override
+  String remDebtTitle(Object title) {
+    return 'Долг: $title';
+  }
+
+  @override
+  String remDebtBody(Object amount, Object date) {
+    return 'Срок $date. Осталось $amount';
+  }
+
+  @override
   String get budgetFormOverall => 'Общий';
 
   @override

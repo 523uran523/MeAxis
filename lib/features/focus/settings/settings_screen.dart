@@ -111,7 +111,11 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
     if (picked == null || !mounted) return;
     await settings.setReminder(true, hour: picked.hour, minute: picked.minute);
     if (settings.reminderEnabled) {
-      await ReminderService.scheduleDaily(picked.hour, picked.minute);
+      await ReminderService.scheduleDaily(
+        picked.hour,
+        picked.minute,
+        locale: Localizations.localeOf(context),
+      );
     }
     if (mounted) setState(() {});
   }
@@ -437,6 +441,7 @@ class _FocusSettingsPanelState extends State<FocusSettingsPanel> {
                 await ReminderService.scheduleDaily(
                   settings.reminderHour,
                   settings.reminderMinute,
+                  locale: Localizations.localeOf(context),
                 );
               } else {
                 await settings.setReminder(false);

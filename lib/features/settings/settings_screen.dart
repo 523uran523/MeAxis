@@ -945,6 +945,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               await ReminderService.scheduleDaily(
                                 settings.reminderHour,
                                 settings.reminderMinute,
+                                locale: Localizations.localeOf(context),
                               );
                             } else {
                               await ReminderService.cancel();
@@ -1621,7 +1622,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (picked == null) return;
     await settings.setReminder(true, hour: picked.hour, minute: picked.minute);
-    await ReminderService.scheduleDaily(picked.hour, picked.minute);
+    await ReminderService.scheduleDaily(
+      picked.hour,
+      picked.minute,
+      locale: Localizations.localeOf(context),
+    );
   }
 
   void _showSetPin(BuildContext context, SettingsController settings) {

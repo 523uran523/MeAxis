@@ -11238,6 +11238,84 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @remReadingTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время читать'**
+  String get remReadingTitle;
+
+  /// No description provided for @remReadingBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пару страниц — и день станет лучше.'**
+  String get remReadingBody;
+
+  /// No description provided for @remRemindersChannel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания'**
+  String get remRemindersChannel;
+
+  /// No description provided for @remRemindersChannelDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневное напоминание о чтении'**
+  String get remRemindersChannelDesc;
+
+  /// No description provided for @remPaymentsChannel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платежи'**
+  String get remPaymentsChannel;
+
+  /// No description provided for @remPaymentsChannelDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания о регулярных платежах'**
+  String get remPaymentsChannelDesc;
+
+  /// No description provided for @remPaymentTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж: {title}'**
+  String remPaymentTitle(Object title);
+
+  /// No description provided for @remPaymentOverdueBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма {amount}. Проверьте оплату.'**
+  String remPaymentOverdueBody(Object amount);
+
+  /// No description provided for @remPaymentTodayBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня платёж {amount}'**
+  String remPaymentTodayBody(Object amount);
+
+  /// No description provided for @remDebtsChannel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долги'**
+  String get remDebtsChannel;
+
+  /// No description provided for @remDebtsChannelDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напоминания о долгах'**
+  String get remDebtsChannelDesc;
+
+  /// No description provided for @remDebtTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Долг: {title}'**
+  String remDebtTitle(Object title);
+
+  /// No description provided for @remDebtBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Срок {date}. Осталось {amount}'**
+  String remDebtBody(Object amount, Object date);
+
   /// No description provided for @budgetFormOverall.
   ///
   /// In ru, this message translates to:

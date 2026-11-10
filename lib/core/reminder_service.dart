@@ -1,10 +1,17 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/app_localizations.dart';
+import '../l10n/app_localizations_en.dart';
+import '../l10n/app_localizations_ru.dart';
 import '../data/models/debt.dart';
 import '../data/models/recurring_payment.dart';
-import 'utils/app_utils.dart';
+
+AppLocalizations _l10nFor(Locale locale) =>
+    locale.languageCode == 'en' ? AppLocalizationsEn() : AppLocalizationsRu();
 
 class ReminderService {
   static const int _dailyId = 0;
@@ -27,7 +34,12 @@ class ReminderService {
         ?.requestNotificationsPermission();
   }
 
-  static Future<void> scheduleDaily(int hour, int minute) async {
+  static Future<void> scheduleDaily(
+    int hour,
+    int minute, {
+    Locale locale = const Locale('ru'),
+  }) async {
+    final l10n = _l10nFor(locale);
     // Only the daily reading reminder lives under id 0. Cancelling everything
     // would silently drop task, payment and debt notifications.
     await _plugin.cancel(_dailyId);
@@ -46,8 +58,8 @@ class ReminderService {
 
     await _plugin.zonedSchedule(
       0,
-      'Время читать',
-      'Пару страниц — и день станет лучше.',
+      l10n.remReadingTitle,
+      l10n.remReadingBody,
       scheduled,
       const NotificationDetails(
         android: AndroidNotificationDetails(
@@ -84,9 +96,18 @@ class ReminderService {
     await _plugin.show(id, title, body, details);
   }
 
-  static Future<void> schedulePaymentReminder(RecurringPayment payment) async {
+  static Future<void> schedulePaymentReminder(
+    RecurringPayment payment, {
+    Locale locale = const Locale('ru'),
+  }) async {
     if (!payment.isActive || !payment.remind) return;
     await cancelPaymentReminder(payment.id);
+    final l10n = _l10nFor(locale);
+    final amount = NumberFormat.currency(
+      locale: locale.toString(),
+      symbol: '₽',
+      decimalDigits: 2,
+    ).format(payment.amountMinor / 100.0);
     final now = tz.TZDateTime.now(tz.local);
     final scheduledDate = payment.nextDueDate;
     var scheduled = tz.TZDateTime(
@@ -101,8 +122,8 @@ class ReminderService {
       // Overdue: notify now.
       await showImmediate(
         payment.id.hashCode,
-        'Платёж: ${payment.title}',
-        'Сумма ${formatMoney(payment.amountMinor)}. Проверьте оплату.',
+        l10n.remPaymentTitle(payment.title),
+        l10n.remPaymentOverdueBody(amount),
       );
       return;
     }
@@ -118,8 +139,8 @@ class ReminderService {
     );
     await _plugin.zonedSchedule(
       payment.id.hashCode,
-      'Платёж: ${payment.title}',
-      'Сегодня платёж ${formatMoney(payment.amountMinor)}',
+      l10n.remPaymentTitle(payment.title),
+      l10n.remPaymentTodayBody(amount),
       scheduled,
       details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -133,9 +154,20 @@ class ReminderService {
     await _plugin.cancel(id.hashCode);
   }
 
-  static Future<void> scheduleDebtReminder(Debt debt) async {
+  static Future<void> scheduleDebtReminder(
+    Debt debt, {
+    Locale locale = const Locale('ru'),
+  }) async {
     if (debt.isClosed || debt.dueDate == null) return;
     await cancelDebtReminder(debt.id);
+    final l10n = _l10nFor(locale);
+    final dateFmt = DateFormat('d MMMM y', locale.toString())
+        .format(debt.dueDate!);
+    final amount = NumberFormat.currency(
+      locale: locale.toString(),
+      symbol: '₽',
+      decimalDigits: 2,
+    ).format(debt.remainingMinor / 100.0);
     final now = tz.TZDateTime.now(tz.local);
     var scheduled = tz.TZDateTime(
       tz.local,
@@ -148,8 +180,8 @@ class ReminderService {
     if (scheduled.isBefore(now)) {
       await showImmediate(
         debt.id.hashCode,
-        'Долг: ${debt.title}',
-        'Срок ${formatFullDate(debt.dueDate!)}. Осталось ${formatMoney(debt.remainingMinor)}',
+        l10n.remDebtTitle(debt.title),
+        l10n.remDebtBody(dateFmt, amount),
       );
       return;
     }
@@ -165,8 +197,8 @@ class ReminderService {
     );
     await _plugin.zonedSchedule(
       debt.id.hashCode,
-      'Долг: ${debt.title}',
-      'Срок ${formatFullDate(debt.dueDate!)}. Осталось ${formatMoney(debt.remainingMinor)}',
+      l10n.remDebtTitle(debt.title),
+      l10n.remDebtBody(dateFmt, amount),
       scheduled,
       details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
