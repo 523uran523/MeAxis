@@ -341,7 +341,7 @@ class _RecurringTileState extends State<_RecurringTile> {
       await showAppAlert(
         context,
         title: AppLocalizations.of(context)!.commonFinish,
-        message: 'Платёж отложен на $days дн.',
+        message: AppLocalizations.of(context)!.recurrPostponed(days),
       );
     }
   }
@@ -366,7 +366,7 @@ class _RecurringTileState extends State<_RecurringTile> {
           if (!p.autoPost)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(mc).pop('pay'),
-              child:  Text('Отметить оплаченным'),
+              child:  Text(AppLocalizations.of(context)!.recurrMarkPaid),
             ),
           if (p.isSubscription) ...[
             CupertinoActionSheetAction(
@@ -377,7 +377,10 @@ class _RecurringTileState extends State<_RecurringTile> {
               CupertinoActionSheetAction(
                 onPressed: () => Navigator.of(mc).pop('remind_cancel'),
                 child: Text(
-                    'Напомнить отменить до ${formatDay(p.cancelDeadline!)}'),
+                  AppLocalizations.of(context)!.recurrRemindCancelBy(
+                    formatDay(p.cancelDeadline!),
+                  ),
+                ),
               ),
           ],
           CupertinoActionSheetAction(
@@ -408,8 +411,8 @@ class _RecurringTileState extends State<_RecurringTile> {
     final ok = await showAppConfirm(
       context,
       title: AppLocalizations.of(context)!.commonUnsubscribeQuestion,
-      message: 'Подписка «${p.title}» будет отключена и больше не списывается.',
-      confirmLabel: 'Отменить',
+      message: AppLocalizations.of(context)!.recurrUnsubscribeMsg(p.title),
+      confirmLabel: AppLocalizations.of(context)!.commonUnsubscribe,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -431,11 +434,11 @@ class _RecurringTileState extends State<_RecurringTile> {
       return;
     }
     await focus.createTask(
-      title: 'Отменить подписку: ${p.title}',
+      title: AppLocalizations.of(context)!.recurrCancelTaskTitle(p.title),
       priority: TaskPriority.high,
       deadlineAt: p.cancelDeadline,
-      description: 'Не забудьте отменить подписку до списания.\n'
-          'Сумма: ${formatMoney(p.amountMinor)}.\n'
+      description:
+          '${AppLocalizations.of(context)!.recurrCancelTaskDesc(formatMoney(p.amountMinor))}'
           'remind_cancel:${p.id}',
     );
     if (mounted) {
@@ -511,7 +514,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                       ),
                        SizedBox(height: 6),
                       Text(
-                        '${cat?.name ?? 'Без категории'} · ${p.frequency.label}',
+                        '${cat?.name ?? AppLocalizations.of(context)!.rpNoCategory} · ${p.frequency.label}',
                         style: TextStyle(
                           color: colors.secondaryLabel,
                           fontSize: 13,
@@ -524,7 +527,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            'след. $next',
+                            AppLocalizations.of(context)!.recurrNextShort(next),
                             style: TextStyle(
                               color: colors.tertiaryLabel,
                               fontSize: 12,
@@ -563,7 +566,9 @@ class _RecurringTileState extends State<_RecurringTile> {
                               p.isActive &&
                               p.cancelDeadline != null)
                             Pill(
-                              'Отменить до ${formatDay(p.cancelDeadline!)}',
+                              AppLocalizations.of(context)!.recurrCancelBy(
+                                formatDay(p.cancelDeadline!),
+                              ),
                               color: colors.orange,
                             ),
                           if (p.remind && p.isActive)
@@ -612,7 +617,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                           padding:  EdgeInsets.symmetric(horizontal: 8),
                           onPressed: _pay,
                           child:  Text(
-                            'Отметить оплаченным',
+                            AppLocalizations.of(context)!.recurrMarkPaid,
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,

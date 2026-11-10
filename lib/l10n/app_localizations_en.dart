@@ -5908,6 +5908,131 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskKindEventHint => 'Event or calendar date';
 
   @override
+  String recurrPostponed(Object days) {
+    return 'Payment postponed by $days days';
+  }
+
+  @override
+  String get recurrMarkPaid => 'Mark as paid';
+
+  @override
+  String recurrRemindCancelBy(Object date) {
+    return 'Remind to cancel before $date';
+  }
+
+  @override
+  String recurrUnsubscribeMsg(Object title) {
+    return 'Subscription \'$title\' will be turned off and no longer charged.';
+  }
+
+  @override
+  String recurrCancelTaskTitle(Object title) {
+    return 'Cancel subscription: $title';
+  }
+
+  @override
+  String recurrCancelTaskDesc(Object amount) {
+    return 'Don\'t forget to cancel the subscription before the charge.\nAmount: $amount.\n';
+  }
+
+  @override
+  String recurrNextShort(Object date) {
+    return 'next $date';
+  }
+
+  @override
+  String recurrCancelBy(Object date) {
+    return 'Cancel before $date';
+  }
+
+  @override
+  String get freeUntilMonthEnd => 'until month end';
+
+  @override
+  String freePerDayLeft(Object amount, Object days) {
+    return '≈ $amount per day · $days days left until month end';
+  }
+
+  @override
+  String get freeBreakdown => 'Breakdown';
+
+  @override
+  String get freeHowCalculated => 'How \"Free\" is calculated';
+
+  @override
+  String get freeBalanceOnAccounts => 'Balance on accounts';
+
+  @override
+  String get freePlannedIncome => 'Planned income';
+
+  @override
+  String get freeMandatoryExpenses => 'Mandatory expenses';
+
+  @override
+  String get freeExplanation =>
+      'The amount you can spend without affecting mandatory payments.';
+
+  @override
+  String get fhMoneySection => 'Money';
+
+  @override
+  String fhRecordsCount(Object count) {
+    return '$count records';
+  }
+
+  @override
+  String fhActiveCount(Object count) {
+    return '$count active';
+  }
+
+  @override
+  String fhCategoriesCount(Object count) {
+    return '$count categories';
+  }
+
+  @override
+  String fhMembersCount(Object count) {
+    return '$count people';
+  }
+
+  @override
+  String fhLimitsCount(Object count) {
+    return '$count limits';
+  }
+
+  @override
+  String fhGoalsCount(Object count) {
+    return '$count goals';
+  }
+
+  @override
+  String get fhTogetherSub => 'Money and tasks together';
+
+  @override
+  String fhLoansCount(Object count) {
+    return '$count loans';
+  }
+
+  @override
+  String fhOpenCount(Object count) {
+    return '$count open';
+  }
+
+  @override
+  String fhAccountsCount(Object count, Object word) {
+    return '$count $word';
+  }
+
+  @override
+  String get fhAccountWord1 => 'account';
+
+  @override
+  String get fhAccountWord2 => 'accounts';
+
+  @override
+  String get fhAccountWordMany => 'accounts';
+
+  @override
   String get mcBudgetWord1 => 'budget';
 
   @override

@@ -11106,6 +11106,186 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @recurrPostponed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж отложен на {days} дн.'**
+  String recurrPostponed(Object days);
+
+  /// No description provided for @recurrMarkPaid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить оплаченным'**
+  String get recurrMarkPaid;
+
+  /// No description provided for @recurrRemindCancelBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напомнить отменить до {date}'**
+  String recurrRemindCancelBy(Object date);
+
+  /// No description provided for @recurrUnsubscribeMsg.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка «{title}» будет отключена и больше не списывается.'**
+  String recurrUnsubscribeMsg(Object title);
+
+  /// No description provided for @recurrCancelTaskTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить подписку: {title}'**
+  String recurrCancelTaskTitle(Object title);
+
+  /// No description provided for @recurrCancelTaskDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не забудьте отменить подписку до списания.\nСумма: {amount}.\n'**
+  String recurrCancelTaskDesc(Object amount);
+
+  /// No description provided for @recurrNextShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'след. {date}'**
+  String recurrNextShort(Object date);
+
+  /// No description provided for @recurrCancelBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отменить до {date}'**
+  String recurrCancelBy(Object date);
+
+  /// No description provided for @freeUntilMonthEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'до конца месяца'**
+  String get freeUntilMonthEnd;
+
+  /// No description provided for @freePerDayLeft.
+  ///
+  /// In ru, this message translates to:
+  /// **'≈ {amount} в день · до конца месяца осталось {days} дн.'**
+  String freePerDayLeft(Object amount, Object days);
+
+  /// No description provided for @freeBreakdown.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разбивка'**
+  String get freeBreakdown;
+
+  /// No description provided for @freeHowCalculated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Как считается «Свободно»'**
+  String get freeHowCalculated;
+
+  /// No description provided for @freeBalanceOnAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Баланс на счетах'**
+  String get freeBalanceOnAccounts;
+
+  /// No description provided for @freePlannedIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доходы по плану'**
+  String get freePlannedIncome;
+
+  /// No description provided for @freeMandatoryExpenses.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обязательные расходы'**
+  String get freeMandatoryExpenses;
+
+  /// No description provided for @freeExplanation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма, которую можно потратить без влияния на обязательные платежи.'**
+  String get freeExplanation;
+
+  /// No description provided for @fhMoneySection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги'**
+  String get fhMoneySection;
+
+  /// No description provided for @fhRecordsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} записей'**
+  String fhRecordsCount(Object count);
+
+  /// No description provided for @fhActiveCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} активных'**
+  String fhActiveCount(Object count);
+
+  /// No description provided for @fhCategoriesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} категорий'**
+  String fhCategoriesCount(Object count);
+
+  /// No description provided for @fhMembersCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} человек'**
+  String fhMembersCount(Object count);
+
+  /// No description provided for @fhLimitsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} лимитов'**
+  String fhLimitsCount(Object count);
+
+  /// No description provided for @fhGoalsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} целей'**
+  String fhGoalsCount(Object count);
+
+  /// No description provided for @fhTogetherSub.
+  ///
+  /// In ru, this message translates to:
+  /// **'Деньги и задачи вместе'**
+  String get fhTogetherSub;
+
+  /// No description provided for @fhLoansCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} кредитов'**
+  String fhLoansCount(Object count);
+
+  /// No description provided for @fhOpenCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} открытых'**
+  String fhOpenCount(Object count);
+
+  /// No description provided for @fhAccountsCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} {word}'**
+  String fhAccountsCount(Object count, Object word);
+
+  /// No description provided for @fhAccountWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'счёт'**
+  String get fhAccountWord1;
+
+  /// No description provided for @fhAccountWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'счёта'**
+  String get fhAccountWord2;
+
+  /// No description provided for @fhAccountWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'счетов'**
+  String get fhAccountWordMany;
+
   /// No description provided for @mcBudgetWord1.
   ///
   /// In ru, this message translates to:

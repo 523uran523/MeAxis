@@ -116,37 +116,48 @@ class FinanceHomeScreen extends StatelessWidget {
              FreeBalanceWidget(),
              SizedBox(height: AppSpacing.xl),
             AppSection(
-              title: 'Деньги',
+              title: AppLocalizations.of(context)!.fhMoneySection,
               children: [
                 AppListTile(
                   icon: CupertinoIcons.list_bullet,
                   title: AppLocalizations.of(context)!.fhOperations,
-                  subtitle: '${finance.transactions.length} записей',
+                  subtitle: AppLocalizations.of(context)!.fhRecordsCount(
+                    finance.transactions.length,
+                  ),
                   onTap: () => _push(context,  TransactionsScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.creditcard,
                   title: AppLocalizations.of(context)!.fhAccounts,
-                  subtitle: '${activeAccounts.length} активных',
+                  subtitle: AppLocalizations.of(context)!.fhActiveCount(
+                    activeAccounts.length,
+                  ),
                   onTap: () => _push(context,  AccountsScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.arrow_2_circlepath,
-                  title: 'Регулярные платежи',
-                  subtitle:
-                      '${finance.recurringPayments.where((p) => p.isActive).length} активных',
+                  title: AppLocalizations.of(context)!.recurrPaymentsTitle,
+                  subtitle: AppLocalizations.of(context)!.fhActiveCount(
+                    finance.recurringPayments
+                        .where((p) => p.isActive)
+                        .length,
+                  ),
                   onTap: () => _push(context,  RecurringScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.tag,
                   title: AppLocalizations.of(context)!.navCategories,
-                  subtitle: '${finance.categories.length} категорий',
+                  subtitle: AppLocalizations.of(context)!.fhCategoriesCount(
+                    finance.categories.length,
+                  ),
                   onTap: () => _push(context,  CategoriesScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.person_2,
                   title: AppLocalizations.of(context)!.navMembers,
-                  subtitle: '${finance.members.length} человек',
+                  subtitle: AppLocalizations.of(context)!.fhMembersCount(
+                    finance.members.length,
+                  ),
                   onTap: () => _push(context,  MembersScreen()),
                 ),
               ],
@@ -163,19 +174,23 @@ class FinanceHomeScreen extends StatelessWidget {
                 AppListTile(
                   icon: CupertinoIcons.chart_pie,
                   title: AppLocalizations.of(context)!.fhBudgetsTitle,
-                  subtitle: '${finance.budgets.length} лимитов',
+                  subtitle: AppLocalizations.of(context)!.fhLimitsCount(
+                    finance.budgets.length,
+                  ),
                   onTap: () => _push(context,  BudgetsScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.compass,
                   title: AppLocalizations.of(context)!.fhFinancialGoals,
-                  subtitle: '${finance.goals.length} целей',
+                  subtitle: AppLocalizations.of(context)!.fhGoalsCount(
+                    finance.goals.length,
+                  ),
                   onTap: () => _push(context,  GoalsScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.flag,
                   title: AppLocalizations.of(context)!.fhSharedGoals,
-                  subtitle: 'Деньги и задачи вместе',
+                  subtitle: AppLocalizations.of(context)!.fhTogetherSub,
                   onTap: () => _push(context,  UnifiedGoalsScreen()),
                 ),
               ],
@@ -186,13 +201,17 @@ class FinanceHomeScreen extends StatelessWidget {
                 AppListTile(
                   icon: CupertinoIcons.creditcard,
                   title: AppLocalizations.of(context)!.fhLoansTitle,
-                  subtitle: '${finance.loans.length} кредитов',
+                  subtitle: AppLocalizations.of(context)!.fhLoansCount(
+                    finance.loans.length,
+                  ),
                   onTap: () => _push(context,  LoansScreen()),
                 ),
                 AppListTile(
                   icon: CupertinoIcons.person_crop_circle_badge_minus,
                   title: AppLocalizations.of(context)!.fhDebtsTitle,
-                  subtitle: '$openDebts открытых',
+                  subtitle: AppLocalizations.of(context)!.fhOpenCount(
+                    openDebts,
+                  ),
                   onTap: () => _push(context,  DebtsScreen()),
                 ),
               ],
@@ -326,7 +345,14 @@ class _BalanceHero extends StatelessWidget {
                 ),
               ),
               Text(
-                '$accountsCount ${_accountsWord(accountsCount)}',
+                AppLocalizations.of(context)!.fhAccountsCount(
+                  accountsCount,
+                  pluralRu(accountsCount, [
+                    AppLocalizations.of(context)!.fhAccountWord1,
+                    AppLocalizations.of(context)!.fhAccountWord2,
+                    AppLocalizations.of(context)!.fhAccountWordMany,
+                  ]),
+                ),
                 style: TextStyle(
                   fontSize: AppText.caption,
                   color: colors.tertiaryLabel,
@@ -382,16 +408,6 @@ class _BalanceHero extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String _accountsWord(int count) {
-    final mod10 = count % 10;
-    final mod100 = count % 100;
-    if (mod10 == 1 && mod100 != 11) return 'счёт';
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-      return 'счёта';
-    }
-    return 'счетов';
   }
 }
 

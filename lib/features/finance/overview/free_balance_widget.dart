@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/ui.dart';
 import '../../../core/calculators/free_balance_calculator.dart';
@@ -93,7 +94,7 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Свободно',
+                    AppLocalizations.of(context)!.financeFreeBalance,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -120,7 +121,7 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
             ),
             const SizedBox(height: 1),
             Text(
-              'до конца месяца',
+              AppLocalizations.of(context)!.freeUntilMonthEnd,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 10.5, color: colors.tertiaryLabel),
@@ -137,7 +138,7 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Свободно до конца месяца',
+            AppLocalizations.of(context)!.dashboardFreeUntilEom,
             style: TextStyle(
               fontSize: AppText.subhead,
               fontWeight: FontWeight.w500,
@@ -157,8 +158,10 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
           ),
           const SizedBox(height: 6),
           Text(
-            '≈ ${formatMoney((_freeBalance / _daysLeftInMonth()).round())} в день'
-            ' · до конца месяца осталось ${_daysLeftInMonth()} дн.',
+            AppLocalizations.of(context)!.freePerDayLeft(
+              formatMoney((_freeBalance / _daysLeftInMonth()).round()),
+              _daysLeftInMonth(),
+            ),
             style: TextStyle(
               fontSize: AppText.footnote,
               color: colors.secondaryLabel,
@@ -168,7 +171,7 @@ class _FreeBalanceWidgetState extends State<FreeBalanceWidget> {
           Row(
             children: [
               Text(
-                'Разбивка',
+                AppLocalizations.of(context)!.freeBreakdown,
                 style: TextStyle(
                   fontSize: AppText.footnote,
                   fontWeight: FontWeight.w600,
@@ -244,7 +247,7 @@ class FreeBalanceDetailsSheet extends StatelessWidget {
             const Center(child: SheetHandle()),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Как считается «Свободно»',
+              AppLocalizations.of(context)!.freeHowCalculated,
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w700,
@@ -253,16 +256,19 @@ class FreeBalanceDetailsSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            _DetailRow(label: 'Баланс на счетах', value: formatMoney(totalBalance)),
+            _DetailRow(
+              label: AppLocalizations.of(context)!.freeBalanceOnAccounts,
+              value: formatMoney(totalBalance),
+            ),
             const SizedBox(height: AppSpacing.sm),
             _DetailRow(
-              label: 'Доходы по плану',
+              label: AppLocalizations.of(context)!.freePlannedIncome,
               value: '+${formatMoney(planData.income)}',
               tint: colors.green,
             ),
             const SizedBox(height: AppSpacing.sm),
             _DetailRow(
-              label: 'Обязательные расходы',
+              label: AppLocalizations.of(context)!.freeMandatoryExpenses,
               value: '-${formatMoney(planData.mandatory)}',
               tint: colors.red,
             ),
@@ -271,15 +277,14 @@ class FreeBalanceDetailsSheet extends StatelessWidget {
               child: Hairline(),
             ),
             _DetailRow(
-              label: 'Свободно до конца месяца',
+              label: AppLocalizations.of(context)!.dashboardFreeUntilEom,
               value: formatMoney(freeBalance),
               emphasized: true,
               tint: freeBalance < 0 ? colors.red : colors.label,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Сумма, которую можно потратить без влияния '
-              'на обязательные платежи.',
+              AppLocalizations.of(context)!.freeExplanation,
               style: TextStyle(
                 fontSize: AppText.caption,
                 height: 1.35,
@@ -288,7 +293,7 @@ class FreeBalanceDetailsSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             PrimaryButton(
-              label: 'Понятно',
+              label: AppLocalizations.of(context)!.ftGotIt,
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],
