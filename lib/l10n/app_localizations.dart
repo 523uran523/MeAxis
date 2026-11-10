@@ -11106,6 +11106,66 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @dashboardSyncing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация...'**
+  String get dashboardSyncing;
+
+  /// No description provided for @dashboardPayMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплатить ({count})'**
+  String dashboardPayMany(Object count);
+
+  /// No description provided for @dashboardPayOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплатить: {title}'**
+  String dashboardPayOne(Object title);
+
+  /// No description provided for @dashboardDoMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнить ({count})'**
+  String dashboardDoMany(Object count);
+
+  /// No description provided for @dashboardDoOne.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнить: {title}'**
+  String dashboardDoOne(Object title);
+
+  /// No description provided for @dashboardShortfall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свободных средств ({free}) не хватает на обязательные платежи до конца месяца ({mandatory}). Нехватка: {shortfall}.'**
+  String dashboardShortfall(Object free, Object mandatory, Object shortfall);
+
+  /// No description provided for @dashboardMarkDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отметить «{title}» выполненной'**
+  String dashboardMarkDone(Object title);
+
+  /// No description provided for @dashboardDueToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'сегодня'**
+  String get dashboardDueToday;
+
+  /// No description provided for @dashboardDueTomorrow.
+  ///
+  /// In ru, this message translates to:
+  /// **'завтра'**
+  String get dashboardDueTomorrow;
+
+  /// No description provided for @dashboardDueInDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'через {days} дн.'**
+  String dashboardDueInDays(Object days);
+
   /// No description provided for @debtSettleFooter.
   ///
   /// In ru, this message translates to:

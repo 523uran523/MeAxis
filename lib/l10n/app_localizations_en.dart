@@ -5908,6 +5908,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskKindEventHint => 'Event or calendar date';
 
   @override
+  String get dashboardSyncing => 'Syncing...';
+
+  @override
+  String dashboardPayMany(Object count) {
+    return 'Pay ($count)';
+  }
+
+  @override
+  String dashboardPayOne(Object title) {
+    return 'Pay: $title';
+  }
+
+  @override
+  String dashboardDoMany(Object count) {
+    return 'Complete ($count)';
+  }
+
+  @override
+  String dashboardDoOne(Object title) {
+    return 'Complete: $title';
+  }
+
+  @override
+  String dashboardShortfall(Object free, Object mandatory, Object shortfall) {
+    return 'You don\'t have enough free money ($free) for the mandatory payments until the end of the month ($mandatory). Shortfall: $shortfall.';
+  }
+
+  @override
+  String dashboardMarkDone(Object title) {
+    return 'Mark \'$title\' as done';
+  }
+
+  @override
+  String get dashboardDueToday => 'today';
+
+  @override
+  String get dashboardDueTomorrow => 'tomorrow';
+
+  @override
+  String dashboardDueInDays(Object days) {
+    return 'in $days days';
+  }
+
+  @override
   String debtSettleFooter(Object count, Object word) {
     return '$count $word are enough — each covers the difference in full.';
   }

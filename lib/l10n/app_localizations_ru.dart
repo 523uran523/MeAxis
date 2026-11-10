@@ -5936,6 +5936,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskKindEventHint => 'Встреча или дата в календаре';
 
   @override
+  String get dashboardSyncing => 'Синхронизация...';
+
+  @override
+  String dashboardPayMany(Object count) {
+    return 'Оплатить ($count)';
+  }
+
+  @override
+  String dashboardPayOne(Object title) {
+    return 'Оплатить: $title';
+  }
+
+  @override
+  String dashboardDoMany(Object count) {
+    return 'Выполнить ($count)';
+  }
+
+  @override
+  String dashboardDoOne(Object title) {
+    return 'Выполнить: $title';
+  }
+
+  @override
+  String dashboardShortfall(Object free, Object mandatory, Object shortfall) {
+    return 'Свободных средств ($free) не хватает на обязательные платежи до конца месяца ($mandatory). Нехватка: $shortfall.';
+  }
+
+  @override
+  String dashboardMarkDone(Object title) {
+    return 'Отметить «$title» выполненной';
+  }
+
+  @override
+  String get dashboardDueToday => 'сегодня';
+
+  @override
+  String get dashboardDueTomorrow => 'завтра';
+
+  @override
+  String dashboardDueInDays(Object days) {
+    return 'через $days дн.';
+  }
+
+  @override
   String debtSettleFooter(Object count, Object word) {
     return 'Достаточно $count $word — каждый закрывает разницу целиком.';
   }

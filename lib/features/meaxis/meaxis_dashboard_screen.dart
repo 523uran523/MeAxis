@@ -118,7 +118,7 @@ class _MeAxisDashboardScreenState extends State<MeAxisDashboardScreen> {
       case SyncStatus.idle:
         return AppLocalizations.of(context)!.commonFinish;
       case SyncStatus.syncing:
-        return 'Синхронизация...';
+        return AppLocalizations.of(context)!.dashboardSyncing;
       case SyncStatus.success:
         return AppLocalizations.of(context)!.commonSuccess;
       case SyncStatus.offline:
@@ -682,8 +682,10 @@ class _UrgentActionsHub extends StatelessWidget {
       chips.add(
         AppChip(
           label: overduePayments.length > 1
-              ? 'Оплатить (${overduePayments.length})'
-              : 'Оплатить: ${payment.title}',
+              ? AppLocalizations.of(context)!.dashboardPayMany(
+                  overduePayments.length,
+                )
+              : AppLocalizations.of(context)!.dashboardPayOne(payment.title),
           icon: CupertinoIcons.creditcard,
           color: colors.red,
           onTap: () => onPay(payment),
@@ -694,8 +696,10 @@ class _UrgentActionsHub extends StatelessWidget {
       chips.add(
         AppChip(
           label: overdueTasks.length > 1
-              ? 'Выполнить (${overdueTasks.length})'
-              : 'Выполнить: ${task.task.title}',
+              ? AppLocalizations.of(context)!.dashboardDoMany(
+                  overdueTasks.length,
+                )
+              : AppLocalizations.of(context)!.dashboardDoOne(task.task.title),
           icon: CupertinoIcons.checkmark_circle,
           color: colors.orange,
           onTap: () => onCompleteTask(task),
@@ -705,7 +709,7 @@ class _UrgentActionsHub extends StatelessWidget {
     if (missedReminders > 0) {
       chips.add(
         AppChip(
-          label: 'Пропущено: $missedReminders',
+          label: AppLocalizations.of(context)!.dashboardSkippedMissed(missedReminders.toString()),
           icon: CupertinoIcons.bell,
           color: colors.purple,
           onTap: onOpenMissedReminders,
@@ -796,7 +800,11 @@ class _SurvivalModeBanner extends StatelessWidget {
           ),
            SizedBox(height: AppSpacing.sm),
           Text(
-            'Свободных средств (${formatMoney(freeBalanceMinor)}) не хватает на обязательные платежи до конца месяца (${formatMoney(mandatoryExpensesMinor)}). Нехватка: ${formatMoney(shortfall)}.',
+            AppLocalizations.of(context)!.dashboardShortfall(
+              formatMoney(freeBalanceMinor),
+              formatMoney(mandatoryExpensesMinor),
+              formatMoney(shortfall),
+            ),
             style: TextStyle(
               fontSize: AppText.footnote,
               color: colors.secondaryLabel,
@@ -900,7 +908,11 @@ class _FreeBalanceCard extends StatelessWidget {
                     ),
                      SizedBox(width: 4),
                     Text(
-                      reserveDays >= 999 ? 'запас > года' : 'запас $reserveDays дн.',
+                      reserveDays >= 999
+                           ? AppLocalizations.of(context)!.dashboardReserveMoreThanYear
+                           : AppLocalizations.of(context)!.dashboardReserveDays(
+                               reserveDays.toString(),
+                             ),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
@@ -919,7 +931,7 @@ class _FreeBalanceCard extends StatelessWidget {
                             ),
                              SizedBox(width: 4),
                             Text(
-                              'день ${formatMoney(canSpendPerDayMinor).trim()}',
+                              AppLocalizations.of(context)!.dashboardPerDay(formatMoney(canSpendPerDayMinor).trim()),
                               style: TextStyle(
                                 fontSize: 10.5,
                                 color: Colors.green,
@@ -976,7 +988,9 @@ class _FreeBalanceCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Запас ${formatMoney(reserveBalanceMinor)}',
+                  AppLocalizations.of(context)!.dashboardReserveAmount(
+                     formatMoney(reserveBalanceMinor),
+                   ),
                   style:  TextStyle(
                     fontSize: AppText.caption,
                     color: Color(0xAAFFFFFF),
@@ -1045,7 +1059,7 @@ class _PotPersonalCard extends StatelessWidget {
                 ),
                  SizedBox(height: 2),
                 Text(
-                  'Расход за месяц: ${formatMoney(spent)}',
+                  AppLocalizations.of(context)!.dashboardMonthlySpend(formatMoney(spent)),
                   style: TextStyle(color: colors.secondaryLabel, fontSize: 11),
                 ),
               ],
@@ -1317,7 +1331,7 @@ class _TodayTasksCard extends StatelessWidget {
                   Icon(CupertinoIcons.clock, size: 13, color: colors.red),
                    SizedBox(width: 5),
                   Text(
-                    'Просрочено: $overdueCount',
+                    AppLocalizations.of(context)!.dashboardOverdueCount(overdueCount.toString()),
                     style: TextStyle(
                       fontSize: AppText.caption,
                       fontWeight: FontWeight.w500,
@@ -1372,7 +1386,7 @@ class _TaskRow extends StatelessWidget {
               children: [
                 Semantics(
                   button: true,
-                  label: 'Отметить «${task.title}» выполненной',
+                  label: AppLocalizations.of(context)!.dashboardMarkDone(task.title),
                   child: CupertinoButton(
                     padding: EdgeInsets.zero,
                     minimumSize:  Size(28, 28),
@@ -1510,7 +1524,7 @@ class _FocusCard extends StatelessWidget {
           ),
            SizedBox(height: AppSpacing.sm),
           Text(
-            '$minutes мин',
+            AppLocalizations.of(context)!.dashboardMinutesMin(minutes.toString()),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -1521,7 +1535,10 @@ class _FocusCard extends StatelessWidget {
           ),
            SizedBox(height: 1),
           Text(
-            'цель $goalMinutes · $sessions сессий',
+            AppLocalizations.of(context)!.dashboardGoalSessions(
+               goalMinutes.toString(),
+               sessions.toString(),
+             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: AppText.caption, color: colors.secondaryLabel),
@@ -1531,7 +1548,7 @@ class _FocusCard extends StatelessWidget {
           if (streak > 0) ...[
              SizedBox(height: AppSpacing.xs),
             Text(
-              'Серия: $streak дн.',
+              AppLocalizations.of(context)!.dashboardStreakDays(streak.toString()),
               style: TextStyle(
                 fontSize: AppText.caption,
                 color: colors.secondaryLabel,
@@ -1603,7 +1620,7 @@ class _BudgetCard extends StatelessWidget {
           ),
            SizedBox(height: 1),
           Text(
-            unpaidCount == 0 ? AppLocalizations.of(context)!.dashboardAllPaid : 'не оплачено: $unpaidCount',
+             unpaidCount == 0 ? AppLocalizations.of(context)!.dashboardAllPaid : AppLocalizations.of(context)!.dashboardUnpaidLabel(unpaidCount.toString()),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: AppText.caption, color: colors.secondaryLabel),
@@ -1620,15 +1637,16 @@ class _BudgetCard extends StatelessWidget {
   }
 }
 
-String _paymentDueLabel(DashboardPaymentItem payment) {
+String _paymentDueLabel(BuildContext context, DashboardPaymentItem payment) {
+  final l10n = AppLocalizations.of(context)!;
   final days = payment.daysUntilDue;
   if (payment.isOverdue || days < 0) {
     final overdueDays = days < 0 ? -days : 1;
-    return 'просрочено $overdueDays дн.';
+    return l10n.dashboardOverdueDays(overdueDays.toString());
   }
-  if (days == 0) return 'сегодня';
-  if (days == 1) return 'завтра';
-  return 'через $days дн.';
+  if (days == 0) return l10n.dashboardDueToday;
+  if (days == 1) return l10n.dashboardDueTomorrow;
+  return l10n.dashboardDueInDays(days);
 }
 
 Color _paymentStatusColor(DashboardPaymentItem payment, AppColors colors) {
@@ -1684,7 +1702,7 @@ class _PaymentsCard extends StatelessWidget {
                         Text(
                           '${formatMoney(payments[i].amountMinor)} · '
                           '${DateFormat('d MMM', 'ru').format(payments[i].dueDate)} · '
-                          '${_paymentDueLabel(payments[i])}',
+                          '${_paymentDueLabel(context, payments[i])}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1917,7 +1935,7 @@ class _ServiceStrip extends StatelessWidget {
           child: _ServiceChip(
             icon: CupertinoIcons.arrow_2_circlepath,
             tint: colors.accent,
-            label: busy ? 'Синхронизация...' : syncLabel,
+            label: busy ? AppLocalizations.of(context)!.dashboardSyncing : syncLabel,
             value: syncTime,
             onTap: busy ? null : onSync,
           ),
@@ -1927,7 +1945,9 @@ class _ServiceStrip extends StatelessWidget {
           child: _ServiceChip(
             icon: CupertinoIcons.doc_on_doc,
             tint: colors.secondaryLabel,
-            label: '$backupCount копий',
+            label: AppLocalizations.of(context)!.dashboardBackupCopies(
+              backupCount.toString(),
+            ),
             value: backupTime,
             onTap: onBackupRefresh,
           ),
