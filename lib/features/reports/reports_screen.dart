@@ -565,15 +565,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   AppSection(
                     title: AppLocalizations.of(context)!.rpAnomalies,
                     footer:
-                        'Категории, где траты больше среднего за 3 месяца '
-                        'более чем в 1,4 раза.',
+                        AppLocalizations.of(context)!.rpAnomaliesDesc,
                     children: [
                       for (final anomaly in anomalies)
                         AppListTile(
                           title: anomaly.categoryName,
-                          subtitle:
-                              'Обычно ${formatMoney(anomaly.averageMinor)} '
-                              'в месяц',
+                          subtitle: AppLocalizations.of(context)!.rpUsuallyMonthly(
+                            formatMoney(anomaly.averageMinor),
+                          ),
                           icon: CupertinoIcons.exclamationmark_triangle,
                           iconColor: colors.orange,
                           info:
@@ -589,20 +588,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     AppListTile(
                       title: AppLocalizations.of(context)!.rpToday,
                       icon: CupertinoIcons.timer,
-                      info: '${focusStore.minutesForDay(DateTime.now())} мин',
+                      info: AppLocalizations.of(context)!.rpMinutes(
+                        focusStore.minutesForDay(DateTime.now()),
+                      ),
                       showChevron: false,
                     ),
                     AppListTile(
                       title: AppLocalizations.of(context)!.rpThisWeek,
                       icon: CupertinoIcons.calendar,
-                      info: '$weekMinutes мин',
+                      info: AppLocalizations.of(context)!.rpMinutes(
+                        weekMinutes,
+                      ),
                       showChevron: false,
                     ),
                     AppListTile(
                       title: AppLocalizations.of(context)!.rpStreak,
                       icon: CupertinoIcons.flame,
                       iconColor: colors.orange,
-                      info: '${focusStore.streakDays()} дн.',
+                      info: AppLocalizations.of(context)!.rpDays(
+                        focusStore.streakDays(),
+                      ),
                       showChevron: false,
                     ),
                     AppListTile(

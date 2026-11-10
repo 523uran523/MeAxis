@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/licensing/license_service.dart';
 import '../../core/licensing/plan_limits.dart';
 import '../../data/models/task.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
 import '../../state/lists_store.dart';
@@ -25,7 +26,7 @@ class Limits {
     final focus = context.read<FocusStore>();
     return LimitGuard.check(
       context,
-      what: 'активных задач',
+      what: AppLocalizations.of(context)!.limitActiveTasks,
       current: activeTasks(focus),
       limit: PlanLimits.freeActiveTasks,
     );
@@ -35,7 +36,7 @@ class Limits {
     final focus = context.read<FocusStore>();
     return LimitGuard.check(
       context,
-      what: 'проектов',
+      what: AppLocalizations.of(context)!.limitProjects,
       current: focus.projects.length,
       limit: PlanLimits.freeProjects,
     );
@@ -45,7 +46,7 @@ class Limits {
     final focus = context.read<FocusStore>();
     return LimitGuard.check(
       context,
-      what: 'привычек',
+      what: AppLocalizations.of(context)!.limitHabits,
       current: focus.habits.length,
       limit: PlanLimits.freeHabits,
     );
@@ -55,7 +56,7 @@ class Limits {
     final focus = context.read<FocusStore>();
     return LimitGuard.check(
       context,
-      what: 'напоминаний',
+      what: AppLocalizations.of(context)!.limitReminders,
       current: focus.taskReminders.length,
       limit: PlanLimits.freeReminders,
     );
@@ -65,7 +66,7 @@ class Limits {
     final store = context.read<ListsStore>();
     return LimitGuard.check(
       context,
-      what: 'списков',
+      what: AppLocalizations.of(context)!.limitLists,
       current: store.lists.length,
       limit: PlanLimits.freeLists,
     );
@@ -75,7 +76,7 @@ class Limits {
     final store = context.read<RequestsStore>();
     return LimitGuard.check(
       context,
-      what: 'запросов',
+      what: AppLocalizations.of(context)!.limitRequests,
       current: store.all.length,
       limit: PlanLimits.freeRequests,
     );
@@ -85,7 +86,7 @@ class Limits {
     final finance = context.read<FinanceStore>();
     return LimitGuard.check(
       context,
-      what: 'счетов',
+      what: AppLocalizations.of(context)!.limitAccounts,
       current: finance.activeAccounts.length,
       limit: PlanLimits.freeAccounts,
     );
@@ -95,7 +96,7 @@ class Limits {
     final finance = context.read<FinanceStore>();
     return LimitGuard.check(
       context,
-      what: 'регулярных платежей',
+      what: AppLocalizations.of(context)!.limitRecurring,
       current: finance.recurringPayments.length,
       limit: PlanLimits.freeRecurring,
     );
@@ -105,7 +106,7 @@ class Limits {
     final finance = context.read<FinanceStore>();
     return LimitGuard.check(
       context,
-      what: 'долгов',
+      what: AppLocalizations.of(context)!.limitDebts,
       current: finance.debts.length,
       limit: PlanLimits.freeDebts,
     );
@@ -115,7 +116,7 @@ class Limits {
     final finance = context.read<FinanceStore>();
     return LimitGuard.check(
       context,
-      what: 'финансовых целей',
+      what: AppLocalizations.of(context)!.limitGoals,
       current: finance.goals.where((g) => !g.isDone).length,
       limit: PlanLimits.freeGoals,
     );

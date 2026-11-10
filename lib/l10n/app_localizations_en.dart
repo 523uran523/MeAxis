@@ -4044,7 +4044,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rpAnomaliesDesc =>
-      'Categories where spending exceeds 3-month average by more than 1.4x.';
+      'Categories where spending is more than 1.4× the 3-month average.';
 
   @override
   String rpAvgMonthly(Object amount) {
@@ -5972,6 +5972,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskKindEventHint => 'Event or calendar date';
+
+  @override
+  String get bkSaveBackup => 'Save backup';
+
+  @override
+  String get bkPickBackup => 'Pick backup';
+
+  @override
+  String get bkInvalidJson => 'File is not valid JSON';
+
+  @override
+  String get bkNotJsonObj => 'Root element must be a JSON object';
+
+  @override
+  String get bkCsvDate => 'Date';
+
+  @override
+  String get bkCsvType => 'Type';
+
+  @override
+  String get bkCsvAmount => 'Amount';
+
+  @override
+  String get bkCsvAccount => 'Account';
+
+  @override
+  String get bkCsvCategory => 'Category';
+
+  @override
+  String get bkCsvNote => 'Note';
+
+  @override
+  String get bkExportCsv => 'Export transactions';
+
+  @override
+  String get bkEmergencyFailed => 'Failed to create emergency backup';
+
+  @override
+  String get bkEmergencyNotFound => 'Emergency backup not found';
+
+  @override
+  String get bkEmergencyInvalid => 'Invalid backup file format';
+
+  @override
+  String rpUsuallyMonthly(Object amount) {
+    return 'Usually $amount per month';
+  }
+
+  @override
+  String rpMinutes(Object count) {
+    return '$count min';
+  }
+
+  @override
+  String rpDays(Object count) {
+    return '$count days';
+  }
+
+  @override
+  String get limitActiveTasks => 'active tasks';
+
+  @override
+  String get limitProjects => 'projects';
+
+  @override
+  String get limitHabits => 'habits';
+
+  @override
+  String get limitReminders => 'reminders';
+
+  @override
+  String get limitLists => 'lists';
+
+  @override
+  String get limitRequests => 'requests';
+
+  @override
+  String get limitAccounts => 'accounts';
+
+  @override
+  String get limitRecurring => 'recurring payments';
+
+  @override
+  String get limitDebts => 'debts';
+
+  @override
+  String get limitGoals => 'financial goals';
+
+  @override
+  String loanDetailPayment(Object amount) {
+    return 'payment $amount';
+  }
+
+  @override
+  String loanDetailPrincipalInterest(Object interest, Object principal) {
+    return 'principal $principal / interest $interest';
+  }
+
+  @override
+  String get loanDetailMadePayments => 'Payments made';
+
+  @override
+  String loanDetailPaidLine(
+    Object amount,
+    Object date,
+    Object interest,
+    Object principal,
+  ) {
+    return '$date  $amount (principal $principal, interest $interest)';
+  }
+
+  @override
+  String get loanDetailAmountTooSmall => 'Amount too small';
+
+  @override
+  String loanDetailMinAmount(Object amount) {
+    return 'Minimum amount: $amount (interest for the period)';
+  }
+
+  @override
+  String get loanDetailAmountPlaceholder => 'Amount';
+
+  @override
+  String get lsNotePrefix => 'List: ';
 
   @override
   String get tplKindSolo => 'For me';

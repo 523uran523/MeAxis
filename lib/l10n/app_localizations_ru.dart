@@ -6002,6 +6002,130 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskKindEventHint => 'Встреча или дата в календаре';
 
   @override
+  String get bkSaveBackup => 'Сохранить резервную копию';
+
+  @override
+  String get bkPickBackup => 'Выбрать резервную копию';
+
+  @override
+  String get bkInvalidJson => 'Файл не является корректным JSON';
+
+  @override
+  String get bkNotJsonObj => 'Корневой элемент файла должен быть объектом JSON';
+
+  @override
+  String get bkCsvDate => 'Дата';
+
+  @override
+  String get bkCsvType => 'Тип';
+
+  @override
+  String get bkCsvAmount => 'Сумма';
+
+  @override
+  String get bkCsvAccount => 'Счёт';
+
+  @override
+  String get bkCsvCategory => 'Категория';
+
+  @override
+  String get bkCsvNote => 'Заметка';
+
+  @override
+  String get bkExportCsv => 'Экспорт операций';
+
+  @override
+  String get bkEmergencyFailed => 'Не удалось создать аварийную копию';
+
+  @override
+  String get bkEmergencyNotFound => 'Аварийная копия не найдена';
+
+  @override
+  String get bkEmergencyInvalid => 'Неверный формат файла резервной копии';
+
+  @override
+  String rpUsuallyMonthly(Object amount) {
+    return 'Обычно $amount в месяц';
+  }
+
+  @override
+  String rpMinutes(Object count) {
+    return '$count мин';
+  }
+
+  @override
+  String rpDays(Object count) {
+    return '$count дн.';
+  }
+
+  @override
+  String get limitActiveTasks => 'активных задач';
+
+  @override
+  String get limitProjects => 'проектов';
+
+  @override
+  String get limitHabits => 'привычек';
+
+  @override
+  String get limitReminders => 'напоминаний';
+
+  @override
+  String get limitLists => 'списков';
+
+  @override
+  String get limitRequests => 'запросов';
+
+  @override
+  String get limitAccounts => 'счетов';
+
+  @override
+  String get limitRecurring => 'регулярных платежей';
+
+  @override
+  String get limitDebts => 'долгов';
+
+  @override
+  String get limitGoals => 'финансовых целей';
+
+  @override
+  String loanDetailPayment(Object amount) {
+    return 'платёж $amount';
+  }
+
+  @override
+  String loanDetailPrincipalInterest(Object interest, Object principal) {
+    return 'тело $principal / % $interest';
+  }
+
+  @override
+  String get loanDetailMadePayments => 'Внесённые платежи';
+
+  @override
+  String loanDetailPaidLine(
+    Object amount,
+    Object date,
+    Object interest,
+    Object principal,
+  ) {
+    return '$date  $amount (тело $principal, % $interest)';
+  }
+
+  @override
+  String get loanDetailAmountTooSmall => 'Сумма слишком мала';
+
+  @override
+  String loanDetailMinAmount(Object amount) {
+    return 'Минимальная сумма: $amount (проценты за период)';
+  }
+
+  @override
+  String get loanDetailAmountPlaceholder => 'Сумма';
+
+  @override
+  String get lsNotePrefix => 'Список: ';
+
+  @override
   String get tplKindSolo => 'Для себя';
 
   @override

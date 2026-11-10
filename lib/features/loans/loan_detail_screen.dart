@@ -191,7 +191,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              '${formatNumberShort(e.date)}  платёж ${formatMoney(e.paymentMinor)}',
+                              '${formatNumberShort(e.date)}  ${AppLocalizations.of(context)!.loanDetailPayment(formatMoney(e.paymentMinor))}',
                               style: TextStyle(
                                 color: colors.label,
                                 fontSize: 13,
@@ -199,7 +199,10 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                             ),
                           ),
                           Text(
-                            'тело ${formatMoney(e.principalMinor)} / % ${formatMoney(e.interestMinor)}',
+                            AppLocalizations.of(context)!.loanDetailPrincipalInterest(
+                              formatMoney(e.principalMinor),
+                              formatMoney(e.interestMinor),
+                            ),
                             style: TextStyle(
                               color: colors.secondaryLabel,
                               fontSize: 11,
@@ -212,14 +215,19 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                 ),
                 if (payments.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  SectionLabel('Внесённые платежи'),
+                  SectionLabel(AppLocalizations.of(context)!.loanDetailMadePayments),
                   ...payments.map((p) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: AppCard(
                         padding: const EdgeInsets.all(12),
                         child: Text(
-                          '${formatFullDate(p.date)}  ${formatMoney(p.amountMinor)} (тело ${formatMoney(p.principalMinor)}, % ${formatMoney(p.interestMinor)})',
+                          AppLocalizations.of(context)!.loanDetailPaidLine(
+                            formatFullDate(p.date),
+                            formatMoney(p.amountMinor),
+                            formatMoney(p.principalMinor),
+                            formatMoney(p.interestMinor),
+                          ),
                           style: TextStyle(color: colors.label, fontSize: 13),
                         ),
                       ),
@@ -242,17 +250,17 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         title: Text(AppLocalizations.of(context)!.loanDetailEarlyRepay),
         content: CupertinoTextField(
           controller: controller,
-          placeholder: 'Сумма',
+          placeholder: AppLocalizations.of(context)!.loanDetailAmountPlaceholder,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Отмена'),
+            child: Text(AppLocalizations.of(context)!.commonCancel),
             onPressed: () => Navigator.of(dialogContext).pop(),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Применить'),
+            child: Text(AppLocalizations.of(context)!.commonApply),
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
           ),
         ],
@@ -276,9 +284,9 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
     if (actualAmount > amount) {
       await showAppAlert(
         context,
-        title: 'Сумма слишком мала',
+        title: AppLocalizations.of(context)!.loanDetailAmountTooSmall,
         message:
-            'Минимальная сумма: ${formatMoney(interest)} (проценты за период)',
+            AppLocalizations.of(context)!.loanDetailMinAmount(formatMoney(interest)),
       );
       return;
     }

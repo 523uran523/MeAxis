@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import '../data/models/account.dart';
 import '../data/models/category.dart';
 import '../data/models/transaction.dart';
+import '../l10n/app_localizations_ru.dart';
 
 class BackupService {
   static Future<bool> saveJson(Map<String, dynamic> data) async {
@@ -19,22 +20,24 @@ class BackupService {
     final bytes = Uint8List.fromList(utf8.encode(json));
     final name =
         'finance-backup-${DateFormat('yyyy-MM-dd-HHmm').format(DateTime.now())}.json';
+    final l10n = AppLocalizationsRu();
 
     final uri = await FilePicker.saveFile(
       fileName: name,
       bytes: bytes,
       mimeType: 'application/json',
-      dialogTitle: 'Сохранить резервную копию',
+      dialogTitle: l10n.bkSaveBackup,
     );
 
     return uri != null;
   }
 
   static Future<Map<String, dynamic>?> pickJson() async {
+    final l10n = AppLocalizationsRu();
     final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['json'],
-      dialogTitle: 'Выбрать резервную копию',
+      dialogTitle: l10n.bkPickBackup,
     );
     if (file == null) return null;
 
@@ -43,12 +46,10 @@ class BackupService {
     try {
       decoded = jsonDecode(utf8.decode(bytes));
     } on FormatException {
-      throw const FormatException('Файл не является корректным JSON');
+      throw FormatException(l10n.bkInvalidJson);
     }
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException(
-        'Корневой элемент файла должен быть объектом JSON',
-      );
+      throw FormatException(l10n.bkNotJsonObj);
     }
     return decoded;
   }
@@ -72,8 +73,9 @@ class BackupService {
       return null;
     }
 
+    final l10n = AppLocalizationsRu();
     final rows = <List<dynamic>>[
-      ['Дата', 'Тип', 'Сумма', 'Счёт', 'Категория', 'Заметка'],
+      [l10n.bkCsvDate, l10n.bkCsvType, l10n.bkCsvAmount, l10n.bkCsvAccount, l10n.bkCsvCategory, l10n.bkCsvNote],
       for (final t in transactions)
         [
           DateFormat('yyyy-MM-dd HH:mm').format(t.date),
@@ -96,7 +98,7 @@ class BackupService {
       fileName: name,
       bytes: bytes,
       mimeType: 'text/csv',
-      dialogTitle: 'Экспорт операций',
+      dialogTitle: AppLocalizationsRu().bkExportCsv,
     );
 
     return uri != null;
@@ -133,7 +135,7 @@ class BackupService {
   static Future<String> createEmergencyBackup(Map<String, dynamic> data) async {
     final path = await saveEmergencyJson(data);
     if (path == null) {
-      throw Exception('Не удалось создать аварийную копию');
+      throw Exception(AppLocalizationsRu().bkEmergencyFailed);
     }
     return path;
   }
@@ -141,12 +143,12 @@ class BackupService {
   static Future<Map<String, dynamic>> readJsonFile(String path) async {
     final file = File(path);
     if (!await file.exists()) {
-      throw const FormatException('Аварийная копия не найдена');
+      throw FormatException(AppLocalizationsRu().bkEmergencyNotFound);
     }
     final bytes = await file.readAsBytes();
     final decoded = jsonDecode(utf8.decode(bytes));
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('Неверный формат файла резервной копии');
+      throw FormatException(AppLocalizationsRu().bkEmergencyInvalid);
     }
     return decoded;
   }

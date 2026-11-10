@@ -11238,6 +11238,221 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @bkSaveBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранить резервную копию'**
+  String get bkSaveBackup;
+
+  /// No description provided for @bkPickBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать резервную копию'**
+  String get bkPickBackup;
+
+  /// No description provided for @bkInvalidJson.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл не является корректным JSON'**
+  String get bkInvalidJson;
+
+  /// No description provided for @bkNotJsonObj.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корневой элемент файла должен быть объектом JSON'**
+  String get bkNotJsonObj;
+
+  /// No description provided for @bkCsvDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дата'**
+  String get bkCsvDate;
+
+  /// No description provided for @bkCsvType.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тип'**
+  String get bkCsvType;
+
+  /// No description provided for @bkCsvAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get bkCsvAmount;
+
+  /// No description provided for @bkCsvAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Счёт'**
+  String get bkCsvAccount;
+
+  /// No description provided for @bkCsvCategory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Категория'**
+  String get bkCsvCategory;
+
+  /// No description provided for @bkCsvNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заметка'**
+  String get bkCsvNote;
+
+  /// No description provided for @bkExportCsv.
+  ///
+  /// In ru, this message translates to:
+  /// **'Экспорт операций'**
+  String get bkExportCsv;
+
+  /// No description provided for @bkEmergencyFailed.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось создать аварийную копию'**
+  String get bkEmergencyFailed;
+
+  /// No description provided for @bkEmergencyNotFound.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аварийная копия не найдена'**
+  String get bkEmergencyNotFound;
+
+  /// No description provided for @bkEmergencyInvalid.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверный формат файла резервной копии'**
+  String get bkEmergencyInvalid;
+
+  /// No description provided for @rpUsuallyMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Обычно {amount} в месяц'**
+  String rpUsuallyMonthly(Object amount);
+
+  /// No description provided for @rpMinutes.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} мин'**
+  String rpMinutes(Object count);
+
+  /// No description provided for @rpDays.
+  ///
+  /// In ru, this message translates to:
+  /// **'{count} дн.'**
+  String rpDays(Object count);
+
+  /// No description provided for @limitActiveTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'активных задач'**
+  String get limitActiveTasks;
+
+  /// No description provided for @limitProjects.
+  ///
+  /// In ru, this message translates to:
+  /// **'проектов'**
+  String get limitProjects;
+
+  /// No description provided for @limitHabits.
+  ///
+  /// In ru, this message translates to:
+  /// **'привычек'**
+  String get limitHabits;
+
+  /// No description provided for @limitReminders.
+  ///
+  /// In ru, this message translates to:
+  /// **'напоминаний'**
+  String get limitReminders;
+
+  /// No description provided for @limitLists.
+  ///
+  /// In ru, this message translates to:
+  /// **'списков'**
+  String get limitLists;
+
+  /// No description provided for @limitRequests.
+  ///
+  /// In ru, this message translates to:
+  /// **'запросов'**
+  String get limitRequests;
+
+  /// No description provided for @limitAccounts.
+  ///
+  /// In ru, this message translates to:
+  /// **'счетов'**
+  String get limitAccounts;
+
+  /// No description provided for @limitRecurring.
+  ///
+  /// In ru, this message translates to:
+  /// **'регулярных платежей'**
+  String get limitRecurring;
+
+  /// No description provided for @limitDebts.
+  ///
+  /// In ru, this message translates to:
+  /// **'долгов'**
+  String get limitDebts;
+
+  /// No description provided for @limitGoals.
+  ///
+  /// In ru, this message translates to:
+  /// **'финансовых целей'**
+  String get limitGoals;
+
+  /// No description provided for @loanDetailPayment.
+  ///
+  /// In ru, this message translates to:
+  /// **'платёж {amount}'**
+  String loanDetailPayment(Object amount);
+
+  /// No description provided for @loanDetailPrincipalInterest.
+  ///
+  /// In ru, this message translates to:
+  /// **'тело {principal} / % {interest}'**
+  String loanDetailPrincipalInterest(Object interest, Object principal);
+
+  /// No description provided for @loanDetailMadePayments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Внесённые платежи'**
+  String get loanDetailMadePayments;
+
+  /// No description provided for @loanDetailPaidLine.
+  ///
+  /// In ru, this message translates to:
+  /// **'{date}  {amount} (тело {principal}, % {interest})'**
+  String loanDetailPaidLine(
+    Object amount,
+    Object date,
+    Object interest,
+    Object principal,
+  );
+
+  /// No description provided for @loanDetailAmountTooSmall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма слишком мала'**
+  String get loanDetailAmountTooSmall;
+
+  /// No description provided for @loanDetailMinAmount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Минимальная сумма: {amount} (проценты за период)'**
+  String loanDetailMinAmount(Object amount);
+
+  /// No description provided for @loanDetailAmountPlaceholder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сумма'**
+  String get loanDetailAmountPlaceholder;
+
+  /// No description provided for @lsNotePrefix.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список: '**
+  String get lsNotePrefix;
+
   /// No description provided for @tplKindSolo.
   ///
   /// In ru, this message translates to:

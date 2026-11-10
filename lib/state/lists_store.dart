@@ -7,6 +7,7 @@ import '../data/models/task_list.dart';
 import '../data/models/transaction.dart';
 import '../data/repositories/list_repository.dart';
 import '../data/schema/sync_tables.dart';
+import '../l10n/app_localizations_ru.dart';
 import 'finance_store.dart';
 import 'settings_controller.dart';
 
@@ -270,7 +271,7 @@ class ListsStore extends ChangeNotifier {
           categoryId: categoryId,
           memberId: settings?.activeMemberId,
           date: date ?? now,
-          note: 'Список: ${list?.title ?? ''}',
+          note: '${AppLocalizationsRu().lsNotePrefix}${list?.title ?? ''}',
           tags: const ['list'],
           createdAt: now,
           updatedAt: now,
