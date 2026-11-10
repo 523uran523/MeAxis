@@ -204,8 +204,8 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                     ),
                     AppListTile(
                       title: AppLocalizations.of(context)!.budgetFormCarryOver,
-                      subtitle: 'Неиспользованный лимит переходит в следующий '
-                          'период',
+                      subtitle: AppLocalizations.of(context)!
+                          .budgetFormCarryOverDesc,
                       icon: CupertinoIcons.arrow_uturn_right,
                       iconColor: colors.secondaryLabel,
                       trailing: CupertinoSwitch(
@@ -230,7 +230,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                         values: [_overall, for (final c in cats) c.id],
                         selected: _categoryId ?? _overall,
                         labelOf: (id) => id == _overall
-                            ? 'Общий'
+                            ? AppLocalizations.of(context)!.budgetFormOverall
                             : (cats
                                       .where((c) => c.id == id)
                                       .firstOrNull
@@ -247,13 +247,12 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                 if (store.isFamilyMode && store.activeMembers.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
                   AppSection(
-                    title: 'Чей лимит',
-                    footer:
-                        'Личный лимит считает только операции своего участника '
-                        'и не входит в общий бюджет.',
+                    title: AppLocalizations.of(context)!.budgetFormWhoseLimit,
+                    footer: AppLocalizations.of(context)!
+                        .budgetFormWhoseLimitDesc,
                     children: [
                       AppPickerTile<String>(
-                        title: 'Владелец',
+                        title: AppLocalizations.of(context)!.accountFormOwner,
                         icon: CupertinoIcons.person,
                         iconColor: colors.secondaryLabel,
                         options: <String>[
@@ -262,12 +261,13 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                         ],
                         selected: _ownerMemberId ?? _overall,
                         labelOf: (id) => id == _overall
-                            ? 'Общий бюджет'
+                            ? AppLocalizations.of(context)!.budgetCommonLabel
                             : store.activeMembers
                                       .where((m) => m.id == id)
                                       .firstOrNull
                                       ?.name ??
-                                  'Участник',
+                                  AppLocalizations.of(context)!
+                                      .budgetFormMember,
                         onChanged: (id) => setState(() {
                           _ownerMemberId = id == _overall ? null : id;
                           _visibility = _ownerMemberId == null
@@ -277,7 +277,8 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                       ),
                       if (_ownerMemberId != null)
                         AppPickerTile<MoneyVisibility>(
-                          title: 'Видимость',
+                          title: AppLocalizations.of(context)!
+                              .accountFormVisibility,
                           icon: CupertinoIcons.eye,
                           iconColor: colors.secondaryLabel,
                           options: const [
@@ -349,7 +350,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                   );
                   Navigator.of(mc).pop();
                 },
-                child: const Text('Готово'),
+                child: Text(AppLocalizations.of(context)!.commonDone),
               ),
             ),
           ],
@@ -390,7 +391,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                   setState(() => _periodKey = '$selected');
                   Navigator.of(mc).pop();
                 },
-                child: const Text('Готово'),
+                child: Text(AppLocalizations.of(context)!.commonDone),
               ),
             ),
           ],
@@ -438,7 +439,10 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
     FocusScope.of(context).unfocus();
     final limit = parseMoneyToMinor(_limitController.text);
     if (limit <= 0) {
-      await showAppAlert(context, title: 'Введите лимит');
+      await showAppAlert(
+        context,
+        title: AppLocalizations.of(context)!.budgetFormEnterLimit,
+      );
       return;
     }
     final now = DateTime.now();

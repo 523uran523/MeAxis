@@ -62,7 +62,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     Expanded(
                       child: StatTile(
                         label: AppLocalizations.of(context)!.stToday,
-                        value: formatMinutes(today),
+                        value: formatMinutes(context, today),
                         icon: CupertinoIcons.timer,
                         tint: colors.accent,
                       ),
@@ -71,7 +71,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     Expanded(
                       child: StatTile(
                         label: AppLocalizations.of(context)!.stWeek,
-                        value: formatMinutes(weekMinutes),
+                        value: formatMinutes(context, weekMinutes),
                         icon: CupertinoIcons.calendar,
                         tint: colors.green,
                       ),
@@ -86,7 +86,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       child: StatTile(
                         label: AppLocalizations.of(context)!.stStreak,
                         value: '$streak',
-                        unit: daysWord(streak),
+                        unit: daysWord(context, streak),
                         icon: CupertinoIcons.flame_fill,
                         tint: colors.orange,
                       ),
@@ -115,8 +115,8 @@ class _StatsScreenState extends State<StatsScreen> {
                       icon: CupertinoIcons.hourglass,
                       iconColor: colors.accent,
                       info:
-                          '${formatMinutes(weekMinutes)} / '
-                          '${formatMinutes(weekGoal)}',
+                          '${formatMinutes(context, weekMinutes)} / '
+                          '${formatMinutes(context, weekGoal)}',
                       showChevron: false,
                     ),
                     Padding(
@@ -209,7 +209,7 @@ class _TagRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Semantics(
-      label: '$name, ${formatMinutes(minutes)}',
+      label: '$name, ${formatMinutes(context, minutes)}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -229,7 +229,7 @@ class _TagRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                formatMinutes(minutes),
+                formatMinutes(context, minutes),
                 style: TextStyle(
                   fontSize: AppText.footnote,
                   color: colors.secondaryLabel,
@@ -293,6 +293,7 @@ class _History extends StatelessWidget {
             title: formatDay(day),
             trailing: Text(
               formatMinutes(
+                context,
                 groups[day]!.fold<int>(
                   0,
                   (sum, session) => sum + session.durationMinutes,
@@ -352,7 +353,7 @@ class _SessionTile extends StatelessWidget {
         icon: CupertinoIcons.timer,
         iconColor: session.completed ? colors.accent : colors.orange,
         showChevron: false,
-        info: formatMinutes(session.durationMinutes),
+        info: formatMinutes(context, session.durationMinutes),
       ),
     );
   }

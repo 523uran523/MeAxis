@@ -67,7 +67,7 @@ class HistoryScreen extends StatelessWidget {
                           ),
                            Spacer(),
                           Text(
-                            formatMinutes(dayMinutes),
+                            formatMinutes(context, dayMinutes),
                             style: TextStyle(
                               color: colors.secondaryLabel,
                               fontSize: 13,
@@ -122,7 +122,7 @@ class HistoryScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      formatMinutes(session.durationMinutes),
+                                      formatMinutes(context, session.durationMinutes),
                                       style: TextStyle(
                                         color: colors.accent,
                                         fontWeight: FontWeight.w700,

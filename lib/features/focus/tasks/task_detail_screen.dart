@@ -1057,7 +1057,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       trailing: Text(
                         task.durationMinutes == null
                             ? AppLocalizations.of(context)!.tdNoBudget
-                            : formatMinutes(task.durationMinutes!),
+                            : formatMinutes(context, task.durationMinutes!),
                         style: TextStyle(
                           fontSize: AppText.body,
                           color: colors.secondaryLabel,

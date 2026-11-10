@@ -289,7 +289,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 Expanded(
                                   child: _Metric(
                                     label: AppLocalizations.of(context)!.dashboardFocus,
-                                    value: formatMinutes(currentMinutes),
+                                    value: formatMinutes(context, currentMinutes),
                                     color: colors.accent,
                                     delta: _delta(currentMinutes, prevMinutes),
                                   ),
@@ -337,6 +337,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                   child: _Metric(
                                     label: AppLocalizations.of(context)!.insightsAvgDay,
                                     value: formatMinutes(
+                                      context,
                                       _avgPerDay(currentMinutes, range),
                                     ),
                                     color: colors.secondaryLabel,

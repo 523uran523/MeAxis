@@ -449,7 +449,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      formatMinutes(minutes),
+                      formatMinutes(context, minutes),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -463,7 +463,9 @@ class _TodayScreenState extends State<TodayScreen> {
                 ),
               ),
               Text(
-                AppLocalizations.of(context)!.tdOfGoal(formatMinutes(goal)),
+                AppLocalizations.of(context)!.tdOfGoal(
+                formatMinutes(context, goal),
+              ),
                 style: TextStyle(
                   fontSize: AppText.footnote,
                   color: colors.tertiaryLabel,

@@ -118,7 +118,7 @@ class ReviewScreen extends StatelessWidget {
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
                 Text(
-                  AppLocalizations.of(context)!.rvFocus(formatMinutes(focusMinutes)),
+                  AppLocalizations.of(context)!.rvFocus(formatMinutes(context, focusMinutes)),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
               ],
@@ -164,7 +164,7 @@ class ReviewScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  AppLocalizations.of(context)!.rvWeekFocus(formatMinutes(focusWeek)),
+                  AppLocalizations.of(context)!.rvWeekFocus(formatMinutes(context, focusWeek)),
                   style: TextStyle(color: colors.secondaryLabel),
                 ),
                 Text(

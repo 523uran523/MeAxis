@@ -1289,7 +1289,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionsFilterDesc => 'Note or category';
 
   @override
-  String get commonMonth => 'Month';
+  String get commonMinute => 'min';
+
+  @override
+  String get commonHour => 'h';
+
+  @override
+  String get booksWord1 => 'book';
+
+  @override
+  String get booksWord2 => 'books';
+
+  @override
+  String get booksWordMany => 'books';
+
+  @override
+  String get pagesWord1 => 'page';
+
+  @override
+  String get pagesWord2 => 'pages';
+
+  @override
+  String get pagesWordMany => 'pages';
+
+  @override
+  String get sessionsWord1 => 'session';
+
+  @override
+  String get sessionsWord2 => 'sessions';
+
+  @override
+  String get sessionsWordMany => 'sessions';
+
+  @override
+  String get daysWord1 => 'day';
+
+  @override
+  String get daysWord2 => 'days';
+
+  @override
+  String get daysWordMany => 'days';
+
+  @override
+  String get weeksWord1 => 'week';
+
+  @override
+  String get weeksWord2 => 'weeks';
+
+  @override
+  String get weeksWordMany => 'weeks';
+
+  @override
+  String get monthsWord1 => 'month';
+
+  @override
+  String get monthsWord2 => 'months';
+
+  @override
+  String get monthsWordMany => 'months';
 
   @override
   String get commonTag => 'Tag';
@@ -5165,9 +5222,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tskCompleteTask => 'Complete task';
 
   @override
-  String tskSubtasksProgress(Object done, Object total) {
-    return '$done of $total';
-  }
+  String get tskWord1 => 'task';
+
+  @override
+  String get tskWord2 => 'tasks';
+
+  @override
+  String get tskWordMany => 'tasks';
 
   @override
   String get tskPinned => 'Pinned';
@@ -5175,6 +5236,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tskOverdue(Object date) {
     return 'Overdue · $date';
+  }
+
+  @override
+  String tskSubtasksProgress(Object done, Object total) {
+    return '$done of $total';
   }
 
   @override
@@ -5906,6 +5972,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskKindEventHint => 'Event or calendar date';
+
+  @override
+  String get budgetFormOverall => 'Overall';
+
+  @override
+  String get budgetFormWhoseLimit => 'Whose limit';
+
+  @override
+  String get budgetFormWhoseLimitDesc =>
+      'A personal limit counts only its member\'s transactions and is not part of the shared budget.';
+
+  @override
+  String get budgetFormMember => 'Member';
+
+  @override
+  String get budgetFormEnterLimit => 'Enter a limit';
 
   @override
   String recurrPostponed(Object days) {

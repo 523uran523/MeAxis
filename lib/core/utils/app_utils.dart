@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:intl/intl.dart';
+
+import '../../l10n/app_localizations.dart';
 
 String newDeterministicId(String namespace, String name) {
   // Produces a stable UUID-like value for idempotent records. Use for
@@ -26,13 +29,14 @@ String newId() {
       '${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20, 32)}';
 }
 
-String formatMinutes(int minutes) {
-  if (minutes <= 0) return '0 мин';
+String formatMinutes(BuildContext context, int minutes) {
+  final l10n = AppLocalizations.of(context)!;
+  if (minutes <= 0) return '0 ${l10n.commonMinute}';
   final hours = minutes ~/ 60;
   final rest = minutes % 60;
-  if (hours == 0) return '$rest мин';
-  if (rest == 0) return '$hours ч';
-  return '$hours ч $rest мин';
+  if (hours == 0) return '$rest ${l10n.commonMinute}';
+  if (rest == 0) return '$hours ${l10n.commonHour}';
+  return '$hours ${l10n.commonHour} $rest ${l10n.commonMinute}';
 }
 
 String pluralRu(int value, List<String> forms) {
@@ -51,14 +55,35 @@ String pluralRu(int value, List<String> forms) {
   }
 }
 
-String booksWord(int value) => pluralRu(value, ['книга', 'книги', 'книг']);
-String pagesWord(int value) =>
-    pluralRu(value, ['страница', 'страницы', 'страниц']);
-String sessionsWord(int value) =>
-    pluralRu(value, ['сессия', 'сессии', 'сессий']);
-String daysWord(int value) => pluralRu(value, ['день', 'дня', 'дней']);
-String weeksWord(int value) => pluralRu(value, ['неделя', 'недели', 'недель']);
-String monthsWord(int value) => pluralRu(value, ['месяц', 'месяца', 'месяцев']);
+String booksWord(BuildContext context, int value) {
+  final l10n = AppLocalizations.of(context)!;
+  return pluralRu(value, [l10n.booksWord1, l10n.booksWord2, l10n.booksWordMany]);
+}
+
+String pagesWord(BuildContext context, int value) {
+  final l10n = AppLocalizations.of(context)!;
+  return pluralRu(value, [l10n.pagesWord1, l10n.pagesWord2, l10n.pagesWordMany]);
+}
+
+String sessionsWord(BuildContext context, int value) {
+  final l10n = AppLocalizations.of(context)!;
+  return pluralRu(value, [l10n.sessionsWord1, l10n.sessionsWord2, l10n.sessionsWordMany]);
+}
+
+String daysWord(BuildContext context, int value) {
+  final l10n = AppLocalizations.of(context)!;
+  return pluralRu(value, [l10n.daysWord1, l10n.daysWord2, l10n.daysWordMany]);
+}
+
+String weeksWord(BuildContext context, int value) {
+  final l10n = AppLocalizations.of(context)!;
+  return pluralRu(value, [l10n.weeksWord1, l10n.weeksWord2, l10n.weeksWordMany]);
+}
+
+String monthsWord(BuildContext context, int value) {
+  final l10n = AppLocalizations.of(context)!;
+  return pluralRu(value, [l10n.monthsWord1, l10n.monthsWord2, l10n.monthsWordMany]);
+}
 
 DateTime? parseDateOrNull(String? value) {
   if (value == null || value.trim().isEmpty) return null;
@@ -96,8 +121,8 @@ String formatIsoDay(DateTime? date) =>
 
 String dayKey(DateTime date) => '${date.year}-${date.month}-${date.day}';
 
-String pluralShelfCount(int count) =>
-    '${formatNumber(count)} ${booksWord(count)}';
+String pluralShelfCount(BuildContext context, int count) =>
+    '${formatNumber(count)} ${booksWord(context, count)}';
 
 double clamp01(double value) => value.clamp(0.0, 1.0);
 

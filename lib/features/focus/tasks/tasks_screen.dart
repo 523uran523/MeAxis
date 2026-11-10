@@ -712,7 +712,7 @@ class _TasksScreenState extends State<TasksScreen> {
     final ok = await showAppConfirm(
       context,
       title: AppLocalizations.of(context)!.tskDeleteTaskQ,
-      message: '«${task.title}» попадёт в корзину.',
+      message: AppLocalizations.of(context)!.tskDeleteTaskDesc(task.title),
       destructive: true,
       confirmLabel: AppLocalizations.of(context)!.tskDelete,
     );
@@ -933,8 +933,7 @@ class _TasksScreenState extends State<TasksScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Подсказки: «завтра», «в 18:00», «!!важно», «#дом», '
-                '«на 30 мин», «каждый день».',
+                AppLocalizations.of(context)!.tskHints,
                 style: TextStyle(
                   fontSize: AppText.caption,
                   height: 1.3,
@@ -1052,8 +1051,8 @@ class _TasksScreenState extends State<TasksScreen> {
   Widget _buildUndoBanner(AppColors colors) {
     final count = _undoDeleteIds.length;
     final label = _undoKind == 'delete'
-        ? 'Удалено: $count'
-        : 'Завершено: $count';
+        ? AppLocalizations.of(context)!.tskDeletedCount(count)
+        : AppLocalizations.of(context)!.tskCompletedCount(count);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -1150,14 +1149,21 @@ class _TasksScreenState extends State<TasksScreen> {
           AppChip(
             label: _activeFilterCount == 0
                 ? AppLocalizations.of(context)!.tskFiltersLabel
-                : 'Фильтры · $_activeFilterCount',
+                : AppLocalizations.of(context)!.tskFiltersWithCount(_activeFilterCount),
             icon: CupertinoIcons.slider_horizontal_3,
             selected: _hasActiveFilters,
             onTap: _openFilters,
           ),
           const Spacer(),
           Text(
-            '$total ${pluralRu(total, ['задача', 'задачи', 'задач'])}',
+            AppLocalizations.of(context)!.tskTaskCount(
+              total,
+              pluralRu(total, [
+                AppLocalizations.of(context)!.tskWord1,
+                AppLocalizations.of(context)!.tskWord2,
+                AppLocalizations.of(context)!.tskWordMany,
+              ]),
+            ),
             style: TextStyle(
               fontSize: AppText.caption,
               color: colors.secondaryLabel,
@@ -1218,7 +1224,9 @@ class _TasksScreenState extends State<TasksScreen> {
             Row(
               children: [
                 Text(
-                  'Выбрано: ${_selectedTaskIds.length}',
+                  AppLocalizations.of(context)!.tskSelectedCount(
+                    _selectedTaskIds.length,
+                  ),
                   style: TextStyle(
                     fontSize: AppText.subhead,
                     fontWeight: FontWeight.w600,
@@ -1304,8 +1312,7 @@ class _TasksScreenState extends State<TasksScreen> {
             : AppLocalizations.of(context)!.tskNoTasks,
         message: _hasActiveFilters || _searchQuery.isNotEmpty
             ? AppLocalizations.of(context)!.tskChangeFilters
-            : 'Добавьте задачу — можно одной фразой: '
-                  '«Позвонить маме завтра в 18:00».',
+            : AppLocalizations.of(context)!.tskAddTaskHint,
         art: Icon(
           CupertinoIcons.checkmark_square,
           size: 46,
@@ -2019,7 +2026,7 @@ class _TaskRow extends StatelessWidget {
 
     final subtitleParts = <String>[
       if (project != null) project.name,
-      if (total > 0) '$doneSubtasks из $total',
+      if (total > 0) AppLocalizations.of(context)!.tskSubtasksProgress(doneSubtasks, total),
       if (task.pinned) AppLocalizations.of(context)!.tskPinned,
     ];
 
@@ -2077,7 +2084,9 @@ class _TaskRow extends StatelessWidget {
                       if (deadline != null)
                         Pill(
                           overdue
-                              ? 'Просрочено · ${formatDay(deadline)}'
+                              ? AppLocalizations.of(context)!.tskOverdue(
+                                  formatDay(deadline),
+                                )
                               : formatDay(deadline),
                           color: overdue ? colors.red : colors.accent,
                           icon: overdue

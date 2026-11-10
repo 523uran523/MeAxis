@@ -1153,9 +1153,9 @@ class _HabitStreakState extends State<_HabitStreak> {
           orElse: () => store.allHabits.first,
         );
         final unit = switch (habit.period) {
-          'week' => weeksWord(streak),
-          'month' => monthsWord(streak),
-          _ => daysWord(streak),
+          'week' => weeksWord(context, streak),
+          'month' => monthsWord(context, streak),
+          _ => daysWord(context, streak),
         };
         return Pill(
           '$streak $unit',

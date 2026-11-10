@@ -2514,11 +2514,125 @@ abstract class AppLocalizations {
   /// **'Заметка или категория'**
   String get transactionsFilterDesc;
 
-  /// No description provided for @commonMonth.
+  /// No description provided for @commonMinute.
   ///
   /// In ru, this message translates to:
-  /// **'Месяц'**
-  String get commonMonth;
+  /// **'мин'**
+  String get commonMinute;
+
+  /// No description provided for @commonHour.
+  ///
+  /// In ru, this message translates to:
+  /// **'ч'**
+  String get commonHour;
+
+  /// No description provided for @booksWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'книга'**
+  String get booksWord1;
+
+  /// No description provided for @booksWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'книги'**
+  String get booksWord2;
+
+  /// No description provided for @booksWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'книг'**
+  String get booksWordMany;
+
+  /// No description provided for @pagesWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'страница'**
+  String get pagesWord1;
+
+  /// No description provided for @pagesWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'страницы'**
+  String get pagesWord2;
+
+  /// No description provided for @pagesWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'страниц'**
+  String get pagesWordMany;
+
+  /// No description provided for @sessionsWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'сессия'**
+  String get sessionsWord1;
+
+  /// No description provided for @sessionsWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'сессии'**
+  String get sessionsWord2;
+
+  /// No description provided for @sessionsWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'сессий'**
+  String get sessionsWordMany;
+
+  /// No description provided for @daysWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'день'**
+  String get daysWord1;
+
+  /// No description provided for @daysWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'дня'**
+  String get daysWord2;
+
+  /// No description provided for @daysWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'дней'**
+  String get daysWordMany;
+
+  /// No description provided for @weeksWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'неделя'**
+  String get weeksWord1;
+
+  /// No description provided for @weeksWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'недели'**
+  String get weeksWord2;
+
+  /// No description provided for @weeksWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'недель'**
+  String get weeksWordMany;
+
+  /// No description provided for @monthsWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'месяц'**
+  String get monthsWord1;
+
+  /// No description provided for @monthsWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'месяца'**
+  String get monthsWord2;
+
+  /// No description provided for @monthsWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'месяцев'**
+  String get monthsWordMany;
 
   /// No description provided for @commonTag.
   ///
@@ -9762,11 +9876,23 @@ abstract class AppLocalizations {
   /// **'Завершить задачу'**
   String get tskCompleteTask;
 
-  /// No description provided for @tskSubtasksProgress.
+  /// No description provided for @tskWord1.
   ///
   /// In ru, this message translates to:
-  /// **'{done} из {total}'**
-  String tskSubtasksProgress(Object done, Object total);
+  /// **'задача'**
+  String get tskWord1;
+
+  /// No description provided for @tskWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'задачи'**
+  String get tskWord2;
+
+  /// No description provided for @tskWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'задач'**
+  String get tskWordMany;
 
   /// No description provided for @tskPinned.
   ///
@@ -9779,6 +9905,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Просрочено · {date}'**
   String tskOverdue(Object date);
+
+  /// No description provided for @tskSubtasksProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total}'**
+  String tskSubtasksProgress(Object done, Object total);
 
   /// No description provided for @tskSubtasksLabel.
   ///
@@ -11105,6 +11237,36 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
+
+  /// No description provided for @budgetFormOverall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общий'**
+  String get budgetFormOverall;
+
+  /// No description provided for @budgetFormWhoseLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чей лимит'**
+  String get budgetFormWhoseLimit;
+
+  /// No description provided for @budgetFormWhoseLimitDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Личный лимит считает только операции своего участника и не входит в общий бюджет.'**
+  String get budgetFormWhoseLimitDesc;
+
+  /// No description provided for @budgetFormMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'Участник'**
+  String get budgetFormMember;
+
+  /// No description provided for @budgetFormEnterLimit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите лимит'**
+  String get budgetFormEnterLimit;
 
   /// No description provided for @recurrPostponed.
   ///

@@ -1296,7 +1296,64 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transactionsFilterDesc => 'Заметка или категория';
 
   @override
-  String get commonMonth => 'Месяц';
+  String get commonMinute => 'мин';
+
+  @override
+  String get commonHour => 'ч';
+
+  @override
+  String get booksWord1 => 'книга';
+
+  @override
+  String get booksWord2 => 'книги';
+
+  @override
+  String get booksWordMany => 'книг';
+
+  @override
+  String get pagesWord1 => 'страница';
+
+  @override
+  String get pagesWord2 => 'страницы';
+
+  @override
+  String get pagesWordMany => 'страниц';
+
+  @override
+  String get sessionsWord1 => 'сессия';
+
+  @override
+  String get sessionsWord2 => 'сессии';
+
+  @override
+  String get sessionsWordMany => 'сессий';
+
+  @override
+  String get daysWord1 => 'день';
+
+  @override
+  String get daysWord2 => 'дня';
+
+  @override
+  String get daysWordMany => 'дней';
+
+  @override
+  String get weeksWord1 => 'неделя';
+
+  @override
+  String get weeksWord2 => 'недели';
+
+  @override
+  String get weeksWordMany => 'недель';
+
+  @override
+  String get monthsWord1 => 'месяц';
+
+  @override
+  String get monthsWord2 => 'месяца';
+
+  @override
+  String get monthsWordMany => 'месяцев';
 
   @override
   String get commonTag => 'Тег';
@@ -5185,9 +5242,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tskCompleteTask => 'Завершить задачу';
 
   @override
-  String tskSubtasksProgress(Object done, Object total) {
-    return '$done из $total';
-  }
+  String get tskWord1 => 'задача';
+
+  @override
+  String get tskWord2 => 'задачи';
+
+  @override
+  String get tskWordMany => 'задач';
 
   @override
   String get tskPinned => 'Закреплено';
@@ -5195,6 +5256,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String tskOverdue(Object date) {
     return 'Просрочено · $date';
+  }
+
+  @override
+  String tskSubtasksProgress(Object done, Object total) {
+    return '$done из $total';
   }
 
   @override
@@ -5934,6 +6000,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get taskKindEventHint => 'Встреча или дата в календаре';
+
+  @override
+  String get budgetFormOverall => 'Общий';
+
+  @override
+  String get budgetFormWhoseLimit => 'Чей лимит';
+
+  @override
+  String get budgetFormWhoseLimitDesc =>
+      'Личный лимит считает только операции своего участника и не входит в общий бюджет.';
+
+  @override
+  String get budgetFormMember => 'Участник';
+
+  @override
+  String get budgetFormEnterLimit => 'Введите лимит';
 
   @override
   String recurrPostponed(Object days) {
