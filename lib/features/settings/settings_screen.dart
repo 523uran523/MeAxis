@@ -798,8 +798,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       AppListTile(
                         title: 'Режим работы',
-                        subtitle: settings.appMode.description,
-                        info: settings.appMode.shortLabel,
+                        subtitle: settings.appMode.description(context),
+                        info: settings.appMode.shortLabel(context),
                         onTap: () => _pickAppMode(context, settings),
                       ),
                       if (settings.appMode.needsActiveMember)
@@ -813,7 +813,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       AppListTile(
                         title: 'Тема',
-                        info: settings.themeMode.label,
+                        info: settings.themeMode.label(context),
                         onTap: () => _pickThemeMode(context, settings),
                       ),
                       AppListTile(
@@ -823,7 +823,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       AppListTile(
                         title: 'Интерфейс',
-                        info: settings.interfaceMode.label,
+                        info: settings.interfaceMode.label(context),
                         onTap: () => _pickInterfaceMode(context, settings),
                       ),
                     ],
@@ -1411,7 +1411,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context,
       title: 'Тема',
       options: AppThemeMode.values,
-      labelOf: (mode) => mode.label,
+      labelOf: (mode) => mode.label(context),
       selected: settings.themeMode,
     );
     if (result != null) await settings.setThemeMode(result);
@@ -1425,7 +1425,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context,
       title: 'Интерфейс',
       options: AppInterfaceMode.values,
-      labelOf: (mode) => mode.label,
+      labelOf: (mode) => mode.label(context),
       selected: settings.interfaceMode,
     );
     if (result != null) await settings.setInterfaceMode(result);
@@ -1439,7 +1439,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context,
       title: 'Режим работы',
       options: AppMode.values,
-      labelOf: (mode) => mode.label,
+      labelOf: (mode) => mode.label(context),
       selected: settings.appMode,
     );
     if (result == null) return;

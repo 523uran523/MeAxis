@@ -5974,6 +5974,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskKindEventHint => 'Event or calendar date';
 
   @override
+  String get amInterfaceSimple => 'Simple';
+
+  @override
+  String get amInterfaceStandard => 'Standard';
+
+  @override
+  String get amInterfaceAdvanced => 'Advanced';
+
+  @override
+  String get amThemeSystem => 'System';
+
+  @override
+  String get amThemeLight => 'Light';
+
+  @override
+  String get amThemeDark => 'Dark';
+
+  @override
+  String get amSoloLabel => 'Just me';
+
+  @override
+  String get amSharedLabel => 'Family, shared budget';
+
+  @override
+  String get amSplitLabel => 'Family, separate money';
+
+  @override
+  String get amSoloShort => 'Solo';
+
+  @override
+  String get amSharedShort => 'Family · shared';
+
+  @override
+  String get amSplitShort => 'Family · separate';
+
+  @override
+  String get amSoloDesc => 'Tasks, habits, money';
+
+  @override
+  String get amSharedDesc => 'Everything shared, visible to all';
+
+  @override
+  String get amSplitDesc => 'Shared + personal per member';
+
+  @override
   String get remReadingTitle => 'Time to read';
 
   @override

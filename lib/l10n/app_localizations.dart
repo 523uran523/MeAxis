@@ -11238,6 +11238,96 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @amInterfaceSimple.
+  ///
+  /// In ru, this message translates to:
+  /// **'Простой'**
+  String get amInterfaceSimple;
+
+  /// No description provided for @amInterfaceStandard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Стандартный'**
+  String get amInterfaceStandard;
+
+  /// No description provided for @amInterfaceAdvanced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расширенный'**
+  String get amInterfaceAdvanced;
+
+  /// No description provided for @amThemeSystem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Системная'**
+  String get amThemeSystem;
+
+  /// No description provided for @amThemeLight.
+  ///
+  /// In ru, this message translates to:
+  /// **'Светлая'**
+  String get amThemeLight;
+
+  /// No description provided for @amThemeDark.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тёмная'**
+  String get amThemeDark;
+
+  /// No description provided for @amSoloLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Только я'**
+  String get amSoloLabel;
+
+  /// No description provided for @amSharedLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семья, общий бюджет'**
+  String get amSharedLabel;
+
+  /// No description provided for @amSplitLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семья, раздельные деньги'**
+  String get amSplitLabel;
+
+  /// No description provided for @amSoloShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Соло'**
+  String get amSoloShort;
+
+  /// No description provided for @amSharedShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семья · общий'**
+  String get amSharedShort;
+
+  /// No description provided for @amSplitShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Семья · раздельно'**
+  String get amSplitShort;
+
+  /// No description provided for @amSoloDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задачи, привычки, деньги'**
+  String get amSoloDesc;
+
+  /// No description provided for @amSharedDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всё общее, видно всем'**
+  String get amSharedDesc;
+
+  /// No description provided for @amSplitDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Общее + личное у каждого'**
+  String get amSplitDesc;
+
   /// No description provided for @remReadingTitle.
   ///
   /// In ru, this message translates to:

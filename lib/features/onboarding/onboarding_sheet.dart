@@ -286,7 +286,7 @@ Widget _modeStep({
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        value.label,
+                        value.label(context),
                         style: TextStyle(
                           fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
@@ -294,7 +294,7 @@ Widget _modeStep({
                         ),
                       ),
                       Text(
-                        value.description,
+                        value.description(context),
                         style: TextStyle(
                           fontSize: AppText.caption,
                           color: colors.secondaryLabel,

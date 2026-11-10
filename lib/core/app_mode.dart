@@ -1,3 +1,7 @@
+import 'package:flutter/widgets.dart' show BuildContext;
+
+import '../l10n/app_localizations.dart';
+
 /// Как пользователь ведёт дела. Режим — это набор дефолтных фильтров и
 /// видимости блоков, а не права доступа: переключение ничего не меняет и не
 /// удаляет.
@@ -11,23 +15,32 @@ AppMode appModeFromDb(String? value) => switch (value) {
 };
 
 extension AppModeLabel on AppMode {
-  String get label => switch (this) {
-    AppMode.solo => 'Только я',
-    AppMode.familyShared => 'Семья, общий бюджет',
-    AppMode.familySplit => 'Семья, раздельные деньги',
-  };
+  String label(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      AppMode.solo => l10n.amSoloLabel,
+      AppMode.familyShared => l10n.amSharedLabel,
+      AppMode.familySplit => l10n.amSplitLabel,
+    };
+  }
 
-  String get shortLabel => switch (this) {
-    AppMode.solo => 'Соло',
-    AppMode.familyShared => 'Семья · общий',
-    AppMode.familySplit => 'Семья · раздельно',
-  };
+  String shortLabel(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      AppMode.solo => l10n.amSoloShort,
+      AppMode.familyShared => l10n.amSharedShort,
+      AppMode.familySplit => l10n.amSplitShort,
+    };
+  }
 
-  String get description => switch (this) {
-    AppMode.solo => 'Задачи, привычки, деньги',
-    AppMode.familyShared => 'Всё общее, видно всем',
-    AppMode.familySplit => 'Общее + личное у каждого',
-  };
+  String description(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      AppMode.solo => l10n.amSoloDesc,
+      AppMode.familyShared => l10n.amSharedDesc,
+      AppMode.familySplit => l10n.amSplitDesc,
+    };
+  }
 
   /// Показывать ли блоки «Участники», «Котёл / Личное», «Запросы».
   bool get isFamily => this != AppMode.solo;

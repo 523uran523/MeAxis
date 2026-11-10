@@ -6002,6 +6002,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskKindEventHint => 'Встреча или дата в календаре';
 
   @override
+  String get amInterfaceSimple => 'Простой';
+
+  @override
+  String get amInterfaceStandard => 'Стандартный';
+
+  @override
+  String get amInterfaceAdvanced => 'Расширенный';
+
+  @override
+  String get amThemeSystem => 'Системная';
+
+  @override
+  String get amThemeLight => 'Светлая';
+
+  @override
+  String get amThemeDark => 'Тёмная';
+
+  @override
+  String get amSoloLabel => 'Только я';
+
+  @override
+  String get amSharedLabel => 'Семья, общий бюджет';
+
+  @override
+  String get amSplitLabel => 'Семья, раздельные деньги';
+
+  @override
+  String get amSoloShort => 'Соло';
+
+  @override
+  String get amSharedShort => 'Семья · общий';
+
+  @override
+  String get amSplitShort => 'Семья · раздельно';
+
+  @override
+  String get amSoloDesc => 'Задачи, привычки, деньги';
+
+  @override
+  String get amSharedDesc => 'Всё общее, видно всем';
+
+  @override
+  String get amSplitDesc => 'Общее + личное у каждого';
+
+  @override
   String get remReadingTitle => 'Время читать';
 
   @override

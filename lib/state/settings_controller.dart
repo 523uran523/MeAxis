@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -10,33 +11,43 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import '../core/app_mode.dart';
 import '../core/calculators/money_scope.dart';
 import '../data/models/category_rule.dart';
+import '../l10n/app_localizations.dart';
 
 enum AppInterfaceMode { simple, standard, advanced }
 
 extension AppInterfaceModeLabel on AppInterfaceMode {
-  String get label => switch (this) {
-    AppInterfaceMode.simple => 'Простой',
-    AppInterfaceMode.standard => 'Стандартный',
-    AppInterfaceMode.advanced => 'Расширенный',
-  };
+  String label(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      AppInterfaceMode.simple => l10n.amInterfaceSimple,
+      AppInterfaceMode.standard => l10n.amInterfaceStandard,
+      AppInterfaceMode.advanced => l10n.amInterfaceAdvanced,
+    };
+  }
 }
 
 enum AppThemeMode { system, light, dark }
 
 extension AppThemeModeLabel on AppThemeMode {
-  String get label => switch (this) {
-    AppThemeMode.system => 'Системная',
-    AppThemeMode.light => 'Светлая',
-    AppThemeMode.dark => 'Тёмная',
-  };
+  String label(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      AppThemeMode.system => l10n.amThemeSystem,
+      AppThemeMode.light => l10n.amThemeLight,
+      AppThemeMode.dark => l10n.amThemeDark,
+    };
+  }
 }
 
 extension AppThemeModeShortLabel on AppThemeMode {
-  String get shortLabel => switch (this) {
-    AppThemeMode.system => 'Системная',
-    AppThemeMode.light => 'Светлая',
-    AppThemeMode.dark => 'Тёмная',
-  };
+  String shortLabel(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      AppThemeMode.system => l10n.amThemeSystem,
+      AppThemeMode.light => l10n.amThemeLight,
+      AppThemeMode.dark => l10n.amThemeDark,
+    };
+  }
 }
 
 class SettingsController extends ChangeNotifier {
