@@ -20,6 +20,7 @@ import '../core/reminder_service.dart';
 import '../core/sync_row_applier.dart';
 import '../core/utils/app_utils.dart';
 import '../data/app_database.dart';
+import '../l10n/app_localizations_ru.dart';
 import 'settings_controller.dart';
 import '../data/repositories/sync_repository.dart';
 import '../data/models/account.dart';
@@ -235,7 +236,7 @@ class FinanceStore extends ChangeNotifier {
       final now = DateTime.now();
       final acc = Account(
         id: newId(),
-        name: 'Наличные',
+        name: AppLocalizationsRu().finCash,
         type: AccountType.cash,
         currency: 'RUB',
         balanceMinor: 0,
@@ -253,19 +254,20 @@ class FinanceStore extends ChangeNotifier {
   }
 
   Future<void> _seedCategories() async {
+    final l10n = AppLocalizationsRu();
     final defaults = <Category>[
-      _cat('Еда', CategoryType.expense, 0xFFFF3B30),
-      _cat('Транспорт', CategoryType.expense, 0xFFFF9500),
-      _cat('Жильё', CategoryType.expense, 0xFFAF52DE),
-      _cat('Развлечения', CategoryType.expense, 0xFFFF2D55),
-      _cat('Здоровье', CategoryType.expense, 0xFF34C759),
-      _cat('Одежда', CategoryType.expense, 0xFF5856D6),
-      _cat('Связь', CategoryType.expense, 0xFF007AFF),
-      _cat('Прочее расходы', CategoryType.expense, 0xFF8E8E93),
-      _cat('Зарплата', CategoryType.income, 0xFF34C759),
-      _cat('Подарки', CategoryType.income, 0xFFFF9500),
-      _cat('Инвестиции', CategoryType.income, 0xFF007AFF),
-      _cat('Прочее доходы', CategoryType.income, 0xFF8E8E93),
+      _cat(l10n.finCatFood, CategoryType.expense, 0xFFFF3B30),
+      _cat(l10n.finCatTransport, CategoryType.expense, 0xFFFF9500),
+      _cat(l10n.finCatHousing, CategoryType.expense, 0xFFAF52DE),
+      _cat(l10n.finCatFun, CategoryType.expense, 0xFFFF2D55),
+      _cat(l10n.finCatHealth, CategoryType.expense, 0xFF34C759),
+      _cat(l10n.finCatClothing, CategoryType.expense, 0xFF5856D6),
+      _cat(l10n.finCatComms, CategoryType.expense, 0xFF007AFF),
+      _cat(l10n.finCatOtherExp, CategoryType.expense, 0xFF8E8E93),
+      _cat(l10n.finCatSalary, CategoryType.income, 0xFF34C759),
+      _cat(l10n.finCatGifts, CategoryType.income, 0xFFFF9500),
+      _cat(l10n.finCatInvestments, CategoryType.income, 0xFF007AFF),
+      _cat(l10n.finCatOtherInc, CategoryType.income, 0xFF8E8E93),
     ];
     for (final c in defaults) {
       await _categories.save(c);
@@ -695,7 +697,7 @@ class FinanceStore extends ChangeNotifier {
             accountId: current.accountId,
             categoryId: current.categoryId,
             date: current.nextDueDate,
-            note: 'Автоплатёж: ${current.title}',
+            note: AppLocalizationsRu().finAutoNote(current.title),
             tags: const ['recurring'],
             createdAt: now,
             updatedAt: now,
@@ -712,10 +714,11 @@ class FinanceStore extends ChangeNotifier {
         }
       } else if (p.remind) {
         if (!p.nextDueDate.isAfter(now)) {
+          final l10n = AppLocalizationsRu();
           await ReminderService.showImmediate(
             p.id.hashCode,
-            'Платёж: ${p.title}',
-            'Сумма ${formatMoney(p.amountMinor)}. Проверьте оплату.',
+            l10n.remPaymentTitle(p.title),
+            l10n.remPaymentOverdueBody(formatMoney(p.amountMinor)),
           );
         }
       }
@@ -746,7 +749,7 @@ class FinanceStore extends ChangeNotifier {
       accountId: p.accountId,
       categoryId: p.categoryId,
       date: now,
-      note: 'Оплата: ${p.title}',
+      note: AppLocalizationsRu().finPaymentNote(p.title),
       tags: const ['recurring'],
       createdAt: now,
       updatedAt: now,
@@ -886,9 +889,9 @@ class FinanceStore extends ChangeNotifier {
             id: newId(),
             monthKey: monthKey,
             kind: 'reserve',
-            title: 'Резерв на нерегулярные расходы',
+            title: AppLocalizationsRu().finReserveTitle,
             plannedMinor: monthly,
-            note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
+            note: AppLocalizationsRu().finReserveNote(formatMoney(reserveAnnualMinor)),
             createdAt: now,
             updatedAt: now,
           ),
@@ -897,7 +900,7 @@ class FinanceStore extends ChangeNotifier {
         await _planItems.save(
           existing.first.copyWith(
             plannedMinor: monthly,
-            note: 'Годовая сумма ${formatMoney(reserveAnnualMinor)} / 12',
+            note: AppLocalizationsRu().finReserveNote(formatMoney(reserveAnnualMinor)),
             updatedAt: now,
           ),
         );
@@ -1109,7 +1112,7 @@ class FinanceStore extends ChangeNotifier {
         id: newId(),
         monthKey: nextKey,
         kind: 'income',
-        title: 'Перенос остатка',
+        title: AppLocalizationsRu().finCarryoverTitle,
         plannedMinor: remaining,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
@@ -1274,7 +1277,7 @@ class FinanceStore extends ChangeNotifier {
         amountMinor: amountMinor,
         accountId: accountId,
         date: now,
-        note: 'Погашение долга: ${debt.title}',
+        note: AppLocalizationsRu().finDebtPayNote(debt.title),
         tags: ['debt', 'debt:${debt.id}'],
         createdAt: now,
         updatedAt: now,
@@ -1323,14 +1326,15 @@ class FinanceStore extends ChangeNotifier {
                       d.counterpartyMemberId == fromMemberId)),
         )
         .toList(growable: false);
+    final memberLabel = AppLocalizationsRu().finMember;
     final fromName = members
         .where((m) => m.id == fromMemberId)
         .firstOrNull
-        ?.name ?? 'участник';
+        ?.name ?? memberLabel;
     final toName = members
         .where((m) => m.id == toMemberId)
         .firstOrNull
-        ?.name ?? 'участник';
+        ?.name ?? memberLabel;
     await addTransaction(
       FinanceTransaction(
         id: newId(),
@@ -1339,7 +1343,7 @@ class FinanceStore extends ChangeNotifier {
         accountId: accountId,
         memberId: fromMemberId,
         date: now,
-        note: 'Расчёт: $fromName → $toName',
+        note: AppLocalizationsRu().finSettleNote(fromName, toName),
         tags: const ['settle'],
         createdAt: now,
         updatedAt: now,
@@ -1652,6 +1656,7 @@ class FinanceStore extends ChangeNotifier {
   }
 
   static void _validateFinanceBackupShape(Map<String, dynamic> data) {
+    final l10n = AppLocalizationsRu();
     final sections = <List<String>>[
       ['accounts'],
       ['categories'],
@@ -1675,13 +1680,13 @@ class FinanceStore extends ChangeNotifier {
       }
       if (presentKey == null) {
         throw FormatException(
-          'Отсутствует обязательный раздел резервной копии: ${aliases.first}',
+          l10n.finBackupMissingSection(aliases.first),
         );
       }
       final value = data[presentKey];
       if (value is! List) {
         throw FormatException(
-          'Раздел резервной копии должен быть списком: ${aliases.first}',
+          l10n.finBackupSectionNotList(aliases.first),
         );
       }
     }
@@ -1694,15 +1699,16 @@ class FinanceStore extends ChangeNotifier {
       _validateFinanceBackupShape(data);
 
   static void validateFinanceBackup(Map<String, dynamic> data) {
+    final l10n = AppLocalizationsRu();
     _validateFinanceBackupShape(data);
     final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
     if (version > 3) {
       throw FormatException(
-        'Неподдерживаемая версия резервной копии: $version',
+        l10n.finBackupUnsupportedVersion(version),
       );
     }
     if (data['app'] != null && data['app'] != 'finance') {
-      throw const FormatException('Это не резервная копия Финансов');
+      throw FormatException(l10n.finNotFinanceBackup);
     }
   }
 
@@ -1712,7 +1718,7 @@ class FinanceStore extends ChangeNotifier {
       final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
       if (version > 3) {
         throw FormatException(
-          'Неподдерживаемая версия резервной копии: $version',
+          AppLocalizationsRu().finBackupUnsupportedVersion(version),
         );
       }
 
@@ -1835,7 +1841,7 @@ class FinanceStore extends ChangeNotifier {
       final version = (data['schemaVersion'] as num?)?.toInt() ?? 0;
       if (version > 3) {
         throw FormatException(
-          'Неподдерживаемая версия резервной копии: $version',
+          AppLocalizationsRu().finBackupUnsupportedVersion(version),
         );
       }
 
@@ -1945,7 +1951,9 @@ class FinanceStore extends ChangeNotifier {
           }
         });
       } catch (e) {
-        throw Exception('Восстановление резервной копии отменено: $e');
+        throw Exception(
+          AppLocalizationsRu().finBackupRestoreCancelled('$e'),
+        );
       }
 
       await rebuildBalances();

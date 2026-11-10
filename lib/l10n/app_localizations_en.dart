@@ -5974,6 +5974,132 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskKindEventHint => 'Event or calendar date';
 
   @override
+  String get fsNotFocusBackup => 'This is not a Focus backup.';
+
+  @override
+  String get fsNoVersion => 'No version number in the backup.';
+
+  @override
+  String get fsNewerVersion => 'Backup was created by a newer app version.';
+
+  @override
+  String fsManifestMismatch(Object computed, Object key, Object raw) {
+    return 'Manifest mismatch for $key: file has $raw, computed $computed';
+  }
+
+  @override
+  String fsMissingSection(Object key) {
+    return 'Missing required backup section: $key';
+  }
+
+  @override
+  String fsSectionNotList(Object key) {
+    return 'Backup section must be a list: $key';
+  }
+
+  @override
+  String get fsNoVersionInBackup => 'Focus backup has no version number.';
+
+  @override
+  String get fsUnsupportedVersion => 'Unsupported Focus backup version.';
+
+  @override
+  String get finCash => 'Cash';
+
+  @override
+  String get finCatFood => 'Food';
+
+  @override
+  String get finCatTransport => 'Transport';
+
+  @override
+  String get finCatHousing => 'Housing';
+
+  @override
+  String get finCatFun => 'Fun';
+
+  @override
+  String get finCatHealth => 'Health';
+
+  @override
+  String get finCatClothing => 'Clothing';
+
+  @override
+  String get finCatComms => 'Comms';
+
+  @override
+  String get finCatOtherExp => 'Other expenses';
+
+  @override
+  String get finCatSalary => 'Salary';
+
+  @override
+  String get finCatGifts => 'Gifts';
+
+  @override
+  String get finCatInvestments => 'Investments';
+
+  @override
+  String get finCatOtherInc => 'Other income';
+
+  @override
+  String finAutoNote(Object title) {
+    return 'Auto payment: $title';
+  }
+
+  @override
+  String finPaymentNote(Object title) {
+    return 'Paid: $title';
+  }
+
+  @override
+  String get finReserveTitle => 'Reserve for irregular expenses';
+
+  @override
+  String finReserveNote(Object amount) {
+    return 'Annual amount $amount / 12';
+  }
+
+  @override
+  String get finCarryoverTitle => 'Carry-over balance';
+
+  @override
+  String finDebtPayNote(Object title) {
+    return 'Debt paid: $title';
+  }
+
+  @override
+  String get finMember => 'member';
+
+  @override
+  String finSettleNote(Object from, Object to) {
+    return 'Settled: $from → $to';
+  }
+
+  @override
+  String finBackupMissingSection(Object key) {
+    return 'Missing required backup section: $key';
+  }
+
+  @override
+  String finBackupSectionNotList(Object key) {
+    return 'Backup section must be a list: $key';
+  }
+
+  @override
+  String finBackupUnsupportedVersion(Object version) {
+    return 'Unsupported backup version: $version';
+  }
+
+  @override
+  String get finNotFinanceBackup => 'This is not a Finance backup';
+
+  @override
+  String finBackupRestoreCancelled(Object reason) {
+    return 'Backup restore cancelled: $reason';
+  }
+
+  @override
   String get bkSaveBackup => 'Save backup';
 
   @override

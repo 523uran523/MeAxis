@@ -11238,6 +11238,210 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @fsNotFocusBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не резервная копия Focus.'**
+  String get fsNotFocusBackup;
+
+  /// No description provided for @fsNoVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'В копии нет номера версии.'**
+  String get fsNoVersion;
+
+  /// No description provided for @fsNewerVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Копия создана более новой версией приложения.'**
+  String get fsNewerVersion;
+
+  /// No description provided for @fsManifestMismatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Несовпадение manifest для {key}: в файле {raw}, вычислено {computed}'**
+  String fsManifestMismatch(Object computed, Object key, Object raw);
+
+  /// No description provided for @fsMissingSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсутствует обязательный раздел резервной копии: {key}'**
+  String fsMissingSection(Object key);
+
+  /// No description provided for @fsSectionNotList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел резервной копии должен быть списком: {key}'**
+  String fsSectionNotList(Object key);
+
+  /// No description provided for @fsNoVersionInBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'В резервной копии Focus отсутствует номер версии.'**
+  String get fsNoVersionInBackup;
+
+  /// No description provided for @fsUnsupportedVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неподдерживаемая версия резервной копии Focus.'**
+  String get fsUnsupportedVersion;
+
+  /// No description provided for @finCash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Наличные'**
+  String get finCash;
+
+  /// No description provided for @finCatFood.
+  ///
+  /// In ru, this message translates to:
+  /// **'Еда'**
+  String get finCatFood;
+
+  /// No description provided for @finCatTransport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Транспорт'**
+  String get finCatTransport;
+
+  /// No description provided for @finCatHousing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Жильё'**
+  String get finCatHousing;
+
+  /// No description provided for @finCatFun.
+  ///
+  /// In ru, this message translates to:
+  /// **'Развлечения'**
+  String get finCatFun;
+
+  /// No description provided for @finCatHealth.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здоровье'**
+  String get finCatHealth;
+
+  /// No description provided for @finCatClothing.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одежда'**
+  String get finCatClothing;
+
+  /// No description provided for @finCatComms.
+  ///
+  /// In ru, this message translates to:
+  /// **'Связь'**
+  String get finCatComms;
+
+  /// No description provided for @finCatOtherExp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочее расходы'**
+  String get finCatOtherExp;
+
+  /// No description provided for @finCatSalary.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарплата'**
+  String get finCatSalary;
+
+  /// No description provided for @finCatGifts.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подарки'**
+  String get finCatGifts;
+
+  /// No description provided for @finCatInvestments.
+  ///
+  /// In ru, this message translates to:
+  /// **'Инвестиции'**
+  String get finCatInvestments;
+
+  /// No description provided for @finCatOtherInc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочее доходы'**
+  String get finCatOtherInc;
+
+  /// No description provided for @finAutoNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Автоплатёж: {title}'**
+  String finAutoNote(Object title);
+
+  /// No description provided for @finPaymentNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Оплата: {title}'**
+  String finPaymentNote(Object title);
+
+  /// No description provided for @finReserveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Резерв на нерегулярные расходы'**
+  String get finReserveTitle;
+
+  /// No description provided for @finReserveNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Годовая сумма {amount} / 12'**
+  String finReserveNote(Object amount);
+
+  /// No description provided for @finCarryoverTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Перенос остатка'**
+  String get finCarryoverTitle;
+
+  /// No description provided for @finDebtPayNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Погашение долга: {title}'**
+  String finDebtPayNote(Object title);
+
+  /// No description provided for @finMember.
+  ///
+  /// In ru, this message translates to:
+  /// **'участник'**
+  String get finMember;
+
+  /// No description provided for @finSettleNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расчёт: {from} → {to}'**
+  String finSettleNote(Object from, Object to);
+
+  /// No description provided for @finBackupMissingSection.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отсутствует обязательный раздел резервной копии: {key}'**
+  String finBackupMissingSection(Object key);
+
+  /// No description provided for @finBackupSectionNotList.
+  ///
+  /// In ru, this message translates to:
+  /// **'Раздел резервной копии должен быть списком: {key}'**
+  String finBackupSectionNotList(Object key);
+
+  /// No description provided for @finBackupUnsupportedVersion.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неподдерживаемая версия резервной копии: {version}'**
+  String finBackupUnsupportedVersion(Object version);
+
+  /// No description provided for @finNotFinanceBackup.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это не резервная копия Финансов'**
+  String get finNotFinanceBackup;
+
+  /// No description provided for @finBackupRestoreCancelled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление резервной копии отменено: {reason}'**
+  String finBackupRestoreCancelled(Object reason);
+
   /// No description provided for @bkSaveBackup.
   ///
   /// In ru, this message translates to:

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 
+import '../l10n/app_localizations_ru.dart';
 import '../core/sync_row_applier.dart';
 import '../core/task_reminder_service.dart';
 import '../core/calculators/habit_quant_calculator.dart';
@@ -312,7 +313,7 @@ class FocusStore extends ChangeNotifier {
       final now = DateTime.now();
       final defaultProject = Project(
         id: newId(),
-        name: 'Личное',
+        name: AppLocalizationsRu().dashboardPersonal,
         colorHex: '#007AFF',
         createdAt: now,
       );
@@ -1664,17 +1665,16 @@ class FocusStore extends ChangeNotifier {
 
   Future<RestoreResult> restoreFromBackup(Map<String, dynamic> data) async {
     try {
+      final l10n = AppLocalizationsRu();
       if (data['format'] != 'focus-backup') {
-        throw const FormatException('Это не резервная копия Focus.');
+        throw FormatException(l10n.fsNotFocusBackup);
       }
       final version = data['version'];
       if (version is! int) {
-        throw const FormatException('В копии нет номера версии.');
+        throw FormatException(l10n.fsNoVersion);
       }
       if (version > 1) {
-        throw const FormatException(
-          'Копия создана более новой версией приложения.',
-        );
+        throw FormatException(l10n.fsNewerVersion);
       }
 
       _validateFocusBackupShape(data);
@@ -1783,7 +1783,7 @@ class FocusStore extends ChangeNotifier {
           final raw = manifest[entry.key];
           if (raw is int && raw != entry.value) {
             throw FormatException(
-              'Несовпадение manifest для ${entry.key}: в файле $raw, вычислено ${entry.value}',
+              AppLocalizationsRu().fsManifestMismatch(entry.key, raw, entry.value),
             );
           }
         }
@@ -1860,12 +1860,12 @@ class FocusStore extends ChangeNotifier {
     for (final key in sections) {
       if (!data.containsKey(key)) {
         throw FormatException(
-          'Отсутствует обязательный раздел резервной копии: $key',
+          AppLocalizationsRu().fsMissingSection(key),
         );
       }
       if (data[key] is! List) {
         throw FormatException(
-          'Раздел резервной копии должен быть списком: $key',
+          AppLocalizationsRu().fsSectionNotList(key),
         );
       }
     }
@@ -1878,19 +1878,16 @@ class FocusStore extends ChangeNotifier {
       _validateFocusBackupShape(data);
 
   static void validateFocusBackup(Map<String, dynamic> data) {
+    final l10n = AppLocalizationsRu();
     if (data['format'] != 'focus-backup') {
-      throw const FormatException('Это не резервная копия Focus.');
+      throw FormatException(l10n.fsNotFocusBackup);
     }
     final version = data['version'];
     if (version is! int) {
-      throw const FormatException(
-        'В резервной копии Focus отсутствует номер версии.',
-      );
+      throw FormatException(l10n.fsNoVersionInBackup);
     }
     if (version > 1) {
-      throw const FormatException(
-        'Неподдерживаемая версия резервной копии Focus.',
-      );
+      throw FormatException(l10n.fsUnsupportedVersion);
     }
     _validateFocusBackupShape(data);
   }

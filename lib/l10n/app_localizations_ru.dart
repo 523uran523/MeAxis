@@ -6002,6 +6002,134 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskKindEventHint => 'Встреча или дата в календаре';
 
   @override
+  String get fsNotFocusBackup => 'Это не резервная копия Focus.';
+
+  @override
+  String get fsNoVersion => 'В копии нет номера версии.';
+
+  @override
+  String get fsNewerVersion => 'Копия создана более новой версией приложения.';
+
+  @override
+  String fsManifestMismatch(Object computed, Object key, Object raw) {
+    return 'Несовпадение manifest для $key: в файле $raw, вычислено $computed';
+  }
+
+  @override
+  String fsMissingSection(Object key) {
+    return 'Отсутствует обязательный раздел резервной копии: $key';
+  }
+
+  @override
+  String fsSectionNotList(Object key) {
+    return 'Раздел резервной копии должен быть списком: $key';
+  }
+
+  @override
+  String get fsNoVersionInBackup =>
+      'В резервной копии Focus отсутствует номер версии.';
+
+  @override
+  String get fsUnsupportedVersion =>
+      'Неподдерживаемая версия резервной копии Focus.';
+
+  @override
+  String get finCash => 'Наличные';
+
+  @override
+  String get finCatFood => 'Еда';
+
+  @override
+  String get finCatTransport => 'Транспорт';
+
+  @override
+  String get finCatHousing => 'Жильё';
+
+  @override
+  String get finCatFun => 'Развлечения';
+
+  @override
+  String get finCatHealth => 'Здоровье';
+
+  @override
+  String get finCatClothing => 'Одежда';
+
+  @override
+  String get finCatComms => 'Связь';
+
+  @override
+  String get finCatOtherExp => 'Прочее расходы';
+
+  @override
+  String get finCatSalary => 'Зарплата';
+
+  @override
+  String get finCatGifts => 'Подарки';
+
+  @override
+  String get finCatInvestments => 'Инвестиции';
+
+  @override
+  String get finCatOtherInc => 'Прочее доходы';
+
+  @override
+  String finAutoNote(Object title) {
+    return 'Автоплатёж: $title';
+  }
+
+  @override
+  String finPaymentNote(Object title) {
+    return 'Оплата: $title';
+  }
+
+  @override
+  String get finReserveTitle => 'Резерв на нерегулярные расходы';
+
+  @override
+  String finReserveNote(Object amount) {
+    return 'Годовая сумма $amount / 12';
+  }
+
+  @override
+  String get finCarryoverTitle => 'Перенос остатка';
+
+  @override
+  String finDebtPayNote(Object title) {
+    return 'Погашение долга: $title';
+  }
+
+  @override
+  String get finMember => 'участник';
+
+  @override
+  String finSettleNote(Object from, Object to) {
+    return 'Расчёт: $from → $to';
+  }
+
+  @override
+  String finBackupMissingSection(Object key) {
+    return 'Отсутствует обязательный раздел резервной копии: $key';
+  }
+
+  @override
+  String finBackupSectionNotList(Object key) {
+    return 'Раздел резервной копии должен быть списком: $key';
+  }
+
+  @override
+  String finBackupUnsupportedVersion(Object version) {
+    return 'Неподдерживаемая версия резервной копии: $version';
+  }
+
+  @override
+  String get finNotFinanceBackup => 'Это не резервная копия Финансов';
+
+  @override
+  String finBackupRestoreCancelled(Object reason) {
+    return 'Восстановление резервной копии отменено: $reason';
+  }
+
+  @override
   String get bkSaveBackup => 'Сохранить резервную копию';
 
   @override
