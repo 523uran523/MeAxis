@@ -5974,6 +5974,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskKindEventHint => 'Event or calendar date';
 
   @override
+  String get tplKindSolo => 'For me';
+
+  @override
+  String get tplKindFamily => 'For family';
+
+  @override
+  String get listKindShopping => 'Groceries';
+
+  @override
+  String get listKindPacking => 'Packing';
+
+  @override
+  String get listKindChecklist => 'Checklist';
+
+  @override
+  String get listKindWishlist => 'Wishlist';
+
+  @override
+  String get listKindShoppingDesc => 'Groceries and household items';
+
+  @override
+  String get listKindPackingDesc => 'Pack a bag or suitcase';
+
+  @override
+  String get listKindChecklistDesc => 'Task list by items';
+
+  @override
+  String get listKindWishlistDesc => 'Wishes and gifts';
+
+  @override
+  String get rpFreqDaily => 'Daily';
+
+  @override
+  String get rpFreqWeekly => 'Weekly';
+
+  @override
+  String get rpFreqMonthly => 'Monthly';
+
+  @override
+  String get rpFreqYearly => 'Yearly';
+
+  @override
+  String get rpKindBill => 'Bill';
+
+  @override
+  String get rpKindSubscription => 'Subscription';
+
+  @override
+  String get rpKindIncome => 'Income';
+
+  @override
   String get amInterfaceSimple => 'Simple';
 
   @override

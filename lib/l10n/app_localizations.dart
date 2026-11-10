@@ -11238,6 +11238,108 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @tplKindSolo.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для себя'**
+  String get tplKindSolo;
+
+  /// No description provided for @tplKindFamily.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для семьи'**
+  String get tplKindFamily;
+
+  /// No description provided for @listKindShopping.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продукты'**
+  String get listKindShopping;
+
+  /// No description provided for @listKindPacking.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сборы'**
+  String get listKindPacking;
+
+  /// No description provided for @listKindChecklist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Чек-лист'**
+  String get listKindChecklist;
+
+  /// No description provided for @listKindWishlist.
+  ///
+  /// In ru, this message translates to:
+  /// **'Хочу купить'**
+  String get listKindWishlist;
+
+  /// No description provided for @listKindShoppingDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продукты и бытовые покупки'**
+  String get listKindShoppingDesc;
+
+  /// No description provided for @listKindPackingDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Собрать сумку, чемодан'**
+  String get listKindPackingDesc;
+
+  /// No description provided for @listKindChecklistDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список дел по пунктам'**
+  String get listKindChecklistDesc;
+
+  /// No description provided for @listKindWishlistDesc.
+  ///
+  /// In ru, this message translates to:
+  /// **'Желания и подарки'**
+  String get listKindWishlistDesc;
+
+  /// No description provided for @rpFreqDaily.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежедневно'**
+  String get rpFreqDaily;
+
+  /// No description provided for @rpFreqWeekly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Еженедельно'**
+  String get rpFreqWeekly;
+
+  /// No description provided for @rpFreqMonthly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежемесячно'**
+  String get rpFreqMonthly;
+
+  /// No description provided for @rpFreqYearly.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ежегодно'**
+  String get rpFreqYearly;
+
+  /// No description provided for @rpKindBill.
+  ///
+  /// In ru, this message translates to:
+  /// **'Платёж'**
+  String get rpKindBill;
+
+  /// No description provided for @rpKindSubscription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подписка'**
+  String get rpKindSubscription;
+
+  /// No description provided for @rpKindIncome.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доход'**
+  String get rpKindIncome;
+
   /// No description provided for @amInterfaceSimple.
   ///
   /// In ru, this message translates to:

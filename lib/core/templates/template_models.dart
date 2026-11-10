@@ -1,3 +1,7 @@
+import 'package:flutter/widgets.dart' show BuildContext;
+
+import '../../l10n/app_localizations.dart';
+
 /// Что именно создаёт шаблон.
 enum TemplateKind { solo, family }
 
@@ -111,10 +115,13 @@ extension TemplateStepKindLabel on TemplateStepKind {
 }
 
 extension TemplateKindLabel on TemplateKind {
-  String get label => switch (this) {
-    TemplateKind.solo => 'Для себя',
-    TemplateKind.family => 'Для семьи',
-  };
+  String label(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      TemplateKind.solo => l10n.tplKindSolo,
+      TemplateKind.family => l10n.tplKindFamily,
+    };
+  }
 }
 
 /// Результат применения шаблона: что создано и что можно откатить.

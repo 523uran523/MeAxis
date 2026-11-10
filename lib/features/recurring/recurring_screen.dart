@@ -263,7 +263,7 @@ class _FrequencySectionState extends State<_FrequencySection> {
                 ),
                  SizedBox(width: 8),
                 Text(
-                  widget.frequency.label,
+                  widget.frequency.label(context),
                   style: TextStyle(
                     color: colors.label,
                     fontWeight: FontWeight.w600,
@@ -514,7 +514,7 @@ class _RecurringTileState extends State<_RecurringTile> {
                       ),
                        SizedBox(height: 6),
                       Text(
-                        '${cat?.name ?? AppLocalizations.of(context)!.rpNoCategory} · ${p.frequency.label}',
+                        '${cat?.name ?? AppLocalizations.of(context)!.rpNoCategory} · ${p.frequency.label(context)}',
                         style: TextStyle(
                           color: colors.secondaryLabel,
                           fontSize: 13,

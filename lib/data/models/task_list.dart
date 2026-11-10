@@ -1,22 +1,31 @@
+import 'package:flutter/widgets.dart' show BuildContext;
+
+import '../../l10n/app_localizations.dart';
 import 'money_visibility.dart';
 
 /// Вид списка. Отличаются только смыслом и иконкой — структура одна.
 enum ListKind { shopping, packing, checklist, wishlist }
 
 extension ListKindLabel on ListKind {
-  String get label => switch (this) {
-    ListKind.shopping => 'Продукты',
-    ListKind.packing => 'Сборы',
-    ListKind.checklist => 'Чек-лист',
-    ListKind.wishlist => 'Хочу купить',
-  };
+  String label(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      ListKind.shopping => l10n.listKindShopping,
+      ListKind.packing => l10n.listKindPacking,
+      ListKind.checklist => l10n.listKindChecklist,
+      ListKind.wishlist => l10n.listKindWishlist,
+    };
+  }
 
-  String get description => switch (this) {
-    ListKind.shopping => 'Продукты и бытовые покупки',
-    ListKind.packing => 'Собрать сумку, чемодан',
-    ListKind.checklist => 'Список дел по пунктам',
-    ListKind.wishlist => 'Желания и подарки',
-  };
+  String description(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      ListKind.shopping => l10n.listKindShoppingDesc,
+      ListKind.packing => l10n.listKindPackingDesc,
+      ListKind.checklist => l10n.listKindChecklistDesc,
+      ListKind.wishlist => l10n.listKindWishlistDesc,
+    };
+  }
 
   static ListKind fromDb(String? value) => switch (value) {
     'packing' => ListKind.packing,

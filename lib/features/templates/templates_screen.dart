@@ -114,7 +114,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                       ? TemplateKind.values
                       : const <TemplateKind>[TemplateKind.solo],
                   selected: _kind,
-                  labelOf: (kind) => kind.label,
+                  labelOf: (kind) => kind.label(context),
                   onChanged: (kind) => setState(() => _kind = kind),
                   padding: EdgeInsets.zero,
                 ),

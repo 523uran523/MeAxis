@@ -124,7 +124,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                       child: AppSegmented<RecurringKind>(
                         values: RecurringKind.values,
                         selected: _kind,
-                        labelOf: (k) => k.label,
+                        labelOf: (k) => k.label(context),
                         onChanged: (v) => setState(() {
                           _kind = v;
                           if (v == RecurringKind.income) {
@@ -168,7 +168,7 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
                       child: AppChipBar<PaymentFrequency>(
                         values: PaymentFrequency.values,
                         selected: _frequency,
-                        labelOf: (f) => f.label,
+                        labelOf: (f) => f.label(context),
                         onSelected: (f) => setState(() => _frequency = f),
                         padding: EdgeInsets.zero,
                       ),

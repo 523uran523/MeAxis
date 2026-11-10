@@ -6002,6 +6002,57 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskKindEventHint => 'Встреча или дата в календаре';
 
   @override
+  String get tplKindSolo => 'Для себя';
+
+  @override
+  String get tplKindFamily => 'Для семьи';
+
+  @override
+  String get listKindShopping => 'Продукты';
+
+  @override
+  String get listKindPacking => 'Сборы';
+
+  @override
+  String get listKindChecklist => 'Чек-лист';
+
+  @override
+  String get listKindWishlist => 'Хочу купить';
+
+  @override
+  String get listKindShoppingDesc => 'Продукты и бытовые покупки';
+
+  @override
+  String get listKindPackingDesc => 'Собрать сумку, чемодан';
+
+  @override
+  String get listKindChecklistDesc => 'Список дел по пунктам';
+
+  @override
+  String get listKindWishlistDesc => 'Желания и подарки';
+
+  @override
+  String get rpFreqDaily => 'Ежедневно';
+
+  @override
+  String get rpFreqWeekly => 'Еженедельно';
+
+  @override
+  String get rpFreqMonthly => 'Ежемесячно';
+
+  @override
+  String get rpFreqYearly => 'Ежегодно';
+
+  @override
+  String get rpKindBill => 'Платёж';
+
+  @override
+  String get rpKindSubscription => 'Подписка';
+
+  @override
+  String get rpKindIncome => 'Доход';
+
+  @override
   String get amInterfaceSimple => 'Простой';
 
   @override

@@ -27,13 +27,13 @@ class _ListsScreenState extends State<ListsScreen> {
       context,
       title: 'Новый список',
       options: ListKind.values,
-      labelOf: (kind) => '${kind.label} — ${kind.description}',
+      labelOf: (kind) => '${kind.label(context)} — ${kind.description(context)}',
     );
     if (kind == null || !mounted) return;
     final title = await showAppTextInput(
       context,
       title: AppLocalizations.of(context)!.listsNameLabel,
-      initial: kind.label,
+      initial: kind.label(context),
       confirmLabel: AppLocalizations.of(context)!.listsCreateBtn,
     );
     if (title == null || title.trim().isEmpty) return;
@@ -115,7 +115,7 @@ class _ListsScreenState extends State<ListsScreen> {
                               AppListTile(
                                 icon: _iconOf(list.kind),
                                 title: list.title,
-                                subtitle: _subtitle(store, list),
+                                subtitle: _subtitle(context, store, list),
                                 onTap: () => Navigator.of(context).push(
                                   CupertinoPageRoute<void>(
                                     builder: (_) =>
@@ -146,10 +146,11 @@ class _ListsScreenState extends State<ListsScreen> {
     );
   }
 
-  String _subtitle(ListsStore store, TaskList list) {
+  String _subtitle(BuildContext context, ListsStore store, TaskList list) {
     final total = store.itemsOf(list.id).length;
-    if (total == 0) return '${list.kind.label} · пусто';
-    return '${list.kind.label} · ${store.doneCountOf(list.id)} из $total';
+    final kindLabel = list.kind.label(context);
+    if (total == 0) return '$kindLabel · пусто';
+    return '$kindLabel · ${store.doneCountOf(list.id)} из $total';
   }
 
   IconData _iconOf(ListKind kind) => switch (kind) {

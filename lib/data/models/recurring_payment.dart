@@ -1,16 +1,22 @@
 // Reuse transaction type enums.
+import 'package:flutter/widgets.dart' show BuildContext;
+
 import 'money_visibility.dart';
 import 'transaction.dart';
+import '../../l10n/app_localizations.dart';
 
 enum PaymentFrequency { daily, weekly, monthly, yearly }
 
 extension PaymentFrequencyLabel on PaymentFrequency {
-  String get label => switch (this) {
-    PaymentFrequency.daily => 'Ежедневно',
-    PaymentFrequency.weekly => 'Еженедельно',
-    PaymentFrequency.monthly => 'Ежемесячно',
-    PaymentFrequency.yearly => 'Ежегодно',
-  };
+  String label(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      PaymentFrequency.daily => l10n.rpFreqDaily,
+      PaymentFrequency.weekly => l10n.rpFreqWeekly,
+      PaymentFrequency.monthly => l10n.rpFreqMonthly,
+      PaymentFrequency.yearly => l10n.rpFreqYearly,
+    };
+  }
 
   String get dbValue => name;
 
@@ -26,11 +32,14 @@ extension PaymentFrequencyLabel on PaymentFrequency {
 enum RecurringKind { bill, subscription, income }
 
 extension RecurringKindLabel on RecurringKind {
-  String get label => switch (this) {
-    RecurringKind.bill => 'Платёж',
-    RecurringKind.subscription => 'Подписка',
-    RecurringKind.income => 'Доход',
-  };
+  String label(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      RecurringKind.bill => l10n.rpKindBill,
+      RecurringKind.subscription => l10n.rpKindSubscription,
+      RecurringKind.income => l10n.rpKindIncome,
+    };
+  }
 
   static RecurringKind fromDb(String? value) => switch (value) {
     'subscription' => RecurringKind.subscription,
