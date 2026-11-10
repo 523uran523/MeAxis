@@ -11106,6 +11106,36 @@ abstract class AppLocalizations {
   /// **'Встреча или дата в календаре'**
   String get taskKindEventHint;
 
+  /// No description provided for @mcBudgetWord1.
+  ///
+  /// In ru, this message translates to:
+  /// **'бюджет'**
+  String get mcBudgetWord1;
+
+  /// No description provided for @mcBudgetWord2.
+  ///
+  /// In ru, this message translates to:
+  /// **'бюджета'**
+  String get mcBudgetWord2;
+
+  /// No description provided for @mcBudgetWordMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'бюджетов'**
+  String get mcBudgetWordMany;
+
+  /// No description provided for @mcExpensesGrewMoney.
+  ///
+  /// In ru, this message translates to:
+  /// **'Расходы выросли относительно прошлого месяца на {amount}.'**
+  String mcExpensesGrewMoney(Object amount);
+
+  /// No description provided for @mcOverspentBy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Превышение: {amount}'**
+  String mcOverspentBy(Object amount);
+
   /// No description provided for @dashboardSyncing.
   ///
   /// In ru, this message translates to:

@@ -5908,6 +5908,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskKindEventHint => 'Event or calendar date';
 
   @override
+  String get mcBudgetWord1 => 'budget';
+
+  @override
+  String get mcBudgetWord2 => 'budgets';
+
+  @override
+  String get mcBudgetWordMany => 'budgets';
+
+  @override
+  String mcExpensesGrewMoney(Object amount) {
+    return 'Expenses grew $amount vs last month.';
+  }
+
+  @override
+  String mcOverspentBy(Object amount) {
+    return 'Overspent by $amount';
+  }
+
+  @override
   String get dashboardSyncing => 'Syncing...';
 
   @override

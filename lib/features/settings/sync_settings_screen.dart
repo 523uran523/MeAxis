@@ -143,9 +143,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     final ok = await showAppConfirm(
       context,
       title: AppLocalizations.of(context)!.ssSignOutQ,
-      message:
-          'Данные останутся на устройстве. Синхронизация остановится до '
-          'следующего входа.',
+      message: AppLocalizations.of(context)!.ssSignOutDesc,
       confirmLabel: AppLocalizations.of(context)!.ssSignOut,
       destructive: true,
     );
@@ -255,9 +253,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     final ok = await showAppConfirm(
       context,
       title: AppLocalizations.of(context)!.ssSwitchSpaceQ(space.name),
-      message:
-          'Курсор синхронизации сбросится: данные этого пространства '
-          'загрузятся заново и объединятся с локальными.',
+      message: AppLocalizations.of(context)!.ssSwitchSpaceDesc,
       confirmLabel: AppLocalizations.of(context)!.ssSwitch,
     );
     if (!ok) return;
@@ -279,9 +275,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
     final ok = await showAppConfirm(
       context,
       title: AppLocalizations.of(context)!.ssLeaveSpaceQ(space.name),
-      message:
-          'Локальные данные останутся, но изменения перестанут '
-          'синхронизироваться с этим пространством.',
+      message: AppLocalizations.of(context)!.ssLeaveSpaceDesc,
       confirmLabel: AppLocalizations.of(context)!.ssLeave,
       destructive: true,
     );
@@ -308,8 +302,10 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
           context,
           title: result.success ? AppLocalizations.of(context)!.ssSyncCompleted : AppLocalizations.of(context)!.ssSyncFailed,
           message: result.success
-              ? 'Отправлено строк: ${result.pushed}\n'
-                    'Получено строк: ${result.pulled}'
+              ? AppLocalizations.of(context)!.ssSyncStats(
+                  result.pushed,
+                  result.pulled,
+                )
               : (result.error ?? AppLocalizations.of(context)!.ssUnknownError),
         );
       }
@@ -377,9 +373,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
-                            'Синхронизация — экспериментальная функция. '
-                            'Целостность данных не гарантирована, '
-                            'делайте регулярные бэкапы.',
+                            AppLocalizations.of(context)!.ssExperimental,
                             style: TextStyle(
                               fontSize: AppText.footnote,
                               height: 1.35,
@@ -394,9 +388,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 AppSection(
                   title: AppLocalizations.of(context)!.ssServerTitle,
-                  footer:
-                      'Сервер синхронизации работает в вашей сети. Без него '
-                      'приложение остаётся полностью локальным.',
+                  footer: AppLocalizations.of(context)!.ssServerDesc,
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -463,10 +455,7 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                 if (!_signedIn)
                   AppSection(
                     title: AppLocalizations.of(context)!.ssAccountTitle,
-                    footer:
-                        'Аккаунт нужен только для синхронизации между '
-                        'устройствами. Пароль хранится на вашем сервере в виде '
-                        'PBKDF2-хэша.',
+                    footer: AppLocalizations.of(context)!.ssAccountDesc,
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -596,8 +585,10 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                           AppListTile(
                             title: space.name,
                             subtitle: space.hasInvite
-                                ? 'Код: ${space.inviteCode} · '
-                                      'участников: ${space.members}'
+                                ? AppLocalizations.of(context)!.ssSpaceInfo(
+                                    space.inviteCode,
+                                    space.members,
+                                  )
                                 : AppLocalizations.of(context)!.ssSpaceMembers(space.members),
                             leading: Icon(
                               space.id == activeSpaceId

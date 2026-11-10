@@ -29,14 +29,18 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
       '${_month.year}-${_month.month.toString().padLeft(2, '0')}';
 
   Future<void> _rollover(FinanceStore store, int count) async {
+    final l10n = AppLocalizations.of(context)!;
     final ok = await showAppConfirm(
       context,
-      title: AppLocalizations.of(context)!.mcRolloverQ,
-      message:
-          'В следующий месяц уйдёт $count '
-          '${pluralRu(count, ['бюджет', 'бюджета', 'бюджетов'])} '
-          'с увеличенным лимитом.',
-      confirmLabel: AppLocalizations.of(context)!.mcRollover,
+      title: l10n.mcRolloverQ,
+      message: l10n.mcRolloverDesc(
+        pluralRu(
+          count,
+          [l10n.mcBudgetWord1, l10n.mcBudgetWord2, l10n.mcBudgetWordMany],
+        ),
+        count,
+      ),
+      confirmLabel: l10n.mcRollover,
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
@@ -133,8 +137,10 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
     if (unpaidRecurring.isNotEmpty) {
       final sum = unpaidRecurring.fold<int>(0, (s, p) => s + p.amountMinor);
       recommendations.add(
-        'Осталось неоплаченных регулярных платежей: '
-        '${unpaidRecurring.length} на ${formatMoney(sum)}.',
+        AppLocalizations.of(context)!.mcUnpaidRecurring(
+          formatMoney(sum),
+          unpaidRecurring.length,
+        ),
       );
     }
     if (budgetOverages.isNotEmpty) {
@@ -145,14 +151,12 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
           })
           .join(', ');
       recommendations.add(
-        'Превышен бюджет в категориях: $names. '
-        'Сократите траты до конца месяца.',
+        AppLocalizations.of(context)!.mcBudgetOverspent(names),
       );
     }
     if (highPriorityTasks.isNotEmpty) {
       recommendations.add(
-        'Не закрыто приоритетных задач: ${highPriorityTasks.length}. '
-        'Сфокусируйтесь на них до окончания месяца.',
+        AppLocalizations.of(context)!.mcUnclosedTasks(highPriorityTasks.length),
       );
     }
     if (income - expense < 0) {
@@ -162,14 +166,14 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
     }
     if (expenseDelta > 0 && prevExpense > 0) {
       recommendations.add(
-        'Расходы выросли относительно прошлого месяца на '
-        '${formatMoney(expenseDelta)}.',
+        AppLocalizations.of(context)!.mcExpensesGrewMoney(formatMoney(
+          expenseDelta,
+        )),
       );
     }
     if (recommendations.isEmpty) {
       recommendations.add(
-        'Месяц закрыт без критических отклонений. '
-        'Можно переносить план на следующий месяц.',
+        AppLocalizations.of(context)!.mcMonthClosedOk,
       );
     }
 
@@ -208,8 +212,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
-                        'Неоплаченные платежи, перерасходы, задачи '
-                        'и бюджет vs факт.',
+                        AppLocalizations.of(context)!.mcClosingDesc,
                         style: TextStyle(
                           fontSize: AppText.caption,
                           height: 1.3,
@@ -407,10 +410,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                 ),
                 AppSection(
                   title: AppLocalizations.of(context)!.mcRolloverTitle,
-                  footer:
-                      'Бюджеты с включённым переносом получают новый лимит в '
-                      'следующем месяце: обычный плюс неиспользованный остаток. '
-                      'Повторный перенос за тот же месяц ничего не задублирует.',
+                  footer: AppLocalizations.of(context)!.mcRolloverDesc2,
                   children: [
                     if (rolloverCandidates.isEmpty)
                        AppListTile(
@@ -428,7 +428,7 @@ class _MonthClosingScreenState extends State<MonthClosingScreen> {
                               : (store.categoryById(
                                         entry.budget.categoryId!,
                                       )?.name ??
-                                      'Категория'),
+                                      AppLocalizations.of(context)!.financeCategory),
                           subtitle:
                               AppLocalizations.of(context)!.mcRolloverLimit(
                                 formatMoney(entry.budget.limitAmountMinor),
@@ -576,7 +576,9 @@ class _OverageRow extends StatelessWidget {
           ProgressBar(value: 1, height: 4, color: colors.red),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Превышение: ${formatMoney(spent - limit)}',
+            AppLocalizations.of(context)!.mcOverspentBy(
+              formatMoney(spent - limit),
+            ),
             style: TextStyle(fontSize: AppText.caption, color: colors.red),
           ),
         ],

@@ -5936,6 +5936,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskKindEventHint => 'Встреча или дата в календаре';
 
   @override
+  String get mcBudgetWord1 => 'бюджет';
+
+  @override
+  String get mcBudgetWord2 => 'бюджета';
+
+  @override
+  String get mcBudgetWordMany => 'бюджетов';
+
+  @override
+  String mcExpensesGrewMoney(Object amount) {
+    return 'Расходы выросли относительно прошлого месяца на $amount.';
+  }
+
+  @override
+  String mcOverspentBy(Object amount) {
+    return 'Превышение: $amount';
+  }
+
+  @override
   String get dashboardSyncing => 'Синхронизация...';
 
   @override
