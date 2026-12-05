@@ -188,7 +188,6 @@ export const TasksView: React.FC = () => {
                 }`}
               >
                 {icon}
-                <span>{label}</span>
               </button>
             ))}
           </div>
