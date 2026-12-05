@@ -167,7 +167,7 @@ export const TasksView: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center p-1 rounded-xl bg-[var(--raised)]">
             {(
               [
@@ -180,6 +180,7 @@ export const TasksView: React.FC = () => {
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 aria-label={label}
+                aria-pressed={viewMode === mode}
                 className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap ${
                   viewMode === mode
                     ? 'bg-[var(--surface)] text-[var(--accent)] shadow-xs'
@@ -187,7 +188,7 @@ export const TasksView: React.FC = () => {
                 }`}
               >
                 {icon}
-                <span className="hidden sm:inline">{label}</span>
+                <span>{label}</span>
               </button>
             ))}
           </div>
