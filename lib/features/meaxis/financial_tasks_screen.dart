@@ -9,7 +9,6 @@ import '../../data/models/account.dart';
 import '../../data/models/category.dart';
 import '../../data/models/financial_task.dart';
 import '../../data/models/task.dart';
-import '../../data/models/transaction.dart';
 import '../../data/repositories/financial_task_repository.dart';
 import '../../state/finance_store.dart';
 import '../../state/focus_store.dart';
@@ -25,6 +24,7 @@ class FinancialTasksScreen extends StatefulWidget {
 
 class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
   bool _loading = true;
+  final Set<String> _paymentsInProgress = <String>{};
   List<FinancialTask> _items = const [];
   List<Task> _focusTasks = const [];
   List<Account> _accounts = const [];
@@ -91,18 +91,20 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
   }
 
   Future<void> _togglePaid(FinancialTask task) async {
-    final finance = context.read<FinanceStore>();
-    final now = DateTime.now();
+    if (!_paymentsInProgress.add(task.id)) return;
+    if (mounted) setState(() {});
+    try {
+      await _performTogglePaid(task);
+    } finally {
+      _paymentsInProgress.remove(task.id);
+      if (mounted) setState(() {});
+    }
+  }
 
+  Future<void> _performTogglePaid(FinancialTask task) async {
+    final finance = context.read<FinanceStore>();
     if (task.isPaid) {
-      // Un-pay: remove the linked transaction so the balance is restored.
-      if (task.transactionId != null) {
-        await finance.deleteTransaction(task.transactionId!);
-      }
-      await _ensureRepository();
-      await _repository!.save(
-        task.copyWith(isPaid: false, transactionId: null, updatedAt: now),
-      );
+      await finance.setFinancialTaskPayment(task, paid: false, title: '');
       await _load();
       return;
     }
@@ -134,33 +136,8 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
       categoryId = _categories.first.id;
     }
 
-    final title = _taskTitle(task);
-    final transactionId = newId();
-    await finance.addTransaction(
-      FinanceTransaction(
-        id: transactionId,
-        type: TransactionType.expense,
-        amountMinor: task.amountMinor,
-        accountId: accountId,
-        categoryId: categoryId,
-        date: now,
-        note: 'Бюджет задачи: $title',
-        tags: const ['budget-task'],
-        createdAt: now,
-        updatedAt: now,
-      ),
-    );
-
-    await _ensureRepository();
-    await _repository!.save(
-      task.copyWith(
-        isPaid: true,
-        transactionId: transactionId,
-        accountId: accountId,
-        categoryId: categoryId,
-        updatedAt: now,
-      ),
-    );
+    await finance.setFinancialTaskPayment(task, paid: true,
+        accountId: accountId, categoryId: categoryId, title: _taskTitle(task));
     await _load();
   }
 
@@ -221,11 +198,7 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
     );
     if (confirmed != true || !mounted) return;
     final finance = context.read<FinanceStore>();
-    if (task.isPaid && task.transactionId != null) {
-      await finance.deleteTransaction(task.transactionId!);
-    }
-    await _ensureRepository();
-    await _repository!.softDelete(task.id);
+    await finance.deleteFinancialTask(task);
     await _load();
   }
 
@@ -386,7 +359,9 @@ class _FinancialTasksScreenState extends State<FinancialTasksScreen> {
                             children: [
                               CupertinoSwitch(
                                 value: task.isPaid,
-                                onChanged: (_) => _togglePaid(task),
+                                onChanged: _paymentsInProgress.contains(task.id)
+                                    ? null
+                                    : (_) => _togglePaid(task),
                               ),
                               const SizedBox(width: 8),
                               Expanded(

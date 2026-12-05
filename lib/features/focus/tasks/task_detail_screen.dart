@@ -13,7 +13,6 @@ import '../../../data/models/financial_task.dart';
 import '../../../data/models/member.dart';
 import '../../../data/models/subtask.dart';
 import '../../../data/models/task.dart';
-import '../../../data/models/transaction.dart';
 import '../../../data/repositories/financial_task_repository.dart';
 import '../../../state/finance_store.dart';
 import '../../../state/focus_store.dart';
@@ -730,10 +729,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     );
     if (!ok) return;
     final finance = context.read<FinanceStore>();
-    if (budget.transactionId != null) {
-      await finance.deleteTransaction(budget.transactionId!);
-    }
-    await _budgetRepo!.softDelete(budget.id);
+    await finance.deleteFinancialTask(budget);
     await _reloadBudget();
   }
 
@@ -743,18 +739,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     setState(() => _budgetBusy = true);
     try {
       final finance = context.read<FinanceStore>();
-      final now = DateTime.now();
       if (!value) {
-        if (budget.transactionId != null) {
-          await finance.deleteTransaction(budget.transactionId!);
-        }
-        await _budgetRepo!.save(
-          budget.copyWith(
-            isPaid: false,
-            transactionId: null,
-            updatedAt: now,
-          ),
-        );
+        await finance.setFinancialTaskPayment(budget, paid: false, title: '');
         await _reloadBudget();
         return;
       }
@@ -777,30 +763,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               ?.id;
       final store = context.read<FocusStore>();
       final title = store.taskById(widget.taskId)?.title ?? AppLocalizations.of(context)!.tdTaskLabel;
-      final transactionId = newId();
-      await finance.addTransaction(
-        FinanceTransaction(
-          id: transactionId,
-          type: TransactionType.expense,
-          amountMinor: budget.amountMinor,
-          accountId: accountId,
-          categoryId: categoryId,
-          date: now,
-          note: 'Бюджет задачи: $title',
-          tags: const ['budget-task'],
-          createdAt: now,
-          updatedAt: now,
-        ),
-      );
-      await _budgetRepo!.save(
-        budget.copyWith(
-          isPaid: true,
-          transactionId: transactionId,
-          accountId: accountId,
-          categoryId: categoryId,
-          updatedAt: now,
-        ),
-      );
+      await finance.setFinancialTaskPayment(budget, paid: true,
+          accountId: accountId, categoryId: categoryId, title: title);
       await _reloadBudget();
     } finally {
       if (mounted) setState(() => _budgetBusy = false);

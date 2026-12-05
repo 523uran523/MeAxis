@@ -29,6 +29,7 @@ import '../data/models/category.dart';
 import '../data/models/money_visibility.dart';
 import '../data/models/recurring_payment.dart';
 import '../data/models/transaction.dart';
+import '../data/models/financial_task.dart';
 import '../data/models/member.dart';
 import '../data/models/plan_item.dart';
 import '../data/repositories/member_repository.dart';
@@ -461,6 +462,159 @@ class FinanceStore extends ChangeNotifier {
       for (final key in keys.take(5))
         (categoryId: key.split('|').first.isEmpty ? null : key.split('|').first, accountId: key.split('|').last),
     ];
+  }
+
+  Future<bool> setFinancialTaskPayment(
+    FinancialTask expected, {
+    required bool paid,
+    String? accountId,
+    String? categoryId,
+    required String title,
+  }) => _changeFinancialTask(
+    expected,
+    paid: paid,
+    accountId: accountId,
+    categoryId: categoryId,
+    title: title,
+    delete: false,
+  );
+
+  Future<bool> deleteFinancialTask(FinancialTask expected) =>
+      _changeFinancialTask(expected, delete: true);
+
+  Future<bool> _changeFinancialTask(
+    FinancialTask expected, {
+    bool? paid,
+    String? accountId,
+    String? categoryId,
+    String title = '',
+    required bool delete,
+  }) async {
+    final changed = await _db.transaction((txn) async {
+      final rows = await txn.query(
+        'financial_task',
+        where: 'id = ?',
+        whereArgs: [expected.id],
+        limit: 1,
+      );
+      if (rows.isEmpty || rows.first['deleted_at'] != null) return false;
+      final row = rows.first;
+      final original = expected.toMap();
+      if (original.keys.any((key) => row[key] != original[key])) return false;
+      if (!delete && paid == expected.isPaid) return false;
+      final now = DateTime.now();
+      final timestamp = now.millisecondsSinceEpoch;
+      Future<void> enqueue(
+        String type,
+        String id,
+        String operation, [
+        Map<String, dynamic>? payload,
+      ]) async {
+        if (_syncRepository == null) return;
+        await txn.insert('sync_outbox', {
+          'id': newId(),
+          'entity_type': type,
+          'entity_id': id,
+          'operation': operation,
+          'payload_json': payload == null ? null : jsonEncode(payload),
+          'idempotency_key': '$type:$id:$operation',
+          'created_at': timestamp,
+          'attempts': 0,
+          'last_error': null,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+
+      Future<void> updateBalance(String id, int delta) async {
+        final count = await txn.rawUpdate(
+          'UPDATE fin_accounts SET balance_minor = balance_minor + ?, updated_at = ? WHERE id = ?',
+          [delta, timestamp, id],
+        );
+        if (count != 1) throw StateError('Account not found');
+        final account = (await txn.query(
+          'fin_accounts',
+          where: 'id = ?',
+          whereArgs: [id],
+        )).single;
+        await enqueue(
+          'account',
+          id,
+          'upsert',
+          Account.fromMap(account).toJson()..remove('balance_minor'),
+        );
+      }
+
+      if (expected.isPaid) {
+        final id = expected.transactionId;
+        if (id == null)
+          throw StateError('Paid budget has no linked transaction');
+        final txRows = await txn.query(
+          'fin_transactions',
+          where: 'id = ?',
+          whereArgs: [id],
+          limit: 1,
+        );
+        if (txRows.isEmpty) throw StateError('Linked transaction not found');
+        final tx = FinanceTransaction.fromMap(txRows.single);
+        if (tx.type != TransactionType.expense)
+          throw StateError('Linked transaction is not an expense');
+        await updateBalance(tx.accountId, tx.amountMinor);
+        await txn.delete('fin_transactions', where: 'id = ?', whereArgs: [id]);
+        await enqueue('transaction', id, 'delete');
+      } else if (!delete && paid == true) {
+        final selectedAccount = accountId ?? expected.accountId;
+        if (selectedAccount == null || expected.amountMinor <= 0)
+          throw StateError('Invalid budget or account');
+        final draft = FinanceTransaction(
+          id: newId(),
+          type: TransactionType.expense,
+          amountMinor: expected.amountMinor,
+          accountId: selectedAccount,
+          categoryId: categoryId ?? expected.categoryId,
+          date: now,
+          note: 'Бюджет задачи: $title',
+          tags: const ['budget-task'],
+          createdAt: now,
+          updatedAt: now,
+        );
+        final payment = (draft.categoryId != null && draft.categoryId!.isNotEmpty)
+            ? draft
+            : _applyCategoryRules(draft);
+        await updateBalance(selectedAccount, -payment.amountMinor);
+        await txn.insert('fin_transactions', payment.toMap());
+        await enqueue('transaction', payment.id, 'upsert', payment.toJson());
+        await txn.update(
+          'financial_task',
+          {
+            'is_paid': 1,
+            'transaction_id': payment.id,
+            'account_id': selectedAccount,
+            'category_id': payment.categoryId,
+            'updated_at': timestamp,
+          },
+          where: 'id = ?',
+          whereArgs: [expected.id],
+        );
+        return true;
+      }
+      await txn.update(
+        'financial_task',
+        {
+          'is_paid': 0,
+          'transaction_id': null,
+          'updated_at': timestamp,
+          if (delete) 'deleted_at': timestamp,
+        },
+        where: 'id = ?',
+        whereArgs: [expected.id],
+      );
+      return true;
+    });
+    if (changed) {
+      accounts = await _accounts.getAll();
+      transactions = await _transactions.getAll();
+      notifyListeners();
+    }
+    return changed;
   }
 
   Future<void> addTransaction(FinanceTransaction tx) async {

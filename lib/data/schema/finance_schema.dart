@@ -435,7 +435,6 @@ Future<void> migrateFinanceV6ToV7(DatabaseExecutor db) async {
   }
 
   await addColumnIfMissing(db, 'fin_transactions', 'receipt_path', 'TEXT');
-addColumnIfMissing(db, 'fin_transactions', 'import_batch_id', 'TEXT');
   await _ensureSyncColumnsV7(db);
   await createFinanceSchema(db);
 }

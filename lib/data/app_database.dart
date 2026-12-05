@@ -102,8 +102,7 @@ class AppDatabase {
     await createSharedSchema(db);
     await migrateV8ToV9(db);
     await migrateV9ToV10(db);
-      await migrateV10ToV11(db);
-      await migrateV10ToV11(db);
+    await migrateV10ToV11(db);
   }
 
   static Future<void> _upgradeSchema(
@@ -138,7 +137,8 @@ class AppDatabase {
 
     if (oldVersion < 10) {
       await migrateV9ToV10(db);
-      await migrateV10ToV11(db);
+    }
+    if (oldVersion < 11) {
       await migrateV10ToV11(db);
     }
   }

@@ -112,7 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return CupertinoPageScaffold(
       backgroundColor: colors.background,
       navigationBar: CupertinoNavigationBar(
-        middle:  Text('Настройки'),
+        middle:  Text(AppLocalizations.of(context)!.settingsTitle),
         backgroundColor: colors.bar,
         border: null,
       ),
@@ -126,7 +126,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 CupertinoSearchTextField(
                   controller: _settingsSearchController,
-                  placeholder: 'Поиск по настройкам',
+                  placeholder: AppLocalizations.of(context)!.settingsSearchPlaceholder,
                   prefixIcon:  Icon(CupertinoIcons.search, size: 18),
                 ),
                  SizedBox(height: AppSpacing.md),
@@ -161,7 +161,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           : colors.accent,
                     ),
                     Pill(
-                      'Бэкапы: $_autoBackupCount',
+                      AppLocalizations.of(context)!.settingsBackupCount(count: _autoBackupCount),
                       icon: CupertinoIcons.doc_on_doc,
                       color: _autoBackupCount == 0
                           ? colors.secondaryLabel
@@ -175,7 +175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: license.isPremium ? colors.green : colors.orange,
                     ),
                     Pill(
-                      'Участники: ${store.members.length}',
+                      AppLocalizations.of(context)!.settingsMemberCount(count: store.members.length),
                       icon: CupertinoIcons.person_2,
                       color: colors.accent,
                     ),
