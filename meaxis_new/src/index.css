@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --raised: #EEEFF6;
+  --ink: #171824;
+  --muted: #65677A;
+  --line: #E1E3ED;
+  --accent: #5545CF;
+  --onaccent: #FFFFFF;
+  --tint: #EAE6FF;
+  --green: #087B52;
+  --green-tint: #E3F5EE;
+  --red: #B93440;
+  --red-tint: #FBE9EB;
+  --amber: #A45B09;
+  --amber-tint: #FDF2E4;
+  --hero-from: #6D5CE9;
+  --hero-to: #4939B9;
+  --hero-border: transparent;
+  --toast-bg: #25243A;
+  --toast-action: #D4CAFF;
+  --shadow: 0 3px 14px rgba(23, 24, 36, 0.04);
+  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #13141C;
+  --surface: #1E202B;
+  --raised: #2A2C39;
+  --ink: #F4F4FB;
+  --muted: #B0B2C4;
+  --line: #363849;
+  --accent: #A69AFB;
+  --onaccent: #17132A;
+  --tint: #343054;
+  --green: #64D5A1;
+  --green-tint: #17382A;
+  --red: #FF8E98;
+  --red-tint: #3D1F25;
+  --amber: #F9BD70;
+  --amber-tint: #3B2B14;
+  --hero-from: #6D5CE9;
+  --hero-to: #4939B9;
+  --hero-border: transparent;
+  --toast-bg: #25243A;
+  --toast-action: #D4CAFF;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+.dark.theme-brand,
+.theme-brand {
+  --bg: #141A29;
+  --surface: #1C2538;
+  --raised: #253149;
+  --ink: #F3EDE0;
+  --muted: #9FB0CA;
+  --line: #2F3E5B;
+  --accent: #1EC27A;
+  --onaccent: #091912;
+  --tint: #15362E;
+  --green: #2CD288;
+  --green-tint: #133A2C;
+  --red: #FF8A95;
+  --red-tint: #3D1F28;
+  --amber: #F5C47E;
+  --amber-tint: #342818;
+  --hero-from: #1F2D46;
+  --hero-to: #133A36;
+  --hero-border: rgba(30, 194, 122, 0.35);
+  --toast-bg: #243448;
+  --toast-action: #2CD288;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+@layer base {
+  html, body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}

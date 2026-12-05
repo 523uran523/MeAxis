@@ -1,0 +1,6 @@
+{
+  "appId": "com.meaxis",
+  "appName": "MeAxis",
+  "webDir": "dist",
+  "plugins": {}
+}

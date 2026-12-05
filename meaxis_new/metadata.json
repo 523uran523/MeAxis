@@ -1,0 +1,6 @@
+{
+  "name": "MeAxis",
+  "description": "Единый local-first органайзер задач, времени, финансов и целей",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
